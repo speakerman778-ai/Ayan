@@ -19,7 +19,7 @@ export const Kiryuha: React.FC<P & {sweat?: boolean; hatOff?: boolean}> = ({swea
 	const t = useCurrentFrame() / 30;
 	return (
 		<g>
-			<Char {...p} hair="buzz" hairColor="#c98c55" hat={hatOff ? undefined : 'ushanka'} hatColor="#5b4a3a" fringe="#c98c55" jacket="#2b2420" leather longSleeves lampas="#f4f1ea" pants="#1f3f8f" headS={0.86} bodyS={1.04} headDrop={18} faceW={1.1} earS={1.3} freckles />
+			<Char {...p} hair="buzz" hairColor="#c98c55" hat={hatOff ? undefined : 'ushanka'} hatColor="#5b4a3a" fringe="#c98c55" jacket="#2b2420" leather longSleeves lampas="#f4f1ea" pants="#1f3f8f" headS={0.86} bodyS={1.04} headDrop={18} earS={1.1} freckles />
 			{/* coat tails down to the knees */}
 			<g transform={`translate(${x} ${y}) scale(${s})`}>
 				<path d="M -86 -230 L 86 -230 L 100 -120 Q 0 -104 -100 -120 Z" fill="#2b2420" stroke={OL} strokeWidth={7} strokeLinejoin="round" />
@@ -48,10 +48,10 @@ export const Boxer: React.FC<P> = (p) => {
 	const {x, y, s} = p;
 	return (
 		<g>
-			<Char {...p} kid hair="buzz" hairColor="#1b1410" jacket="#d9483b" pants="#2f3340" headS={0.92} bodyS={0.78} headDrop={10} noseType="flat" chin skinTone="#e2ad86" tough />
+			<Char {...p} kid hair="buzz" hairColor="#1b1410" jacket="#d9483b" pants="#2f3340" headS={0.82} bodyS={0.8} headDrop={10} skinTone="#e2ad86" />
 			<g transform={`translate(${x} ${y}) scale(${s})`}>
-				<path d="M -84 -412 Q 0 -440 84 -412 L 84 -392 Q 0 -420 -84 -392 Z" fill="#d9483b" stroke={OL} strokeWidth={6} />
-				<path d="M 80 -404 l 30 14 l -6 24 M 80 -396 l 22 28" stroke="#d9483b" strokeWidth={9} strokeLinecap="round" />
+				<path d="M -80 -392 Q 0 -420 80 -392 L 80 -372 Q 0 -400 -80 -372 Z" fill="#d9483b" stroke={OL} strokeWidth={6} />
+				<path d="M 76 -384 l 30 14 l -6 24 M 76 -376 l 22 28" stroke="#d9483b" strokeWidth={9} strokeLinecap="round" />
 			</g>
 		</g>
 	);
@@ -107,7 +107,7 @@ export const PacanySheet: React.FC = () => (
 				<Label x={540} y={940} name="Кирюха" role="насмотрелся сериала · ушанка в мае" />
 				<Timur x={150} y={1700} s={0.58} face="smile" />
 				<Label x={150} y={1760} name="Тимур" role="рассказчик" />
-				<Boxer x={370} y={1700} s={0.58} face="determined" />
+				<Boxer x={370} y={1700} s={0.58} face="neutral" />
 				<Label x={370} y={1760} name="Малой" role="5 класс · боксёр" />
 				<Teacher x={620} y={1700} s={0.58} face="neutral" />
 				<Label x={620} y={1760} name="Учительница" role="«снимите шапку»" />
