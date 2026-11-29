@@ -11,23 +11,23 @@ const LEATHER = '#2b2420';
 const LEATHER2 = '#3a2c24';
 export const Damir: React.FC<P> = (p) => (
 	<g>
-		<Char {...p} hair="buzz" hairColor="#2b211d" hat="ushanka" hatColor="#3f3833" fringe="#2b211d" chin jacket={LEATHER} leather tough pants="#2f3340" headS={0.84} bodyS={1.08} headDrop={18} />
+		<Char {...p} hair="buzz" hairColor="#2b211d" hat="ushanka" hatColor="#3f3833" fringe="#2b211d" chin jacket={LEATHER} leather pants="#2f3340" headS={0.84} bodyS={1.08} headDrop={18} />
 		{p.steam && <Steam x={p.x} y={p.y} s={p.s} seed={1} />}
 	</g>
 );
 export const Sery: React.FC<P> = (p) => (
 	<g>
-		<Char {...p} hair="buzz" hairColor="#a0522d" hat="ushanka" hatColor="#5b5650" fringe="#b5652d" noseType="snub" gap faceW={1.06} skinTone="#f3d3b5" freckles jacket={LEATHER2} leather tough scar="cheek" pants="#3d4a66" headS={0.84} bodyS={1.1} headDrop={18} />
+		<Char {...p} hair="buzz" hairColor="#a0522d" hat="ushanka" hatColor="#5b5650" fringe="#b5652d" gap faceW={1.06} skinTone="#f3d3b5" freckles jacket={LEATHER2} leather scar="cheek" pants="#3d4a66" headS={0.84} bodyS={1.1} headDrop={18} />
 	</g>
 );
 /** Бек — главный: старше, выше, без шапки, шрам на брови, длинная кожанка. */
-export const Bek: React.FC<P> = (p) => <Char {...p} hair="buzz" hairColor="#1b1410" jacket="#1b1715" leather tough stubble scar="brow" noseType="hook" faceW={1.08} skinTone="#e6b089" pants="#1d2233" headS={0.8} bodyS={1.24} headDrop={18} />;
+export const Bek: React.FC<P> = (p) => <Char {...p} hair="buzz" hairColor="#1b1410" jacket="#1b1715" leather stubble scar="brow" faceW={1.08} skinTone="#e6b089" pants="#1d2233" headS={0.8} bodyS={1.24} headDrop={18} />;
 /** Арман — из Заречья: вязаная шапка, синий пуховик, полосатый шарф. */
 export const Arman: React.FC<P> = (p) => (
-	<Char {...p} hair="beanie" hairColor="#3d6fb5" jacket="#4a5f86" tough scar="nose" noseType="big" earS={1.25} faceW={0.94} mole={[-60, 40]} skinTone="#e8b48c" pants="#2f3340" headS={0.84} bodyS={1.08} headDrop={18} />
+	<Char {...p} hair="beanie" hairColor="#3d6fb5" jacket="#4a5f86" scar="nose" earS={1.25} faceW={0.94} mole={[-60, 40]} skinTone="#e8b48c" pants="#2f3340" headS={0.84} bodyS={1.08} headDrop={18} />
 );
-export const MomK: React.FC<P> = (p) => <Char {...p} hair="wife" hairColor="#3b2a22" tough jacket="#8a5a9a" pants="#3a4560" skirt="#3a4560" headS={0.82} bodyS={1.1} headDrop={18} />;
-export const Sister: React.FC<P> = (p) => <Char {...p} hair="pigtails" hairColor="#2b211d" tough jacket="#e8a93a" pants="#d9483b" skirt="#d9483b" headS={0.9} bodyS={0.8} headDrop={14} />;
+export const MomK: React.FC<P> = (p) => <Char {...p} hair="wife" hairColor="#3b2a22" jacket="#8a5a9a" pants="#3a4560" skirt="#3a4560" headS={0.82} bodyS={1.1} headDrop={18} />;
+export const Sister: React.FC<P> = (p) => <Char {...p} hair="pigtails" hairColor="#2b211d" jacket="#e8a93a" pants="#d9483b" skirt="#d9483b" headS={0.9} bodyS={0.8} headDrop={14} />;
 
 const Label: React.FC<{x: number; y: number; name: string; role: string}> = ({x, y, name, role}) => (
 	<g>
@@ -76,14 +76,12 @@ export const Steam: React.FC<{x: number; y: number; s: number; seed?: number}> =
 };
 const SKINS = ['#f6c9a0', '#eab48a', '#f3d3b5', '#d9a27a', '#f0be96', '#e2ad86'];
 const HAIRS = ['#2b211d', '#5a3a24', '#b5652d', '#1b1410', '#7a5a3a', '#d9b06a'];
-const NOSES = [undefined, 'hook', 'big', 'flat', 'long', 'snub'] as const;
 const USH = ['#3f3833', '#5b5650', '#4a3a30', '#2e2a28', '#6b5a48'];
 const LTH = ['#2b2420', '#3a2c24', '#1b1715', '#33261e', '#241c18'];
 /** face variety: every index gets its own combination */
 const look = (k: number) => ({
 	skinTone: SKINS[k % 6],
 	faceW: [1, 0.92, 1.08, 0.96, 1.12, 0.9, 1.04][k % 7],
-	noseType: NOSES[(k * 5 + 1) % 6],
 	earS: [1, 1.2, 0.85, 1.1, 1.3, 0.9][(k * 7) % 6],
 	mole: k % 5 === 2 ? ([-58, 44] as [number, number]) : k % 7 === 4 ? ([62, -40] as [number, number]) : undefined,
 	unibrow: k % 6 === 3,
@@ -94,7 +92,7 @@ const look = (k: number) => ({
 });
 export const TyapKid: React.FC<P & {k: number}> = ({k, ...p}) => (
 	<g>
-		<Char {...p} {...look(k)} hair="buzz" hairColor="#2b211d" hat="ushanka" hatColor={USH[k % 5]} fringe={HAIRS[(k * 3) % 6]} jacket={LTH[(k * 3) % 5]} leather tough scar={k % 4 === 1 ? 'cheek' : k % 5 === 3 ? 'nose' : undefined} pants={['#2f3340', '#3a3f4a', '#2b2f3a'][k % 3]} headS={0.8 + (k % 4) * 0.025} bodyS={1.02 + (k % 3) * 0.05} headDrop={18} />
+		<Char {...p} {...look(k)} hair="buzz" hairColor="#2b211d" hat="ushanka" hatColor={USH[k % 5]} fringe={HAIRS[(k * 3) % 6]} jacket={LTH[(k * 3) % 5]} leather scar={k % 4 === 1 ? 'cheek' : k % 5 === 3 ? 'nose' : undefined} pants={['#2f3340', '#3a3f4a', '#2b2f3a'][k % 3]} headS={0.8 + (k % 4) * 0.025} bodyS={1.02 + (k % 3) * 0.05} headDrop={18} />
 		{p.steam && <Steam x={p.x} y={p.y} s={p.s} seed={k + 3} />}
 	</g>
 );
@@ -102,7 +100,7 @@ const PUF = ['#4a5f86', '#6b3a3a', '#3f5a48', '#5a4a6e', '#7a5a3a'];
 const BEAN = ['#d9483b', '#2f4f86', '#e8a93a', '#3f3833', '#5f9e55'];
 export const ZarKid: React.FC<P & {k: number}> = ({k, ...p}) => (
 	<g>
-		<Char {...p} {...look(k + 11)} hair="beanie" hairColor={BEAN[k % 5]} jacket={PUF[(k * 2) % 5]} tough scar={k % 4 === 2 ? 'brow' : undefined} pants="#2f3340" headS={0.8 + (k % 4) * 0.025} bodyS={1.02 + (k % 3) * 0.05} headDrop={18} />
+		<Char {...p} {...look(k + 11)} hair="beanie" hairColor={BEAN[k % 5]} jacket={PUF[(k * 2) % 5]} scar={k % 4 === 2 ? 'brow' : undefined} pants="#2f3340" headS={0.8 + (k % 4) * 0.025} bodyS={1.02 + (k % 3) * 0.05} headDrop={18} />
 		{p.steam && <Steam x={p.x} y={p.y} s={p.s} seed={k + 17} />}
 	</g>
 );
@@ -111,16 +109,16 @@ export const ZarKid: React.FC<P & {k: number}> = ({k, ...p}) => (
 /** Участковый: шинель серо-синяя, ушанка со звездой, усы, усталое лицо. */
 export const Uchastkovy: React.FC<P> = (p) => (
 	<g>
-		<Char {...p} hair="boss" hairColor="#7a7570" hat="ushanka" hatColor="#4a4f58" cockade mustache stubble noseType="big" faceW={1.1} earS={1.1} skinTone="#eab48a" jacket="#5f6b7d" longSleeves pants="#2f3542" headS={0.8} bodyS={1.2} headDrop={18} />
+		<Char {...p} hair="boss" hairColor="#7a7570" hat="ushanka" hatColor="#4a4f58" cockade mustache faceW={1.1} earS={1.1} skinTone="#eab48a" jacket="#5f6b7d" longSleeves pants="#2f3542" headS={0.8} bodyS={1.2} headDrop={18} />
 		{p.steam && <Steam x={p.x} y={p.y} s={p.s} seed={5} />}
 	</g>
 );
 /** Арман после моста: бинт на голове, синяк. */
 export const ArmanHurt: React.FC<P> = (p) => (
-	<Char {...p} hair="buzz" hairColor="#2b211d" bandage bruise jacket="#7d93a8" scar="nose" noseType="big" earS={1.25} faceW={0.94} mole={[-60, 40]} skinTone="#e8b48c" pants="#7d93a8" headS={0.84} bodyS={1.08} headDrop={18} />
+	<Char {...p} hair="buzz" hairColor="#2b211d" bandage bruise jacket="#7d93a8" scar="nose" earS={1.25} faceW={0.94} mole={[-60, 40]} skinTone="#e8b48c" pants="#7d93a8" headS={0.84} bodyS={1.08} headDrop={18} />
 );
 /** Тимур — младший брат Армана, 8 лет: красная шапка, тот же нос и уши. */
-export const Timur: React.FC<P> = (p) => <Char {...p} hair="beanie" hairColor="#d9483b" jacket="#4a5f86" noseType="big" earS={1.25} faceW={0.94} skinTone="#e8b48c" pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
+export const Timur: React.FC<P> = (p) => <Char {...p} hair="beanie" hairColor="#d9483b" jacket="#4a5f86" earS={1.25} faceW={0.94} skinTone="#e8b48c" pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
 
 export const Kontrol2Sheet: React.FC = () => (
 	<ShotCtx.Provider value={{t: 1.3, dur: 1, scatter: 0}}>
