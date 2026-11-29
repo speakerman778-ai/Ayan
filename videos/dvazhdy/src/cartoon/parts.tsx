@@ -220,7 +220,13 @@ export type CharProps = {
 	acc?: 'phones' | 'phonesNeck' | 'goggles' | 'bow' | 'tipped' | 'pencil' | 'star' | 'bandaid';
 	foreR?: number; // right forearm length multiplier
 	freckles?: boolean;
-	hoodie?: boolean; // hood + drawstrings + pocket instead of shirt collar and buttons
+	hoodie?: boolean;
+	/** detailed leather jacket (lapels, zipper, pockets, belt, shine) */
+	leather?: boolean;
+	/** hard, menacing face: heavy low brows, squinting lids, eye bags, no blush, frown */
+	tough?: boolean;
+	stubble?: boolean;
+	scar?: 'brow' | 'cheek' | 'nose'; // hood + drawstrings + pocket instead of shirt collar and buttons
 	patch?: boolean; // little planet patch on the chest
 };
 
@@ -266,6 +272,10 @@ export const Char: React.FC<CharProps> = (p) => {
 		foreR = 1,
 		freckles = false,
 		hoodie = false,
+		leather = false,
+		tough = false,
+		stubble = false,
+		scar,
 		patch = false,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
@@ -308,7 +318,7 @@ export const Char: React.FC<CharProps> = (p) => {
 				) : (
 					<rect x={-shoulderX} y={shY} width={shoulderX * 2} height={hipY - shY + 14} rx={kid ? 34 : 44} fill={jacket} stroke={OL} strokeWidth={OW} />
 				)}
-				{!skirt && !kid && !hoodie && (
+				{!skirt && !kid && !hoodie && !leather && (
 					<g>
 						<path d={`M -30 ${shY + 2} L 0 ${shY + 46} L 30 ${shY + 2}`} fill={C.shirt} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
 						<line x1={0} y1={shY + 50} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
@@ -316,6 +326,39 @@ export const Char: React.FC<CharProps> = (p) => {
 							<circle key={i} cx={-14} cy={shY + 80 + i * 48} r={6} fill={OL} />
 						))}
 						<rect x={28} y={shY + 70} width={40} height={30} rx={6} fill="none" stroke={OL} strokeWidth={5} />
+					</g>
+				)}
+				{leather && !skirt && (
+					<g strokeLinejoin="round">
+						{/* shoulder yoke seams */}
+						<path d={`M ${-shoulderX + 6} ${shY + 56} Q -40 ${shY + 64} -24 ${shY + 40} M ${shoulderX - 6} ${shY + 56} Q 40 ${shY + 64} 24 ${shY + 40}`} stroke="#140f0c" strokeWidth={4} fill="none" />
+						{/* shirt in the neck */}
+						<path d={`M -26 ${shY + 2} L 0 ${shY + 40} L 26 ${shY + 2} Z`} fill="#3a3f55" stroke={OL} strokeWidth={5} />
+						{/* asymmetric zipper */}
+						<path d={`M 8 ${shY + 40} L 14 ${hipY - 8}`} stroke="#9aa0a8" strokeWidth={7} />
+						{Array.from({length: 9}).map((_, i) => {
+							const yy = shY + 52 + i * ((hipY - shY - 66) / 8);
+							return <line key={i} x1={4 + i * 0.7} y1={yy} x2={18 + i * 0.7} y2={yy} stroke="#5d636c" strokeWidth={3} />;
+						})}
+						<rect x={4} y={shY + 44} width={12} height={20} rx={3} fill="#c9ced6" stroke={OL} strokeWidth={3} />
+						{/* wide lapels */}
+						<path d={`M -30 ${shY - 2} L -78 ${shY + 8} L -58 ${shY + 40} L -74 ${shY + 64} L -4 ${shY + 118} L 4 ${shY + 44} Z`} fill="#1a1411" stroke={OL} strokeWidth={5} />
+						<path d={`M 30 ${shY - 2} L 78 ${shY + 8} L 58 ${shY + 40} L 72 ${shY + 62} L 20 ${shY + 90} L 10 ${shY + 40} Z`} fill="#1a1411" stroke={OL} strokeWidth={5} />
+						<circle cx={-52} cy={shY + 66} r={4} fill="#c9ced6" />
+						<circle cx={50} cy={shY + 64} r={4} fill="#c9ced6" />
+						{/* chest flap pockets */}
+						<path d={`M -70 ${shY + 104} L -30 ${shY + 104} L -32 ${shY + 126} L -68 ${shY + 126} Z`} fill="none" stroke="#140f0c" strokeWidth={4} />
+						<circle cx={-50} cy={shY + 118} r={4} fill="#c9ced6" />
+						{/* side zip pockets */}
+						<path d={`M -66 ${hipY - 70} L -38 ${hipY - 30}`} stroke="#9aa0a8" strokeWidth={5} strokeLinecap="round" />
+						<path d={`M 66 ${hipY - 70} L 40 ${hipY - 30}`} stroke="#9aa0a8" strokeWidth={5} strokeLinecap="round" />
+						{/* belt / waistband with buckle */}
+						<rect x={-shoulderX + 2} y={hipY - 14} width={shoulderX * 2 - 4} height={24} rx={8} fill="#1a1411" stroke={OL} strokeWidth={5} />
+						<rect x={-70} y={hipY - 12} width={20} height={20} rx={3} fill="none" stroke="#c9ced6" strokeWidth={4} />
+						{/* leather shine */}
+						<path d={`M -64 ${shY + 140} Q -70 ${shY + 190} -62 ${hipY - 80}`} stroke="#8a776a" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.6} />
+						<path d={`M 58 ${shY + 110} Q 62 ${shY + 140} 58 ${shY + 160}`} stroke="#8a776a" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.5} />
+						<path d={`M -40 ${shY + 150} L -24 ${shY + 158} M 36 ${hipY - 110} L 50 ${hipY - 100}`} stroke="#140f0c" strokeWidth={3} opacity={0.7} />
 					</g>
 				)}
 				{hoodie && (
@@ -542,8 +585,9 @@ export const Char: React.FC<CharProps> = (p) => {
 					)}
 					<g transform={`translate(${turn * 42} 0) scale(${1 - turn * 0.22} 1)`}>
 					{/* cheeks */}
-					<ellipse cx={-62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />
-					<ellipse cx={62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />
+					{!tough && <ellipse cx={-62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />}
+					{!tough && <ellipse cx={62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />}
+					{stubble && <path d="M -92 40 C -88 100 -40 132 0 132 C 40 132 88 100 92 40 C 70 70 40 80 0 80 C -40 80 -70 70 -92 40 Z M -40 70 Q 0 58 40 70 Q 0 84 -40 70 Z" fill="#5a4a40" opacity={0.28} fillRule="evenodd" />}
 					{freckles && (
 						<g fill="#b86a4a">
 							{[[-74, 22], [-58, 30], [-80, 38], [-64, 44], [74, 22], [58, 30], [80, 38], [64, 44]].map(([fx, fy], i) => (
@@ -551,8 +595,30 @@ export const Char: React.FC<CharProps> = (p) => {
 							))}
 						</g>
 					)}
-					<Brows face={face} />
+					{!tough && <Brows face={face} />}
 					<Eyes face={face} blink={blink} look={look} />
+					{tough && face !== 'shock' && face !== 'closed' && face !== 'laugh' && face !== 'wince' && (
+						<g>
+							{/* heavy lids: cut the top of the eyes, inner corners lower */}
+							{[-1, 1].map((k) => (
+								<path key={k} d={`M ${k * 16} ${-6} L ${k * 72} ${-30} L ${k * 72} ${-60} L ${k * 16} ${-60} Z`} fill={skin} />
+							))}
+							{[-1, 1].map((k) => (
+								<path key={'l' + k} d={`M ${k * 20} ${-10} L ${k * 68} ${-28}`} stroke={OL} strokeWidth={7} strokeLinecap="round" />
+							))}
+							{/* thick low brows */}
+							{[-1, 1].map((k) => (
+								<path key={'b' + k} d={`M ${k * 16} ${-26} L ${k * 76} ${-50} L ${k * 74} ${-38} L ${k * 18} ${-14} Z`} fill={OL} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+							))}
+							{/* eye bags */}
+							{[-1, 1].map((k) => (
+								<path key={'g' + k} d={`M ${k * 30} ${26} Q ${k * 46} ${34} ${k * 62} ${24}`} stroke="#b07a62" strokeWidth={4} fill="none" strokeLinecap="round" />
+							))}
+						</g>
+					)}
+					{scar === 'brow' && <path d="M 40 -66 L 58 -2" stroke="#a8473a" strokeWidth={8} strokeLinecap="round" />}
+					{scar === 'cheek' && <g stroke="#a8473a" strokeWidth={7} strokeLinecap="round"><path d="M -86 10 L -54 64" /><path d="M -80 30 l 12 -6 M -72 44 l 12 -6" strokeWidth={4} /></g>}
+					{scar === 'nose' && <path d="M -26 0 L 22 26" stroke="#a8473a" strokeWidth={7} strokeLinecap="round" />}
 					{glasses && (
 						<g fill="none" stroke={OL} strokeWidth={6}>
 							<circle cx={-44} cy={-8} r={30} />
@@ -576,7 +642,7 @@ export const Char: React.FC<CharProps> = (p) => {
 						</g>
 					)}
 					{mustache && <path d="M -46 40 Q -20 24 0 36 Q 20 24 46 40 Q 24 50 0 44 Q -24 50 -46 40 Z" fill={C.gray} stroke={OL} strokeWidth={5} />}
-					{(!beard || face === 'shock' || talk > 0) && <Mouth face={face} talk={talk} />}
+					{(!beard || face === 'shock' || talk > 0) && (tough && talk <= 0.04 && (face === 'neutral' || face === 'determined' || face === 'smile' || face === 'sad') ? <path d={face === 'smile' ? 'M -30 56 Q -4 50 26 40' : 'M -30 62 Q 0 46 30 62'} stroke={OL} strokeWidth={9} fill='none' strokeLinecap='round' /> : <Mouth face={face} talk={talk} />)}
 					</g>
 					{hair === 'old' && (
 						<g stroke={OL} strokeWidth={4} opacity={0.5} fill="none">
