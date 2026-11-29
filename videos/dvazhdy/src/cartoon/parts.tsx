@@ -207,7 +207,7 @@ export type CharProps = {
 	kid?: boolean;
 	tone?: number; // 0..1 darken (silhouette)
 	beard?: boolean;
-	hat?: 'souwester' | 'mongol' | 'turban' | 'helmet';
+	hat?: 'souwester' | 'mongol' | 'turban' | 'helmet' | 'ushanka';
 	hatColor?: string;
 	nose?: boolean;
 	headS?: number; // head size multiplier
@@ -609,6 +609,18 @@ export const Char: React.FC<CharProps> = (p) => {
 							<path d="M 0 -232 L 0 -290" stroke={OL} strokeWidth={10} strokeLinecap="round" />
 							<circle cx={0} cy={-296} r={12} fill="#d9483b" stroke={OL} strokeWidth={4} />
 							<path d="M -124 -40 Q 0 -80 124 -40" fill="none" stroke="#c9a04a" strokeWidth={12} />
+						</g>
+					)}
+					{hat === 'ushanka' && (
+						<g>
+							{/* ear flaps */}
+							<path d="M -132 -40 Q -150 20 -128 66 Q -110 74 -98 60 Q -104 10 -96 -30 Z M 132 -40 Q 150 20 128 66 Q 110 74 98 60 Q 104 10 96 -30 Z" fill="#6e5f52" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+							{/* crown */}
+							<path d="M -118 -60 C -120 -170 -56 -196 0 -196 C 56 -196 120 -170 118 -60 Q 0 -86 -118 -60 Z" fill={hatColor} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+							<path d="M -60 -170 Q 0 -186 60 -170" fill="none" stroke={OL} strokeWidth={4} opacity={0.35} />
+							{/* fur brim */}
+							<path d="M -136 -30 Q -142 -96 -112 -110 Q 0 -140 112 -110 Q 142 -96 136 -30 Q 0 -74 -136 -30 Z" fill="#6e5f52" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+							<path d="M -110 -66 l 6 -16 M -70 -80 l 4 -16 M -30 -86 l 2 -16 M 10 -86 l -2 -16 M 50 -82 l -4 -16 M 90 -72 l -6 -16" stroke="#4e4238" strokeWidth={5} strokeLinecap="round" />
 						</g>
 					)}
 					{hat === 'souwester' && (
