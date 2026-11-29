@@ -3,7 +3,7 @@ import {AbsoluteFill} from 'remotion';
 import {Char, OL} from '../cartoon/parts';
 import {ShotCtx} from '../lib';
 
-// «Контроль» — мультик про район Контроль и группировку Тепляк. Character sheet.
+// «Контроль» — мультик про район Теплоконтроль и группировку Тяп-ляп. Character sheet.
 
 type F = React.ComponentProps<typeof Char>['face'];
 type P = {x: number; y: number; s: number; face?: F; armL?: [number, number]; armR?: [number, number]; talk?: number};
@@ -56,7 +56,7 @@ export const KontrolSheet: React.FC = () => (
 	<ShotCtx.Provider value={{t: 1.3, dur: 1, scatter: 0}}>
 		<AbsoluteFill style={{background: '#1d2236'}}>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
-				<text x={540} y={90} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={60} fill="#f4f1ea">«КОНТРОЛЬ» · персонажи</text>
+				<text x={540} y={90} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={52} fill="#f4f1ea">«ТЕПЛОКОНТРОЛЬ» · персонажи</text>
 				<Damir x={200} y={820} s={0.7} face="neutral" />
 				<Damir x={470} y={820} s={0.55} face="wince" />
 				<Damir x={700} y={820} s={0.55} face="determined" />
@@ -65,7 +65,7 @@ export const KontrolSheet: React.FC = () => (
 				<Bek x={170} y={1600} s={0.6} face="neutral" />
 				<Label x={170} y={1660} name="Бек" role="главный" />
 				<Sery x={420} y={1600} s={0.6} face="smile" />
-				<Label x={420} y={1660} name="Серый" role="из Тепляка" />
+				<Label x={420} y={1660} name="Серый" role="из Тяп-ляпа" />
 				<Arman x={660} y={1600} s={0.6} face="sad" />
 				<Label x={660} y={1660} name="Арман" role="Заречье" />
 				<MomK x={880} y={1600} s={0.5} face="sad" />
