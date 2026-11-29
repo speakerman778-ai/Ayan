@@ -10,7 +10,7 @@ type P = {x: number; y: number; s: number; face?: F; armL?: [number, number]; ar
 
 /** Тимур — рассказчик: обычный парень, серо-синее худи, растрёпанная чёлка. */
 export const Timur: React.FC<P> = (p) => (
-	<Char {...p} hair="sweep" hairColor="#4a3a30" hoodie jacket="#5a6e8a" pants="#3a4560" headS={0.84} bodyS={1.06} headDrop={18} noseType="snub" earS={1.1} skinTone="#f0be96" />
+	<Char {...p} hair="lyokha" hairColor="#4a3a30" hoodie jacket="#5a6e8a" pants="#3a4560" headS={0.84} bodyS={1.06} headDrop={18} noseType="snub" earS={1.1} skinTone="#f0be96" />
 );
 
 /** Кирюха — ушанка в мае, дедова кожанка до колен, рукава без рук, треники с лампасами, пот градом. */
