@@ -608,7 +608,7 @@ export const Char: React.FC<CharProps> = (p) => {
 							))}
 							{/* thick low brows */}
 							{[-1, 1].map((k) => (
-								<path key={'b' + k} d={`M ${k * 16} ${-26} L ${k * 76} ${-50} L ${k * 74} ${-38} L ${k * 18} ${-14} Z`} fill={OL} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+								<path key={'b' + k} d={`M ${k * 24} ${-30} L ${k * 64} ${-46}`} stroke={OL} strokeWidth={9} strokeLinecap="round" />
 							))}
 							{/* eye bags */}
 							{[-1, 1].map((k) => (
