@@ -11,7 +11,7 @@ import {KaraokeLine, Word} from '../subs/Karaoke';
 import {Pill} from './FlatStyleDemo';
 import {RBox, Box, mat, M, Room, Window, Snow, Bed, Rug, Desk, Shelf, Picture, Pendant} from './Style3D';
 import {Sanya, SanyaSide, Mom as MomFront} from './Stena';
-import {Damir, Sery, Bek, Arman, MomK, Sister} from './Kontrol';
+import {Damir, Sery, Bek, Arman, MomK, Sister, TyapKid, ZarKid} from './Kontrol';
 import rawWords from '../../public/shnurok/kontrol01-words.json';
 import envRaw from '../../public/shnurok/kontrol01-env.json';
 
@@ -1335,21 +1335,12 @@ const Sticker: React.FC<{t: number; at: number; text: string; x: number; y: numb
 
 
 // ================================================================ «Теплоконтроль» 1 «Удар» — cast
-type FP = {x: number; y: number; s: number; face?: React.ComponentProps<typeof Char>['face']; armL?: [number, number]; armR?: [number, number]};
+type FP = {x: number; y: number; s: number; face?: React.ComponentProps<typeof Char>['face']; armL?: [number, number]; armR?: [number, number]; bruise?: boolean; steam?: boolean};
 const DamirT: React.FC<FP> = (p) => <Damir {...p} talk={useTalk('dam')} />;
 const SeryT: React.FC<FP> = (p) => <Sery {...p} talk={useTalk('sery')} />;
 const BekT: React.FC<FP> = (p) => <Bek {...p} talk={useTalk('bek')} />;
 const MomT: React.FC<FP> = (p) => <MomK {...p} talk={useTalk('mom')} />;
-const USH = ['#3f3833', '#5b5650', '#4a3a30', '#2e2a28', '#6b5a48'];
-const LTH = ['#2b2420', '#3a2c24', '#1b1715', '#33261e', '#241c18'];
-const TyapKid: React.FC<FP & {k: number}> = ({k, ...p}) => (
-	<Char {...p} hair="buzz" hairColor="#2b211d" hat="ushanka" hatColor={USH[k % 5]} jacket={LTH[(k * 3) % 5]} leather tough scar={k % 4 === 1 ? 'cheek' : k % 5 === 3 ? 'nose' : undefined} pants="#2f3340" headS={0.84} bodyS={1.06 + (k % 3) * 0.04} headDrop={18} />
-);
-const PUF = ['#4a5f86', '#6b3a3a', '#3f5a48', '#5a4a6e', '#7a5a3a'];
-const BEAN = ['#d9483b', '#2f4f86', '#e8a93a', '#3f3833', '#5f9e55'];
-const ZarKid: React.FC<FP & {k: number}> = ({k, ...p}) => (
-	<Char {...p} hair="beanie" hairColor={BEAN[k % 5]} jacket={PUF[(k * 2) % 5]} tough scar={k % 4 === 2 ? 'brow' : undefined} pants="#2f3340" headS={0.84} bodyS={1.06 + (k % 3) * 0.04} headDrop={18} />
-);
+const LTH = ['#2b2420'];
 const Adult: React.FC<CP> = (p) => <SideChar frontHair="boss" hairColor="#6b6b6b" mustache jacket="#5a4a3a" pants="#2f3340" shoes="#2b2b2b" hat hatColor="#3f3833" phase={1.2} {...p} />;
 const BekSide: React.FC<CP> = (p) => <SideChar frontHair="buzz" hairColor="#1b1410" jacket="#1b1715" pants="#1d2233" shoes="#2b2b2b" talk={useTalk('bek')} phase={2.1} {...p} />;
 
@@ -1364,50 +1355,204 @@ const GAR = mat('#7d8a7a');
 const GDOOR = ['#4f6b5a', '#5a6e8a', '#7a5a3a', '#6b6b6b', '#3f5a48'].map((c) => mat(c));
 const RUST = mat('#8a5a3a');
 const BAR_M = mat('#3a3f48');
-const Khrush: React.FC<{p: V3; w: number; ry?: number; seed?: number}> = ({p, w, ry = 0, seed = 0}) => {
+const FRAME_W = mat('#f1ece2');
+const CURT = ['#d9483b', '#e8a93a', '#6f9ad0', '#5f9e55', '#c98c55', '#f4f1ea', '#8a5a9a'].map((c) => mat(c, {emissive: c, emissiveIntensity: 0.25}));
+const POT = mat('#b8643a');
+const FLOWER = ['#d9483b', '#f2c230', '#e86aa0', '#f4f1ea'].map((c) => mat(c));
+const LEAFK = mat('#4f8a47');
+const LAUNDRY = ['#f4f1ea', '#6f9ad0', '#d9483b', '#e8a93a'].map((c) => mat(c));
+const SEAM = mat('#8e877c');
+const DOORK = mat('#6b4a32');
+/** detailed 5-storey khrushchyovka: panel seams, framed windows with curtains and flowers, balconies with railings, laundry and flower boxes, entrances, antennas, drainpipes */
+const Khrush: React.FC<{p: V3; w: number; ry?: number; seed?: number; t?: number}> = ({p, w, ry = 0, seed = 0, t = 0}) => {
 	const cols = Math.floor(w / 3);
+	const F = 5.02;
 	return (
 		<group position={p} rotation={[0, ry, 0]}>
 			<Box size={[w, 14, 10]} pos={[0, 7, 0]} m={seed % 2 ? PANEL : PANEL2} />
 			<Box size={[w + 0.4, 0.3, 10.4]} pos={[0, 14.15, 0]} m={SNOWK} />
+			<Box size={[w + 0.2, 0.5, 10.2]} pos={[0, 0.25, 0]} m={SEAM} />
+			{/* panel seams */}
+			{Array.from({length: 5}).map((_, f) => <Box key={'h' + f} size={[w, 0.05, 0.04]} pos={[0, 2.8 * (f + 1), F]} m={SEAM} />)}
+			{Array.from({length: cols + 1}).map((_, c) => <Box key={'v' + c} size={[0.05, 14, 0.04]} pos={[-w / 2 + c * 3, 7, F]} m={SEAM} />)}
 			{Array.from({length: 5}).map((_, f) =>
 				Array.from({length: cols}).map((_, c) => {
 					const x = -w / 2 + 1.5 + c * 3;
-					const on = hash(seed * 97 + f * 13 + c) > 0.45;
+					const y = 1.6 + f * 2.8;
+					const id = seed * 97 + f * 13 + c;
+					const lit = hash(id + Math.floor(t / 6 + hash(id) * 3)) > 0.42;
+					const balcony = (c + f + seed) % 3 === 1 && f > 0;
 					return (
 						<group key={`${f}-${c}`}>
-							<Box size={[1.3, 1.5, 0.06]} pos={[x, 1.6 + f * 2.8, 5.02]} m={on ? WIN_ON : WIN_OFF} />
-							{c % 3 === 1 && f > 0 && <Box size={[2.2, 0.12, 0.9]} pos={[x, 0.9 + f * 2.8, 5.45]} m={PANEL2} />}
-							{c % 3 === 1 && f > 0 && <Box size={[2.2, 0.9, 0.06]} pos={[x, 1.35 + f * 2.8, 5.9]} m={BAR_M} />}
+							<Box size={[1.5, 1.7, 0.05]} pos={[x, y, F + 0.01]} m={FRAME_W} />
+							<Box size={[1.3, 1.5, 0.06]} pos={[x, y, F + 0.02]} m={lit ? WIN_ON : WIN_OFF} />
+							<Box size={[0.05, 1.5, 0.08]} pos={[x, y, F + 0.04]} m={FRAME_W} />
+							<Box size={[1.3, 0.05, 0.08]} pos={[x, y + 0.3, F + 0.04]} m={FRAME_W} />
+							{lit && <Box size={[0.32, 1.3, 0.07]} pos={[x - 0.48, y - 0.05, F + 0.035]} m={CURT[id % 7]} />}
+							{lit && <Box size={[0.32, 1.3, 0.07]} pos={[x + 0.48, y - 0.05, F + 0.035]} m={CURT[id % 7]} />}
+							<Box size={[1.6, 0.08, 0.25]} pos={[x, y - 0.85, F + 0.12]} m={SNOWK} />
+							{!balcony && hash(id + 5) > 0.55 && (
+								<group position={[x + (hash(id) - 0.5) * 0.6, y - 0.62, F + 0.05]}>
+									<Box size={[0.22, 0.2, 0.15]} pos={[0, 0, 0]} m={POT} />
+									<mesh position={[0, 0.2, 0]} material={LEAFK}><sphereGeometry args={[0.15, 8, 6]} /></mesh>
+									<mesh position={[0.05, 0.3, 0.06]} material={FLOWER[id % 4]}><sphereGeometry args={[0.07, 8, 6]} /></mesh>
+								</group>
+							)}
+							{balcony && (
+								<group position={[x, y - 0.9, F]}>
+									<Box size={[2.6, 0.14, 1.0]} pos={[0, 0, 0.5]} m={PANEL2} />
+									<Box size={[2.6, 0.9, 0.05]} pos={[0, 0.5, 1.0]} m={hash(id + 2) > 0.5 ? BAR_M : mat('#8a6a4a')} />
+									<Box size={[0.05, 0.9, 1.0]} pos={[-1.3, 0.5, 0.5]} m={BAR_M} />
+									<Box size={[0.05, 0.9, 1.0]} pos={[1.3, 0.5, 0.5]} m={BAR_M} />
+									<Box size={[2.7, 0.08, 1.1]} pos={[0, 0.98, 0.5]} m={SNOWK} />
+									{/* flower box on the railing */}
+									{hash(id + 9) > 0.4 && (
+										<group position={[0, 1.05, 1.05]}>
+											<Box size={[1.6, 0.18, 0.2]} pos={[0, 0, 0]} m={POT} />
+											{Array.from({length: 5}).map((_, k) => (
+												<mesh key={k} position={[-0.6 + k * 0.3, 0.16, 0]} material={FLOWER[(id + k) % 4]}>
+													<sphereGeometry args={[0.09, 8, 6]} />
+												</mesh>
+											))}
+										</group>
+									)}
+									{/* laundry line */}
+									{hash(id + 11) > 0.55 && (
+										<group position={[0, 1.6, 0.8]}>
+											<Box size={[2.4, 0.01, 0.01]} pos={[0, 0.1, 0]} m={BAR_M} />
+											{[-0.8, -0.2, 0.5].map((lx, k) => (
+												<mesh key={k} position={[lx, -0.15, 0]} rotation={[Math.sin(t * 2 + id + k) * 0.25, 0, 0]} material={LAUNDRY[(id + k) % 4]}>
+													<boxGeometry args={[0.4, 0.5, 0.02]} />
+												</mesh>
+											))}
+										</group>
+									)}
+									{/* boxes / skis stored */}
+									{hash(id + 13) > 0.6 && <Box size={[0.5, 0.4, 0.4]} pos={[0.9, 0.3, 0.5]} m={WOOD2} />}
+								</group>
+							)}
 						</group>
 					);
 				}),
 			)}
-			{/* entrance canopies */}
-			{[-w / 4, w / 4].map((x) => (
+			{/* entrances: door, canopy, lamp, bench, number */}
+			{[-w / 3, 0, w / 3].map((x, i) => (
 				<group key={x}>
-					<Box size={[1.6, 2.2, 0.08]} pos={[x, 1.1, 5.05]} m={WOOD2} />
-					<Box size={[2.2, 0.12, 1.2]} pos={[x, 2.5, 5.6]} m={PANEL2} />
-					<pointLight position={[x, 2.3, 5.8]} intensity={1.5} distance={5} decay={1.6} color="#ffd9a0" />
+					<Box size={[1.4, 2.2, 0.08]} pos={[x, 1.1, F + 0.02]} m={DOORK} />
+					<Box size={[0.08, 2.2, 0.1]} pos={[x, 1.1, F + 0.06]} m={BAR_M} />
+					<Box size={[2.2, 0.14, 1.3]} pos={[x, 2.5, F + 0.65]} m={PANEL2} />
+					<Box size={[2.3, 0.1, 1.4]} pos={[x, 2.62, F + 0.65]} m={SNOWK} />
+					<Box size={[0.5, 0.3, 0.05]} pos={[x + 1.0, 2.0, F + 0.03]} m={mat('#2f4f86')} />
+					<mesh position={[x, 2.35, F + 0.4]} material={LAMP}><sphereGeometry args={[0.1, 10, 8]} /></mesh>
+					<pointLight position={[x, 2.2, F + 0.9]} intensity={1.6} distance={5} decay={1.6} color="#ffd9a0" />
+					<Box size={[1.6, 0.08, 0.4]} pos={[x + 2.2, 0.45, F + 1.2]} m={WOOD} />
+					<Box size={[1.6, 0.4, 0.06]} pos={[x + 2.2, 0.7, F + 1.0]} m={WOOD} />
+					{[-0.7, 0.7].map((bx) => <Box key={bx} size={[0.06, 0.45, 0.35]} pos={[x + 2.2 + bx, 0.22, F + 1.2]} m={BAR_M} />)}
+					<Box size={[1.4, 0.4, 0.35]} pos={[x + 2.2, 0.66, F + 1.2]} m={SNOWK} />
 				</group>
 			))}
+			{/* drainpipes */}
+			{[-w / 2 + 0.3, w / 2 - 0.3].map((x) => (
+				<mesh key={x} position={[x, 7, F + 0.15]} material={BAR_M}>
+					<cylinderGeometry args={[0.08, 0.08, 14, 8]} />
+				</mesh>
+			))}
+			{/* roof antennas + chimney with smoke */}
+			{Array.from({length: Math.floor(w / 6)}).map((_, i) => (
+				<group key={i} position={[-w / 2 + 3 + i * 6, 14.3, 2 - (i % 2) * 3]}>
+					<Box size={[0.05, 1.6, 0.05]} pos={[0, 0.8, 0]} m={BAR_M} />
+					<Box size={[1.0, 0.04, 0.04]} pos={[0, 1.4, 0]} m={BAR_M} />
+					<Box size={[0.7, 0.04, 0.04]} pos={[0, 1.1, 0]} m={BAR_M} />
+					<Box size={[0.4, 0.04, 0.04]} pos={[0, 0.8, 0]} m={BAR_M} />
+				</group>
+			))}
+			<group position={[w / 4, 14.3, -2]}>
+				<Box size={[0.8, 1.6, 0.8]} pos={[0, 0.8, 0]} m={mat('#8a4a3a')} />
+				{Array.from({length: 6}).map((_, k) => {
+					const ph = ((t * 0.25 + k / 6) % 1);
+					return (
+						<mesh key={k} position={[ph * 1.4, 1.8 + ph * 3, 0]} material={new THREE.MeshStandardMaterial({color: '#c9ced8', transparent: true, opacity: 0.5 * (1 - ph)})}>
+							<sphereGeometry args={[0.3 + ph * 0.6, 10, 8]} />
+						</mesh>
+					);
+				})}
+			</group>
 		</group>
 	);
 };
+const ROOFG = mat('#5b6470');
+const BRICK = mat('#9a5a44');
+const BRICK2 = mat('#8a4e3a');
+const ICE = new THREE.MeshStandardMaterial({color: '#dff1ff', transparent: true, opacity: 0.8, roughness: 0.2});
+const TIRE = mat('#1d1d22');
+/** prettier garage row: brick sides, ribbed double doors with frame, wicket door and padlock, number plate, sloped roof with snow and icicles */
 const Garages: React.FC<{z: number}> = ({z}) => (
 	<group position={[0, 0, z]}>
 		{Array.from({length: 9}).map((_, i) => {
 			const x = -14 + i * 3.4;
+			const door = GDOOR[i % 5];
+			const open = i === 6;
 			return (
 				<group key={i} position={[x, 0, 0]}>
-					<Box size={[3.3, 2.6, 6]} pos={[0, 1.3, -3]} m={GAR} />
-					<Box size={[3.5, 0.25, 6.3]} pos={[0, 2.72, -3]} m={SNOWK} />
-					<Box size={[2.7, 2.2, 0.06]} pos={[0, 1.1, 0.02]} m={GDOOR[i % 5]} />
-					<Box size={[0.04, 2.2, 0.08]} pos={[0, 1.1, 0.06]} m={BAR_M} />
-					{hash(i + 40) > 0.5 && <Box size={[0.9, 0.5, 0.07]} pos={[-0.6, 0.6, 0.06]} m={RUST} />}
+					{/* brick body */}
+					<Box size={[3.3, 2.6, 6]} pos={[0, 1.3, -3]} m={i % 2 ? BRICK : BRICK2} />
+					{Array.from({length: 8}).map((_, r) => <Box key={r} size={[3.32, 0.02, 0.02]} pos={[0, 0.3 * (r + 1), 0.005]} m={mat('#c9a08a')} />)}
+					{/* door frame */}
+					<Box size={[2.9, 0.18, 0.12]} pos={[0, 2.3, 0.04]} m={BAR_M} />
+					<Box size={[0.12, 2.3, 0.12]} pos={[-1.42, 1.15, 0.04]} m={BAR_M} />
+					<Box size={[0.12, 2.3, 0.12]} pos={[1.42, 1.15, 0.04]} m={BAR_M} />
+					{/* two leaves with ribs */}
+					{[-1, 1].map((k) => (
+						<group key={k} position={[k * 0.68, 1.1, open && k === 1 ? 0.5 : 0.06]} rotation={[0, open && k === 1 ? -1.1 : 0, 0]}>
+							<Box size={[1.32, 2.1, 0.05]} pos={[0, 0, 0]} m={door} />
+							{Array.from({length: 5}).map((_, r) => <Box key={r} size={[0.05, 2.0, 0.04]} pos={[-0.5 + r * 0.25, 0, 0.04]} m={door} />)}
+							<Box size={[1.2, 0.06, 0.06]} pos={[0, 0.6, 0.05]} m={BAR_M} />
+							<Box size={[1.2, 0.06, 0.06]} pos={[0, -0.6, 0.05]} m={BAR_M} />
+						</group>
+					))}
+					{/* wicket door + lock */}
+					<Box size={[0.6, 1.4, 0.03]} pos={[-0.62, 0.8, 0.12]} m={door} />
+					<Box size={[0.08, 0.12, 0.06]} pos={[0.05, 1.1, 0.14]} m={mat('#c9a04a', {metalness: 0.6, roughness: 0.3})} />
+					{/* number plate */}
+					<Box size={[0.4, 0.26, 0.03]} pos={[1.0, 2.0, 0.12]} m={FRAME_W} />
+					{/* rust patches */}
+					{hash(i + 40) > 0.4 && <Box size={[0.5, 0.35, 0.07]} pos={[0.6, 0.35, 0.1]} m={RUST} />}
+					{/* sloped roof + snow + icicles */}
+					<mesh position={[0, 2.75, -3]} rotation={[0.08, 0, 0]} material={ROOFG}>
+						<boxGeometry args={[3.5, 0.12, 6.6]} />
+					</mesh>
+					<mesh position={[0, 2.92, -3]} rotation={[0.08, 0, 0]} material={SNOWK}>
+						<boxGeometry args={[3.5, 0.22, 6.6]} />
+					</mesh>
+					{Array.from({length: 4}).map((_, k) => (
+						<mesh key={k} position={[-1.3 + k * 0.85 + hash(i * 4 + k) * 0.3, 2.48, 0.28]} rotation={[Math.PI, 0, 0]} material={ICE}>
+							<coneGeometry args={[0.05, 0.25 + hash(i + k) * 0.35, 6]} />
+						</mesh>
+					))}
+					{/* tyres / barrel next to some */}
+					{i % 3 === 0 && (
+						<group position={[1.55, 0, 0.6]}>
+							<mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]} material={TIRE}><torusGeometry args={[0.3, 0.12, 8, 16]} /></mesh>
+							<mesh position={[0, 0.4, 0]} rotation={[Math.PI / 2, 0, 0]} material={TIRE}><torusGeometry args={[0.3, 0.12, 8, 16]} /></mesh>
+						</group>
+					)}
+					{i % 4 === 2 && <mesh position={[-1.5, 0.45, 0.7]} material={mat('#3f5a8a')}><cylinderGeometry args={[0.3, 0.3, 0.9, 12]} /></mesh>}
+					{open && <pointLight position={[0.6, 1.6, -1]} intensity={3} distance={5} color="#ffcf80" />}
 				</group>
 			);
 		})}
+		{/* little car in front of the open garage */}
+		<group position={[6.4 + 0.4, 0, 1.6]} rotation={[0, 0.15, 0]}>
+			<RBox size={[1.7, 0.6, 3.8]} pos={[0, 0.55, 0]} m={mat('#6f9ad0')} r={0.15} />
+			<RBox size={[1.5, 0.5, 2.0]} pos={[0, 1.08, -0.2]} m={mat('#6f9ad0')} r={0.15} />
+			<Box size={[1.4, 0.4, 0.05]} pos={[0, 1.08, 0.82]} m={GLASS} />
+			<Box size={[1.6, 0.25, 1.8]} pos={[0, 1.38, -0.2]} m={SNOWK} />
+			{[[-0.8, 1.2], [0.8, 1.2], [-0.8, -1.2], [0.8, -1.2]].map(([wx, wz], k) => (
+				<mesh key={k} position={[wx, 0.3, wz]} rotation={[0, 0, Math.PI / 2]} material={TIRE}><cylinderGeometry args={[0.3, 0.3, 0.2, 14]} /></mesh>
+			))}
+			<mesh position={[-0.55, 0.6, 1.92]} material={LAMP}><sphereGeometry args={[0.1, 8, 6]} /></mesh>
+			<mesh position={[0.55, 0.6, 1.92]} material={LAMP}><sphereGeometry args={[0.1, 8, 6]} /></mesh>
+		</group>
 	</group>
 );
 const LampPost: React.FC<{p: V3; t: number; on?: number}> = ({p, t, on = 1}) => {
@@ -1437,6 +1582,42 @@ const SnowFall: React.FC<{t: number; c?: V3; r?: number}> = ({t, c = [0, 0, 0], 
 		})}
 	</>
 );
+const DOGM = mat('#8a6a4a');
+const DOGD = mat('#5a4030');
+/** stray dog trotting across the yard */
+const Dog: React.FC<{t: number; from: V3; to: V3; dur: number}> = ({t, from, to, dur}) => {
+	const k = ((t / dur) % 1 + 1) % 1;
+	const p = lv(from, to, k);
+	const dir = Math.atan2(to[0] - from[0], to[2] - from[2]);
+	const step = Math.sin(t * 12);
+	return (
+		<group position={p} rotation={[0, dir, 0]}>
+			<mesh position={[0, 0.45, 0]} rotation={[Math.PI / 2, 0, 0]} material={DOGM}><capsuleGeometry args={[0.16, 0.5, 4, 8]} /></mesh>
+			<mesh position={[0, 0.62, 0.42]} material={DOGM}><sphereGeometry args={[0.15, 10, 8]} /></mesh>
+			<mesh position={[0, 0.58, 0.56]} material={DOGD}><boxGeometry args={[0.1, 0.08, 0.14]} /></mesh>
+			{[-0.08, 0.08].map((x) => <mesh key={x} position={[x, 0.76, 0.38]} material={DOGD}><coneGeometry args={[0.05, 0.12, 6]} /></mesh>)}
+			{[[-0.1, 0.25, 1], [0.1, 0.25, -1], [-0.1, -0.25, -1], [0.1, -0.25, 1]].map(([x, z, ph], i) => (
+				<mesh key={i} position={[x, 0.2, z + step * 0.06 * ph]} rotation={[step * 0.4 * ph, 0, 0]} material={DOGD}><cylinderGeometry args={[0.04, 0.04, 0.4, 6]} /></mesh>
+			))}
+			<mesh position={[0, 0.6, -0.42]} rotation={[-0.8 + Math.sin(t * 8) * 0.3, 0, Math.sin(t * 10) * 0.4]} material={DOGM}><cylinderGeometry args={[0.03, 0.04, 0.35, 6]} /></mesh>
+		</group>
+	);
+};
+/** wires across the yard with crows */
+const Wires: React.FC<{t: number}> = ({t}) => (
+	<group>
+		{[0, 0.25].map((dy, i) => (
+			<mesh key={i} position={[0, 4.6 + dy, -1.5]} rotation={[0, 0, Math.PI / 2]} material={BAR_M}><cylinderGeometry args={[0.01, 0.01, 50, 4]} /></mesh>
+		))}
+		{[-6, -5.3, 3.5, 9].map((x, i) => (
+			<group key={x} position={[x, 4.72, -1.5]} rotation={[0, Math.sin(t * 0.7 + i) * 0.4, 0]}>
+				<mesh position={[0, 0.12, 0]} material={TIRE}><sphereGeometry args={[0.12, 8, 6]} /></mesh>
+				<mesh position={[0.1, 0.24, 0]} material={TIRE}><sphereGeometry args={[0.07, 8, 6]} /></mesh>
+				<mesh position={[0.18, 0.23, 0]} rotation={[0, 0, -Math.PI / 2]} material={mat('#c9a04a')}><coneGeometry args={[0.025, 0.08, 5]} /></mesh>
+			</group>
+		))}
+	</group>
+);
 const Yard: React.FC<{t: number; dark?: number}> = ({t, dark = 0}) => (
 	<>
 		<color attach="background" args={['#141a30']} />
@@ -1450,9 +1631,9 @@ const Yard: React.FC<{t: number; dark?: number}> = ({t, dark = 0}) => (
 		<Box size={[40, 0.02, 3]} pos={[0, 0, 2.2]} m={ASPH} />
 		<Garages z={-4} />
 		<LampPost p={[1.2, 0, -2.4]} t={t} />
-		<Khrush p={[0, 0, -22]} w={42} seed={1} />
-		<Khrush p={[-26, 0, 4]} w={36} ry={Math.PI / 2} seed={2} />
-		<Khrush p={[26, 0, 4]} w={36} ry={-Math.PI / 2} seed={3} />
+		<Khrush p={[0, 0, -22]} w={42} seed={1} t={t} />
+		<Khrush p={[-26, 0, 4]} w={36} ry={Math.PI / 2} seed={2} t={t} />
+		<Khrush p={[26, 0, 4]} w={36} ry={-Math.PI / 2} seed={3} t={t} />
 		{/* turnik */}
 		<group position={[-7, 0, 7]}>
 			{[-1.2, 1.2].map((x) => (
@@ -1499,6 +1680,8 @@ const Yard: React.FC<{t: number; dark?: number}> = ({t, dark = 0}) => (
 				))}
 			</group>
 		))}
+		<Dog t={t} from={[-14, 0, 3.2]} to={[14, 0, 1.6]} dur={26} />
+		<Wires t={t} />
 		<SnowFall t={t} c={[0, 0, 2]} r={9} />
 	</>
 );
@@ -1662,7 +1845,7 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 		grade: 'night',
 		cam: (t, dur) => ({pos: [-0.6, 1.45, lerp(3.2, 1.6, ease(t / dur))], look: [0.4, 1.3, -3.6], fov: 50}),
 		world: (t) => <Yard t={t} />,
-		flat: (t) => <At x={0.4} z={-3.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face={t > hit ? 'wince' : 'determined'} />}</At>,
+		flat: (t) => <At x={0.4} z={-3.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam face={t > hit ? 'wince' : 'determined'} />}</At>,
 		over: (t) => (
 			<>
 				<rect width={VW} height={VH} fill="#000" opacity={0.25} />
@@ -1686,9 +1869,9 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 		world: (t) => <Yard t={t} />,
 		flat: (t) => (
 			<>
-				<At x={1.6} z={9.0} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face="sad" />}</At>
+				<At x={1.6} z={9.0} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam face="sad" />}</At>
 				{t > either &&
-					[0, 1, 2, 3].map((i) => <At key={i} x={-8.2 + i * 0.85} z={8.4 + (i % 2) * 0.4} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={i + 1} face="determined" />}</At>)}
+					[0, 1, 2, 3].map((i) => <At key={i} x={-8.2 + i * 0.85} z={8.4 + (i % 2) * 0.4} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={i + 1} face="determined" />}</At>)}
 			</>
 		),
 		over: (t) => (
@@ -1714,11 +1897,11 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 		world: (t) => <Yard t={t} />,
 		flat: (t) => (
 			<>
-				<At x={5.4} z={7.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face="sad" />}</At>
-				<At x={-7.6} z={8.4} h={1} lift={0.55}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={0} face="determined" />}</At>
-				<At x={-6.4} z={8.4} h={1} lift={0.55}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={2} face="neutral" />}</At>
-				<At x={-8.6} z={7.6} h={1}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={4} face="determined" />}</At>
-				<At x={-5.4} z={7.4} h={1}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={3} face="neutral" />}</At>
+				<At x={5.4} z={7.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam face="sad" />}</At>
+				<At x={-7.6} z={8.4} h={1} lift={0.55}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={0} face="determined" />}</At>
+				<At x={-6.4} z={8.4} h={1} lift={0.55}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={2} face="neutral" />}</At>
+				<At x={-8.6} z={7.6} h={1}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={4} face="determined" />}</At>
+				<At x={-5.4} z={7.4} h={1}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={3} face="neutral" />}</At>
 				{t > greet - 1.4 && (
 					<At x={lerp(-1.5, -4.2, ease((t - greet + 1.4) / 1.8))} z={9.6} h={1}>
 						{(sx, sy, s) => <Adult x={sx} y={sy} s={s} dir={-1} face="smile" walk={t < greet + 0.4 ? 1 : 0} armFront={t > greet && t < greet + 1.2 ? [150, 0] : undefined} />}
@@ -1747,11 +1930,11 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 		flat: (t) =>
 			t < bek - 0.1 ? (
 				<>
-					<At x={-0.3} z={-1.5} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face="neutral" />}</At>
-					<At x={1.0} z={-1.4} h={0.94}>{(sx, sy, s) => <SeryT x={sx} y={sy} s={s} face="smile" />}</At>
+					<At x={-0.3} z={-1.5} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam face="neutral" />}</At>
+					<At x={1.0} z={-1.4} h={0.94}>{(sx, sy, s) => <SeryT x={sx} y={sy} s={s} steam face="smile" />}</At>
 				</>
 			) : (
-				<At x={3.4} z={-1.6} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} face="determined" />}</At>
+				<At x={3.4} z={-1.6} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} steam face="determined" />}</At>
 			),
 		over: (t) => (
 			<>
@@ -1773,9 +1956,9 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 		world: (t) => <Yard t={t} />,
 		flat: (t) => (
 			<>
-				<At x={0.2} z={-3.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face="determined" />}</At>
-				<At x={1.8} z={-2.2} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} face="determined" />}</At>
-				{[0, 1, 2].map((i) => <At key={i} x={3.6 + i * 0.7} z={-1.6 + i * 0.5} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={i} face="determined" />}</At>)}
+				<At x={0.2} z={-3.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam face="determined" />}</At>
+				<At x={1.8} z={-2.2} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} steam face="determined" />}</At>
+				{[0, 1, 2].map((i) => <At key={i} x={3.6 + i * 0.7} z={-1.6 + i * 0.5} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={i} face="determined" />}</At>)}
 			</>
 		),
 		heads: {bek: [1.6, 1.7, -2.4]},
@@ -1803,9 +1986,9 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 		flat: (t) => (
 			<>
 				<At x={0.2} z={-3.6} h={0.92} lift={t > knee && t < up + 0.3 ? -0.38 * (1 - clamp01((t - up) / 0.3)) : 0}>
-					{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face={t > hit && t < up ? 'wince' : 'determined'} />}
+					{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise={t > hit} face={t > hit && t < up ? 'wince' : 'determined'} />}
 				</At>
-				{t > nod - 0.1 && <At x={1.6} z={-2.4} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} face="determined" />}</At>}
+				{t > nod - 0.1 && <At x={1.6} z={-2.4} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} steam face="determined" />}</At>}
 			</>
 		),
 		over: (t) => (
@@ -1838,8 +2021,7 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 				<At x={1.0} z={0.5} h={0.92}>
 					{(sx, sy, s) => (
 						<g>
-							<DamirT x={sx} y={sy} s={s} face={t > sis ? 'sad' : 'neutral'} />
-							<ellipse cx={sx + 46 * s} cy={sy - 690 * s} rx={26 * s} ry={20 * s} fill="#6a4a8a" opacity={0.75} />
+							<DamirT x={sx} y={sy} s={s} bruise face={t > sis ? 'sad' : 'neutral'} />
 						</g>
 					)}
 				</At>
@@ -1870,7 +2052,7 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 						</At>
 					</WindowClip>
 				)}
-				<At x={-0.2} z={0.2} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} face={t > sery ? 'shock' : 'neutral'} />}</At>
+				<At x={-0.2} z={0.2} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} bruise face={t > sery ? 'shock' : 'neutral'} />}</At>
 			</>
 		),
 		over: (t) => (
@@ -1909,7 +2091,7 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 					.sort((a, b) => a.p[1] - b.p[1])
 					.map(({p, i, z}) => (
 						<At key={z + i} x={p[0]} z={p[1]} h={0.97}>
-							{(sx, sy, s) => (z === 'T' ? i === 0 ? <Damir x={sx} y={sy} s={s} face="determined" /> : <TyapKid x={sx} y={sy} s={s} k={i} face="determined" /> : i === 0 ? <Arman x={sx} y={sy} s={s} face="determined" /> : <ZarKid x={sx} y={sy} s={s} k={i} face="determined" />)}
+							{(sx, sy, s) => (z === 'T' ? i === 0 ? <Damir x={sx} y={sy} s={s} steam bruise face="determined" /> : <TyapKid x={sx} y={sy} s={s} steam k={i} face="determined" /> : i === 0 ? <Arman x={sx} y={sy} s={s} steam face="determined" /> : <ZarKid x={sx} y={sy} s={s} steam k={i} face="determined" />)}
 						</At>
 					))}
 			</>
@@ -1937,7 +2119,7 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 				{ZAR.map((p, i) => ({p, i}))
 					.sort((a, b) => a.p[1] - b.p[1])
 					.map(({p, i}) => (
-						<At key={i} x={p[0]} z={p[1]} h={0.97}>{(sx, sy, s) => (i === 0 ? <Arman x={sx} y={sy} s={s} face="sad" /> : <ZarKid x={sx} y={sy} s={s} k={i} face="determined" />)}</At>
+						<At key={i} x={p[0]} z={p[1]} h={0.97}>{(sx, sy, s) => (i === 0 ? <Arman x={sx} y={sy} s={s} steam face="sad" /> : <ZarKid x={sx} y={sy} s={s} steam k={i} face="determined" />)}</At>
 					))}
 			</>
 		),
@@ -1973,13 +2155,13 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 					.filter(({i}) => i > 1)
 					.sort((a, b) => a.p[1] - b.p[1])
 					.map(({p, i}) => (
-						<At key={i} x={p[0] - 0.4} z={p[1] - 0.6} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} k={i} face="determined" />}</At>
+						<At key={i} x={p[0] - 0.4} z={p[1] - 0.6} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={i} face="determined" />}</At>
 					))}
-				<At x={-3.0} z={1.0} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} face="determined" />}</At>
+				<At x={-3.0} z={1.0} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} steam face="determined" />}</At>
 				<At x={-2.3} z={1.7} h={0.97}>
 					{(sx, sy, s) => (
 						<g>
-							<Damir x={sx} y={sy} s={s} face="determined" />
+							<Damir x={sx} y={sy} s={s} steam bruise face="determined" />
 							{t > handT && (
 								<g transform={`translate(${sx} ${sy}) scale(${s})`} opacity={clamp01((t - handT) / 0.25)}>
 									<path d={`M ${-260} ${-470 - 40 * (1 - ease((t - handT) / 0.4))} Q -150 -500 -70 -470`} stroke={O} strokeWidth={62} fill="none" strokeLinecap="round" />
@@ -2012,7 +2194,7 @@ const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4
 					.sort((a, b) => a.p[1] - b.p[1])
 					.map(({p, i, z}) => (
 						<At key={z + i} x={p[0]} z={p[1]} h={0.97}>
-							{(sx, sy, s) => (z === 'T' ? i === 0 ? <Damir x={sx} y={sy} s={s} face="determined" /> : <TyapKid x={sx} y={sy} s={s} k={i} face="determined" /> : i === 0 ? <Arman x={sx} y={sy} s={s} face="sad" /> : <ZarKid x={sx} y={sy} s={s} k={i} face="determined" />)}
+							{(sx, sy, s) => (z === 'T' ? i === 0 ? <Damir x={sx} y={sy} s={s} steam bruise face="determined" /> : <TyapKid x={sx} y={sy} s={s} steam k={i} face="determined" /> : i === 0 ? <Arman x={sx} y={sy} s={s} steam face="sad" /> : <ZarKid x={sx} y={sy} s={s} steam k={i} face="determined" />)}
 						</At>
 					))}
 			</>

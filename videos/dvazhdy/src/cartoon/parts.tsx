@@ -226,7 +226,18 @@ export type CharProps = {
 	/** hard, menacing face: heavy low brows, squinting lids, eye bags, no blush, frown */
 	tough?: boolean;
 	stubble?: boolean;
-	scar?: 'brow' | 'cheek' | 'nose'; // hood + drawstrings + pocket instead of shirt collar and buttons
+	scar?: 'brow' | 'cheek' | 'nose';
+	/** individual face features */
+	skinTone?: string;
+	faceW?: number;
+	noseType?: 'hook' | 'big' | 'flat' | 'long' | 'snub';
+	earS?: number;
+	bruise?: boolean;
+	fringe?: string;
+	mole?: [number, number];
+	unibrow?: boolean;
+	chin?: boolean;
+	gap?: boolean; // hood + drawstrings + pocket instead of shirt collar and buttons
 	patch?: boolean; // little planet patch on the chest
 };
 
@@ -276,6 +287,16 @@ export const Char: React.FC<CharProps> = (p) => {
 		tough = false,
 		stubble = false,
 		scar,
+		skinTone,
+		faceW = 1,
+		noseType,
+		earS = 1,
+		bruise = false,
+		fringe,
+		mole,
+		unibrow = false,
+		chin = false,
+		gap = false,
 		patch = false,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
@@ -287,7 +308,7 @@ export const Char: React.FC<CharProps> = (p) => {
 	const headY = shY - (kid ? 120 : 140) * headS + headDrop;
 	const shoulderX = kid ? 62 : 84;
 	const hairCol = hairColor ?? (hair === 'old' || hair === 'boss' ? C.gray : C.hair);
-	const skin = C.skin;
+	const skin = skinTone ?? C.skin;
 	const body = (
 		<g>
 			{!headOnly && (<>
@@ -392,7 +413,7 @@ export const Char: React.FC<CharProps> = (p) => {
 						<g>
 							<path d={d} stroke={OL} strokeWidth={22} strokeLinecap="round" />
 							<path d={d} stroke={C.woodDark} strokeWidth={9} strokeLinecap="round" />
-							<circle cx={hx} cy={hy} r={25} fill={C.skin} stroke={OL} strokeWidth={OW} />
+							<circle cx={hx} cy={hy} r={25} fill={skin} stroke={OL} strokeWidth={OW} />
 						</g>
 					);
 				})()}
@@ -405,7 +426,7 @@ export const Char: React.FC<CharProps> = (p) => {
 				</>)}
 				{/* neck + head */}
 				{!headOnly && <rect x={-22} y={headY + 100 * headS} width={44} height={shY - headY - 90 * headS} fill={skin} stroke={OL} strokeWidth={OW} />}
-				<g transform={`translate(0 ${headY}) rotate(${headTilt}) scale(${(kid ? 0.82 : 1) * headS})`}>
+				<g transform={`translate(0 ${headY}) rotate(${headTilt}) scale(${(kid ? 0.82 : 1) * headS * faceW} ${(kid ? 0.82 : 1) * headS})`}>
 					{/* hair back (bun) */}
 					{hair === 'wife' && <circle cx={0} cy={-128} r={46} fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{hair === 'long' && <path d="M -120 -40 C -136 60 -130 170 -118 230 Q 0 250 118 230 C 130 170 136 60 120 -40 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
@@ -418,8 +439,8 @@ export const Char: React.FC<CharProps> = (p) => {
 						</g>
 					)}
 					{/* ears */}
-					<ellipse cx={-112 + turn * 40} cy={6} rx={20} ry={28} fill={skin} stroke={OL} strokeWidth={OW} />
-					{turn < 0.5 && <ellipse cx={112} cy={6} rx={20} ry={28} fill={skin} stroke={OL} strokeWidth={OW} />}
+					<ellipse cx={-112 + turn * 40 - (earS - 1) * 14} cy={6} rx={20 * earS} ry={28 * earS} fill={skin} stroke={OL} strokeWidth={OW} />
+					{turn < 0.5 && <ellipse cx={112 + (earS - 1) * 14} cy={6} rx={20 * earS} ry={28 * earS} fill={skin} stroke={OL} strokeWidth={OW} />}
 					{/* head: egg shape */}
 					<path d="M 0 -128 C 78 -128 112 -70 112 0 C 112 82 66 128 0 128 C -66 128 -112 82 -112 0 C -112 -70 -78 -128 0 -128 Z" fill={skin} stroke={OL} strokeWidth={OW} />
 					{/* hair */}
@@ -619,6 +640,8 @@ export const Char: React.FC<CharProps> = (p) => {
 					{scar === 'brow' && <path d="M 40 -66 L 58 -2" stroke="#a8473a" strokeWidth={8} strokeLinecap="round" />}
 					{scar === 'cheek' && <g stroke="#a8473a" strokeWidth={7} strokeLinecap="round"><path d="M -86 10 L -54 64" /><path d="M -80 30 l 12 -6 M -72 44 l 12 -6" strokeWidth={4} /></g>}
 					{scar === 'nose' && <path d="M -26 0 L 22 26" stroke="#a8473a" strokeWidth={7} strokeLinecap="round" />}
+					{unibrow && <path d="M -26 -30 Q 0 -22 26 -30" stroke={OL} strokeWidth={8} fill="none" strokeLinecap="round" />}
+					{gap && <rect x={-4} y={58} width={8} height={8} fill={OL} />}
 					{glasses && (
 						<g fill="none" stroke={OL} strokeWidth={6}>
 							<circle cx={-44} cy={-8} r={30} />
@@ -626,7 +649,20 @@ export const Char: React.FC<CharProps> = (p) => {
 							<line x1={-14} y1={-10} x2={14} y2={-10} />
 						</g>
 					)}
-					<path d="M -4 16 Q 8 28 -6 34" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />
+					{!noseType && <path d="M -4 16 Q 8 28 -6 34" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />}
+					{noseType === 'hook' && <path d="M -6 -6 Q 22 14 14 34 Q 4 40 -8 34" stroke={OL} strokeWidth={6} fill={skin} strokeLinecap="round" strokeLinejoin="round" />}
+					{noseType === 'big' && <path d="M -10 0 Q -26 30 -10 38 Q 0 44 10 38 Q 26 30 10 0" stroke={OL} strokeWidth={6} fill={skin} strokeLinecap="round" />}
+					{noseType === 'flat' && <path d="M -18 30 Q 0 20 18 30 M -12 32 q 2 4 6 2 M 12 32 q -2 4 -6 2" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />}
+					{noseType === 'long' && <path d="M -2 -10 L 8 34 Q 0 40 -8 34" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+					{noseType === 'snub' && <path d="M -10 28 Q 0 16 10 28 Q 0 34 -10 28 Z" stroke={OL} strokeWidth={5} fill={skin} />}
+					{chin && <path d="M -4 112 q 4 8 8 0" stroke={OL} strokeWidth={5} fill="none" strokeLinecap="round" />}
+					{mole && <circle cx={mole[0]} cy={mole[1]} r={6} fill="#5a3a2a" />}
+					{bruise && (
+						<g opacity={0.8}>
+							<ellipse cx={46} cy={2} rx={42} ry={32} fill="#7a4a9a" opacity={0.55} />
+							<ellipse cx={50} cy={12} rx={30} ry={18} fill="#c9b04a" opacity={0.35} />
+						</g>
+					)}
 					{beard && (
 						<g>
 							<path d="M -92 34 C -96 92 -56 128 -22 132 L 0 150 L 22 132 C 56 128 96 92 92 34 C 70 62 40 72 0 72 C -40 72 -70 62 -92 34 Z" fill="#f4f1ea" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
@@ -687,6 +723,7 @@ export const Char: React.FC<CharProps> = (p) => {
 							{/* fur brim */}
 							<path d="M -136 -30 Q -142 -96 -112 -110 Q 0 -140 112 -110 Q 142 -96 136 -30 Q 0 -74 -136 -30 Z" fill="#6e5f52" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
 							<path d="M -110 -66 l 6 -16 M -70 -80 l 4 -16 M -30 -86 l 2 -16 M 10 -86 l -2 -16 M 50 -82 l -4 -16 M 90 -72 l -6 -16" stroke="#4e4238" strokeWidth={5} strokeLinecap="round" />
+							{fringe && <path d="M -50 -44 L -38 -14 L -28 -40 L -14 -12 L -4 -42 L 10 -16 L 18 -44 Z M -100 -36 L -104 14 L -88 0 L -90 -36 Z M 100 -36 L 104 14 L 88 0 L 90 -36 Z" fill={fringe} stroke={OL} strokeWidth={5} strokeLinejoin="round" />}
 						</g>
 					)}
 					{hat === 'souwester' && (
