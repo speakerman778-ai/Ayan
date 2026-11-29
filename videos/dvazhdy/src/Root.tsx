@@ -28,6 +28,7 @@ import {Ovoshch8, OVOSHCH8_DURATION} from './series/Ovoshch8';
 import {Ovoshch8b, OVOSHCH8B_DURATION} from './series/Ovoshch8b';
 import {StenaSheet, StenaSheet2} from "./series/Stena";
 import {StenaEp1, STENA01_DURATION} from './series/StenaEp1';
+import {StenaEp2, STENA02_DURATION} from './series/StenaEp2';
 import {Stena2D, STENA2D_DURATION} from './series/Stena2D';
 import {Collab01, COLLAB01_DURATION, CollabSheet, CollabSheetOne} from './series/Collab01';
 import {Stream, STREAM_DURATION} from './series/Stream';
@@ -53,6 +54,7 @@ export const Root: React.FC = () => (
 	<Composition id="StenaSheet" component={StenaSheet} width={1080} height={1920} fps={30} durationInFrames={30} />
 	<Composition id="StenaSheet2" component={StenaSheet2} width={1080} height={1920} fps={30} durationInFrames={30} />
 	<Composition id="StenaEp1" component={StenaEp1} width={1080} height={1920} fps={30} durationInFrames={STENA01_DURATION * 30} defaultProps={{audio: 'shnurok/stena01-mix.wav'}} />
+	<Composition id="StenaEp2" component={StenaEp2} width={1080} height={1920} fps={30} durationInFrames={STENA02_DURATION * 30} defaultProps={{audio: 'shnurok/stena02-mix.wav'}} />
 	<Composition id="Stena2D" component={Stena2D} width={1080} height={1920} fps={30} durationInFrames={STENA2D_DURATION * 30} defaultProps={{audio: 'shnurok/stena01-mix.wav'}} />
 	<Composition id="Collab01" component={Collab01} width={1080} height={1920} fps={30} durationInFrames={COLLAB01_DURATION * 30} defaultProps={{audio: 'collab/mix.wav'}} />
 	<Composition id="CollabSheet" component={CollabSheet} width={1080} height={1920} fps={30} durationInFrames={30} />
