@@ -35,7 +35,7 @@ const d2r = Math.PI / 180;
 const seg = (o: Pt, ang: number, len: number): Pt => [o[0] + Math.sin(ang * d2r) * len, o[1] + Math.cos(ang * d2r) * len];
 
 /** Thick limb with outline. angle in degrees: 0 = straight down, +90 = to the right. */
-export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: number; w: number; color: string; end?: 'hand' | 'shoe' | 'none'; endColor?: string; flip?: boolean}> = ({
+export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: number; w: number; color: string; end?: 'hand' | 'shoe' | 'none'; endColor?: string; flip?: boolean; stripe?: string; noHand?: boolean}> = ({
 	from,
 	a1,
 	a2,
@@ -46,6 +46,8 @@ export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: n
 	end = 'none',
 	endColor,
 	flip = false,
+	stripe,
+	noHand = false,
 }) => {
 	const j = seg(from, a1, l1);
 	const e = seg(j, a1 + a2, l2);
@@ -54,7 +56,8 @@ export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: n
 		<g>
 			<path d={d} stroke={OL} strokeWidth={w + OW * 2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
 			<path d={d} stroke={color} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-			{end === 'hand' && <circle cx={e[0]} cy={e[1]} r={w * 0.62} fill={endColor ?? C.skin} stroke={OL} strokeWidth={OW} />}
+			{stripe && <path d={`M ${from[0] + w * 0.3} ${from[1]} L ${j[0] + w * 0.3} ${j[1]} L ${e[0] + w * 0.3} ${e[1] - w * 0.4}`} stroke={stripe} strokeWidth={w * 0.16} fill="none" />}
+			{end === 'hand' && !noHand && <circle cx={e[0]} cy={e[1]} r={w * 0.62} fill={endColor ?? C.skin} stroke={OL} strokeWidth={OW} />}
 			{end === 'shoe' && (
 				<ellipse cx={e[0] + (flip ? -10 : 10)} cy={e[1] + 4} rx={w * 0.95} ry={w * 0.5} fill={endColor ?? C.shoes} stroke={OL} strokeWidth={OW} />
 			)}
@@ -237,7 +240,11 @@ export type CharProps = {
 	mole?: [number, number];
 	unibrow?: boolean;
 	chin?: boolean;
-	gap?: boolean; // hood + drawstrings + pocket instead of shirt collar and buttons
+	gap?: boolean;
+	/** sleeves so long the hands disappear */
+	longSleeves?: boolean;
+	/** tracksuit stripes on the trousers */
+	lampas?: string; // hood + drawstrings + pocket instead of shirt collar and buttons
 	patch?: boolean; // little planet patch on the chest
 };
 
@@ -297,6 +304,8 @@ export const Char: React.FC<CharProps> = (p) => {
 		unibrow = false,
 		chin = false,
 		gap = false,
+		longSleeves = false,
+		lampas,
 		patch = false,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
@@ -320,8 +329,8 @@ export const Char: React.FC<CharProps> = (p) => {
 				</>
 			) : (
 				<>
-					<Limb from={[-38, hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" flip />
-					<Limb from={[38, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" />
+					<Limb from={[-38, hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" flip stripe={lampas} />
+					<Limb from={[38, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" stripe={lampas} />
 				</>
 			)}
 			</>)}
@@ -401,8 +410,8 @@ export const Char: React.FC<CharProps> = (p) => {
 					</g>
 				)}
 				{/* arms */}
-				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />
-				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={(kid ? 70 : 100) * foreR} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />
+				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={kid ? 80 : 110} l2={(kid ? 70 : 100) * (longSleeves ? 1.3 : 1)} w={(kid ? 32 : 40) * (longSleeves ? 1.15 : 1)} color={skirt ?? jacket} end="hand" noHand={longSleeves} />
+				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={(kid ? 70 : 100) * foreR * (longSleeves ? 1.3 : 1)} w={(kid ? 32 : 40) * (longSleeves ? 1.15 : 1)} color={skirt ?? jacket} end="hand" noHand={longSleeves} />
 				{cane && (() => {
 					const la = kid ? 80 : 110, lb = kid ? 70 : 100;
 					const sx = shoulderX - 8, sy = shY + 26;
