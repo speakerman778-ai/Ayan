@@ -76,3 +76,81 @@ export const StenaSheet: React.FC = () => (
 		</AbsoluteFill>
 	</ShotCtx.Provider>
 );
+
+/** Тренер академии «Сокол»: строгий, лысеющий, очки, чёрно-красный костюм с соколом, свисток и секундомер. */
+export const SokolCoach: React.FC<{x: number; y: number; s: number; face?: F; armR?: [number, number]; talk?: number; watch?: boolean}> = ({watch = true, ...p}) => {
+	const {x, y, s} = p;
+	return (
+		<g>
+			<Char {...p} hair="boss" hairColor="#6b6b6b" glasses jacket="#1d1f2a" pants="#1d1f2a" hoodie headS={0.82} bodyS={1.16} headDrop={18} />
+			{/* falcon emblem on chest */}
+			<g transform={`translate(${x} ${y - 420 * s}) scale(${s})`}>
+				<circle r={34} fill="#d9483b" stroke="#3b2a22" strokeWidth={7} />
+				<path d="M -22 4 Q -6 -14 0 -2 Q 6 -14 22 4 Q 8 0 0 14 Q -8 0 -22 4 Z" fill="#f4f1ea" stroke="#3b2a22" strokeWidth={4} strokeLinejoin="round" />
+			</g>
+			{/* whistle cord */}
+			<path d={`M ${x - 50 * s} ${y - 540 * s} Q ${x} ${y - 470 * s} ${x + 50 * s} ${y - 540 * s}`} stroke="#d9483b" strokeWidth={6 * s} fill="none" />
+			{watch && <Stopwatch x={x + 150 * s} y={y - 360 * s} s={s * 0.9} />}
+		</g>
+	);
+};
+export const Stopwatch: React.FC<{x: number; y: number; s: number; sec?: number}> = ({x, y, s, sec = 12}) => {
+	const a = (sec / 60) * Math.PI * 2;
+	return (
+		<g transform={`translate(${x} ${y}) scale(${s})`}>
+			<rect x={-12} y={-82} width={24} height={22} rx={6} fill="#c9ccd4" stroke="#3b2a22" strokeWidth={7} />
+			<circle r={62} fill="#c9ccd4" stroke="#3b2a22" strokeWidth={7} />
+			<circle r={48} fill="#fbf6ea" stroke="#3b2a22" strokeWidth={5} />
+			{Array.from({length: 12}, (_, i) => {
+				const b = (i / 12) * Math.PI * 2;
+				return <line key={i} x1={Math.sin(b) * 40} y1={-Math.cos(b) * 40} x2={Math.sin(b) * 46} y2={-Math.cos(b) * 46} stroke="#3b2a22" strokeWidth={4} />;
+			})}
+			<line x1={0} y1={0} x2={Math.sin(a) * 38} y2={-Math.cos(a) * 38} stroke="#d9483b" strokeWidth={6} strokeLinecap="round" />
+			<circle r={7} fill="#3b2a22" />
+		</g>
+	);
+};
+const PhoneComments: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => (
+	<g transform={`translate(${x} ${y}) scale(${s})`}>
+		<rect x={-130} y={-240} width={260} height={480} rx={36} fill="#1d1f2a" stroke="#3b2a22" strokeWidth={7} />
+		<rect x={-112} y={-216} width={224} height={432} rx={20} fill="#fbf6ea" />
+		<text x={0} y={-176} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={28} fill="#3b2a22">👁 300 000</text>
+		{[['Это стена!', '#5f9e55'], ['Красавчик!', '#5f9e55'], ['Жирный просто', '#d9483b'], ['упал удачно', '#d9483b']].map(([t, c], i) => (
+			<g key={i} transform={`translate(0 ${-110 + i * 78})`}>
+				<rect x={-100} y={-28} width={200} height={56} rx={16} fill="#ffffff" stroke={c} strokeWidth={5} />
+				<text x={0} y={9} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={22} fill="#3b2a22">{t}</text>
+			</g>
+		))}
+	</g>
+);
+export const StenaSheet2: React.FC = () => (
+	<ShotCtx.Provider value={{t: 1.3, dur: 1, scatter: 0}}>
+		<AbsoluteFill style={{background: '#f6ecd8'}}>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<text x={540} y={80} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={54} fill="#3b2a22">«СТЕНА» 2 · «Тест»</text>
+				{/* Sanya emotions for ep2 */}
+				<Sanya x={180} y={720} s={0.5} face="joy" armL={[160, 20]} armR={[160, 20]} gloves />
+				<Sanya x={420} y={720} s={0.5} face="sad" />
+				<Sanya x={650} y={720} s={0.5} face="wince" />
+				<SanyaSide x={900} y={720} s={0.5} dir={-1} face="determined" walk={1} />
+				<text x={180} y={770} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={24} fill="#d9483b">отбил!</text>
+				<text x={420} y={770} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={24} fill="#d9483b">комментарии</text>
+				<text x={650} y={770} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={24} fill="#d9483b">три километра</text>
+				<text x={900} y={770} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={24} fill="#d9483b">бег</text>
+				{/* Max ep2 */}
+				<Max x={180} y={1330} s={0.5} face="sad" />
+				<SideChar x={430} y={1330} s={0.5} dir={1} walk={1} face="determined" hair="lyokha" hairColor="#e0b04a" jacket="#d9483b" pants="#f4f1ea" hoodie talk={0.6} />
+				<text x={300} y={1385} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={34} fill="#3b2a22">Макс</text>
+				<text x={300} y={1422} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={22} fill="#d9483b">«я был неправ» · «Ещё круг, Стена!»</text>
+				{/* New: Sokol coach */}
+				<SokolCoach x={780} y={1330} s={0.52} face="determined" />
+				<Label x={780} y={1385} name="Тренер «Сокола»" role="новый · городская академия" />
+				{/* props */}
+				<PhoneComments x={200} y={1700} s={0.78} />
+				<Stopwatch x={540} y={1700} s={1.6} />
+				<Mom x={870} y={1860} s={0.4} face="joy" armL={[150, 20]} armR={[150, 20]} />
+				<text x={870} y={1900} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={22} fill="#d9483b">мама бежит на поле</text>
+			</svg>
+		</AbsoluteFill>
+	</ShotCtx.Provider>
+);
