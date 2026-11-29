@@ -3,14 +3,17 @@ import {AbsoluteFill, Easing, OffthreadVideo, Sequence, interpolate, staticFile,
 
 // Реклама «Путь к себе» — склейка 3 клипов Veo + надписи. 1080×1920, 30 fps, ~20.8 с.
 const FPS = 30;
-const SEGS: {src: string; from: number; dur: number; zoom?: number}[] = [
+const SEGS: {src: string; from: number; dur: number; zoom?: number; xf?: number}[] = [
 	{src: 'put/1.mp4', from: 0.8, dur: 6.7},
-	{src: 'put/2.mp4', from: 0, dur: 7.3},
+	{src: 'put/2.mp4', from: 0, dur: 0.85},
+	// cut the garbled word after «Путь к себе» (0.85–1.95 s of clip 2)
+	{src: 'put/2.mp4', from: 1.95, dur: 5.35, xf: 0.1},
 	{src: 'put/3.mp4', from: 0, dur: 6.8, zoom: 1280 / 1066},
 ];
 const XF = 0.25;
 const starts = SEGS.reduce<number[]>((a, s, i) => [...a, i === 0 ? 0 : a[i - 1] + SEGS[i - 1].dur], []);
-export const PUT_DURATION = starts[2] + SEGS[2].dur;
+const LAST = SEGS.length - 1;
+export const PUT_DURATION = starts[LAST] + SEGS[LAST].dur;
 
 const LILAC = '#8b6fd6';
 const GOLD = '#f2c46a';
@@ -58,12 +61,12 @@ export const PutKSebe: React.FC = () => {
 	const f = useCurrentFrame();
 	const t = f / FPS;
 	const s2 = starts[1];
-	const s3 = starts[2];
+	const s3 = starts[LAST];
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
 			{SEGS.map((s, i) => (
-				<Sequence key={i} from={Math.round(starts[i] * FPS)} durationInFrames={Math.round((s.dur + (i < 2 ? XF : 0)) * FPS)}>
-					<AbsoluteFill style={{opacity: i === 0 ? 1 : interpolate(f - Math.round(starts[i] * FPS), [0, XF * FPS], [0, 1], {extrapolateRight: 'clamp'})}}>
+				<Sequence key={i} from={Math.round(starts[i] * FPS)} durationInFrames={Math.round((s.dur + (i < LAST ? SEGS[i + 1].xf ?? XF : 0)) * FPS)}>
+					<AbsoluteFill style={{opacity: i === 0 ? 1 : interpolate(f - Math.round(starts[i] * FPS), [0, (s.xf ?? XF) * FPS], [0, 1], {extrapolateRight: 'clamp'})}}>
 						<OffthreadVideo src={staticFile(s.src)} startFrom={Math.round(s.from * FPS)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${s.zoom ?? 1})`, transformOrigin: '50% 100%'}} volume={(fr) => interpolate(fr, [0, 4, (s.dur - 0.15) * FPS, (s.dur + XF) * FPS], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
 					</AbsoluteFill>
 				</Sequence>
