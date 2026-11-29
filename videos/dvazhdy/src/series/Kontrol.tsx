@@ -106,3 +106,41 @@ export const ZarKid: React.FC<P & {k: number}> = ({k, ...p}) => (
 		{p.steam && <Steam x={p.x} y={p.y} s={p.s} seed={k + 17} />}
 	</g>
 );
+
+// ---------------------------------------------------------------- серия 2 «Свидетель»
+/** Участковый: шинель серо-синяя, ушанка со звездой, усы, усталое лицо. */
+export const Uchastkovy: React.FC<P> = (p) => (
+	<g>
+		<Char {...p} hair="boss" hairColor="#7a7570" hat="ushanka" hatColor="#4a4f58" cockade mustache stubble noseType="big" faceW={1.1} earS={1.1} skinTone="#eab48a" jacket="#5f6b7d" longSleeves pants="#2f3542" headS={0.8} bodyS={1.2} headDrop={18} />
+		{p.steam && <Steam x={p.x} y={p.y} s={p.s} seed={5} />}
+	</g>
+);
+/** Арман после моста: бинт на голове, синяк. */
+export const ArmanHurt: React.FC<P> = (p) => (
+	<Char {...p} hair="buzz" hairColor="#2b211d" bandage bruise jacket="#7d93a8" scar="nose" noseType="big" earS={1.25} faceW={0.94} mole={[-60, 40]} skinTone="#e8b48c" pants="#7d93a8" headS={0.84} bodyS={1.08} headDrop={18} />
+);
+/** Тимур — младший брат Армана, 8 лет: красная шапка, тот же нос и уши. */
+export const Timur: React.FC<P> = (p) => <Char {...p} hair="beanie" hairColor="#d9483b" jacket="#4a5f86" noseType="big" earS={1.25} faceW={0.94} skinTone="#e8b48c" pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
+
+export const Kontrol2Sheet: React.FC = () => (
+	<ShotCtx.Provider value={{t: 1.3, dur: 1, scatter: 0}}>
+		<AbsoluteFill style={{background: '#1d2236'}}>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<text x={540} y={90} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={52} fill="#f4f1ea">ТЕПЛОКОНТРОЛЬ · 2 · новые лица</text>
+				<Uchastkovy x={190} y={800} s={0.62} face="neutral" />
+				<Uchastkovy x={450} y={800} s={0.5} face="determined" />
+				<Label x={320} y={880} name="Участковый" role="милиция · спрашивает про мост" />
+				<ArmanHurt x={730} y={800} s={0.55} face="smile" />
+				<ArmanHurt x={940} y={800} s={0.5} face="sad" />
+				<Label x={835} y={880} name="Арман" role="в больнице · не сдал" />
+				<Timur x={190} y={1500} s={0.6} face="neutral" />
+				<Label x={190} y={1570} name="Тимур" role="младший брат Армана" />
+				<Damir x={470} y={1500} s={0.5} face="sad" bruise />
+				<Damir x={690} y={1500} s={0.5} face="shock" bruise />
+				<Label x={580} y={1570} name="Дамир «Кремень»" role="после моста" />
+				<Bek x={920} y={1500} s={0.5} face="determined" />
+				<Label x={920} y={1570} name="Бек" role="«откроет рот —…»" />
+			</svg>
+		</AbsoluteFill>
+	</ShotCtx.Provider>
+);

@@ -246,6 +246,7 @@ export type CharProps = {
 	/** tracksuit stripes on the trousers */
 	lampas?: string; // hood + drawstrings + pocket instead of shirt collar and buttons
 	patch?: boolean; // little planet patch on the chest
+	cockade?: boolean; // red star on the ushanka (militia)
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -307,6 +308,7 @@ export const Char: React.FC<CharProps> = (p) => {
 		longSleeves = false,
 		lampas,
 		patch = false,
+		cockade = false,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -732,6 +734,7 @@ export const Char: React.FC<CharProps> = (p) => {
 							{/* fur brim */}
 							<path d="M -136 -30 Q -142 -96 -112 -110 Q 0 -140 112 -110 Q 142 -96 136 -30 Q 0 -74 -136 -30 Z" fill="#6e5f52" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
 							<path d="M -110 -66 l 6 -16 M -70 -80 l 4 -16 M -30 -86 l 2 -16 M 10 -86 l -2 -16 M 50 -82 l -4 -16 M 90 -72 l -6 -16" stroke="#4e4238" strokeWidth={5} strokeLinecap="round" />
+							{cockade && <path transform="translate(0 -112)" d="M 0 -22 L 7 -7 L 22 -7 L 10 3 L 15 20 L 0 10 L -15 20 L -10 3 L -22 -7 L -7 -7 Z" fill="#d9483b" stroke={OL} strokeWidth={4} strokeLinejoin="round" />}
 							{fringe && <path d="M -50 -44 L -38 -14 L -28 -40 L -14 -12 L -4 -42 L 10 -16 L 18 -44 Z M -100 -36 L -104 14 L -88 0 L -90 -36 Z M 100 -36 L 104 14 L 88 0 L 90 -36 Z" fill={fringe} stroke={OL} strokeWidth={5} strokeLinejoin="round" />}
 						</g>
 					)}
