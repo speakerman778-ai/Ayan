@@ -19,7 +19,7 @@ export const Kiryuha: React.FC<P & {sweat?: boolean; hatOff?: boolean}> = ({swea
 	const t = useCurrentFrame() / 30;
 	return (
 		<g>
-			<Char {...p} hair="buzz" hairColor="#c98c55" hat={hatOff ? undefined : 'ushanka'} hatColor="#5b4a3a" fringe="#c98c55" jacket="#2b2420" leather longSleeves lampas="#f4f1ea" pants="#1f3f8f" headS={0.86} bodyS={1.04} headDrop={18} faceW={1.1} earS={1.3}noseType="big" freckles />
+			<Char {...p} hair="buzz" hairColor="#c98c55" hat={hatOff ? undefined : 'ushanka'} hatColor="#5b4a3a" fringe="#c98c55" jacket="#2b2420" leather longSleeves lampas="#f4f1ea" pants="#1f3f8f" headS={0.86} bodyS={1.04} headDrop={18} faceW={1.1} earS={1.3} freckles />
 			{/* coat tails down to the knees */}
 			<g transform={`translate(${x} ${y}) scale(${s})`}>
 				<path d="M -86 -230 L 86 -230 L 100 -120 Q 0 -104 -100 -120 Z" fill="#2b2420" stroke={OL} strokeWidth={7} strokeLinejoin="round" />
