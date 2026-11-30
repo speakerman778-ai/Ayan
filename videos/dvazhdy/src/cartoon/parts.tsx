@@ -163,7 +163,7 @@ const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 };
 
 // ------------------------------------------------------------------ character
-export type Hair = 'guy' | 'wife' | 'boy' | 'boss' | 'old';
+export type Hair = 'guy' | 'wife' | 'boy' | 'boss' | 'old' | 'messy';
 export type CharProps = {
 	x: number;
 	y: number;
@@ -196,6 +196,8 @@ export type CharProps = {
 	headS?: number; // head size multiplier
 	bodyS?: number; // torso + legs length multiplier
 	headDrop?: number; // move head down toward shoulders
+	hoodie?: boolean; // hoodie instead of work jacket: hood, strings, kangaroo pocket
+	headphones?: boolean; // headphones resting around the neck
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -232,6 +234,8 @@ export const Char: React.FC<CharProps> = (p) => {
 		headS = 1,
 		bodyS = 1,
 		headDrop = 0,
+		hoodie = false,
+		headphones = false,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -270,7 +274,16 @@ export const Char: React.FC<CharProps> = (p) => {
 				) : (
 					<rect x={-shoulderX} y={shY} width={shoulderX * 2} height={hipY - shY + 14} rx={kid ? 34 : 44} fill={jacket} stroke={OL} strokeWidth={OW} />
 				)}
-				{!skirt && !kid && (
+				{!skirt && !kid && hoodie && (
+					<g>
+						<path d={`M -58 ${hipY - 96} L 58 ${hipY - 96} L 74 ${hipY - 8} L -74 ${hipY - 8} Z`} fill="#000" opacity={0.12} stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+						<path d={`M -22 ${shY + 34} Q -26 ${shY + 90} -30 ${shY + 128}`} stroke={OL} strokeWidth={14} fill="none" strokeLinecap="round" />
+						<path d={`M -22 ${shY + 34} Q -26 ${shY + 90} -30 ${shY + 128}`} stroke={C.white} strokeWidth={6} fill="none" strokeLinecap="round" />
+						<path d={`M 22 ${shY + 34} Q 26 ${shY + 86} 32 ${shY + 116}`} stroke={OL} strokeWidth={14} fill="none" strokeLinecap="round" />
+						<path d={`M 22 ${shY + 34} Q 26 ${shY + 86} 32 ${shY + 116}`} stroke={C.white} strokeWidth={6} fill="none" strokeLinecap="round" />
+					</g>
+				)}
+				{!skirt && !kid && !hoodie && (
 					<g>
 						<path d={`M -30 ${shY + 2} L 0 ${shY + 46} L 30 ${shY + 2}`} fill={C.shirt} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
 						<line x1={0} y1={shY + 50} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
@@ -305,6 +318,21 @@ export const Char: React.FC<CharProps> = (p) => {
 				)}
 				{/* neck + head */}
 				<rect x={-22} y={headY + 100 * headS} width={44} height={shY - headY - 90 * headS} fill={skin} stroke={OL} strokeWidth={OW} />
+				{hoodie && (
+					<path d={`M -84 ${shY + 18} C -80 ${shY - 24} -40 ${shY - 30} 0 ${shY - 6} C 40 ${shY - 30} 80 ${shY - 24} 84 ${shY + 18} C 50 ${shY + 4} 30 ${shY + 40} 0 ${shY + 44} C -30 ${shY + 40} -50 ${shY + 4} -84 ${shY + 18} Z`} fill={jacket} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+				)}
+				{headphones && (
+					<g>
+						<path d={`M -58 ${shY - 4} Q 0 ${shY + 46} 58 ${shY - 4}`} stroke={OL} strokeWidth={24} fill="none" strokeLinecap="round" />
+						<path d={`M -58 ${shY - 4} Q 0 ${shY + 46} 58 ${shY - 4}`} stroke="#3a3f55" strokeWidth={10} fill="none" strokeLinecap="round" />
+						{[-1, 1].map((k) => (
+							<g key={k}>
+								<ellipse cx={k * 64} cy={shY - 14} rx={26} ry={32} fill="#3a3f55" stroke={OL} strokeWidth={OW} />
+								<ellipse cx={k * 64} cy={shY - 14} rx={12} ry={16} fill={C.red} />
+							</g>
+						))}
+					</g>
+				)}
 				<g transform={`translate(0 ${headY}) rotate(${headTilt}) scale(${(kid ? 0.82 : 1) * headS})`}>
 					{/* hair back (bun) */}
 					{hair === 'wife' && <circle cx={0} cy={-128} r={46} fill={hairCol} stroke={OL} strokeWidth={OW} />}
@@ -318,6 +346,7 @@ export const Char: React.FC<CharProps> = (p) => {
 					{hair === 'old' && <path d="M -112 -2 C -118 -80 -70 -128 4 -130 C 76 -128 118 -84 112 -6 C 100 -40 80 -60 50 -70 C 30 -56 -20 -60 -54 -74 C -78 -58 -98 -36 -112 -2 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'wife' && <path d="M -114 20 C -126 -90 -60 -136 0 -134 C 64 -136 126 -90 114 20 C 104 -30 70 -78 0 -86 C -70 -78 -104 -30 -114 20 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{hair === 'boy' && <path d="M -114 -4 C -124 -96 -64 -138 0 -136 C 64 -138 124 -96 114 -4 L 80 -40 L 50 -20 L 20 -44 L -14 -22 L -44 -44 L -76 -22 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
+					{hair === 'messy' && <path d="M -112 -4 C -126 -70 -100 -122 -40 -138 L -30 -162 L -6 -140 L 22 -170 L 34 -138 C 90 -132 126 -86 112 -6 C 104 -40 86 -62 62 -70 L 48 -52 L 32 -78 C 12 -60 -18 -62 -40 -78 L -56 -56 L -66 -76 C -88 -62 -104 -38 -112 -4 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'boss' && <path d="M -112 -10 C -116 -70 -96 -110 -60 -118 C -50 -96 -90 -70 -108 -10 Z M 112 -10 C 116 -70 96 -110 60 -118 C 50 -96 90 -70 108 -10 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{/* cheeks */}
 					<ellipse cx={-62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />
