@@ -2377,7 +2377,286 @@ const KID_COL = ['#3d6fb5', '#5f9e55', '#e8a93a', '#8a5a9a', '#d9483b', '#2f4f86
 const ClassKid: React.FC<FP & {k: number}> = ({k, ...p}) => <Char legL={0} legR={0} armS={0.8} legS={0.8} legGap={22} legW={0.82} {...p} hair={KID_HAIR[k % 6]} hairColor={['#2b211d', '#7a4a2a', '#d9b06a', '#1b1410'][k % 4]} jacket={KID_COL[k % 6]} pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
 const DeskFront = (x: number, z: number) => <Quad pts={[[x - 0.65, 0.52, z + 0.3], [x + 0.65, 0.52, z + 0.3], [x + 0.65, 0.78, z + 0.3], [x - 0.65, 0.78, z + 0.3]]} fill="#d9b07a" />;
 
+// ================================================================ «Анкета»: ещё декорации
+const TI = (i: number) => WORDS[i]?.start ?? 0;
+const LED_P = mat('#c04bff', {emissive: '#c04bff', emissiveIntensity: 2.2});
+const LED_B = mat('#3aa0ff', {emissive: '#3aa0ff', emissiveIntensity: 2.2});
+const MON = mat('#14161f');
+const MON_ON = mat('#2a3b6e', {emissive: '#3a5aa8', emissiveIntensity: 1.1});
+const CARD = mat('#c9a06a');
+const CARD2 = mat('#b98f5c');
+const TAPE = mat('#e8d9b0');
+/** grown-up streamer room: wide desk, two monitors, LED strips, mic arm, ring light, chair, shelf with figures */
+const StreamerRoom: React.FC<{t: number; dim?: number}> = ({t, dim = 0}) => (
+	<>
+		<color attach="background" args={['#1d2b4f']} />
+		<ambientLight intensity={0.22 - dim * 0.1} color="#e6dcff" />
+		<hemisphereLight args={['#c9b8ff', '#2b2240', 0.25]} />
+		<pointLight position={[-2.2, 2.6, -2.6]} intensity={6} distance={7} decay={1.5} color="#c04bff" />
+		<pointLight position={[2.4, 2.6, -2.6]} intensity={6} distance={7} decay={1.5} color="#3aa0ff" />
+		<pointLight position={[0, 1.7, 0.6]} intensity={4 - dim * 2} distance={5} decay={1.5} color="#fff1dc" castShadow />
+		<Room />
+		<Window />
+		<Snow t={t} />
+		{/* LED strips under the ceiling and behind the desk */}
+		<Box size={[6, 0.04, 0.04]} pos={[0, 3.12, -2.95]} m={Math.sin(t * 1.5) > 0 ? LED_P : LED_B} />
+		<Box size={[0.04, 0.04, 6]} pos={[-2.95, 3.12, 0.4]} m={LED_P} />
+		<Box size={[0.04, 0.04, 6]} pos={[2.95, 3.12, 0.4]} m={LED_B} />
+		{/* shelf with figures + acoustic panels */}
+		<group position={[-2.2, 0, -2.85]}>
+			<Box size={[1.2, 0.05, 0.25]} pos={[0, 1.9, 0]} m={WOOD2} />
+			{[-0.4, -0.1, 0.25].map((x, i) => (
+				<group key={i} position={[x, 1.92, 0]}>
+					<mesh position={[0, 0.12, 0]} material={SHIRTS[i * 2]}><cylinderGeometry args={[0.06, 0.07, 0.2, 10]} /></mesh>
+					<mesh position={[0, 0.27, 0]} material={SKIN}><sphereGeometry args={[0.07, 10, 8]} /></mesh>
+				</group>
+			))}
+			{[0, 1].map((r) => [0, 1, 2].map((c) => <Box key={`${r}${c}`} size={[0.34, 0.34, 0.06]} pos={[-0.4 + c * 0.4, 1.0 + r * 0.4, 0.02]} m={(r + c) % 2 ? mat('#3b2a5a') : mat('#2a2244')} />))}
+		</group>
+		{/* desk with two monitors facing the streamer (backs to the camera) */}
+		<group position={[0, 0, -0.6]}>
+			<RBox size={[2.2, 0.07, 0.8]} pos={[0, 0.78, 0]} m={DARK} r={0.02} />
+			{[-1.0, 1.0].map((x) => <Box key={x} size={[0.06, 0.76, 0.7]} pos={[x, 0.38, 0]} m={DARK} />)}
+			{[-0.62, 0.62].map((x, i) => (
+				<group key={x} position={[x, 0, 0.12]} rotation={[0, i ? -0.35 : 0.35, 0]}>
+					<RBox size={[0.7, 0.42, 0.04]} pos={[0, 1.18, 0]} m={MON} r={0.02} />
+					<Box size={[0.66, 0.38, 0.01]} pos={[0, 1.18, -0.025]} m={MON_ON} />
+					<Box size={[0.04, 0.3, 0.04]} pos={[0, 0.94, 0.02]} m={MON} />
+				</group>
+			))}
+			{/* mic arm */}
+			<mesh position={[0.35, 1.05, 0.25]} rotation={[0.4, 0, -0.3]} material={MON}><cylinderGeometry args={[0.015, 0.015, 0.6, 8]} /></mesh>
+			<mesh position={[0.25, 1.32, 0.38]} material={MON}><cylinderGeometry args={[0.05, 0.05, 0.16, 12]} /></mesh>
+			{/* keyboard with RGB */}
+			<Box size={[0.5, 0.03, 0.16]} pos={[0, 0.82, 0.18]} m={Math.sin(t * 3) > 0 ? LED_P : LED_B} />
+		</group>
+		{/* ring light behind the camera side */}
+		<group position={[-1.6, 0, 0.6]}>
+			<mesh position={[0, 0.8, 0]} material={MON}><cylinderGeometry args={[0.02, 0.02, 1.6, 8]} /></mesh>
+			<mesh position={[0, 1.7, 0]} rotation={[0, 0.5, 0]} material={LAMP}><torusGeometry args={[0.25, 0.03, 8, 30]} /></mesh>
+		</group>
+	</>
+);
+/** empty new flat: bare walls, a bulb, cardboard boxes up to the ceiling */
+const NewFlat: React.FC<{t: number}> = ({t}) => (
+	<>
+		<color attach="background" args={['#9fb7d6']} />
+		<ambientLight intensity={0.55} color="#fff6ea" />
+		<hemisphereLight args={['#ffffff', '#8a7a6a', 0.4]} />
+		<directionalLight position={[1, 3, -6]} intensity={0.6} color="#fff4e0" castShadow />
+		<Room />
+		<Bulb p={[0, 3.2, -0.5]} t={t} />
+		{[
+			[-2.3, -2.4, 3], [-1.6, -2.5, 4], [-2.4, -1.5, 2], [2.4, -2.4, 4], [1.7, -2.5, 2], [2.4, -1.4, 3], [-2.3, 0.4, 2], [2.3, 0.6, 1],
+		].map(([x, z, h], i) => (
+			<group key={i}>
+				{Array.from({length: h}).map((_, k) => (
+					<group key={k}>
+						<RBox size={[0.62, 0.48, 0.55]} pos={[x + (k % 2) * 0.04, 0.24 + k * 0.49, z]} m={(i + k) % 2 ? CARD : CARD2} r={0.02} />
+						<Box size={[0.64, 0.05, 0.12]} pos={[x + (k % 2) * 0.04, 0.48 + k * 0.49, z]} m={TAPE} />
+					</group>
+				))}
+			</group>
+		))}
+		{/* bare windowsill area */}
+		<RBox size={[1.8, 0.07, 0.36]} pos={[0.7, 0.86, -2.86]} m={M.cream} r={0.03} />
+		<RBox size={[1.56, 0.1, 0.16]} pos={[0.7, 0.88, -3.0]} m={M.cream} r={0.03} />
+		<RBox size={[1.56, 0.1, 0.16]} pos={[0.7, 2.42, -3.0]} m={M.cream} r={0.03} />
+		<RBox size={[0.1, 1.6, 0.16]} pos={[-0.03, 1.65, -3.0]} m={M.cream} r={0.03} />
+		<RBox size={[0.1, 1.6, 0.16]} pos={[1.43, 1.65, -3.0]} m={M.cream} r={0.03} />
+	</>
+);
+const BoxLabels: React.FC = () => (
+	<>
+		{[[-2.3, 0.75, -2.12, 'КУХНЯ'], [2.4, 1.24, -2.12, 'КОМП!'], [-1.6, 1.24, -2.22, 'КНИГИ'], [2.4, 0.75, -1.12, 'БАБУШКА']].map(([x, y, z, l], i) => (
+			<Pin key={i} p={[x as number, y as number, z as number]}>
+				{(px, py, ppm) => (
+					<text x={px} y={py} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={ppm * 0.1} fill="#3b2a22" transform={`rotate(-4 ${px} ${py})`}>{l}</text>
+				)}
+			</Pin>
+		))}
+	</>
+);
+
+// ---------------------------------------------------------------- overlays
+const LiveBadge: React.FC<{n: string; x?: number; y?: number; s?: number}> = ({n, x = 60, y = BAR + 50, s = 1}) => (
+	<g transform={`translate(${x} ${y}) scale(${s})`}>
+		<rect width={120} height={54} rx={10} fill="#e0312b" />
+		<text x={60} y={38} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={30} fill="#fff">LIVE</text>
+		<rect x={132} width={60 + n.length * 22} height={54} rx={10} fill="#000" opacity={0.65} />
+		<text x={150} y={38} fontFamily="Inter" fontWeight={900} fontSize={30} fill="#fff">👁 {n}</text>
+	</g>
+);
+const Counter: React.FC<{t: number; at: number; from: number; to: number; dur?: number; y?: number}> = ({t, at, from, to, dur = 1.2, y = BAR + 300}) => {
+	if (t < at) return null;
+	const v = Math.round(lerp(from, to, ease((t - at) / dur)));
+	return (
+		<g transform={`translate(540 ${y}) scale(${back((t - at) / 0.35)})`}>
+			<rect x={-300} y={-80} width={600} height={160} rx={30} fill="#1b1d2a" stroke={O} strokeWidth={8} />
+			<circle cx={-220} cy={0} r={22} fill="#e0312b" opacity={0.6 + 0.4 * Math.sin(t * 8)} />
+			<text x={40} y={30} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={92} fill="#fff">{v.toLocaleString('ru-RU')}</text>
+		</g>
+	);
+};
+const Donation: React.FC<{t: number; at: number; name: string; sum: string; lines: string[]; small?: string[]; smallAt?: number; zoom?: number}> = ({t, at, name, sum, lines, small, smallAt = 1e9, zoom = 0}) => {
+	if (t < at) return null;
+	const k = back((t - at) / 0.4);
+	const zs = 1 + zoom * 0.22;
+	return (
+		<g transform={`translate(540 ${lerp(BAR + 290, BAR + 340, zoom)}) scale(${k * zs * 0.92})`}>
+			<rect x={-400} y={-190} width={800} height={small ? 420 : 300} rx={30} fill="#2a1f3d" stroke="#c04bff" strokeWidth={8} />
+			<circle cx={-310} cy={-100} r={56} fill="#f4ead6" stroke={O} strokeWidth={6} />
+			<g transform="translate(-310 14) scale(0.2)">
+				<Char x={0} y={0} s={1} hair="wife" hairColor="#6b4a32" glasses jacket="#3d6fb5" headOnly face="smile" headS={0.82} bodyS={1.12} headDrop={18} />
+			</g>
+			<text x={-230} y={-118} fontFamily="Inter" fontWeight={900} fontSize={44} fill="#fff">{name}</text>
+			<text x={-230} y={-66} fontFamily="Inter" fontWeight={900} fontSize={40} fill="#f5c542">{sum}</text>
+			{lines.map((l, i) => (
+				<text key={i} x={-350} y={10 + i * 56} fontFamily="Inter" fontWeight={800} fontSize={44} fill="#fff">{l}</text>
+			))}
+			{small &&
+				small.map((l, i) => (
+					<text key={i} x={-350} y={150 + i * 34} fontFamily="Inter" fontWeight={600} fontSize={26} fill="#c9bfe0" opacity={t > smallAt ? 1 : 0.55}>{l}</text>
+				))}
+		</g>
+	);
+};
+type Msg = {nick: string; col: string; text: string; at: number; big?: boolean};
+const Chat: React.FC<{t: number; msgs: Msg[]; x?: number}> = ({t, msgs, x = 600}) => {
+	const shown = msgs.filter((m) => t >= m.at).slice(-9);
+	return (
+		<g>
+			<rect x={x} y={BAR + 130} width={VW - x - 30} height={900} rx={24} fill="#0e0b16" opacity={0.86} stroke="#c04bff" strokeWidth={4} />
+			<text x={x + 30} y={BAR + 185} fontFamily="Inter" fontWeight={900} fontSize={30} fill="#c9bfe0">ЧАТ</text>
+			{shown.map((m, i) => {
+				const y = BAR + 250 + i * 92;
+				const k = ease((t - m.at) / 0.2);
+				return (
+					<g key={i} opacity={k} transform={`translate(${(1 - k) * 40} 0)`}>
+						{m.big && <rect x={x + 14} y={y - 46} width={VW - x - 58} height={84} rx={12} fill="#d9483b" opacity={0.35} />}
+						<text x={x + 30} y={y - 10} fontFamily="Inter" fontWeight={900} fontSize={26} fill={m.col}>{m.nick}</text>
+						<text x={x + 30} y={y + 26} fontFamily="Inter" fontWeight={800} fontSize={m.big ? 34 : 28} fill="#fff">{m.text}</text>
+					</g>
+				);
+			})}
+		</g>
+	);
+};
+const Avatar: React.FC<{x: number; y: number; t: number; at: number; label: string; children: React.ReactNode}> = ({x, y, t, at, label, children}) =>
+	t < at ? null : (
+		<g transform={`translate(${x} ${y}) scale(${back((t - at) / 0.35)})`}>
+			<circle r={100} fill="#f4ead6" stroke={O} strokeWidth={8} />
+			<clipPath id={`av${x}`}><circle r={96} /></clipPath>
+			<g clipPath={`url(#av${x})`}>{children}</g>
+			<rect x={-110} y={110} width={220} height={52} rx={12} fill="#1b1d2a" />
+			<text y={146} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={30} fill="#fff">{label}</text>
+		</g>
+	);
+const Stamp: React.FC<{t: number; at: number; text: string; x: number; y: number; r: number; col?: string}> = ({t, at, text, x, y, r, col = '#2f4f86'}) =>
+	t < at ? null : (
+		<g transform={`translate(${x} ${y}) rotate(${r}) scale(${back((t - at) / 0.3)})`}>
+			<rect x={-190} y={-70} width={380} height={140} fill="#f7f8fa" stroke={O} strokeWidth={6} />
+			<text y={-24} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={22} fill="#7a7f8a">Кем я стану?</text>
+			<text y={40} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={56} fill={col} style={{fontStyle: 'italic'}}>{text}</text>
+		</g>
+	);
+const Icon: React.FC<{t: number; at: number; x: number; y: number; label: string; children: React.ReactNode}> = ({t, at, x, y, label, children}) =>
+	t < at ? null : (
+		<g transform={`translate(${x} ${y}) scale(${back((t - at) / 0.35)})`}>
+			<circle r={130} fill="#f4ead6" stroke={O} strokeWidth={8} />
+			{children}
+			<rect x={-150} y={140} width={300} height={56} rx={14} fill="#1b1d2a" />
+			<text y={178} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={32} fill="#fff">{label}</text>
+		</g>
+	);
+const Choice3: React.FC<{t: number; at: number; n: string; l1: string; l2: string; x: number; col: string}> = ({t, at, n, l1, l2, x, col}) =>
+	t < at ? null : (
+		<g transform={`translate(${x} 800) scale(${back((t - at) / 0.35)})`}>
+			<rect x={-235} y={-170} width={470} height={340} rx={36} fill={col} stroke={O} strokeWidth={10} />
+			<text y={-10} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={140} fill="#fff" stroke={O} strokeWidth={10} paintOrder="stroke">{n}</text>
+			<text y={70} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={40} fill="#fff" stroke={O} strokeWidth={7} paintOrder="stroke">{l1}</text>
+			<text y={120} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={40} fill="#fff" stroke={O} strokeWidth={7} paintOrder="stroke">{l2}</text>
+		</g>
+	);
+const ShnBigT: React.FC<FP> = (p) => <ShnBig {...p} />;
+/** the streamer at his desk, facing the camera; desk front hides legs */
+const StreamerAtDesk: React.FC<{t: number; face: React.ComponentProps<typeof Char>['face']}> = ({face}) => (
+	<>
+		<At x={0} z={-1.15} h={0.92}>{(sx, sy, s) => <ShnBigT x={sx} y={sy} s={s} face={face} armL={[40, 60]} armR={[40, 60]} />}</At>
+		<Quad pts={[[-1.1, 0.0, -0.2], [1.1, 0.0, -0.2], [1.1, 0.81, -0.2], [-1.1, 0.81, -0.2]]} fill="#1b1d2a" />
+		<Quad pts={[[-0.25, 0.82, -0.32], [0.25, 0.82, -0.32], [0.25, 0.85, -0.42], [-0.25, 0.85, -0.42]]} fill="#c04bff" sw={3} />
+	</>
+);
+const streamCam = (t: number, dur: number, push = 0.6): Cam => ({pos: [0, 1.45, lerp(2.6, 2.6 - push, ease(t / dur))], look: [0, 1.3, -1.2], fov: 50});
+const GOSHA_COL = '#ff6a5a';
+
 const sc: Scene7[] = [];
+
+// 1. hook: 8 years later, the streamer's room, a donation from «Галина Петровна»
+{
+	const at = 0;
+	const don = TI(9) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => streamCam(t, dur, 0.8),
+		world: (t) => <StreamerRoom t={t} />,
+		flat: (t) => <StreamerAtDesk t={t} face={t > don ? 'shock' : 'smile'} />,
+		over: (t) => (
+			<>
+				<LiveBadge n="50 000" />
+				{t < don && <Big text="УЧИТЕЛЬНИЦА" t={t} at={0.1} y={BAR + 260} size={96} color="#f5c542" />}
+				<Big text="ЧЕРЕЗ 8 ЛЕТ" t={t} at={TI(6) - at} out={don} y={BAR + 380} size={90} color="#fff" />
+				<Donation t={t} at={don} name="Галина Петровна" sum="100 ₽" lines={['…']} />
+			</>
+		),
+	});
+}
+
+// 2. fifth grade: questionnaires, «врач, юрист, футболист… стример»
+{
+	const at = TI(14);
+	const papers = TI(19) - at;
+	sc.push({
+		at,
+		grade: 'warm',
+		cam: (t) => (t < papers - 0.1 ? {pos: lv([0, 3.4, 6.2], [0, 2.6, 4.4], ease(t / 2.5)), look: [0, 1.0, -1.6], fov: 58} : {pos: lv([0.0, 2.1, 0.7], [0.0, 1.95, 0.35], ease((t - papers) / 5)), look: [0, 0.95, -0.9], fov: 52}),
+		world: (t) => <Classroom t={t} />,
+		flat: (t) => {
+			const seats: [number, number][] = [[-2.6, -2.2], [0, -2.2], [2.6, -2.2], [-2.6, -0.6], [2.6, -0.6], [-2.6, 1.0], [0, 1.0], [2.6, 1.0]];
+			return (
+				<>
+					<BoardText />
+					<At x={1.6} z={-3.6} h={1.0}>{(sx, sy, s) => <GalinaP x={sx} y={sy} s={s} face="smile" armR={t > TI(18) - at ? [70, 30] : undefined} />}</At>
+					{seats
+						.map((p, k) => ({p, k}))
+						.sort((a, b) => a.p[1] - b.p[1])
+						.map(({p, k}) => (
+							<React.Fragment key={k}>
+								<At x={p[0] + 0.25} z={p[1] - 0.15} h={0.75}>{(sx, sy, s) => (k === 7 ? <GoshaKid x={sx} y={sy} s={s} face="smile" /> : <ClassKid k={k} x={sx} y={sy} s={s} face="think" />)}</At>
+								{DeskFront(p[0], p[1])}
+								{t > papers && <Paper p={[p[0] - 0.25, 0.79, p[1]]} />}
+							</React.Fragment>
+						))}
+					<At x={-0.25} z={-0.75} h={0.75}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s} face={t > TI(31) - at ? 'joy' : 'think'} />}</At>
+					{DeskFront(0, -0.6)}
+					{t > papers && <Paper p={[0.25, 0.79, -0.6]} mine />}
+				</>
+			);
+		},
+		over: (t) => (
+			<>
+				{t < papers && <Pill text="5 класс" t={t - 0.2} y={BAR + 120} />}
+				<Stamp t={t} at={TI(27) - at} text="врач" x={300} y={BAR + 300} r={-6} col="#5f6b7d" />
+				<Stamp t={t} at={TI(28) - at} text="юрист" x={760} y={BAR + 380} r={5} col="#5f6b7d" />
+				<Stamp t={t} at={TI(29) - at} text="футболист" x={400} y={BAR + 520} r={-3} col="#5f6b7d" />
+				{t > TI(33) - at - 0.1 && <rect width={VW} height={VH} fill="#000" opacity={0.35} />}
+				<Stamp t={t} at={TI(33) - at - 0.1} text="СТРИМЕР" x={540} y={760} r={-4} col="#d9483b" />
+			</>
+		),
+	});
+}
+
 
 // 3. reading aloud: «Стример?» — she laughs, the whole class laughs, Gosha shouts
 {
@@ -2436,6 +2715,98 @@ const sc: Scene7[] = [];
 	});
 }
 
+// 4. I live with grandma (and Pelmen). The questionnaire goes into the drawer. First stream: 3 viewers
+{
+	const at = TI(61);
+	const drawer = TI(72) - at;
+	const stream = TI(79) - at;
+	const three = TI(88) - at;
+	sc.push({
+		at,
+		grade: 'warm',
+		cam: (t) => {
+			if (t < drawer - 0.1) return orbit([0.2, 1.0, -1.2], 4.2, 0.6, -0.35 + 0.3 * ease(t / 4), 52);
+			if (t < three - 0.1) return {pos: lv([0.4, 1.5, 1.4], [0.8, 1.4, 0.4], ease((t - drawer) / 4)), look: [1.8, 1.05, -2.4], fov: 46};
+			return {pos: [0.6, 1.5, 1.6], look: [1.6, 1.1, -2.2], fov: 50};
+		},
+		world: (t) => <GrandmaRoom t={t} night={t > drawer ? 1 : 0} />,
+		flat: (t) => (
+			<>
+				<GrandmaRoomDetails t={t} viewers={t > three ? 3 : 0} />
+				{t < drawer ? (
+					<>
+						<At x={-0.6} z={-0.9} h={0.88}>{(sx, sy, s) => <Babushka x={sx} y={sy} s={s} face="smile" />}</At>
+						<At x={0.5} z={-0.8} h={0.75}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s} face="smile" />}</At>
+						<At x={1.3} z={-0.6} h={0.4}>{(sx, sy, s) => <Pelmen x={sx} y={sy} s={s * 1.1} t={t} />}</At>
+					</>
+				) : (
+					<>
+						<At x={0.95} z={-2.0} h={0.75}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s} face={t > three ? 'joy' : 'determined'} />}</At>
+						<At x={2.85} z={-1.9} h={0.4}>{(sx, sy, s) => <Pelmen x={sx} y={sy} s={s * 1.1} t={t} look={-1} />}</At>
+					</>
+				)}
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < drawer && <Pill text="бабушка · я · кот Пельмень" t={t - 0.4} y={BAR + 120} />}
+				{t > drawer && t < stream && (
+					<g transform={`translate(540 ${lerp(700, 1000, ease((t - drawer - 0.8) / 0.8))}) rotate(-3)`} opacity={1 - ease((t - drawer - 1.4) / 0.4)}>
+						<rect x={-260} y={-110} width={520} height={220} fill="#f7f8fa" stroke={O} strokeWidth={8} />
+						<text y={-50} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={30} fill="#7a7f8a">Кем я стану, когда вырасту?</text>
+						<text y={50} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={86} fill="#2f4f86" style={{fontStyle: 'italic'}}>СТРИМЕР</text>
+					</g>
+				)}
+				{t > drawer && t < stream && (
+					<g transform="translate(540 1080)">
+						<rect x={-330} y={-40} width={660} height={260} fill="#9c6338" stroke={O} strokeWidth={8} />
+						<rect x={-300} y={-60} width={600} height={40} fill="#c98c55" stroke={O} strokeWidth={8} />
+						<circle cy={110} r={18} fill="#e8a93a" stroke={O} strokeWidth={6} />
+					</g>
+				)}
+				{t > stream && t < three && <Pill text="первый стрим" t={t - stream} y={BAR + 120} />}
+				<Avatar x={220} y={BAR + 330} t={t} at={TI(90) - at} label="бабушка">
+					<g transform="translate(0 222) scale(0.42)"><Char x={0} y={0} s={1} hair="old" hairColor="#c9c4bc" hat="platok" hatColor="#d9483b" glasses jacket="#5f7fb5" headOnly face="smile" headS={0.82} bodyS={1} headDrop={18} /></g>
+				</Avatar>
+				<Avatar x={540} y={BAR + 330} t={t} at={TI(93) - at} label="тётя Валя">
+					<g transform="translate(0 222) scale(0.42)"><Char x={0} y={0} s={1} hair="curly" hairColor="#b5652d" jacket="#8a5a9a" headOnly face="smile" headS={0.82} bodyS={1} headDrop={18} /></g>
+				</Avatar>
+				<Avatar x={860} y={BAR + 330} t={t} at={TI(97) - at} label="кот">
+					<g transform="translate(0 120) scale(0.5)"><Pelmen x={0} y={0} s={1} t={t} /></g>
+				</Avatar>
+			</>
+		),
+	});
+}
+
+// 5. grandma scolds from the doorway; I stream at night in a whisper
+{
+	const at = TI(98);
+	const night = TI(115) - at;
+	sc.push({
+		at,
+		grade: 'warm',
+		cam: (t) => (t < night - 0.1 ? orbit([0.2, 1.1, -1.4], 3.6, 0.5, -0.5 + 0.2 * ease(t / 5), 48) : {pos: lv([0.5, 1.35, 0.6], [0.7, 1.3, 0.0], ease((t - night) / 4)), look: [1.4, 1.1, -2.1], fov: 44}),
+		world: (t) => <GrandmaRoom t={t} night={t > night ? 1 : 0} />,
+		flat: (t) => (
+			<>
+				<GrandmaRoomDetails t={t} viewers={7} />
+				{t < night && <At x={-0.9} z={-0.6} h={0.88}>{(sx, sy, s) => <BabT x={sx} y={sy} s={s} face="determined" armR={[100, 60]} />}</At>}
+				<At x={0.95} z={-2.0} h={0.75}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s} face={t < night ? 'wince' : 'smile'} />}</At>
+				{t > night && <At x={2.85} z={-1.9} h={0.4}>{(sx, sy, s) => <Pelmen x={sx} y={sy} s={s * 1.1} t={t} look={-1} />}</At>}
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < night && <Big text="СВЕТ МОТАЕШЬ!" t={t} at={TI(110) - at} out={night} y={BAR + 280} size={90} color="#ff5a4a" />}
+				{t > night && <Pill text="день — уроки · ночь — стрим" t={t - night} y={BAR + 120} />}
+				{t > TI(122) - at && <Big text="ш-ш-ш…" t={t} at={TI(122) - at} y={BAR + 300} size={100} color="#9fb7d6" />}
+			</>
+		),
+		heads: {bab: [-0.9, 1.45, -0.6]},
+	});
+}
+
 // 6. a year later: 100 viewers, the PC can't cope — lag, roaring fan, smoke; grandma runs in with a towel
 {
 	const at = S('через', idx('стример', idx('спать')));
@@ -2466,6 +2837,305 @@ const sc: Scene7[] = [];
 			</>
 		),
 		heads: {bab: [0.1, 1.45, -1.3]},
+	});
+}
+
+
+// 7. saving: no canteen, selling toys, not spending donations → upgrade: GPU, mic, camera. «Ну хоть не дымит»
+{
+	const at = TI(159);
+	const upg = TI(178) - at;
+	const bab = TI(184) - at;
+	sc.push({
+		at,
+		grade: 'warm',
+		cam: (t) => (t < bab - 0.1 ? {pos: lv([0.4, 1.5, 1.6], [0.6, 1.45, 1.0], ease(t / 8)), look: [1.5, 1.0, -2.2], fov: 50} : orbit([0.6, 1.0, -1.4], 3.4, 0.5, -0.4 + 0.15 * ease((t - bab) / 3), 50)),
+		world: (t) => (
+			<>
+				<GrandmaRoom t={t} night={0} />
+				{t > upg &&
+					[[0.2, -1.5, 0.5, 0.3, 0.4], [-0.3, -1.3, 0.35, 0.25, 0.3], [0.4, -0.9, 0.3, 0.2, 0.3]].map(([x, z, w, h, d], i) => (
+						<RBox key={i} size={[w, h, d]} pos={[x, h / 2, z]} m={i === 0 ? mat('#2b2b33') : CARD} r={0.02} />
+					))}
+			</>
+		),
+		flat: (t) => (
+			<>
+				<GrandmaRoomDetails t={t} viewers={240} />
+				<At x={0.95} z={-2.0} h={0.75}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s} face={t > upg ? 'joy' : 'determined'} />}</At>
+				{t > bab - 0.4 && <At x={-0.6} z={-1.0} h={0.88}>{(sx, sy, s) => <BabT x={sx} y={sy} s={s} face={t > TI(190) - at ? 'smile' : 'neutral'} />}</At>}
+				<At x={2.85} z={-1.9} h={0.4}>{(sx, sy, s) => <Pelmen x={sx} y={sy} s={s * 1.1} t={t} />}</At>
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < upg && <rect width={VW} height={VH} fill="#000" opacity={0.35} />}
+				{t < upg && (
+					<>
+						<Icon t={t} at={TI(162) - at} x={270} y={BAR + 330} label="без столовой">
+							<rect x={-80} y={-20} width={160} height={70} rx={10} fill="#9aa3b5" stroke={O} strokeWidth={6} />
+							<ellipse cy={10} rx={50} ry={20} fill="#f7f8fa" stroke={O} strokeWidth={5} />
+						</Icon>
+						<Icon t={t} at={TI(166) - at} x={810} y={BAR + 330} label="продал игрушки">
+							<rect x={-60} y={-60} width={70} height={90} rx={8} fill="#d9483b" stroke={O} strokeWidth={6} />
+							<circle cx={40} cy={10} r={36} fill="#f2c230" stroke={O} strokeWidth={6} />
+							<rect x={-20} y={40} width={80} height={36} fill="#f7f8fa" stroke={O} strokeWidth={4} />
+							<text x={20} y={66} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={24} fill={O}>200₽</text>
+						</Icon>
+						<Icon t={t} at={TI(169) - at} x={540} y={BAR + 760} label="копилка">
+							<ellipse cy={10} rx={80} ry={60} fill="#f29b9b" stroke={O} strokeWidth={6} />
+							<circle cx={-56} cy={-6} r={18} fill="#f29b9b" stroke={O} strokeWidth={5} />
+							<rect x={-16} y={-52} width={34} height={8} rx={3} fill={O} />
+							{[0, 1, 2].map((i) => {
+								const k = (t * 1.2 + i / 3) % 1;
+								return <circle key={i} cx={0} cy={-120 + k * 70} r={16} fill="#f2c230" stroke={O} strokeWidth={4} opacity={1 - k} />;
+							})}
+						</Icon>
+					</>
+				)}
+				{t > upg && t < bab && (
+					<>
+						<Big text="ОБНОВКА!" t={t} at={upg} y={BAR + 230} size={110} color="#f5c542" />
+						{[['видеокарта', TI(180)], ['микрофон', TI(181)], ['камера', TI(183)]].map(([l, a], i) => (
+							<g key={i} transform={`translate(${220 + i * 320} ${BAR + 470}) scale(${back((t - ((a as number) - at)) / 0.3)})`} opacity={t > (a as number) - at ? 1 : 0}>
+								<rect x={-130} y={-90} width={260} height={180} rx={14} fill="#c9a06a" stroke={O} strokeWidth={7} />
+								<rect x={-130} y={-20} width={260} height={30} fill="#e8d9b0" />
+								<text y={70} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={30} fill={O}>{l as string}</text>
+							</g>
+						))}
+					</>
+				)}
+			</>
+		),
+		heads: {bab: [-0.6, 1.45, -1.0]},
+	});
+}
+
+// 8. three years: 1000 viewers. Moving: boxes to the ceiling, no internet for a month — streaming from the phone on the windowsill
+{
+	const at = TI(194);
+	const move = TI(199) - at;
+	const net = TI(211) - at;
+	const sill = TI(218) - at;
+	sc.push({
+		at,
+		grade: 'neutral',
+		cam: (t) => {
+			if (t < move - 0.1) return {pos: [0.6, 1.5, 1.6], look: [1.6, 1.1, -2.2], fov: 50};
+			if (t < sill - 0.1) return orbit([0, 1.2, -1.2], 4.4, 0.6, Math.sin(t * 0.25) * 0.4, 56);
+			return {pos: lv([0.7, 1.6, 0.8], [0.7, 1.7, 0.2], ease((t - sill) / 3)), look: [0.7, 1.3, -2.8], fov: 46};
+		},
+		world: (t) => (t < move - 0.1 ? <GrandmaRoom t={t} night={0} /> : <NewFlat t={t} />),
+		flat: (t) =>
+			t < move - 0.1 ? (
+				<>
+					<GrandmaRoomDetails t={t} viewers={1000} />
+					<At x={0.95} z={-2.0} h={0.8}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s * 1.08} face="joy" />}</At>
+				</>
+			) : (
+				<>
+					<BoxLabels />
+					{t < sill ? (
+						<>
+							<At x={0.2} z={-0.6} h={0.84}>{(sx, sy, s) => <ShnKid x={sx} y={sy} s={s * 1.12} face="sad" />}</At>
+							<At x={-0.9} z={-0.4} h={0.88}>{(sx, sy, s) => <Babushka x={sx} y={sy} s={s} face="neutral" />}</At>
+						</>
+					) : (
+						<At x={0.7} z={-2.75} h={0.84} lift={0.88} shadow={false}>
+							{(sx, sy, s) => (
+								<g>
+									<ShnKid x={sx} y={sy} s={s * 1.12} face="determined" armR={[120, 60]} />
+									<g transform={`translate(${sx + 70 * s} ${sy - 560 * s}) scale(${s})`}>
+										<rect x={-34} y={-60} width={68} height={120} rx={12} fill="#1b1d2a" stroke={O} strokeWidth={6} />
+										<rect x={-26} y={-50} width={52} height={96} rx={6} fill="#3a5aa8" />
+										<circle cx={-10} cy={-36} r={6} fill="#e0312b" />
+									</g>
+								</g>
+							)}
+						</At>
+					)}
+					<At x={1.6} z={-0.3} h={0.4}>{(sx, sy, s) => <Pelmen x={sx} y={sy} s={s * 1.1} t={t} />}</At>
+				</>
+			),
+		over: (t) => (
+			<>
+				{t < move + 1.5 && <Counter t={t} at={0.1} from={240} to={1000} dur={1.4} />}
+				{t > move && t < net && <Pill text="переезд" t={t - move} y={BAR + 120} />}
+				{t > net && t < sill + 0.5 && (
+					<g transform={`translate(540 ${BAR + 330}) rotate(-3) scale(${back((t - net) / 0.35)})`}>
+						<rect x={-330} y={-90} width={660} height={180} rx={16} fill="#f7f8fa" stroke={O} strokeWidth={8} />
+						<text y={-20} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={50} fill="#d9483b">ИНТЕРНЕТ</text>
+						<text y={50} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={44} fill={O}>через 30 дней</text>
+					</g>
+				)}
+				{t > sill && (
+					<g transform={`translate(860 ${BAR + 120})`}>
+						{[0, 1, 2, 3].map((i) => <rect key={i} x={i * 26} y={-i * 16} width={18} height={20 + i * 16} rx={4} fill={i < 1 + Math.floor((t * 2) % 3) ? '#fff' : '#ffffff55'} />)}
+					</g>
+				)}
+			</>
+		),
+	});
+}
+
+// 9. eight years: 50 000. Own room, own PC, lights. The questionnaire still in the drawer.
+{
+	const at = TI(230);
+	const draw = TI(242) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => (t < draw - 0.1 ? {pos: lv([1.6, 2.0, 2.8], [0.6, 1.6, 2.2], ease(t / 3)), look: [0, 1.2, -1.2], fov: 54} : streamCam(t - draw, dur - draw, 0.5)),
+		world: (t) => <StreamerRoom t={t} />,
+		flat: (t) => <StreamerAtDesk t={t} face={t > draw ? 'think' : 'joy'} />,
+		over: (t) => (
+			<>
+				<Counter t={t} at={0.2} from={1000} to={50000} dur={1.6} />
+				{t > draw && (
+					<g transform={`translate(540 ${lerp(1200, 820, ease((t - draw) / 0.8))}) rotate(-4)`}>
+						<rect x={-260} y={-110} width={520} height={220} fill="#efe6cf" stroke={O} strokeWidth={8} />
+						<path d="M -260 -40 L -150 -110 M 120 110 L 260 30" stroke="#c9b48a" strokeWidth={4} />
+						<text y={-50} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={30} fill="#8a7a5a">Кем я стану, когда вырасту?</text>
+						<text y={50} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={86} fill="#2f4f86" style={{fontStyle: 'italic'}}>СТРИМЕР</text>
+					</g>
+				)}
+			</>
+		),
+	});
+}
+
+// 10. today: big stream, 50 000 online. Donation: «Галина Петровна» — «Помнишь анкету? Я была неправа»
+{
+	const at = TI(258);
+	const don = TI(265) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => streamCam(t, dur, 0.9),
+		world: (t) => <StreamerRoom t={t} />,
+		flat: (t) => <StreamerAtDesk t={t} face={t > TI(271) - at ? 'shock' : 'smile'} />,
+		over: (t) => (
+			<>
+				<LiveBadge n="50 000" />
+				{t < don && <Pill text="большой стрим" t={t - 0.2} y={BAR + 120} />}
+				{t > don - 0.3 && t < don + 0.3 && <rect width={VW} height={VH} fill="#c04bff" opacity={0.25} />}
+				<Donation t={t} at={don} name="Галина Петровна" sum="100 ₽" lines={t > TI(273) - at ? ['Помнишь анкету?', t > TI(275) - at ? 'Я была неправа.' : ''] : ['…']} />
+			</>
+		),
+	});
+}
+
+// 11. chat explodes; Gosha appears: «Прочитай вслух!» — the chat chants «ВСЛУХ!»
+{
+	const at = TI(278);
+	const gosha = TI(285) - at;
+	const chant = TI(297) - at;
+	const nicks: [string, string][] = [['kotik_2009', '#7fd0ff'], ['Lena_play', '#ff9be0'], ['dimon228', '#9bff9b'], ['Shkolnik', '#ffd27f'], ['xXproXx', '#c9a6ff'], ['Mila', '#ff9b9b'], ['ToxaGG', '#7fffd4'], ['Nastya', '#ffb37f']];
+	const base: Msg[] = [
+		{nick: 'kotik_2009', col: '#7fd0ff', text: 'ЭТО ТА САМАЯ УЧИЛКА?!', at: 0.2},
+		{nick: 'Lena_play', col: '#ff9be0', text: 'ого 😳', at: 0.6},
+		{nick: 'dimon228', col: '#9bff9b', text: 'читай!!', at: 1.0},
+		{nick: 'xXproXx', col: '#c9a6ff', text: 'история века', at: 1.3},
+		{nick: 'Gosha_Boss', col: GOSHA_COL, text: 'ПРОЧИТАЙ ВСЛУХ!', at: TI(288) - at, big: true},
+		{nick: 'Gosha_Boss', col: GOSHA_COL, text: 'посмейся над ней 😂', at: TI(290) - at, big: true},
+	];
+	const flood: Msg[] = Array.from({length: 16}, (_, i) => ({nick: nicks[i % 8][0], col: nicks[i % 8][1], text: 'ВСЛУХ! ВСЛУХ!', at: chant + i * 0.18}));
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => ({pos: [0.55, 1.45, lerp(2.4, 2.0, ease(t / dur))], look: [0.55, 1.3, -1.2], fov: 50}),
+		world: (t) => <StreamerRoom t={t} />,
+		flat: (t) => <StreamerAtDesk t={t} face={t > chant ? 'wince' : 'shock'} />,
+		over: (t) => (
+			<>
+				<LiveBadge n="50 000" />
+				<Chat t={t} msgs={[...base, ...flood]} x={560} />
+				{t > gosha && t < chant && (
+					<g transform={`translate(270 ${BAR + 330}) scale(${back((t - gosha) / 0.35)})`}>
+						<circle r={110} fill="#f4ead6" stroke={GOSHA_COL} strokeWidth={10} />
+						<g transform="translate(0 240) scale(0.42)"><Char x={0} y={0} s={1} hair="capback" hairColor="#2b211d" jacket="#d9483b" headOnly face="laugh" headS={0.84} bodyS={1.1} headDrop={18} /></g>
+						<text y={160} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={36} fill="#fff" stroke={O} strokeWidth={6} paintOrder="stroke">ГОША</text>
+						<text y={200} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={26} fill="#f5c542" stroke={O} strokeWidth={5} paintOrder="stroke">тот самый</text>
+					</g>
+				)}
+				{t > chant && <Big text="ВСЛУХ!" t={t} at={chant + 0.4} y={BAR + 1150 - 300} size={130} color="#ff5a4a" />}
+			</>
+		),
+	});
+}
+
+// 12. small print: «Мою анкету в детстве тоже прочитали вслух. Я хотела стать певицей.» — inset: little Galya at the board, the class laughs
+{
+	const at = TI(303);
+	const read = TI(310) - at;
+	const past = TI(317) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => (t < past - 0.1 ? streamCam(t, past, 0.4) : {pos: lv([0, 2.6, 5.6], [0, 2.3, 4.8], ease((t - past) / Math.max(1, dur - past))), look: [0, 1.0, -2.6], fov: 44}),
+		world: (t) => (t < past - 0.1 ? <StreamerRoom t={t} dim={1} /> : <Classroom t={t} />),
+		flat: (t) =>
+			t < past - 0.1 ? (
+				<StreamerAtDesk t={t} face={t > TI(315) - at ? 'shock' : 'neutral'} />
+			) : (
+				<>
+					<BoardText />
+					<At x={0} z={-3.4} h={0.7}>{(sx, sy, s) => <GalyaKid x={sx} y={sy} s={s} face="sad" />}</At>
+					{[[-2.6, -0.6], [2.6, -0.6], [-2.6, 1.0], [0, 1.0], [2.6, 1.0]].map((p, k) => (
+						<React.Fragment key={k}>
+							<At x={p[0] + 0.25} z={p[1] - 0.15} h={0.75}>{(sx, sy, s) => <ClassKid k={k + 2} x={sx} y={sy} s={s} face="laugh" />}</At>
+							{DeskFront(p[0], p[1])}
+						</React.Fragment>
+					))}
+				</>
+			),
+		over: (t) => (
+			<>
+				{t < past - 0.1 && (
+					<Donation
+						t={t}
+						at={0}
+						name="Галина Петровна"
+						sum="100 ₽"
+						lines={['Помнишь анкету?', 'Я была неправа.']}
+						small={['P.S. Мою анкету в детстве тоже', 'прочитали вслух. Я хотела стать певицей.']}
+						smallAt={TI(308) - at}
+						zoom={ease((t - read) / 1.2)}
+					/>
+				)}
+				{t > past - 0.1 && (
+					<>
+						<rect width={VW} height={VH} fill="#c9a06a" opacity={0.28} style={{mixBlendMode: 'multiply'}} />
+						<Pill text="Галя · 1985" t={t - past} y={BAR + 120} />
+						<Stamp t={t} at={TI(324) - at} text="ПЕВИЦА" x={540} y={BAR + 330} r={-4} col="#c04bff" />
+					</>
+				)}
+			</>
+		),
+	});
+}
+
+// 13. choice
+{
+	const at = TI(328);
+	const c1 = TI(336) - at;
+	const c2 = TI(340) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => ({pos: [0, 1.45, lerp(2.2, 2.6, ease(t / dur))], look: [0, 1.3, -1.2], fov: 50}),
+		world: (t) => <StreamerRoom t={t} dim={1} />,
+		flat: (t) => <StreamerAtDesk t={t} face="think" />,
+		over: (t) => (
+			<>
+				<LiveBadge n="50 000" />
+				<rect width={VW} height={VH} fill="#000" opacity={0.45 * ease(t / 0.5)} />
+				<text x={540} y={BAR + 200} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={70} fill="#fff" stroke={O} strokeWidth={10} paintOrder="stroke" opacity={ease((t - (TI(332) - at)) / 0.4)}>ЧТО БЫ СДЕЛАЛ ТЫ?</text>
+				<Choice3 t={t} at={c1} n="1" l1="ПРОЧИТАТЬ" l2="ВСЁ ВСЛУХ" x={290} col="#b8322a" />
+				<Choice3 t={t} at={c2} n="2" l1="ЗАКРЫТЬ ДОНАТ" l2="«СПАСИБО»" x={790} col="#3d6fb5" />
+				{t > c2 + 1.2 && <text x={540} y={1110} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={50} fill="#f5c542" stroke={O} strokeWidth={8} paintOrder="stroke">пиши в комментах 👇</text>}
+			</>
+		),
 	});
 }
 

@@ -186,7 +186,56 @@ def main():
     place(drums, boom(), 0.05, 0.6)
     place(drums, boom(3.5), t_q, 0.8)
 
-    music = mus + drums
+    # ---------------------------------------------------------------- sound effects
+    sfx = np.zeros(N, np.float32)
+    tt0 = np.arange(N) / SR
+
+    def chime(f, dur=0.6):
+        n = int(dur * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2 * t)) * np.exp(-t * 6) * 0.5
+
+    def ping():
+        return chime(1760, 0.18) * 0.6
+
+    def laugh(dur=2.2):
+        n = int(dur * SR); t = np.arange(n) / SR
+        out = np.zeros(n)
+        for v in range(7):
+            f0 = 220 + v * 45
+            am = (np.sin(2 * np.pi * (5 + v * 0.7) * t + v) > 0.2).astype(float)
+            out += filt(rng.normal(0, 1, n), "bandpass", [f0, f0 * 4]) * am * (0.6 + 0.4 * np.sin(t * 2 + v))
+        return out / 7 * np.minimum(1, t / 0.15) * np.minimum(1, (dur - t) / 0.5)
+
+    def thud():
+        n = int(0.25 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * (80 + 60 * np.exp(-t * 30)) * t) * np.exp(-t * 18) * 0.8 + filt(rng.normal(0, 1, n), "low", 600) * np.exp(-t * 25) * 0.3
+
+    def coin():
+        return chime(2400, 0.25) + chime(3100, 0.25) * 0.6
+
+    def ti(i):
+        return W[i]["start"]
+
+    place(sfx, chime(1318) + chime(1975) * 0.7, ti(9), 0.9)          # hook donation
+    place(sfx, laugh(2.6), ti(50) - 0.1, 0.8)                         # the class laughs
+    place(sfx, laugh(1.4), ti(46), 0.35)                              # teacher laughs
+    n = int((ti(141) - ti(137)) * SR)
+    place(sfx, filt(rng.normal(0, 1, n), "bandpass", [300, 1800]) * np.minimum(1, np.arange(n) / SR / 0.5) * 0.35, ti(137), 1.0)  # fan whine
+    n = int(2.0 * SR)
+    place(sfx, filt(rng.normal(0, 1, n), "high", 2000) * np.exp(-np.arange(n) / SR * 1.5) * 0.4, ti(146), 1.0)  # smoke hiss
+    for k in range(5):
+        place(sfx, coin(), ti(168) + 0.3 + k * 0.22, 0.6)               # piggy bank
+    for k in range(3):
+        place(sfx, thud(), ti(180) + k * 0.8, 0.7)                     # upgrade boxes
+    for k in range(4):
+        place(sfx, thud(), ti(208) + k * 0.35, 0.8)                    # moving boxes
+    place(sfx, chime(1318) + chime(1975) * 0.7, ti(267), 1.0)         # the donation
+    for k in range(10):
+        place(sfx, ping(), ti(278) + 0.2 + k * 0.32, 0.5)               # chat
+    for k in range(16):
+        place(sfx, ping(), ti(297) + k * 0.18, 0.4)                     # «ВСЛУХ!» flood
+    place(sfx, chime(880, 1.2) * 0.8, ti(308), 0.6)                    # small print
+    music = mus + drums + sfx * 1.6
     music /= np.abs(music).max() + 1e-9
     # duck under the voice
     vv = np.zeros(N, np.float32); vv[: len(v)] = v
