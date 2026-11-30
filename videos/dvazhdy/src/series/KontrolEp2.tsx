@@ -1811,10 +1811,650 @@ const BedroomK: React.FC<{t: number; night?: number}> = ({t, night = 0}) => (
 	</>
 );
 
+// ================================================================ серия 2: декорации 1974 года
+const UAZ_Y = mat('#e8c23a');
+const UAZ_B = mat('#2f5fae');
+const GLASSD = mat('#26324a', {roughness: 0.25, metalness: 0.3});
+const CHROME = mat('#c9ced6', {roughness: 0.3, metalness: 0.7});
+const HEAD_ON = mat('#fff4c8', {emissive: '#ffe7a0', emissiveIntensity: 2});
+const BLUE_ON = mat('#5aa0ff', {emissive: '#3d86ff', emissiveIntensity: 3});
+const BLUE_OFF = mat('#2b4a7a');
+const WHEEL = mat('#1d1d22');
+const KOPEIKA = mat('#c0603e');
+const KOPEIKA2 = mat('#e6d8b8');
+
+const Wheel: React.FC<{p: V3; r?: number}> = ({p, r = 0.36}) => (
+	<group position={p}>
+		<mesh rotation={[Math.PI / 2, 0, 0]} material={WHEEL} castShadow>
+			<cylinderGeometry args={[r, r, 0.26, 18]} />
+		</mesh>
+		<mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, p[2] > 0 ? 0.135 : -0.135]} material={CHROME}>
+			<cylinderGeometry args={[r * 0.45, r * 0.45, 0.02, 14]} />
+		</mesh>
+	</group>
+);
+/** Militia UAZ-469 «бобик»: yellow body, blue stripe, roof beacon. Faces +x. */
+const Uaz: React.FC<{p: V3; ry?: number; t: number; beacon?: boolean}> = ({p, ry = 0, t, beacon = true}) => {
+	const on = beacon && Math.floor(t * 4) % 2 === 0;
+	return (
+		<group position={p} rotation={[0, ry, 0]}>
+			<RBox size={[3.9, 0.9, 1.8]} pos={[0, 0.9, 0]} m={UAZ_Y} r={0.12} />
+			<RBox size={[2.5, 0.85, 1.74]} pos={[-0.55, 1.75, 0]} m={UAZ_Y} r={0.1} />
+			<Box size={[3.92, 0.18, 1.82]} pos={[0, 0.95, 0]} m={UAZ_B} />
+			{/* windows */}
+			<Box size={[0.05, 0.6, 1.5]} pos={[0.72, 1.8, 0]} m={GLASSD} />
+			{[-0.95, 0.15].map((x) => [-0.88, 0.88].map((z) => <Box key={`${x}${z}`} size={[0.9, 0.5, 0.03]} pos={[x, 1.82, z]} m={GLASSD} />))}
+			{/* hood ribs, grille, headlights, bumper */}
+			<Box size={[0.05, 0.5, 1.3]} pos={[1.96, 0.95, 0]} m={DARK} />
+			{[-0.62, 0.62].map((z) => (
+				<mesh key={z} position={[1.97, 1.0, z]} rotation={[0, 0, Math.PI / 2]} material={HEAD_ON}>
+					<cylinderGeometry args={[0.13, 0.13, 0.05, 16]} />
+				</mesh>
+			))}
+			<Box size={[0.12, 0.14, 1.9]} pos={[2.0, 0.5, 0]} m={DARK} />
+			<Box size={[0.12, 0.14, 1.9]} pos={[-2.0, 0.5, 0]} m={DARK} />
+			{/* spare wheel on the back */}
+			<mesh position={[-2.05, 1.05, 0.4]} rotation={[0, 0, Math.PI / 2]} material={WHEEL}>
+				<cylinderGeometry args={[0.34, 0.34, 0.22, 16]} />
+			</mesh>
+			{/* roof: beacon + snow */}
+			<Box size={[2.3, 0.06, 1.6]} pos={[-0.55, 2.2, 0]} m={SNOWK} />
+			<mesh position={[0.2, 2.35, 0]} material={on ? BLUE_ON : BLUE_OFF}>
+				<cylinderGeometry args={[0.13, 0.15, 0.24, 16]} />
+			</mesh>
+			{on && <pointLight position={[0.2, 2.6, 0]} color="#4d8dff" intensity={9} distance={9} decay={1.5} />}
+			<pointLight position={[2.6, 1.0, 0]} color="#fff0c0" intensity={4} distance={7} decay={1.6} />
+			{[[1.3, -0.82], [1.3, 0.82], [-1.3, -0.82], [-1.3, 0.82]].map(([x, z], i) => <Wheel key={i} p={[x, 0.36, z]} />)}
+		</group>
+	);
+};
+/** ВАЗ-2101 «копейка» under snow. Faces +x. */
+const Kopeika: React.FC<{p: V3; ry?: number; col?: THREE.Material}> = ({p, ry = 0, col = KOPEIKA}) => (
+	<group position={p} rotation={[0, ry, 0]}>
+		<RBox size={[4.0, 0.62, 1.6]} pos={[0, 0.62, 0]} m={col} r={0.14} />
+		<RBox size={[2.0, 0.55, 1.46]} pos={[-0.2, 1.18, 0]} m={col} r={0.12} />
+		<Box size={[1.7, 0.4, 1.5]} pos={[-0.2, 1.2, 0]} m={GLASSD} />
+		<RBox size={[2.0, 0.12, 1.5]} pos={[-0.2, 1.48, 0]} m={SNOWK} r={0.05} />
+		<RBox size={[1.0, 0.08, 1.5]} pos={[1.45, 0.96, 0]} m={SNOWK} r={0.03} />
+		<Box size={[0.06, 0.26, 1.2]} pos={[2.0, 0.62, 0]} m={CHROME} />
+		{[-0.55, 0.55].map((z) => (
+			<mesh key={z} position={[2.02, 0.66, z]} rotation={[0, 0, Math.PI / 2]} material={KOPEIKA2}>
+				<cylinderGeometry args={[0.11, 0.11, 0.04, 14]} />
+			</mesh>
+		))}
+		<Box size={[0.08, 0.1, 1.7]} pos={[2.05, 0.38, 0]} m={CHROME} />
+		<Box size={[0.08, 0.1, 1.7]} pos={[-2.05, 0.38, 0]} m={CHROME} />
+		{[[1.25, -0.72], [1.25, 0.72], [-1.25, -0.72], [-1.25, 0.72]].map(([x, z], i) => <Wheel key={i} p={[x, 0.3, z]} r={0.3} />)}
+		<mesh position={[0, 0.05, 1.1]} scale={[2.2, 0.3, 0.5]} material={SNOWK}><sphereGeometry args={[1, 10, 6]} /></mesh>
+	</group>
+);
+/** Fire barrel by the garages. */
+const FireBarrel: React.FC<{p: V3; t: number}> = ({p, t}) => (
+	<group position={p}>
+		<mesh position={[0, 0.45, 0]} material={RUST} castShadow>
+			<cylinderGeometry args={[0.32, 0.3, 0.9, 16]} />
+		</mesh>
+		{[0.2, 0.7].map((y) => (
+			<mesh key={y} position={[0, y, 0]} material={DARK}>
+				<torusGeometry args={[0.32, 0.025, 6, 20]} />
+			</mesh>
+		))}
+		<pointLight position={[0, 1.3, 0]} color="#ff8a3a" intensity={9 + 3 * Math.sin(t * 13) + 2 * Math.sin(t * 7.3)} distance={8} decay={1.5} castShadow />
+	</group>
+);
+const Flames: React.FC<{p: V3; t: number}> = ({p, t}) => (
+	<Pin p={p}>
+		{(x, y, ppm) => (
+			<g transform={`translate(${x} ${y}) scale(${ppm / 400})`}>
+				{[0, 1, 2, 3, 4].map((i) => {
+					const h = 90 + 50 * Math.sin(t * 9 + i * 1.7) + 25 * Math.sin(t * 15 + i);
+					const dx = (i - 2) * 26;
+					return <path key={i} d={`M ${dx - 34} 0 Q ${dx - 30} ${-h * 0.5} ${dx + Math.sin(t * 6 + i) * 14} ${-h} Q ${dx + 30} ${-h * 0.5} ${dx + 34} 0 Z`} fill={i % 2 ? '#f2c230' : '#e8642a'} stroke={O} strokeWidth={5} strokeLinejoin="round" />;
+				})}
+				{[0, 1, 2].map((i) => {
+					const k = (t * 0.8 + i / 3) % 1;
+					return <circle key={i} cx={Math.sin(t * 3 + i * 2) * 30} cy={-120 - k * 200} r={5} fill="#ffb347" opacity={1 - k} />;
+				})}
+			</g>
+		)}
+	</Pin>
+);
+/** Chinese flower thermos + lid-cup, the 70s classic. */
+const Thermos: React.FC<{x: number; y: number; s: number; pour?: number; t: number}> = ({x, y, s, pour = 0, t}) => (
+	<g transform={`translate(${x} ${y}) scale(${s}) rotate(${-70 * pour})`}>
+		<rect x={-34} y={-150} width={68} height={150} rx={14} fill="#3f8a6a" stroke={O} strokeWidth={7} />
+		<circle cx={-6} cy={-80} r={14} fill="#d9483b" stroke={O} strokeWidth={4} />
+		<circle cx={14} cy={-56} r={10} fill="#f2c230" stroke={O} strokeWidth={4} />
+		<path d="M -6 -66 Q 4 -40 14 -46" stroke="#2f5a45" strokeWidth={4} fill="none" />
+		<rect x={-24} y={-176} width={48} height={28} rx={6} fill="#c9ced6" stroke={O} strokeWidth={6} />
+		{pour > 0.6 && <path d={`M 0 -178 Q ${-30 + Math.sin(t * 20) * 3} -200 -40 -150`} stroke="#c98c55" strokeWidth={8} fill="none" opacity={0.85} />}
+	</g>
+);
+const TeaCup: React.FC<{x: number; y: number; s: number; t: number}> = ({x, y, s, t}) => (
+	<g transform={`translate(${x} ${y}) scale(${s})`}>
+		<path d="M -30 -50 L 30 -50 L 24 0 L -24 0 Z" fill="#c9ced6" stroke={O} strokeWidth={6} strokeLinejoin="round" />
+		{[0, 1].map((i) => {
+			const k = (t * 0.7 + i * 0.5) % 1;
+			return <path key={i} d={`M ${-8 + i * 14} ${-60 - k * 60} q 10 -14 0 -28`} stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.6 * (1 - k)} />;
+		})}
+	</g>
+);
+/** Single bare bulb on a wire (behind the garages). */
+const Bulb: React.FC<{p: V3; t: number}> = ({p, t}) => {
+	const sw = Math.sin(t * 1.3) * 0.08;
+	const f = flick(t * 0.4 + 3);
+	return (
+		<group position={p}>
+			<group rotation={[0, 0, sw]}>
+				<Box size={[0.015, 0.7, 0.015]} pos={[0, -0.35, 0]} m={DARK} />
+				<mesh position={[0, -0.75, 0]} material={f > 0.5 ? LAMP : DARK}>
+					<sphereGeometry args={[0.07, 12, 10]} />
+				</mesh>
+				<pointLight position={[0, -0.85, 0.1]} color="#ffcf80" intensity={7 * f} distance={6} decay={1.5} castShadow shadow-mapSize={[1024, 1024]} />
+			</group>
+		</group>
+	);
+};
+/** School №17: three floors, big windows, porch, flag. */
+const SCH = mat('#e6c99a');
+const SCH2 = mat('#d6b47e');
+const SchoolYard: React.FC<{t: number}> = ({t}) => (
+	<>
+		<color attach="background" args={['#b9c7dd']} />
+		<fog attach="fog" args={['#b9c7dd', 25, 80]} />
+		<ambientLight intensity={0.6} color="#eef3ff" />
+		<hemisphereLight args={['#f4f6ff', '#8a8f9a', 0.5]} />
+		<directionalLight position={[-8, 10, 8]} intensity={0.9} color="#fff1d8" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} />
+		<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} material={SNOWK} receiveShadow>
+			<planeGeometry args={[160, 160]} />
+		</mesh>
+		<Box size={[40, 0.02, 3.2]} pos={[0, 0, 3.4]} m={ASPH} />
+		<group position={[0, 0, -9]}>
+			<Box size={[26, 9.6, 8]} pos={[0, 4.8, -4]} m={SCH} />
+			<Box size={[26.2, 0.4, 8.2]} pos={[0, 9.7, -4]} m={SCH2} />
+			<Box size={[26.4, 0.25, 8.4]} pos={[0, 10.0, -4]} m={SNOWK} />
+			{Array.from({length: 3}).map((_, f) =>
+				Array.from({length: 8}).map((_, c) => {
+					const x = -11 + c * 3.15;
+					if (f === 0 && Math.abs(x) < 2) return null;
+					return (
+						<group key={`${f}${c}`}>
+							<Box size={[2.0, 2.0, 0.06]} pos={[x, 1.8 + f * 3, 0.01]} m={FRAME_W} />
+							<Box size={[1.8, 1.8, 0.07]} pos={[x, 1.8 + f * 3, 0.02]} m={hash(f * 8 + c) > 0.5 ? WIN_ON : WIN_OFF} />
+							<Box size={[0.06, 1.8, 0.09]} pos={[x, 1.8 + f * 3, 0.04]} m={FRAME_W} />
+							<Box size={[1.8, 0.06, 0.09]} pos={[x, 2.3 + f * 3, 0.04]} m={FRAME_W} />
+							<Box size={[2.1, 0.08, 0.25]} pos={[x, 0.8 + f * 3, 0.12]} m={SNOWK} />
+						</group>
+					);
+				}),
+			)}
+			{/* porch with columns and canopy */}
+			<Box size={[4.4, 0.3, 2.2]} pos={[0, 0.15, 1.1]} m={CONC} />
+			<Box size={[3.6, 0.15, 1.6]} pos={[0, 0.37, 0.9]} m={CONC} />
+			{[-1.8, 1.8].map((x) => (
+				<mesh key={x} position={[x, 1.6, 1.9]} material={KOPEIKA2} castShadow>
+					<cylinderGeometry args={[0.16, 0.16, 2.8, 14]} />
+				</mesh>
+			))}
+			<Box size={[4.6, 0.3, 2.4]} pos={[0, 3.1, 1.1]} m={SCH2} />
+			<Box size={[4.7, 0.12, 2.5]} pos={[0, 3.31, 1.1]} m={SNOWK} />
+			<Box size={[1.8, 2.4, 0.1]} pos={[0, 1.5, 0.02]} m={DOORK} />
+			{/* flag pole */}
+			<group position={[7, 0, 3]}>
+				<mesh position={[0, 4, 0]} material={METAL}><cylinderGeometry args={[0.05, 0.06, 8, 8]} /></mesh>
+				<group position={[0, 7.4, 0]} rotation={[0, Math.sin(t * 1.4) * 0.25, 0]}>
+					<Box size={[1.4, 0.9, 0.02]} pos={[0.72, 0, 0]} m={M.red} />
+				</group>
+			</group>
+		</group>
+		{/* fence + bare trees */}
+		{Array.from({length: 18}).map((_, i) => <Box key={i} size={[0.05, 1.1, 0.05]} pos={[-17 + i * 2, 0.55, 5.4]} m={BAR_M} />)}
+		<Box size={[36, 0.05, 0.05]} pos={[0, 1.05, 5.4]} m={BAR_M} />
+		<Box size={[36, 0.05, 0.05]} pos={[0, 0.4, 5.4]} m={BAR_M} />
+		{[-9, -5.5, 5.5, 10].map((x, i) => (
+			<group key={i} position={[x, 0, -3.5 - hash(i) * 1.5]}>
+				<mesh position={[0, 1.8, 0]} material={TRUNK}><cylinderGeometry args={[0.08, 0.14, 3.6, 6]} /></mesh>
+				{[0.6, -0.5, 0.3].map((a, k) => (
+					<mesh key={k} position={[a * 0.6, 3.0 + k * 0.3, 0]} rotation={[0, 0, -a * 1.2]} material={TRUNK}><cylinderGeometry args={[0.03, 0.05, 1.4, 5]} /></mesh>
+				))}
+			</group>
+		))}
+		<Khrush p={[-34, 0, -20]} w={30} seed={4} t={t} />
+		<Khrush p={[34, 0, -20]} w={30} seed={5} t={t} />
+		<Uaz p={[-3.2, 0, -1.2]} t={t} />
+		<SnowFall t={t} c={[0, 0, 2]} r={9} />
+	</>
+);
+/** Soviet kitchen, 1974: oilcloth, gas stove, ZIL fridge, wall clock, calendar, radio point. */
+const OILCLOTH = mat('#f4f1ea');
+const TILEW = mat('#cfe0d8');
+const ENAMEL = mat('#f4f6f6');
+const KETTLE = mat('#d9483b', {roughness: 0.4});
+const Kitchen74: React.FC<{t: number}> = ({t}) => (
+	<>
+		<color attach="background" args={['#1d2b4f']} />
+		<ambientLight intensity={0.35} color="#fff2df" />
+		<hemisphereLight args={['#fff4e0', '#8a5a3a', 0.35]} />
+		<directionalLight position={[1.2, 3, -6]} intensity={0.35} color="#9ab8ff" />
+		<pointLight position={[0.2, 2.55, -0.4]} intensity={7} distance={8} decay={1.6} color="#ffd9a0" castShadow shadow-mapSize={[1024, 1024]} />
+		<Room />
+		<Window />
+		<Snow t={t} />
+		<Pendant t={t} />
+		{/* tiled splash band */}
+		{Array.from({length: 12}).map((_, i) => <Box key={i} size={[0.24, 0.24, 0.02]} pos={[1.75 + (i % 6) * 0.25, 1.1 + Math.floor(i / 6) * 0.25, -2.99]} m={TILEW} />)}
+		{/* gas stove + kettle + pot */}
+		<group position={[2.4, 0, -2.6]}>
+			<RBox size={[0.9, 0.85, 0.6]} pos={[0, 0.43, 0]} m={ENAMEL} r={0.04} />
+			<Box size={[0.7, 0.3, 0.02]} pos={[0, 0.4, 0.31]} m={DARK} />
+			{[[-0.2, -0.12], [0.2, -0.12], [-0.2, 0.14], [0.2, 0.14]].map(([x, z], i) => (
+				<mesh key={i} position={[x, 0.87, z]} material={DARK}><torusGeometry args={[0.08, 0.015, 6, 16]} /></mesh>
+			))}
+			<mesh position={[-0.2, 0.98, -0.12]} material={KETTLE}><sphereGeometry args={[0.13, 16, 12]} /></mesh>
+			<mesh position={[-0.06, 1.02, -0.12]} rotation={[0, 0, -0.9]} material={KETTLE}><cylinderGeometry args={[0.02, 0.03, 0.14, 8]} /></mesh>
+			<mesh position={[0.2, 0.97, 0.14]} material={ENAMEL}><cylinderGeometry args={[0.13, 0.12, 0.18, 16]} /></mesh>
+		</group>
+		{/* ZIL fridge */}
+		<group position={[-2.5, 0, -2.55]}>
+			<RBox size={[0.7, 1.55, 0.62]} pos={[0, 0.78, 0]} m={ENAMEL} r={0.14} />
+			<Box size={[0.05, 0.3, 0.06]} pos={[0.3, 1.1, 0.32]} m={CHROME} />
+			<Box size={[0.5, 0.08, 0.02]} pos={[0, 1.35, 0.32]} m={CHROME} />
+		</group>
+		{/* table with checkered oilcloth + stools */}
+		<group position={[-0.6, 0, -0.9]}>
+			<RBox size={[1.3, 0.06, 0.85]} pos={[0, 0.74, 0]} m={OILCLOTH} r={0.02} />
+			{Array.from({length: 5}).map((_, i) => <Box key={i} size={[0.1, 0.005, 0.86]} pos={[-0.52 + i * 0.26, 0.775, 0]} m={M.red} />)}
+			{[[-0.58, -0.36], [0.58, -0.36], [-0.58, 0.36], [0.58, 0.36]].map(([x, z], i) => <Box key={i} size={[0.05, 0.72, 0.05]} pos={[x, 0.36, z]} m={WOOD2} />)}
+			{[-0.95, 0.95].map((x) => (
+				<group key={x} position={[x, 0, 0.1]}>
+					<RBox size={[0.36, 0.05, 0.36]} pos={[0, 0.46, 0]} m={WOOD} r={0.02} />
+					{[[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]].map(([a, b], i) => <Box key={i} size={[0.03, 0.46, 0.03]} pos={[a, 0.23, b]} m={WOOD2} />)}
+				</group>
+			))}
+			<mesh position={[0.3, 0.84, -0.2]} material={mat('#f4f1ea')}><cylinderGeometry args={[0.06, 0.05, 0.14, 12]} /></mesh>
+			<mesh position={[-0.3, 0.8, -0.25]} material={mat('#c98c55')}><boxGeometry args={[0.22, 0.08, 0.12]} /></mesh>
+		</group>
+		{/* door to the hallway on the back wall, left */}
+		<Box size={[0.95, 2.15, 0.05]} pos={[-1.75, 1.08, -2.98]} m={mat('#2a2622')} />
+		<Box size={[1.05, 0.08, 0.08]} pos={[-1.75, 2.18, -2.96]} m={M.cream} />
+		{[-2.26, -1.24].map((x) => <Box key={x} size={[0.08, 2.18, 0.08]} pos={[x, 1.09, -2.96]} m={M.cream} />)}
+	</>
+);
+/** wall clock with pendulum + weights, wall calendar 1974, radio point — 2D on the kitchen walls */
+const KitchenDetails: React.FC<{t: number}> = ({t}) => (
+	<>
+		<Pin p={[-0.6, 2.35, -2.98]}>
+			{(x, y, ppm) => (
+				<g transform={`translate(${x} ${y}) scale(${ppm / 400})`}>
+					<path d="M -50 -70 L 0 -100 L 50 -70 L 50 40 L -50 40 Z" fill="#9c6338" stroke={O} strokeWidth={6} strokeLinejoin="round" />
+					<circle cy={-20} r={36} fill="#f4f1ea" stroke={O} strokeWidth={5} />
+					<path d={`M 0 -20 L ${Math.sin(t * 0.3) * 22} ${-20 - Math.cos(t * 0.3) * 22} M 0 -20 L ${Math.sin(t * 0.03 + 2) * 14} ${-20 - Math.cos(t * 0.03 + 2) * 14}`} stroke={O} strokeWidth={5} strokeLinecap="round" />
+					<g transform={`translate(0 40) rotate(${Math.sin(t * 4.2) * 14})`}>
+						<line y2={90} stroke={O} strokeWidth={4} />
+						<circle cy={95} r={13} fill="#e8a93a" stroke={O} strokeWidth={4} />
+					</g>
+					{[-22, 22].map((dx, i) => (
+						<g key={dx}>
+							<line x1={dx} y1={40} x2={dx} y2={110 + i * 30} stroke={O} strokeWidth={3} />
+							<rect x={dx - 8} y={110 + i * 30} width={16} height={34} rx={4} fill="#5a5f68" stroke={O} strokeWidth={4} />
+						</g>
+					))}
+				</g>
+			)}
+		</Pin>
+		<Pin p={[2.4, 2.25, -2.98]}>
+			{(x, y, ppm) => (
+				<g transform={`translate(${x} ${y}) scale(${ppm / 400})`}>
+					<rect x={-60} y={-80} width={120} height={150} fill="#f4f1ea" stroke={O} strokeWidth={5} />
+					<rect x={-60} y={-80} width={120} height={36} fill="#d9483b" stroke={O} strokeWidth={5} />
+					<text y={-52} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={26} fill="#fff">1974</text>
+					<text y={-6} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={22} fill={O}>ЯНВАРЬ</text>
+					{Array.from({length: 20}).map((_, i) => <rect key={i} x={-48 + (i % 5) * 20} y={8 + Math.floor(i / 5) * 14} width={12} height={8} fill={i === 13 ? '#d9483b' : '#9aa3b5'} />)}
+				</g>
+			)}
+		</Pin>
+		<Pin p={[1.0, 2.75, -2.98]}>
+			{(x, y, ppm) => (
+				<g transform={`translate(${x} ${y}) scale(${ppm / 400})`}>
+					<rect x={-46} y={-36} width={92} height={64} rx={8} fill="#7a4a2a" stroke={O} strokeWidth={5} />
+					<rect x={-36} y={-26} width={52} height={44} rx={4} fill="#c98c55" />
+					{[-18, -8, 2].map((dx) => <line key={dx} x1={-30} y1={dx + 2} x2={10} y2={dx + 2} stroke={O} strokeWidth={3} />)}
+					<circle cx={30} cy={-4} r={8} fill={O} />
+				</g>
+			)}
+		</Pin>
+	</>
+);
+/** Entrance of a khrushchevka at night: door, canopy with snow, bulb, bench, mailbox, scratched «ТЯП-ЛЯП». */
+const DOORP = mat('#6b4a32');
+const Podezd: React.FC<{t: number}> = ({t}) => (
+	<>
+		<color attach="background" args={['#141a30']} />
+		<fog attach="fog" args={['#141a30', 14, 50]} />
+		<ambientLight intensity={0.22} color="#8fa6d8" />
+		<hemisphereLight args={['#9fb0e0', '#3a3f55', 0.22]} />
+		<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} material={SNOWK} receiveShadow>
+			<planeGeometry args={[80, 80]} />
+		</mesh>
+		<Box size={[16, 8.4, 0.4]} pos={[0, 4.2, -3.2]} m={PANEL} />
+		{Array.from({length: 3}).map((_, f) => <Box key={f} size={[16, 0.05, 0.04]} pos={[0, 2.8 * (f + 1), -2.98]} m={SEAM} />)}
+		{[-6, -3, 3, 6].map((x) => <Box key={x} size={[0.05, 8.4, 0.04]} pos={[x, 4.2, -2.98]} m={SEAM} />)}
+		{[-4.5, 4.5].map((x, i) => (
+			<group key={x}>
+				<Box size={[1.5, 1.7, 0.05]} pos={[x, 4.4, -2.98]} m={FRAME_W} />
+				<Box size={[1.3, 1.5, 0.06]} pos={[x, 4.4, -2.96]} m={i ? WIN_ON : WIN_OFF} />
+			</group>
+		))}
+		{/* door + steps + canopy */}
+		<Box size={[1.4, 2.2, 0.08]} pos={[0, 1.2, -2.98]} m={DOORP} />
+		<Box size={[0.08, 0.4, 0.1]} pos={[0.5, 1.2, -2.9]} m={CHROME} />
+		<Box size={[2.4, 0.2, 1.4]} pos={[0, 0.1, -2.3]} m={CONC} />
+		<Box size={[2.6, 0.14, 1.6]} pos={[0, 2.75, -2.3]} m={CONC} />
+		<Box size={[2.7, 0.18, 1.7]} pos={[0, 2.9, -2.3]} m={SNOWK} />
+		{Array.from({length: 6}).map((_, i) => (
+			<mesh key={i} position={[-1.1 + i * 0.44, 2.6 - (i % 3) * 0.06, -1.55]} material={ICE}>
+				<coneGeometry args={[0.035, 0.18 + (i % 3) * 0.08, 6]} />
+			</mesh>
+		))}
+		<mesh position={[0, 2.45, -2.8]} material={flick(t * 0.6) > 0.5 ? LAMP : DARK}><sphereGeometry args={[0.08, 12, 10]} /></mesh>
+		<pointLight position={[0, 2.3, -2.4]} color="#ffcf80" intensity={7 * flick(t * 0.6)} distance={7} decay={1.5} castShadow shadow-mapSize={[1024, 1024]} />
+		{/* bench + trash bin */}
+		<group position={[2.6, 0, -1.6]}>
+			<Box size={[1.6, 0.06, 0.4]} pos={[0, 0.45, 0]} m={WOOD} />
+			<Box size={[1.6, 0.3, 0.05]} pos={[0, 0.7, -0.2]} m={WOOD} />
+			<Box size={[1.6, 0.06, 0.4]} pos={[0, 0.5, 0]} m={SNOWK} />
+			{[-0.7, 0.7].map((x) => <Box key={x} size={[0.06, 0.45, 0.35]} pos={[x, 0.22, 0]} m={BAR_M} />)}
+		</group>
+		<mesh position={[-2.2, 0.4, -2.2]} material={mat('#5a6e8a')}><cylinderGeometry args={[0.28, 0.24, 0.8, 14]} /></mesh>
+		<Kopeika p={[-4.6, 0, 1.2]} ry={0.2} />
+		<SnowFall t={t} c={[0, 0, 0]} r={7} />
+	</>
+);
+const PodezdDetails: React.FC = () => (
+	<>
+		<Pin p={[0, 2.35, -2.9]}>
+			{(x, y, ppm) => (
+				<g transform={`translate(${x} ${y}) scale(${ppm / 400})`}>
+					<rect x={-70} y={-30} width={140} height={44} rx={6} fill="#2f5fae" stroke={O} strokeWidth={5} />
+					<text y={2} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={24} fill="#fff">кв. 37–54</text>
+				</g>
+			)}
+		</Pin>
+		<Pin p={[-1.7, 1.4, -2.98]}>
+			{(x, y, ppm) => (
+				<g transform={`translate(${x} ${y}) scale(${ppm / 400}) rotate(-6)`}>
+					<text textAnchor="middle" fontFamily="'Comic Sans MS', cursive" fontWeight={700} fontSize={46} fill="none" stroke="#e8e2d6" strokeWidth={3}>ТЯП-ЛЯП</text>
+				</g>
+			)}
+		</Pin>
+		<Pin p={[1.3, 1.6, -2.98]}>
+			{(x, y, ppm) => (
+				<g transform={`translate(${x} ${y}) scale(${ppm / 400}) rotate(3)`}>
+					<rect x={-46} y={-56} width={92} height={112} fill="#f4f1ea" stroke={O} strokeWidth={4} />
+					<text y={-28} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={16} fill={O}>ОБЪЯВЛЕНИЕ</text>
+					{[0, 1, 2, 3].map((i) => <line key={i} x1={-34} y1={-8 + i * 14} x2={34 - (i % 2) * 14} y2={-8 + i * 14} stroke="#9aa3b5" strokeWidth={4} />)}
+				</g>
+			)}
+		</Pin>
+	</>
+);
+/** «МИЛИЦИЯ» lettering on the UAZ door */
+const UazText: React.FC<{p: V3}> = ({p}) => (
+	<Pin p={p}>
+		{(x, y, ppm) => (
+			<text x={x} y={y} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={ppm * 0.26} fill="#fff" stroke="#1d3a78" strokeWidth={ppm * 0.03} paintOrder="stroke">МИЛИЦИЯ</text>
+		)}
+	</Pin>
+);
+/** old photo card (kindergarten / little brother) */
+const Photo: React.FC<{t: number; at: number; x: number; y: number; rot: number; caption: string; out?: number; children: React.ReactNode}> = ({t, at, x, y, rot, caption, out = 1e9, children}) =>
+	t < at || t > out ? null : (
+		<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${back((t - at) / 0.4)})`}>
+			<rect x={-200} y={-170} width={400} height={360} fill="#f4eee0" stroke={O} strokeWidth={8} />
+			<rect x={-175} y={-145} width={350} height={260} fill="#e6c98a" />
+			<g style={{filter: 'sepia(0.6)'}}>{children}</g>
+			<text y={160} textAnchor="middle" fontFamily="'Comic Sans MS', cursive" fontWeight={700} fontSize={30} fill={O}>{caption}</text>
+		</g>
+	);
+/** shaking hands close-up */
+const ShakyHands: React.FC<{t: number; at: number}> = ({t, at}) => {
+	if (t < at) return null;
+	const k = ease((t - at) / 0.4);
+	const j = Math.sin(t * 46) * 5 + Math.sin(t * 31) * 3;
+	return (
+		<g opacity={k}>
+			<rect width={VW} height={VH} fill="#0b0f1c" opacity={0.75} />
+			{[-1, 1].map((d) => (
+				<g key={d} transform={`translate(${540 + d * 170 + j * d} ${1050 + j}) rotate(${d * 12})`}>
+					<rect x={-70} y={40} width={140} height={420} rx={30} fill={LTH[0]} stroke={O} strokeWidth={9} />
+					<path d="M -90 -60 Q -100 -150 -40 -160 L 50 -160 Q 100 -150 95 -70 L 90 50 L -85 50 Z" fill={C.skin} stroke={O} strokeWidth={9} strokeLinejoin="round" />
+					{[-55, -18, 18, 55].map((fx) => <path key={fx} d={`M ${fx} -158 L ${fx} -230 Q ${fx} -255 ${fx + 14} -232 L ${fx + 14} -150`} fill={C.skin} stroke={O} strokeWidth={8} strokeLinejoin="round" />)}
+					<ellipse cx={-10} cy={-90} rx={34} ry={20} fill="#9b6aa8" opacity={0.55} />
+				</g>
+			))}
+		</g>
+	);
+};
+const Choice2: React.FC<{t: number; at: number; n: string; l1: string; l2: string; x: number; col: string}> = ({t, at, n, l1, l2, x, col}) =>
+	t < at ? null : (
+		<g transform={`translate(${x} 760) scale(${back((t - at) / 0.35)})`}>
+			<rect x={-235} y={-170} width={470} height={340} rx={36} fill={col} stroke={O} strokeWidth={10} />
+			<text y={-10} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={140} fill="#fff" stroke={O} strokeWidth={10} paintOrder="stroke">{n}</text>
+			<text y={70} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={42} fill="#fff" stroke={O} strokeWidth={7} paintOrder="stroke">{l1}</text>
+			<text y={122} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={42} fill="#fff" stroke={O} strokeWidth={7} paintOrder="stroke">{l2}</text>
+		</g>
+	);
+const USHK = ['#3f3833', '#5b5650', '#4a3a30'];
+const UchT: React.FC<FP> = (p) => <Uchastkovy {...p} talk={useTalk('uch')} />;
+const SisT: React.FC<FP> = (p) => <Sister {...p} talk={useTalk('sis')} />;
+
 const sc: Scene7[] = [];
 // rows on the bridge
 const TYAP: [number, number][] = Array.from({length: 12}, (_, i) => [-2.2 - (i % 4) * 0.9 - Math.floor(i / 4) * 0.5, 1.6 - Math.floor(i / 4) * 1.2 + (i % 4) * 0.15]);
 const ZAR: [number, number][] = Array.from({length: 12}, (_, i) => [2.2 + (i % 4) * 0.9 + Math.floor(i / 4) * 0.5, 1.6 - Math.floor(i / 4) * 1.2 + (i % 4) * 0.15]);
+const KIDS = (Ty: [number, number][], Za: [number, number][], opt: {damir?: React.ReactNode; arman?: React.ReactNode; skip0?: boolean; face?: (z: 'T' | 'Z', i: number) => React.ComponentProps<typeof Char>['face']; lift?: (z: 'T' | 'Z', i: number) => number} = {}) =>
+	[...Ty.map((p, i) => ({p, i, z: 'T' as const})), ...Za.map((p, i) => ({p, i, z: 'Z' as const}))]
+		.filter(({i}) => !(opt.skip0 && i === 0))
+		.sort((a, b) => a.p[1] - b.p[1])
+		.map(({p, i, z}) => (
+			<At key={z + i} x={p[0]} z={p[1]} h={0.97} lift={opt.lift?.(z, i) ?? 0}>
+				{(sx, sy, s) =>
+					z === 'T' ? (i === 0 ? <Damir x={sx} y={sy} s={s} steam bruise face={opt.face?.(z, i) ?? 'determined'} /> : <TyapKid x={sx} y={sy} s={s} steam k={i} face={opt.face?.(z, i) ?? 'determined'} />) : i === 0 ? <Arman x={sx} y={sy} s={s} steam face={opt.face?.(z, i) ?? 'sad'} /> : <ZarKid x={sx} y={sy} s={s} steam k={i} face={opt.face?.(z, i) ?? 'determined'} />
+				}
+			</At>
+		));
+const KidsPhoto = (
+	<>
+		<Char x={-70} y={105} s={0.3} hair="buzz" hairColor="#2b211d" jacket="#d9483b" pants="#3a4560" face="joy" kid />
+		<Char x={70} y={105} s={0.3} hair="curly" hairColor="#2b211d" jacket="#3d6fb5" pants="#3a4560" face="joy" kid />
+	</>
+);
+
+// 1. hook: «Я ударил первым. И это был мой лучший друг.»
+{
+	const at = 0;
+	const hit = T('первым') + 0.1;
+	const friend = T('и', idx('первым')) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t, dur) => ({pos: [-1.4, 1.5, lerp(6.4, 5.4, ease(t / dur))], look: [-1.6, 1.25, 1.6], fov: 50}),
+		world: (t) => <Bridge t={t} />,
+		flat: (t) => <At x={-1.6} z={1.6} h={0.97}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face={t > hit ? 'sad' : 'determined'} />}</At>,
+		over: (t) => (
+			<>
+				<rect width={VW} height={VH} fill="#000" opacity={0.25} />
+				{t < friend && <Fist t={t} at={hit} />}
+				{t > hit && t < hit + 0.25 && <rect width={VW} height={VH} fill="#fff" opacity={0.8 * (1 - (t - hit) / 0.25)} />}
+				<Photo t={t} at={T('лучший') - at - 0.2} x={540} y={560} rot={-5} caption="Дамир + Арман · 1966">{KidsPhoto}</Photo>
+			</>
+		),
+	});
+}
+
+// 2. recap: 1974, Teplokontrol, Damir — now «Кремень». You chose: BEAT.
+{
+	const at = S('семьдесят');
+	const name = T('дамир') - at;
+	const kremen = T('кремень') - at;
+	const chose = T('выбрали') - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t) => (t < kremen - 0.2 ? {pos: lv([0, 6, 16], [1.2, 2.2, 6.8], ease(t / 3.2)), look: [1.0, 1.4, -2.2], fov: 48} : orbit([0.6, 1.25, -2.2], 3.6, 0.25, 0.3 - 0.25 * ease((t - kremen) / 4), 46)),
+		world: (t) => (
+			<>
+				<Yard t={t} />
+				<Kopeika p={[-5, 0, 0.6]} ry={0.1} />
+				<Kopeika p={[9, 0, 0.9]} ry={Math.PI + 0.1} col={KOPEIKA2} />
+			</>
+		),
+		flat: (t) => (
+			<>
+				<At x={0.6} z={-2.2} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face={t > kremen ? 'determined' : 'neutral'} />}</At>
+				{[0, 1, 2].map((i) => (
+					<At key={i} x={-1.6 - i * 0.8} z={-3.0 + i * 0.3} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={i + 2} face="smile" />}</At>
+				))}
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < name && <Pill text="1974 · Теплоконтроль" t={t - 0.2} y={BAR + 120} />}
+				<RankPlate t={t} at={kremen} out={chose - 0.2} title="КРЕМЕНЬ" sub="ТЯП-ЛЯП · СКОРЛУПА" />
+				{t > chose - 0.2 && <rect width={VW} height={VH} fill="#000" opacity={0.45 * ease((t - chose + 0.2) / 0.4)} />}
+				<Choice t={t} at={chose} n="1" name="БИТЬ" x={540} col="#b8322a" />
+				{t > T('бить', idx('выбрали')) - at + 0.15 && (
+					<g transform={`translate(560 1000) rotate(-10) scale(${back((t - (T('бить', idx('выбрали')) - at + 0.15)) / 0.3)})`}>
+						<rect x={-260} y={-50} width={520} height={100} rx={12} fill="none" stroke="#f5c542" strokeWidth={10} />
+						<text y={20} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={52} fill="#f5c542">ВЫБОР ЗРИТЕЛЕЙ</text>
+					</g>
+				)}
+			</>
+		),
+	});
+}
+
+// 3. the bridge: Arman doesn't raise his hands → the punch → he falls on the railing → the bridge explodes
+{
+	const at = S('мост');
+	const arman = T('арман', idx('двадцать')) - at;
+	const looks = T('просто') - at;
+	const punch = T('бью') - at;
+	const fall = T('падает') - at;
+	const boom = T('взрывается') - at;
+	const walk = ease((punch - 2.2 - (looks - 2)) / 2);
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t) => {
+			const sh = t > boom ? Math.sin(t * 70) * 0.08 : t > punch && t < punch + 0.4 ? Math.sin(t * 90) * 0.06 : 0;
+			if (t < arman - 0.1) return {pos: [0, 3.2, lerp(19.5, 17, ease(t / 2.5))], look: [0, 2.3, 0.4], fov: 50};
+			if (t < looks - 0.1) return {pos: lv([1.0, 1.5, 5.2], [1.6, 1.55, 4.4], ease((t - arman) / 2)), look: [2.2, 1.45, 1.6], fov: 40};
+			if (t < fall) return {pos: [0.6 + sh, 1.7, 8.6], look: [0.6, 1.2, 1.6], fov: 50};
+			return {pos: [0.4 + sh, 1.7 + sh, 7.4], look: [1.0, 1.0, -0.4], fov: 52};
+		},
+		world: (t) => <Bridge t={t} />,
+		flat: (t) => {
+			const dx = t < arman ? -2.2 : t < looks ? lerp(-2.2, -0.6, ease((t - arman) / 2)) : lerp(-0.6, 1.1, ease((t - looks) / Math.max(0.6, punch - looks - 0.2)));
+			const fk = ease((t - fall) / 0.6);
+			const rush = t > boom ? ease((t - boom) / 1.2) : 0;
+			return (
+				<>
+					{KIDS(
+						TYAP.map(([x, z]) => [lerp(x, x + 1.6, rush), z]),
+						ZAR.map(([x, z]) => [lerp(x, x - 1.6, rush), z]),
+						{skip0: true},
+					)}
+					<At x={lerp(2.2, 2.6, fk)} z={lerp(1.6, -2.4, fk)} h={0.97} lift={0} lie={t > fall ? 0.8 * fk : 0}>
+						{(sx, sy, s) => <Arman x={sx} y={sy} s={s} steam face={t > punch ? 'wince' : 'sad'} armL={[8, -4]} armR={[8, -4]} />}
+					</At>
+					<At x={dx} z={1.6} h={0.97}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face={t > punch ? 'wince' : 'determined'} />}</At>
+					{walk > 2 && null}
+				</>
+			);
+		},
+		over: (t) => (
+			<>
+				<RankPlate t={t} at={0.2} out={arman - 0.2} title="20 НА 20" sub="ТЯП-ЛЯП · ЗАРЕЧЬЕ" />
+				{t > arman && t < looks && <Pill text="руки опущены" t={t - (T('не', idx('стоит')) - at)} y={BAR + 120} />}
+				{t > punch - 0.7 && t < punch + 0.3 && <Fist t={t} at={punch} dur={0.3} />}
+				{t > punch && t < punch + 0.15 && <rect width={VW} height={VH} fill="#fff" opacity={0.95} />}
+				{t > boom && <Big text="БАХ!" t={t} at={boom} y={760} size={180} color="#ff5a4a" />}
+			</>
+		),
+		blur: (t) => (t > boom ? 2 : 0),
+	});
+}
+
+// 4. the brawl: shouts, snow, someone yanks my collar — whistle — «Милиция!» — everybody runs
+{
+	const at = S('крики');
+	const whistle = T('свисток') - at;
+	const mil = T('милиция') - at;
+	const run = T('бегут') - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t) => {
+			const sh = t < whistle ? Math.sin(t * 40) * 0.05 + Math.sin(t * 23) * 0.04 : 0;
+			if (t < whistle - 0.1) return {pos: [0.3 + sh, 1.4 + sh, lerp(5.8, 5.0, ease(t / 3))], look: [0, 1.2, 0.6], fov: 50};
+			if (t < run - 0.1) return {pos: [-8, 1.9, 7.5], look: [-16, 1.0, 1.0], fov: 50};
+			return {pos: [0, 3.0, lerp(11, 13, ease((t - run) / 2))], look: [0, 1.3, 0], fov: 54};
+		},
+		world: (t) => (
+			<>
+				<Bridge t={t} />
+				{t > whistle - 0.3 && <Uaz p={[lerp(-30, -14, ease((t - whistle + 0.3) / 1.6)), 0, 1.0]} t={t} />}
+			</>
+		),
+		flat: (t) => {
+			const melee = (p: [number, number], i: number, d: number): [number, number] => {
+				const jx = Math.sin(t * 6 + i * 1.7) * 0.35;
+				const jz = Math.cos(t * 5 + i * 2.3) * 0.2;
+				const runK = t > run - 0.3 ? ease((t - run + 0.3 - (i % 5) * 0.1) / 1.4) : 0;
+				const base: [number, number] = [p[0] * 0.35 + jx, p[1] * 0.8 + jz];
+				return [lerp(base[0], d * (12 + i), runK), base[1]];
+			};
+			const face = (z: 'T' | 'Z', i: number): React.ComponentProps<typeof Char>['face'] => (t > run - 0.3 ? 'shock' : (i + Math.floor(t * 2)) % 3 === 0 ? 'wince' : 'determined');
+			return (
+				<>
+					{KIDS(
+						TYAP.map((p, i) => melee(p, i, 1)),
+						ZAR.map((p, i) => melee(p, i + 3, 1)),
+						{skip0: true, face, lift: (z, i) => Math.abs(Math.sin(t * 9 + i)) * 0.06},
+					)}
+					<At x={t < run ? 0.2 + Math.sin(t * 5) * 0.2 : lerp(0.2, 9, ease((t - run) / 1.3))} z={2.2} h={0.97}>
+						{(sx, sy, s) => (
+							<g>
+								<Damir x={sx} y={sy} s={s} steam bruise face={t > whistle ? 'shock' : 'wince'} />
+								{t > T('тянет') - at && t < whistle && (
+									<g transform={`translate(${sx} ${sy}) scale(${s})`}>
+										<path d={`M -260 -620 Q -170 ${-640 + Math.sin(t * 30) * 10} -70 -580`} stroke={O} strokeWidth={60} fill="none" strokeLinecap="round" />
+										<path d={`M -260 -620 Q -170 ${-640 + Math.sin(t * 30) * 10} -70 -580`} stroke="#4a5f86" strokeWidth={46} fill="none" strokeLinecap="round" />
+										<ellipse cx={-60} cy={-576} rx={36} ry={26} fill={C.skin} stroke={O} strokeWidth={7} />
+									</g>
+								)}
+							</g>
+						)}
+					</At>
+				</>
+			);
+		},
+		over: (t) => (
+			<>
+				{t < whistle && <Big text="КРИКИ" t={t} at={0.1} out={T('снег') - at} y={560} size={120} color="#ff5a4a" />}
+				{t < whistle &&
+					Array.from({length: 26}).map((_, i) => {
+						const k = (t * (0.6 + hash(i) * 0.6) + hash(i + 3)) % 1;
+						return <circle key={i} cx={hash(i + 9) * VW + Math.sin(t * 3 + i) * 40} cy={lerp(1400, 300, k)} r={6 + hash(i) * 10} fill="#fff" opacity={0.7 * (1 - k)} />;
+					})}
+				<Big text="ФЬЮ-Ю-ЮТЬ!" t={t} at={whistle} out={mil} y={620} size={110} color="#f5c542" />
+				{t > whistle && <rect width={VW} height={VH} fill={Math.floor(t * 4) % 2 ? '#2b5bff' : '#d9283b'} opacity={0.18} style={{mixBlendMode: 'screen'}} />}
+				<Big text="МИЛИЦИЯ!" t={t} at={mil} out={run + 0.3} y={620} size={130} color="#7fb2ff" />
+			</>
+		),
+	});
+}
 
 /** striped scarf dropped on the snow (Arman's) */
 const DroppedScarf: React.FC<{p: V3}> = ({p}) => (
@@ -1873,6 +2513,228 @@ const DroppedScarf: React.FC<{p: V3}> = ({p}) => (
 	});
 }
 
+
+
+// 6. garages: Bek pours tea from a thermos by the fire barrel. «Кремень ударил первым. Кремень — наш». Hands shake.
+{
+	const at = S('в', idx('встаёт'));
+	const pour = T('наливает') - at;
+	const clap = T('старшие') - at;
+	const hands = T('а', idx('плечу')) - at;
+	const pat = (i: number) => (t: number) => (t > clap && t < hands ? Math.max(0, Math.sin((t - clap) * 7 + i)) : 0);
+	sc.push({
+		at,
+		grade: 'warm',
+		cam: (t) => (t < clap - 0.1 ? orbit([-1.6, 1.25, -2.0], 5.2, 0.3, 0.45 - 0.3 * ease(t / 6), 48) : {pos: lv([1.0, 1.5, 1.6], [0.7, 1.5, 1.0], ease((t - clap) / 2)), look: [-0.3, 1.3, -1.8], fov: 46}),
+		world: (t) => (
+			<>
+				<Yard t={t} />
+				<FireBarrel p={[-1.4, 0, -2.6]} t={t} />
+			</>
+		),
+		flat: (t) => (
+			<>
+				<Flames p={[-1.4, 0.92, -2.6]} t={t} />
+				{[0, 1].map((i) => (
+					<At key={i} x={-3.1 - i * 0.8} z={-3.0 + i * 0.2} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={i + 5} face="smile" armR={[12 + 60 * pat(i)(t), -8]} />}</At>
+				))}
+				<At x={-2.7} z={-2.5} h={1.05}>
+					{(sx, sy, s) => (
+						<g>
+							<BekT x={sx} y={sy} s={s} steam face="smile" armR={t > pour - 0.3 ? [60, 40] : undefined} />
+							<Thermos x={sx + 150 * s} y={sy - 380 * s} s={s * 0.9} pour={clamp01((t - pour) / 0.6) * (t < clap ? 1 : 0)} t={t} />
+						</g>
+					)}
+				</At>
+				<At x={-0.4} z={-1.6} h={0.92}>
+					{(sx, sy, s) => (
+						<g>
+							<Damir x={sx} y={sy} s={s} steam bruise face={t > clap ? 'sad' : 'neutral'} armL={[50, 40]} />
+							<TeaCup x={sx - 150 * s} y={sy - 380 * s} s={s * 0.9} t={t} />
+						</g>
+					)}
+				</At>
+				<At x={0.6} z={-2.5} h={0.97}>{(sx, sy, s) => <TyapKid x={sx} y={sy} s={s} steam k={7} face="smile" armL={[12 + 70 * pat(2)(t), -8]} />}</At>
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < pour + 2 && <Pill text="гаражи · после моста" t={t - 0.2} y={BAR + 120} />}
+				<RankPlate t={t} at={T('наш') - at} out={hands} title="КРЕМЕНЬ — НАШ" sub="ТЯП-ЛЯП" />
+				<ShakyHands t={t} at={hands} />
+			</>
+		),
+		heads: {bek: [-2.7, 1.75, -2.5]},
+	});
+}
+
+// 7. home: the sister waits by the door and whispers; mom puts down a plate and doesn't look at me
+{
+	const at = S('дома');
+	const whisper = T('шёпотом') - at;
+	const mom = T('мама', idx('плакала')) - at;
+	const plate = T('ставит') - at;
+	sc.push({
+		at,
+		grade: 'warm',
+		cam: (t) => {
+			if (t < mom - 0.1) return {pos: lv([0.4, 1.4, 3.2], [-0.6, 1.25, 1.6], ease(t / 3)), look: [-1.7, 1.05, -2.4], fov: 46};
+			return orbit([-0.5, 1.0, -0.9], 4.6, 0.4, 0.15 - 0.15 * ease((t - mom) / 5), 52);
+		},
+		world: (t) => <Kitchen74 t={t} />,
+		flat: (t) => (
+			<>
+				<KitchenDetails t={t} />
+				{t < mom - 0.1 ? (
+					<>
+						<At x={-1.75} z={-2.55} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} bruise face="neutral" />}</At>
+						<At x={-0.9} z={-1.6} h={0.88}>{(sx, sy, s) => <SisT x={sx} y={sy} s={s} face={t > whisper ? 'sad' : 'neutral'} />}</At>
+					</>
+				) : (
+					<>
+						<At x={-1.45} z={-0.6} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} bruise face="sad" />}</At>
+						<At x={0.35} z={-1.4} h={0.92} lift={0}>{(sx, sy, s) => <MomK x={sx} y={sy} s={s} face="sad" armR={t > plate && t < plate + 1.2 ? [70, 20] : undefined} />}</At>
+						<Pin p={[lerp(0.2, -0.4, ease((t - plate) / 0.8)), 0.79, -0.7]}>
+							{(x, y, ppm) =>
+								t < plate ? null : (
+									<g transform={`translate(${x} ${y}) scale(${ppm / 400})`}>
+										<ellipse rx={70} ry={22} fill="#f4f6f6" stroke={O} strokeWidth={5} />
+										<ellipse rx={44} ry={12} fill="#e8a93a" />
+										{[0, 1].map((i) => {
+											const k = (t * 0.6 + i * 0.5) % 1;
+											return <path key={i} d={`M ${-10 + i * 20} ${-20 - k * 60} q 10 -14 0 -28`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.6 * (1 - k)} />;
+										})}
+									</g>
+								)
+							}
+						</Pin>
+					</>
+				)}
+			</>
+		),
+		over: (t) => (
+			<>
+				{t > whisper && t < mom && <Pill text="шёпотом" t={t - whisper} y={BAR + 120} />}
+				{t > T('скорой') - at && t < mom - 0.2 && <Big text="03" t={t} at={T('скорой') - at} y={560} size={140} color="#ff5a4a" />}
+			</>
+		),
+		heads: {sis: [-0.9, 1.25, -1.6]},
+	});
+}
+
+// 8. morning by the school: militia UAZ, the district officer asks — I keep silent — «your friend is silent too»
+{
+	const at = S('утром');
+	const uch = T('участковый') - at;
+	const silent = T('молчу') - at;
+	const friend = T('твой') - at;
+	const ice = T('льду') - at;
+	sc.push({
+		at,
+		grade: 'cold',
+		cam: (t) => {
+			if (t < uch - 0.1) return {pos: lv([6, 4, 16], [3, 2.2, 9], ease(t / 2.6)), look: [-1, 1.6, -3], fov: 50};
+			if (t < silent) return orbit([0.4, 1.3, 0.8], 4.2, 0.2, -0.35, 46);
+			if (t < friend - 0.1) return {pos: lv([1.8, 1.55, 3.4], [1.5, 1.55, 2.6], ease((t - silent) / 1.4)), look: [1.2, 1.5, 0.7], fov: 36};
+			return orbit([0.4, 1.3, 0.8], 4.0, 0.2, 0.35 - 0.2 * ease((t - friend) / 4), 44);
+		},
+		world: (t) => <SchoolYard t={t} />,
+		flat: (t) => (
+			<>
+				<UazText p={[-3.2, 1.05, -0.3]} />
+				{Array.from({length: 4}).map((_, i) => (
+					<At key={i} x={-6 + i * 1.3 + (t * 0.25 * (i % 2 ? 1 : -1)) % 2} z={-6.5} h={0.7}>
+						{(sx, sy, s) => <Char x={sx} y={sy} s={s} kid hair="buzz" hat="ushanka" hatColor={USHK[i % 3]} jacket="#2f4f86" pants="#2f3340" face="neutral" />}
+					</At>
+				))}
+				<At x={-0.4} z={0.6} h={1.0}>{(sx, sy, s) => <UchT x={sx} y={sy} s={s} steam face={t > friend ? 'neutral' : 'determined'} />}</At>
+				<At x={1.2} z={0.7} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face={t > ice ? 'shock' : 'sad'} />}</At>
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < uch && <Pill text="школа №17 · утро" t={t - 0.2} y={BAR + 120} />}
+				<RankPlate t={t} at={uch} out={silent - 0.2} title="УЧАСТКОВЫЙ" sub="МИЛИЦИЯ" />
+				{t > ice && <Big text="«УПАЛ САМ»" t={t} at={ice} y={560} size={100} color="#7fb2ff" />}
+			</>
+		),
+		heads: {uch: [-0.4, 1.75, 0.6]},
+	});
+}
+
+// 9. «Арман меня не сдал.» — close-up, silence
+{
+	const at = S('арман', idx('льду'));
+	sc.push({
+		at,
+		grade: 'cold',
+		cam: (t, dur) => ({pos: [1.2, 1.6, lerp(3.4, 2.9, ease(t / dur))], look: [1.2, 1.5, 0.7], fov: 36}),
+		world: (t) => <SchoolYard t={t} />,
+		flat: () => <At x={1.2} z={0.7} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face="sad" />}</At>,
+		over: (t) => (
+			<>
+				<rect width={VW} height={VH} fill="#000" opacity={0.3} />
+				<Big text="НЕ СДАЛ" t={t} at={T('сдал') - at} y={600} size={150} color="#fff" />
+			</>
+		),
+	});
+}
+
+// 10. evening behind the garages, one bulb: Bek, quietly — «his little brother won't live»
+{
+	const at = S('вечером');
+	const talk = T('твой', idx('тихо')) - at;
+	const bro = T('его', idx('рот')) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t) => (t < talk - 0.1 ? {pos: lv([9.5, 1.6, 2.4], [8.4, 1.5, 0.6], ease(t / 3)), look: [6.6, 1.3, -2.8], fov: 46} : orbit([6.5, 1.35, -2.6], 3.0, 0.2, 0.55 - 0.3 * ease((t - talk) / 6), 42)),
+		world: (t) => (
+			<>
+				<Yard t={t} dark={0.8} />
+				<Bulb p={[6.6, 3.2, -3.2]} t={t} />
+			</>
+		),
+		flat: (t) => (
+			<>
+				<At x={6.0} z={-2.8} h={1.05}>{(sx, sy, s) => <BekT x={sx} y={sy} s={s} steam face="neutral" />}</At>
+				<At x={7.1} z={-2.4} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face={t > bro ? 'shock' : 'sad'} />}</At>
+			</>
+		),
+		over: (t) => (
+			<>
+				{t < talk && <Pill text="за гаражами" t={t - 0.2} y={BAR + 120} />}
+				<RankPlate t={t} at={T('свидетель') - at} out={T('завтра') - at} title="СВИДЕТЕЛЬ" sub="АРМАН · ЗАРЕЧЬЕ" />
+				<Photo t={t} at={bro} x={540} y={540} rot={5} caption="Тимур · 8 лет">
+					<Timur x={0} y={105} s={0.3} face="smile" />
+				</Photo>
+			</>
+		),
+		heads: {bek: [6.0, 1.75, -2.8]},
+	});
+}
+
+// 11. by the entrance: Sery catches up — «Не ходи. Но и не отказывайся. Из Тяп-ляпа не уходят.»
+{
+	const at = S('серый', idx('жить'));
+	const say = T('не', idx('подъезда')) - at;
+	sc.push({
+		at,
+		grade: 'night',
+		cam: (t) => (t < say - 0.1 ? {pos: lv([3.6, 1.9, 7.0], [2.6, 1.7, 5.4], ease(t / 2)), look: [0.4, 1.2, -1.5], fov: 50} : orbit([0.3, 1.3, -1.4], 4.4, 0.25, -0.35 + 0.25 * ease((t - say) / 5), 46)),
+		world: (t) => <Podezd t={t} />,
+		flat: (t) => (
+			<>
+				<PodezdDetails />
+				<At x={-0.3} z={-1.5} h={0.92}>{(sx, sy, s) => <Damir x={sx} y={sy} s={s} steam bruise face="sad" />}</At>
+				<At x={lerp(3.5, 0.9, ease(t / 1.2))} z={-1.2} h={0.94}>{(sx, sy, s) => <SeryT x={sx} y={sy} s={s} steam face="sad" />}</At>
+			</>
+		),
+		over: (t) => <RankPlate t={t} at={T('уходят') - at - 0.6} title="НЕ УХОДЯТ" sub="ИЗ ТЯП-ЛЯПА" />,
+		heads: {sery: [0.9, 1.6, -1.2]},
+	});
+}
+
 // 12. hospital, third floor: Arman at the window, head in bandages, smiles
 {
 	const at = S('больница');
@@ -1898,6 +2760,110 @@ const DroppedScarf: React.FC<{p: V3}> = ({p}) => (
 		freezeAt: T('саду') - at + 0.8,
 	});
 }
+
+// 13. choice
+{
+	const at = S('что', idx('саду'));
+	const c1 = T('один', idx('сделал')) - at;
+	const c2 = T('два', idx('бека')) - at;
+	sc.push({
+		at,
+		grade: 'cold',
+		cam: (t, dur) => ({pos: lv([-1.0, 1.55, 1.2], [-1.2, 1.6, 2.2], ease(t / dur)), look: [0.3, 1.45, -2.5], fov: 40}),
+		world: (t) => <Hospital t={t} evening={1} />,
+		flat: () => <At x={0.3} z={-2.55} h={0.96}>{(sx, sy, s) => <ArmanHurt x={sx} y={sy} s={s} face="smile" />}</At>,
+		over: (t) => (
+			<>
+				<rect width={VW} height={VH} fill="#000" opacity={0.45 * ease(t / 0.5)} />
+				<text x={540} y={BAR + 170} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={70} fill="#fff" stroke={O} strokeWidth={10} paintOrder="stroke" opacity={ease(t / 0.4)}>ЧТО БЫ СДЕЛАЛ ТЫ?</text>
+				<Choice2 t={t} at={c1} n="1" l1="ПЕРЕДАТЬ" l2="СЛОВА БЕКА" x={290} col="#b8322a" />
+				<Choice2 t={t} at={c2} n="2" l1="СКАЗАТЬ ПРАВДУ" l2="И УЙТИ" x={790} col="#3d6fb5" />
+				{t > c2 + 1.2 && <text x={540} y={1080} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={50} fill="#f5c542" stroke={O} strokeWidth={8} paintOrder="stroke">пиши в комментах 👇</text>}
+			</>
+		),
+	});
+}
+
+// 14. Ares outro: TikTok doesn't load → tap the helmet → end card
+{
+	const at = S('а', idx('комментариях'));
+	const tap = T('включай') - at;
+	const card = T('бот', idx('vpn')) - at;
+	sc.push({
+		at,
+		grade: 'neutral',
+		cam: () => ({pos: [0, 3.2, 18.5], look: [0, 2.3, 0.4], fov: 50}),
+		world: () => <Bridge t={0} />,
+		flat: (t) => {
+			if (t > card) {
+				const k = ease((t - card) / 0.5);
+				return (
+					<g>
+						<rect width={VW} height={VH} fill="#0d0b10" />
+						{Array.from({length: 30}).map((_, i) => <circle key={i} cx={(i * 337) % VW} cy={(i * 211) % VH} r={2 + (i % 3)} fill="#d9283b" opacity={0.5 + 0.5 * Math.sin(t * 3 + i)} />)}
+						<circle cx={540} cy={640} r={330 + 20 * Math.sin(t * 4)} fill="#d9283b" opacity={0.12} />
+						<g transform={`translate(540 640) scale(${0.85 + 0.15 * k})`}>
+							<foreignObject x={-300} y={-300} width={600} height={600}><Img src={staticFile('shnurok/ares-helmet.png')} style={{width: 600, height: 600}} /></foreignObject>
+						</g>
+						<foreignObject x={155} y={960} width={770} height={300} opacity={k}><Img src={staticFile('shnurok/ares-logo.png')} style={{width: 770, height: 300}} /></foreignObject>
+						<g opacity={k} transform="translate(540 1300)">
+							<rect x={-250} y={-48} width={500} height={96} rx={48} fill="none" stroke="#d9283b" strokeWidth={5} />
+							<circle cx={-195} cy={0} r={24} fill="#2aa3e0" />
+							<path d="M -206 2 L -184 -10 L -190 12 Z" fill="#fff" />
+							<text x={-160} y={14} fontFamily="Inter" fontWeight={900} fontSize={42} fill="#fff">@Aress_vpn_bot</text>
+						</g>
+					</g>
+				);
+			}
+			const on = t > tap + 0.25;
+			const fx = lerp(820, 540, ease((t - tap + 0.6) / 0.5));
+			const fy = lerp(1700, 830, ease((t - tap + 0.6) / 0.5));
+			const back2 = t > tap + 0.5 ? ease((t - tap - 0.5) / 0.4) : 0;
+			return (
+				<g>
+					<rect width={VW} height={VH} fill="#0b1226" opacity={0.7} />
+					<g transform="translate(540 980) rotate(-4)">
+						<rect x={-300} y={-620} width={600} height={1180} rx={70} fill="#1b1c26" stroke={O} strokeWidth={12} />
+						<rect x={-270} y={-585} width={540} height={1110} rx={46} fill="#141017" />
+						{on && <rect x={150} y={-555} width={70} height={32} rx={8} fill="#d9283b" />}
+						{on && <text x={185} y={-530} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={22} fill="#fff">VPN</text>}
+						{t < tap - 0.7 ? (
+							<g>
+								<g transform={`translate(0 -60) rotate(${(t * 300) % 360})`}>
+									<circle r={54} fill="none" stroke="#333846" strokeWidth={12} />
+									<path d="M 0 -54 A 54 54 0 0 1 54 0" fill="none" stroke="#ff3b5c" strokeWidth={12} strokeLinecap="round" />
+								</g>
+								<text x={0} y={80} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={34} fill="#9aa3b5">Теплоконтроль · 3</text>
+								<text x={0} y={130} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={30} fill="#ff7a7a">не грузится…</text>
+							</g>
+						) : (
+							<g>
+								<text x={0} y={-400} textAnchor="middle" fontFamily="Inter" fontWeight={300} fontSize={96} letterSpacing={22} fill="#e8e8e8">ΛRES</text>
+								<text x={0} y={-345} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={30} letterSpacing={10} fill="#bbb">VPN</text>
+								<circle cx={0} cy={-80} r={on ? 230 : 200} fill="#d9283b" opacity={on ? 0.22 + 0.08 * Math.sin(t * 6) : 0.06} />
+								<foreignObject x={-180} y={-260} width={360} height={360} style={{filter: on ? 'none' : 'grayscale(0.85) brightness(0.6)'}}><Img src={staticFile('shnurok/ares-helmet.png')} style={{width: 360, height: 360}} /></foreignObject>
+								<text x={0} y={200} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={50} fill="#fff">{on ? 'ПОДКЛЮЧЕНО' : 'НАЖМИ НА ШЛЕМ'}</text>
+							</g>
+						)}
+					</g>
+					<ellipse cx={300} cy={1520} rx={70} ry={46} fill={C.skin} stroke={O} strokeWidth={7} transform="rotate(-30 300 1520)" />
+					<g transform={`translate(${lerp(fx, 900, back2)} ${lerp(fy, 1800, back2)}) rotate(-25)`}>
+						<rect x={-42} y={0} width={84} height={700} rx={42} fill={C.skin} stroke={O} strokeWidth={7} />
+						<ellipse cx={0} cy={30} rx={26} ry={16} fill="#f3d7c2" />
+					</g>
+					{on && t < tap + 0.7 && <circle cx={540} cy={890} r={60 + 200 * (t - tap - 0.25)} fill="none" stroke="#ff4b4b" strokeWidth={10} opacity={1 - (t - tap - 0.25) / 0.45} />}
+				</g>
+			);
+		},
+		over: () => (
+			<g transform={`translate(40 ${BAR + 30})`}>
+				<rect width={150} height={46} rx={10} fill="#ffffff" opacity={0.9} />
+				<text x={75} y={32} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={26} fill={O}>Реклама</text>
+			</g>
+		),
+	});
+}
+
 
 const SCENES = sc;
 
