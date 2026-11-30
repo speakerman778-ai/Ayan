@@ -10,7 +10,7 @@ import {Cat} from './Keeper';
 type F = React.ComponentProps<typeof Char>['face'];
 type P = {x: number; y: number; s: number; face?: F; armL?: [number, number]; armR?: [number, number]; talk?: number};
 /** общие пропорции «Анкеты»: прямые ноги, руки короче */
-const B = {legL: 0, legR: 0, armS: 0.8, legGap: 50} as const;
+const B = {legL: 0, legR: 0, armS: 0.8, legGap: 27} as const;
 
 /** Шнурок в 5 классе: тот же, но ребёнок. */
 export const ShnKid: React.FC<P> = (p) => <Shnurok {...B} {...p} s={p.s * 0.82} kid />;
