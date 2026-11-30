@@ -224,6 +224,7 @@ export type CharProps = {
 	foreR?: number; // right forearm length multiplier
 	armS?: number; // whole-arm length multiplier (both arms)
 	legGap?: number; // half distance between the legs at the hips
+	legS?: number; // leg length multiplier
 	freckles?: boolean;
 	hoodie?: boolean;
 	/** detailed leather jacket (lapels, zipper, pockets, belt, shine) */
@@ -293,6 +294,7 @@ export const Char: React.FC<CharProps> = (p) => {
 		foreR = 1,
 		armS = 1,
 		legGap = 34,
+		legS = 1,
 		freckles = false,
 		hoodie = false,
 		leather = false,
@@ -317,7 +319,7 @@ export const Char: React.FC<CharProps> = (p) => {
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
 	const blink = cyc > 3.2 && cyc < 3.32 ? 0.15 : 1;
-	const legLen = (kid ? 80 : 100) * bodyS;
+	const legLen = (kid ? 80 : 100) * bodyS * legS;
 	const hipY = -legLen * 2 - 10;
 	const shY = hipY - (kid ? 150 : 210) * bodyS;
 	const headY = shY - (kid ? 120 : 140) * headS + headDrop;
