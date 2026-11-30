@@ -23,7 +23,7 @@ const PHRASES: Word[][] = (() => {
 	return out;
 })();
 
-const Subs: React.FC<{t: number}> = ({t}) => (
+export const Subs: React.FC<{t: number}> = ({t}) => (
 	<>
 		{PHRASES.map((p, i) => {
 			const nextStart = PHRASES[i + 1]?.[0].start ?? 1e9;
