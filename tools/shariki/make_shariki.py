@@ -255,10 +255,10 @@ def main():
     ap.add_argument("src")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--no-subs", action="store_true")
+    ap.add_argument("--subs", action="store_true", help="делать свои субтитры (по умолчанию нет: в видео автора они уже есть)")
     ap.add_argument("--cut", help="вырезать куски, напр. 29.8-37.95,50-52 (реклама)")
-    ap.add_argument("--clean-subs", default="0.70-0.99",
-                    help="полоса старых субтитров в долях высоты верхней половины; 'off' — не трогать")
+    ap.add_argument("--clean-subs", default="off",
+                    help="убрать вшитые субтитры в полосе, напр. 0.70-0.99 (доли высоты верха); по умолчанию off")
     a = ap.parse_args()
     out = a.out or os.path.splitext(a.src)[0] + "_shariki.mp4"
     if a.cut:
@@ -268,7 +268,7 @@ def main():
     band = None if a.clean_subs == "off" else [int(float(v) * HALF) for v in a.clean_subs.split("-")]
     dur = probe_duration(a.src)
 
-    chunks = [] if a.no_subs else make_chunks(transcribe(a.src, os.path.splitext(out)[0] + ".words.json"))
+    chunks = [] if not a.subs else make_chunks(transcribe(a.src, os.path.splitext(out)[0] + ".words.json"))
     subs, sim = Subs(chunks), Sim(a.seed)
     nframes = int(dur * FPS)
 
