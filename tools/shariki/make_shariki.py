@@ -180,32 +180,27 @@ class Sim:
         self.flash = max(0.0, self.flash - dt * 3)
 
     def render(self):
-        S = self.SS
-        im = Image.new("RGB", (W * S, HALF * S), (int(40 * self.flash),) * 3)
-        d = ImageDraw.Draw(im)
-        cx, cy = self.cx * S, self.cy * S
+        """Быстрое рисование через OpenCV (сглаженные линии), RGB-массив HALF x W."""
+        import cv2
+        im = np.full((HALF, W, 3), int(40 * self.flash), np.uint8)
+        cx, cy = int(self.cx), int(self.cy)
+        th = max(2, int(self.th))
         for r in self.rings:
-            if not r["alive"]:
-                continue
-            R = r["r"] * S
-            a0 = math.degrees(r["a"] + r["gap"])
-            a1 = math.degrees(r["a"]) + 360
-            d.arc((cx - R, cy - R, cx + R, cy + R), a0, a1, fill=r["c"], width=max(2, int(self.th * S)))
+            if r["alive"]:
+                a0 = math.degrees(r["a"] + r["gap"])
+                cv2.ellipse(im, (cx, cy), (int(r["r"]), int(r["r"])), 0, a0, math.degrees(r["a"]) + 360,
+                            r["c"], th, cv2.LINE_AA)
         for p in self.parts:
-            s = 4 * S * p[4]
-            c = tuple(int(v * p[4]) for v in p[5])
-            px, py = cx + p[0] * S, cy + p[1] * S
-            d.rectangle((px - s, py - s, px + s, py + s), fill=c)
+            sz = max(1, int(4 * p[4]))
+            px, py = int(cx + p[0]), int(cy + p[1])
+            cv2.rectangle(im, (px - sz, py - sz), (px + sz, py + sz), tuple(int(v * p[4]) for v in p[5]), -1)
         n = len(self.trail)
         for i, (tx, ty) in enumerate(self.trail):
             f = (i + 1) / n
-            rr = self.br * S * (0.4 + 0.6 * f)
-            c = mix((0, 0, 0), (255, 190, 250), f * 0.8)
-            d.ellipse((cx + tx * S - rr, cy + ty * S - rr, cx + tx * S + rr, cy + ty * S + rr), fill=c)
-        rr = self.br * S
-        d.ellipse((cx + self.x * S - rr, cy + self.y * S - rr, cx + self.x * S + rr, cy + self.y * S + rr),
-                  fill=(255, 235, 255))
-        return im.resize((W, HALF), Image.BILINEAR)
+            cv2.circle(im, (int(cx + tx), int(cy + ty)), max(1, int(self.br * (0.4 + 0.6 * f))),
+                       mix((0, 0, 0), (255, 190, 250), f * 0.8), -1, cv2.LINE_AA)
+        cv2.circle(im, (int(cx + self.x), int(cy + self.y)), self.br, (255, 235, 255), -1, cv2.LINE_AA)
+        return im
 
 
 # ---------- сборка ----------
@@ -256,27 +251,24 @@ def banner_bbox(banner):
     return f"{xs.max() - xs.min() + 1}:{ys.max() - ys.min() + 1}:{xs.min()}:{ys.min()}"
 
 
-def add_banner(video, banner, times, dst, y=None, width=1040):
-    """Накладывает баннер (зелёный фон обрезан и выключен хромакеем) в моменты times, со звуком баннера."""
+def banner_filters(banner, times, first_input, y=None, width=1040):
+    """Кусок filter_complex: баннер (зелёный фон обрезан + хромакей) поверх [0:v] в моменты times,
+    его звук — ровно в эти же моменты (adelay). Возвращает (фильтры, метка видео, метки звука)."""
     crop = banner_bbox(banner)
     bw, bh = [int(v) for v in crop.split(":")[:2]]
-    if y is None:  # по центру верхней половины, поверх остановленного фильма
-        y = (HALF - round(width * bh / bw)) // 2
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", video]
-    for t in times:
-        cmd += ["-itsoffset", str(t), "-i", banner]
-    fc, v = [], "[0:v]"
-    amix = ["[0:a]"]
-    for k, t in enumerate(times, 1):
-        fc.append(f"[{k}:v]fps={FPS},crop={crop},chromakey=0x00ff00:0.22:0.06,scale={width}:-2,setpts=PTS-STARTPTS+{t}/TB[b{k}]")
+    if y is None:  # по центру всего ролика
+        y = (H - round(width * bh / bw)) // 2
+    fc, v, auds = [], "[0:v]", []
+    for k, t in enumerate(times):
+        i = first_input + k
+        fc.append(f"[{i}:v]fps={FPS},crop={crop},chromakey=0x00ff00:0.22:0.06,scale={width}:-2,"
+                  f"setpts=PTS-STARTPTS+{t}/TB[b{k}]")
         fc.append(f"{v}[b{k}]overlay=x=(W-w)/2:y={y}:eof_action=pass[v{k}]")
         v = f"[v{k}]"
-        fc.append(f"[{k}:a]volume=0.7[a{k}]")
-        amix.append(f"[a{k}]")
-    fc.append("".join(amix) + f"amix=inputs={len(amix)}:normalize=0:duration=first[a]")
-    cmd += ["-filter_complex", ";".join(fc), "-map", v, "-map", "[a]", "-c:v", "libx264", "-preset", "medium",
-            "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst]
-    subprocess.run(cmd, check=True)
+        ms = int(t * 1000)
+        fc.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.8,adelay={ms}|{ms}[a{k}]")
+        auds.append(f"[a{k}]")
+    return fc, v, auds
 
 
 def make_gapped_audio(src, pauses, gap, dst):
@@ -318,7 +310,7 @@ def main():
     ap.add_argument("--band", help="взять из исходника только полосу x:y:w:h (фильм между размытыми полями)")
     ap.add_argument("--banner", help="видео баннера на зелёном фоне")
     ap.add_argument("--banner-at", help="секунды показа, по умолчанию 30,90,150,... (середина каждой минуты)")
-    ap.add_argument("--banner-y", type=int, default=None, help="верх баннера; по умолчанию по центру верхней половины")
+    ap.add_argument("--banner-y", type=int, default=None, help="верх баннера; по умолчанию по центру ролика")
     ap.add_argument("--clean-subs", default="off",
                     help="убрать вшитые субтитры в полосе, напр. 0.70-0.99 (доли высоты верха); по умолчанию off")
     a = ap.parse_args()
@@ -331,9 +323,6 @@ def main():
         cut_src = os.path.splitext(out)[0] + ".cut.mp4"
         cut_segments(a.src, parse_spans(a.cut), cut_src)
         a.src = cut_src
-    final_out = out
-    if a.banner:
-        out = os.path.splitext(final_out)[0] + ".nobanner.mp4"
     band = None if a.clean_subs == "off" else [int(float(v) * HALF) for v in a.clean_subs.split("-")]
     dur = probe_duration(a.src)
 
@@ -357,18 +346,25 @@ def main():
 
     if a.band:
         bx, by, bw, bh = a.band.split(":")
-        vf = (f"fps={FPS},crop={bw}:{bh}:{bx}:{by},split[a][b];"
-              f"[a]scale={W}:{HALF}:force_original_aspect_ratio=increase,crop={W}:{HALF},boxblur=30:2,eq=brightness=-0.08[bg];"
-              f"[b]scale={W}:-2[fg];[bg][fg]overlay=0:(H-h)/2")
+        # без размытых полей: фильм на весь верх (обрезка по бокам)
+        vf = f"fps={FPS},crop={bw}:{bh}:{bx}:{by},scale={W}:{HALF}:force_original_aspect_ratio=increase,crop={W}:{HALF}"
     else:
         vf = f"fps={FPS},scale={W}:{HALF}:force_original_aspect_ratio=increase,crop={W}:{HALF}"
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.src, "-filter_complex", vf,
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", audio_src,
-                            "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest",
-                            "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", audio_src]
+    if a.banner:  # баннер накладывается в этом же проходе — без второго перекодирования
+        for _ in pauses:
+            cmd += ["-i", a.banner]
+        fc, v, auds = banner_filters(a.banner, pauses, 2, y=a.banner_y)
+        fc.append("[1:a]" + "".join(auds) + f"amix=inputs={len(auds) + 1}:normalize=0:duration=first[a]")
+        cmd += ["-filter_complex", ";".join(fc), "-map", v, "-map", "[a]"]
+    else:
+        cmd += ["-map", "0:v", "-map", "1:a?"]
+    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out]
+    enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     fsize = W * HALF * 3
     last = np.zeros((HALF, W, 3), np.uint8)
     for i in range(nframes):
@@ -379,10 +375,14 @@ def main():
             last = np.frombuffer(buf, np.uint8).reshape(HALF, W, 3)
             if band:
                 last = clean_burned_subs(last, *band)
-        top = Image.fromarray(last).convert("RGBA")
-        subs.draw(top, t_out - sum(min(bdur, max(0, t_out - p)) for p in pauses))
+        if chunks:
+            top = Image.fromarray(last).convert("RGBA")
+            subs.draw(top, t_out - sum(min(bdur, max(0, t_out - p)) for p in pauses))
+            top_arr = np.asarray(top.convert("RGB"))
+        else:
+            top_arr = last
         sim.step(1 / FPS)
-        frame = np.vstack([np.asarray(top.convert("RGB")), np.asarray(sim.render())])
+        frame = np.vstack([top_arr, sim.render()])
         enc.stdin.write(frame.tobytes())
         if i % 150 == 0:
             print(f"кадр {i}/{nframes}", flush=True)
@@ -390,11 +390,9 @@ def main():
     enc.wait()
     dec.kill()
     if a.banner:
-        add_banner(out, a.banner, pauses, final_out, y=a.banner_y)
-        os.remove(out)
         os.remove(gapped)
         print("баннер (фильм на паузе) на секундах:", pauses)
-    print("готово:", final_out)
+    print("готово:", out)
 
 
 if __name__ == "__main__":
