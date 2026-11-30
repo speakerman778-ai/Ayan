@@ -289,11 +289,11 @@ def make_gapped_audio(src, pauses, gap, dst):
 
 def credit_layer(text):
     """Подпись автора: мелко, полупрозрачно, но читаемо — для левого нижнего угла."""
-    f = ImageFont.truetype(FONT.replace("Black", "Bold"), 30)
-    box = f.getbbox(text, stroke_width=3)
+    f = ImageFont.truetype(FONT.replace("Black", "Bold"), 22)
+    box = f.getbbox(text, stroke_width=2)
     im = Image.new("RGBA", (box[2] - box[0] + 8, box[3] - box[1] + 8))
-    ImageDraw.Draw(im).text((4 - box[0], 4 - box[1]), text, font=f, fill=(255, 255, 255, 190),
-                            stroke_width=3, stroke_fill=(0, 0, 0, 150))
+    ImageDraw.Draw(im).text((4 - box[0], 4 - box[1]), text, font=f, fill=(255, 255, 255, 102),
+                            stroke_width=2, stroke_fill=(0, 0, 0, 80))
     a = np.asarray(im).astype(np.float32)
     return a[..., :3], a[..., 3:] / 255.0
 
