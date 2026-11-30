@@ -163,7 +163,7 @@ const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 };
 
 // ------------------------------------------------------------------ character
-export type Hair = 'guy' | 'wife' | 'boy' | 'boss' | 'old';
+export type Hair = 'guy' | 'wife' | 'boy' | 'boss' | 'old' | 'granny' | 'perm';
 export type CharProps = {
 	x: number;
 	y: number;
@@ -196,6 +196,9 @@ export type CharProps = {
 	headS?: number; // head size multiplier
 	bodyS?: number; // torso + legs length multiplier
 	headDrop?: number; // move head down toward shoulders
+	apron?: string; // apron colour (over a skirt/dress)
+	legColor?: string; // stockings under a skirt
+	hairColor?: string;
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -232,6 +235,9 @@ export const Char: React.FC<CharProps> = (p) => {
 		headS = 1,
 		bodyS = 1,
 		headDrop = 0,
+		apron,
+		legColor,
+		hairColor,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -241,15 +247,15 @@ export const Char: React.FC<CharProps> = (p) => {
 	const shY = hipY - (kid ? 150 : 210) * bodyS;
 	const headY = shY - (kid ? 120 : 140) * headS + headDrop;
 	const shoulderX = kid ? 62 : 84;
-	const hairCol = hair === 'old' || hair === 'boss' ? C.gray : C.hair;
+	const hairCol = hairColor ?? (hair === 'old' || hair === 'boss' || hair === 'granny' || hair === 'perm' ? C.gray : C.hair);
 	const skin = C.skin;
 	const body = (
 		<g>
 			{/* legs */}
 			{skirt ? (
 				<>
-					<Limb from={[-34, hipY + 40]} a1={legL} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" flip />
-					<Limb from={[34, hipY + 40]} a1={-legR} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" />
+					<Limb from={[-34, hipY + 40]} a1={legL} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={legColor ?? skin} end="shoe" flip />
+					<Limb from={[34, hipY + 40]} a1={-legR} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={legColor ?? skin} end="shoe" />
 				</>
 			) : (
 				<>
@@ -280,6 +286,15 @@ export const Char: React.FC<CharProps> = (p) => {
 						<rect x={28} y={shY + 70} width={40} height={30} rx={6} fill="none" stroke={OL} strokeWidth={5} />
 					</g>
 				)}
+				{apron && (
+					<g>
+						<path d={`M -46 ${shY + 40} L 46 ${shY + 40} L 52 ${shY + 120} L 84 ${hipY + 56} Q 0 ${hipY + 72} -84 ${hipY + 56} L -52 ${shY + 120} Z`} fill={apron} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
+						{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+							<circle key={i} cx={-44 + (i % 3) * 44 + (Math.floor(i / 3) % 2) * 14} cy={shY + 80 + Math.floor(i / 3) * 70} r={8} fill={C.red} opacity={0.8} />
+						))}
+						<rect x={-36} y={hipY - 30} width={72} height={44} rx={8} fill="none" stroke={OL} strokeWidth={5} />
+					</g>
+				)}
 				{/* arms */}
 				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />
 				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />
@@ -307,7 +322,7 @@ export const Char: React.FC<CharProps> = (p) => {
 				<rect x={-22} y={headY + 100 * headS} width={44} height={shY - headY - 90 * headS} fill={skin} stroke={OL} strokeWidth={OW} />
 				<g transform={`translate(0 ${headY}) rotate(${headTilt}) scale(${(kid ? 0.82 : 1) * headS})`}>
 					{/* hair back (bun) */}
-					{hair === 'wife' && <circle cx={0} cy={-128} r={46} fill={hairCol} stroke={OL} strokeWidth={OW} />}
+					{(hair === 'wife' || hair === 'granny') && <circle cx={0} cy={-128} r={46} fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{/* ears */}
 					<ellipse cx={-112} cy={6} rx={20} ry={28} fill={skin} stroke={OL} strokeWidth={OW} />
 					<ellipse cx={112} cy={6} rx={20} ry={28} fill={skin} stroke={OL} strokeWidth={OW} />
@@ -316,7 +331,14 @@ export const Char: React.FC<CharProps> = (p) => {
 					{/* hair */}
 					{hair === 'guy' && <path d="M -112 -6 C -122 -96 -60 -140 8 -136 C 80 -134 122 -86 112 -10 C 96 -50 72 -70 40 -80 C 20 -60 -20 -64 -52 -82 C -74 -66 -96 -42 -112 -6 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'old' && <path d="M -112 -2 C -118 -80 -70 -128 4 -130 C 76 -128 118 -84 112 -6 C 100 -40 80 -60 50 -70 C 30 -56 -20 -60 -54 -74 C -78 -58 -98 -36 -112 -2 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
-					{hair === 'wife' && <path d="M -114 20 C -126 -90 -60 -136 0 -134 C 64 -136 126 -90 114 20 C 104 -30 70 -78 0 -86 C -70 -78 -104 -30 -114 20 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
+					{(hair === 'wife' || hair === 'granny') && <path d="M -114 20 C -126 -90 -60 -136 0 -134 C 64 -136 126 -90 114 20 C 104 -30 70 -78 0 -86 C -70 -78 -104 -30 -114 20 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
+					{hair === 'perm' && (
+						<g fill={hairCol} stroke={OL} strokeWidth={OW}>
+							{[[-112, -6, 34], [-100, -60, 40], [-62, -104, 42], [-12, -124, 44], [38, -116, 44], [84, -84, 40], [110, -30, 34], [-40, -112, 34], [8, -132, 34]].map(([cx, cy, r], i) => (
+								<circle key={i} cx={cx} cy={cy} r={r} />
+							))}
+						</g>
+					)}
 					{hair === 'boy' && <path d="M -114 -4 C -124 -96 -64 -138 0 -136 C 64 -138 124 -96 114 -4 L 80 -40 L 50 -20 L 20 -44 L -14 -22 L -44 -44 L -76 -22 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'boss' && <path d="M -112 -10 C -116 -70 -96 -110 -60 -118 C -50 -96 -90 -70 -108 -10 Z M 112 -10 C 116 -70 96 -110 60 -118 C 50 -96 90 -70 108 -10 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{/* cheeks */}
