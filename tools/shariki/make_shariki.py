@@ -362,7 +362,7 @@ def main():
         cmd += ["-filter_complex", ";".join(fc), "-map", v, "-map", "[a]"]
     else:
         cmd += ["-map", "0:v", "-map", "1:a?"]
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out]
     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     fsize = W * HALF * 3
