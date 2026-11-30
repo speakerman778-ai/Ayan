@@ -1,290 +1,284 @@
 {
  "words": [
   {
-   "text": "Валяй!",
+   "text": "МАРАР!",
    "start": 0.0,
-   "end": 0.6,
+   "end": 0.64,
    "type": "word"
   },
   {
-   "text": "Валяй!",
-   "start": 3.14,
-   "end": 3.7,
+   "text": "ВИНРАР!",
+   "start": 3.16,
+   "end": 3.72,
    "type": "word"
   },
   {
-   "text": "Сейчас",
-   "start": 4.5,
-   "end": 4.82,
+   "text": "Ща",
+   "start": 4.3,
+   "end": 4.86,
    "type": "word"
   },
   {
    "text": "это",
-   "start": 4.82,
-   "end": 5.16,
+   "start": 4.86,
+   "end": 5.08,
+   "type": "word"
+  },
+  {
+   "text": "срани",
+   "start": 5.08,
+   "end": 6.26,
    "type": "word"
   },
   {
    "text": "с",
-   "start": 5.16,
-   "end": 6.04,
+   "start": 6.26,
+   "end": 6.48,
    "type": "word"
   },
   {
    "text": "района.",
-   "start": 6.04,
-   "end": 6.88,
+   "start": 6.48,
+   "end": 6.86,
    "type": "word"
   },
   {
-   "text": "Сейчас",
-   "start": 7.04,
-   "end": 7.28,
+   "text": "Ща",
+   "start": 7.02,
+   "end": 7.3,
    "type": "word"
   },
   {
    "text": "решим",
-   "start": 7.28,
-   "end": 7.56,
+   "start": 7.3,
+   "end": 7.6,
    "type": "word"
   },
   {
    "text": "вопрос.",
-   "start": 7.56,
-   "end": 7.82,
+   "start": 7.6,
+   "end": 7.86,
    "type": "word"
   },
   {
    "text": "Салют",
-   "start": 8.22,
-   "end": 8.56,
+   "start": 8.12,
+   "end": 8.58,
    "type": "word"
   },
   {
-   "text": "принес.",
-   "start": 8.56,
-   "end": 8.98,
+   "text": "принёс.",
+   "start": 8.58,
+   "end": 9.06,
    "type": "word"
   },
   {
    "text": "Это",
-   "start": 9.26,
+   "start": 9.18,
    "end": 9.42,
    "type": "word"
   },
   {
-   "text": "сброл,",
+   "text": "сбро",
    "start": 9.42,
-   "end": 9.76,
+   "end": 9.72,
    "type": "word"
   },
   {
    "text": "сюда",
-   "start": 9.86,
-   "end": 10.02,
-   "type": "word"
-  },
-  {
-   "text": "и",
-   "start": 10.02,
-   "end": 10.14,
+   "start": 9.72,
+   "end": 9.96,
    "type": "word"
   },
   {
    "text": "чужим",
-   "start": 10.14,
-   "end": 10.36,
+   "start": 9.96,
+   "end": 10.42,
    "type": "word"
   },
   {
    "text": "нельзя.",
-   "start": 10.36,
-   "end": 10.62,
+   "start": 10.42,
+   "end": 10.64,
    "type": "word"
   },
   {
    "text": "Вали",
-   "start": 11.14,
-   "end": 11.48,
+   "start": 10.98,
+   "end": 11.46,
    "type": "word"
   },
   {
-   "text": "отсюда",
-   "start": 11.48,
-   "end": 11.7,
+   "text": "отсюда,",
+   "start": 11.46,
+   "end": 11.72,
    "type": "word"
   },
   {
    "text": "били.",
-   "start": 11.7,
-   "end": 11.98,
+   "start": 11.88,
+   "end": 12.0,
    "type": "word"
   },
   {
    "text": "Хорошо,",
-   "start": 12.48,
-   "end": 12.84,
+   "start": 12.46,
+   "end": 12.86,
    "type": "word"
   },
   {
    "text": "хорошо.",
-   "start": 13.06,
+   "start": 13.02,
    "end": 13.2,
    "type": "word"
   },
   {
-   "text": "Валяй!",
-   "start": 14.1,
-   "end": 14.6,
+   "text": "МАРАР!",
+   "start": 14.02,
+   "end": 14.58,
    "type": "word"
   },
   {
-   "text": "Валяй!",
-   "start": 16.4,
-   "end": 16.96,
+   "text": "МАРАР!",
+   "start": 16.44,
+   "end": 17.0,
    "type": "word"
   },
   {
    "text": "Это",
-   "start": 17.82,
+   "start": 17.52,
    "end": 18.08,
    "type": "word"
   },
   {
    "text": "кто",
    "start": 18.08,
-   "end": 18.32,
+   "end": 18.28,
    "type": "word"
   },
   {
    "text": "с",
-   "start": 18.32,
-   "end": 18.46,
+   "start": 18.28,
+   "end": 18.44,
    "type": "word"
   },
   {
    "text": "тобой?",
-   "start": 18.46,
-   "end": 18.62,
+   "start": 18.44,
+   "end": 18.72,
    "type": "word"
   },
   {
-   "text": "Дорог.",
-   "start": 19.08,
-   "end": 19.46,
+   "text": "Здорово,",
+   "start": 19.0,
+   "end": 19.52,
    "type": "word"
   },
   {
-   "text": "Шпаны.",
-   "start": 19.58,
-   "end": 19.94,
+   "text": "чушпаны.",
+   "start": 19.6,
+   "end": 19.98,
    "type": "word"
   },
   {
    "text": "Я",
-   "start": 20.7,
-   "end": 20.86,
+   "start": 20.4,
+   "end": 20.84,
    "type": "word"
   },
   {
-   "text": "к",
-   "start": 20.86,
-   "end": 21.0,
+   "text": "панкакать",
+   "start": 20.84,
+   "end": 21.44,
    "type": "word"
   },
   {
-   "text": "вам",
-   "start": 21.0,
-   "end": 21.38,
-   "type": "word"
-  },
-  {
-   "text": "перешел.",
-   "start": 21.38,
+   "text": "пришёл.",
+   "start": 21.44,
    "end": 21.84,
    "type": "word"
   },
   {
-   "text": "Упа.",
-   "start": 22.2,
-   "end": 22.58,
+   "text": "Опа.",
+   "start": 22.18,
+   "end": 22.54,
    "type": "word"
   },
   {
-   "text": "Дифер",
-   "start": 23.44,
-   "end": 23.82,
+   "text": "Зихер",
+   "start": 23.4,
+   "end": 23.84,
    "type": "word"
   },
   {
    "text": "за",
-   "start": 23.82,
-   "end": 24.02,
+   "start": 23.84,
+   "end": 23.98,
    "type": "word"
   },
   {
    "text": "ним",
-   "start": 24.02,
+   "start": 23.98,
    "end": 24.1,
    "type": "word"
   },
   {
    "text": "есть?",
    "start": 24.1,
-   "end": 24.4,
+   "end": 24.34,
    "type": "word"
   },
   {
    "text": "Нет.",
-   "start": 24.6,
-   "end": 24.8,
+   "start": 24.54,
+   "end": 24.82,
    "type": "word"
   },
   {
-   "text": "Комсан",
+   "text": "Комса",
    "start": 24.96,
-   "end": 25.24,
+   "end": 25.22,
    "type": "word"
   },
   {
    "text": "за",
-   "start": 25.24,
-   "end": 25.32,
+   "start": 25.22,
+   "end": 25.36,
    "type": "word"
   },
   {
    "text": "ним",
-   "start": 25.32,
-   "end": 25.52,
+   "start": 25.36,
+   "end": 25.5,
    "type": "word"
   },
   {
    "text": "есть?",
-   "start": 25.52,
-   "end": 25.74,
+   "start": 25.5,
+   "end": 25.78,
    "type": "word"
   },
   {
    "text": "Нет.",
-   "start": 25.98,
+   "start": 25.96,
    "end": 26.18,
    "type": "word"
   },
   {
    "text": "Мотаться",
-   "start": 26.36,
-   "end": 26.74,
+   "start": 26.34,
+   "end": 26.76,
    "type": "word"
   },
   {
-   "text": "комсан",
-   "start": 26.74,
-   "end": 27.04,
+   "text": "ком",
+   "start": 26.76,
+   "end": 26.98,
    "type": "word"
   },
   {
    "text": "за",
-   "start": 27.04,
+   "start": 26.98,
    "end": 27.12,
    "type": "word"
   },
@@ -302,266 +296,290 @@
   },
   {
    "text": "Нет.",
-   "start": 27.74,
-   "end": 27.94,
+   "start": 27.72,
+   "end": 27.98,
    "type": "word"
   },
   {
-   "text": "Тороги",
-   "start": 28.12,
-   "end": 28.44,
+   "text": "Рахеры",
+   "start": 28.1,
+   "end": 28.5,
    "type": "word"
   },
   {
    "text": "за",
-   "start": 28.44,
-   "end": 28.6,
+   "start": 28.5,
+   "end": 28.68,
    "type": "word"
   },
   {
    "text": "ним",
-   "start": 28.6,
+   "start": 28.68,
    "end": 28.78,
    "type": "word"
   },
   {
    "text": "есть?",
    "start": 28.78,
-   "end": 29.08,
+   "end": 29.04,
    "type": "word"
   },
   {
    "text": "Да.",
-   "start": 29.38,
-   "end": 29.66,
+   "start": 29.4,
+   "end": 29.62,
    "type": "word"
   },
   {
-   "text": "Твой",
-   "start": 29.66,
+   "text": "Ха",
+   "start": 29.62,
+   "end": 30.5,
+   "type": "word"
+  },
+  {
+   "text": "-ха,",
+   "start": 30.5,
+   "end": 30.5,
+   "type": "word"
+  },
+  {
+   "text": "твой",
+   "start": 30.58,
    "end": 30.8,
    "type": "word"
   },
   {
    "text": "подарок",
    "start": 30.8,
-   "end": 31.26,
+   "end": 31.28,
    "type": "word"
   },
   {
    "text": "хочет",
-   "start": 31.26,
-   "end": 31.54,
+   "start": 31.28,
+   "end": 31.58,
    "type": "word"
   },
   {
-   "text": "взад.",
-   "start": 31.54,
+   "text": "в",
+   "start": 31.58,
+   "end": 31.76,
+   "type": "word"
+  },
+  {
+   "text": "зад.",
+   "start": 31.76,
    "end": 31.94,
    "type": "word"
   },
   {
-   "text": "Рубаб.",
-   "start": 34.63,
-   "end": 35.19,
+   "text": "РУБАП!",
+   "start": 34.57,
+   "end": 35.21,
    "type": "word"
   },
   {
    "text": "Нормальный",
-   "start": 37.62,
-   "end": 38.36,
+   "start": 37.7,
+   "end": 38.4,
    "type": "word"
   },
   {
    "text": "пацан?",
-   "start": 38.36,
+   "start": 38.4,
    "end": 38.74,
    "type": "word"
   },
   {
    "text": "Нет.",
-   "start": 39.36,
+   "start": 39.32,
    "end": 39.9,
    "type": "word"
   },
   {
    "text": "А",
-   "start": 41.28,
-   "end": 42.06,
+   "start": 41.38,
+   "end": 42.08,
    "type": "word"
   },
   {
-   "text": "чего?",
-   "start": 42.06,
+   "text": "чё,",
+   "start": 42.08,
    "end": 42.2,
    "type": "word"
   },
   {
-   "text": "Который",
-   "start": 42.28,
-   "end": 42.5,
+   "text": "к",
+   "start": 42.24,
+   "end": 42.32,
    "type": "word"
   },
   {
-   "text": "пришел?",
-   "start": 42.5,
+   "text": "которому",
+   "start": 42.32,
+   "end": 42.52,
+   "type": "word"
+  },
+  {
+   "text": "пришёл?",
+   "start": 42.52,
    "end": 42.88,
    "type": "word"
   },
   {
    "text": "Да",
-   "start": 43.48,
-   "end": 43.72,
+   "start": 43.26,
+   "end": 43.68,
    "type": "word"
   },
   {
-   "text": "надоел",
-   "start": 43.72,
+   "text": "надоело",
+   "start": 43.68,
    "end": 44.14,
    "type": "word"
   },
   {
    "text": "быть",
    "start": 44.14,
-   "end": 44.28,
+   "end": 44.3,
    "type": "word"
   },
   {
    "text": "пацаном.",
-   "start": 44.28,
-   "end": 44.78,
+   "start": 44.3,
+   "end": 44.76,
    "type": "word"
   },
   {
    "text": "Хочу",
-   "start": 45.18,
-   "end": 45.36,
+   "start": 45.12,
+   "end": 45.38,
    "type": "word"
   },
   {
    "text": "с",
-   "start": 45.36,
-   "end": 45.46,
+   "start": 45.38,
+   "end": 45.44,
    "type": "word"
   },
   {
    "text": "чушпанами.",
-   "start": 45.46,
+   "start": 45.44,
    "end": 46.02,
    "type": "word"
   },
   {
    "text": "Пацанов",
-   "start": 50.56,
-   "end": 51.36,
+   "start": 50.64,
+   "end": 51.34,
    "type": "word"
   },
   {
    "text": "в",
-   "start": 51.36,
+   "start": 51.34,
    "end": 51.46,
    "type": "word"
   },
   {
    "text": "школе",
    "start": 51.46,
-   "end": 51.72,
+   "end": 51.7,
    "type": "word"
   },
   {
    "text": "сдавал",
-   "start": 51.72,
+   "start": 51.7,
    "end": 52.08,
    "type": "word"
   },
   {
    "text": "когда",
    "start": 52.08,
-   "end": 52.26,
+   "end": 52.28,
    "type": "word"
   },
   {
    "text": "-нибудь?",
-   "start": 52.26,
-   "end": 52.48,
+   "start": 52.28,
+   "end": 52.52,
    "type": "word"
   },
   {
    "text": "Да.",
-   "start": 52.86,
-   "end": 53.08,
+   "start": 52.82,
+   "end": 53.04,
    "type": "word"
   },
   {
    "text": "С",
    "start": 53.52,
-   "end": 53.7,
+   "end": 53.68,
    "type": "word"
   },
   {
-   "text": "пафлёрами",
-   "start": 53.7,
-   "end": 54.32,
+   "text": "пофлюрами,",
+   "start": 53.68,
+   "end": 54.3,
    "type": "word"
   },
   {
    "text": "по",
-   "start": 54.32,
-   "end": 54.46,
+   "start": 54.4,
+   "end": 54.52,
    "type": "word"
   },
   {
-   "text": "масками",
-   "start": 54.46,
+   "text": "мазками",
+   "start": 54.52,
    "end": 54.92,
    "type": "word"
   },
   {
    "text": "общался?",
    "start": 54.92,
-   "end": 55.36,
+   "end": 55.38,
    "type": "word"
   },
   {
    "text": "Да.",
-   "start": 55.76,
-   "end": 55.94,
+   "start": 55.7,
+   "end": 55.92,
    "type": "word"
   },
   {
    "text": "Точно?",
-   "start": 56.6,
-   "end": 57.18,
+   "start": 56.68,
+   "end": 57.22,
    "type": "word"
   },
   {
    "text": "Да.",
-   "start": 57.72,
-   "end": 57.94,
+   "start": 57.48,
+   "end": 57.92,
    "type": "word"
   },
   {
    "text": "На",
-   "start": 58.32,
+   "start": 58.26,
    "end": 58.5,
    "type": "word"
   },
   {
-   "text": "общах",
+   "text": "общак",
    "start": 58.5,
-   "end": 58.78,
+   "end": 58.8,
    "type": "word"
   },
   {
    "text": "готов",
-   "start": 58.78,
-   "end": 59.06,
+   "start": 58.8,
+   "end": 59.04,
    "type": "word"
   },
   {
    "text": "скидываться?",
-   "start": 59.06,
-   "end": 59.58,
+   "start": 59.04,
+   "end": 59.6,
    "type": "word"
   }
  ]

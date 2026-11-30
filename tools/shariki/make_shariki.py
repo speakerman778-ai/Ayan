@@ -20,7 +20,7 @@ FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 
 
 # ---------- распознавание ----------
-def transcribe(src, cache, model="small"):
+def transcribe(src, cache, model="large-v3-turbo"):
     """Бесплатное распознавание Whisper прямо на сервере (кредиты не тратит)."""
     if os.path.exists(cache):
         return json.load(open(cache))
