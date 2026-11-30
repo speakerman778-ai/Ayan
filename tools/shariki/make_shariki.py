@@ -64,16 +64,16 @@ class Subs:
 
     def img(self, text):
         if text not in self.cache:
-            size = 104
+            size = 70
             while True:
                 f = ImageFont.truetype(FONT, size)
-                box = f.getbbox(text, stroke_width=12)
+                box = f.getbbox(text, stroke_width=8)
                 if box[2] - box[0] <= W - 100 or size <= 50:
                     break
                 size -= 6
             im = Image.new("RGBA", (box[2] - box[0] + 20, box[3] - box[1] + 20))
             ImageDraw.Draw(im).text((10 - box[0], 10 - box[1]), text, font=f, fill="white",
-                                    stroke_width=12, stroke_fill=(15, 12, 10))
+                                    stroke_width=8, stroke_fill=(15, 12, 10))
             self.cache[text] = im
         return self.cache[text]
 
@@ -215,14 +215,57 @@ def probe_duration(src):
     return float(out.stdout.strip())
 
 
+def cut_segments(src, spans, dst):
+    """Вырезает куски (реклама и т.п.) вместе со звуком. spans: [(начало, конец), ...] в секундах."""
+    cond = "+".join(f"between(t,{s},{e})" for s, e in spans)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src,
+                    "-vf", f"select='not({cond})',setpts=N/FRAME_RATE/TB",
+                    "-af", f"aselect='not({cond})',asetpts=N/SR/TB",
+                    "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-c:a", "aac", "-b:a", "192k", dst],
+                   check=True)
+
+
+def clean_burned_subs(img, y0, y1):
+    """Закрашивает старые вшитые субтитры (белый текст с тёмной обводкой) в полосе y0..y1."""
+    import cv2
+    band = img[y0:y1]
+    white = (band.min(axis=2) > 200).astype(np.uint8)
+    dark = (band.max(axis=2) < 75).astype(np.uint8)
+    near_dark = cv2.dilate(dark, np.ones((9, 9), np.uint8))
+    text = white & near_dark
+    if text.sum() < 40:
+        return img
+    blob = cv2.morphologyEx(text, cv2.MORPH_CLOSE, np.ones((31, 61), np.uint8))  # буквы -> сплошная строка
+    mask = cv2.dilate(blob | text, np.ones((21, 21), np.uint8))
+    full = np.zeros(img.shape[:2], np.uint8)
+    full[y0:y1] = mask * 255
+    return cv2.inpaint(np.ascontiguousarray(img), full, 6, cv2.INPAINT_TELEA)
+
+
+def parse_spans(s):
+    out = []
+    for part in filter(None, (s or "").split(",")):
+        a, b = part.split("-")
+        out.append((float(a), float(b)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--no-subs", action="store_true")
+    ap.add_argument("--cut", help="вырезать куски, напр. 29.8-37.95,50-52 (реклама)")
+    ap.add_argument("--clean-subs", default="0.70-0.99",
+                    help="полоса старых субтитров в долях высоты верхней половины; 'off' — не трогать")
     a = ap.parse_args()
     out = a.out or os.path.splitext(a.src)[0] + "_shariki.mp4"
+    if a.cut:
+        cut_src = os.path.splitext(out)[0] + ".cut.mp4"
+        cut_segments(a.src, parse_spans(a.cut), cut_src)
+        a.src = cut_src
+    band = None if a.clean_subs == "off" else [int(float(v) * HALF) for v in a.clean_subs.split("-")]
     dur = probe_duration(a.src)
 
     chunks = [] if a.no_subs else make_chunks(transcribe(a.src, os.path.splitext(out)[0] + ".words.json"))
@@ -243,6 +286,8 @@ def main():
         buf = dec.stdout.read(fsize)
         if len(buf) == fsize:
             last = np.frombuffer(buf, np.uint8).reshape(HALF, W, 3)
+            if band:
+                last = clean_burned_subs(last, *band)
         top = Image.fromarray(last).convert("RGBA")
         subs.draw(top, i / FPS)
         sim.step(1 / FPS)
