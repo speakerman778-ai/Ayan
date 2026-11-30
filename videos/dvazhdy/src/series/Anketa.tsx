@@ -85,3 +85,39 @@ export const AnketaSheet: React.FC = () => {
 		</ShotCtx.Provider>
 	);
 };
+
+/** варианты ног для выбора */
+export const AnketaLegs: React.FC = () => {
+	const t = useCurrentFrame() / 30;
+	const V: {n: string; o: Partial<React.ComponentProps<typeof Char>>}[] = [
+		{n: 'А', o: {legGap: 26, legL: 0, legR: 0}},
+		{n: 'Б', o: {legGap: 30, legL: 4, legR: 4}},
+		{n: 'В', o: {legGap: 34, legL: 0, legR: 0, kid: false}},
+		{n: 'Г', o: {legGap: 24, legL: 8, legR: 8}},
+		{n: 'Д', o: {legGap: 34, legL: -3, legR: -3}},
+		{n: 'Е', o: {legGap: 40, legL: 6, legR: 6}},
+	];
+	return (
+		<ShotCtx.Provider value={{t, dur: 1, scatter: 0}}>
+			<AbsoluteFill style={{background: '#f4ead6'}}>
+				<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+					<text x={540} y={100} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={56} fill="#3b2a22">Какие ноги? Выбери букву</text>
+					{V.map((v, i) => {
+						const x = 190 + (i % 3) * 350;
+						const y = 860 + Math.floor(i / 3) * 860;
+						return (
+							<g key={v.n}>
+								<Shnurok x={x - 70} y={y} s={0.62} armS={0.8} {...v.o} face="smile" />
+								<g>
+									<Char x={x + 90} y={y} s={0.5} hair="old" hairColor="#c9c4bc" hat="platok" hatColor="#d9483b" glasses jacket="#5f7fb5" skirt="#5f7fb5" pants="#5f7fb5" headS={0.82} bodyS={1.0} headDrop={18} armS={0.8} {...v.o} face="smile" />
+								</g>
+								<circle cx={x} cy={y + 80} r={44} fill="#d9483b" stroke={OL} strokeWidth={6} />
+								<text x={x} y={y + 98} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={50} fill="#fff">{v.n}</text>
+							</g>
+						);
+					})}
+				</svg>
+			</AbsoluteFill>
+		</ShotCtx.Provider>
+	);
+};
