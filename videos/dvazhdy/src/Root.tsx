@@ -65,6 +65,7 @@ export const Root: React.FC = () => (
 	<Composition id="PutKSebe2" component={PutKSebe2} width={1080} height={1920} fps={30} durationInFrames={Math.round(PUT2_DURATION * 30)} />
 	<Composition id="KontrolEp1" component={KontrolEp1} width={1080} height={1920} fps={30} durationInFrames={KONTROL01_DURATION * 30} defaultProps={{audio: 'shnurok/kontrol01-mix.wav'}} />
 	<Composition id="KontrolEp2" component={KontrolEp2} width={1080} height={1920} fps={30} durationInFrames={KONTROL02_DURATION * 30} defaultProps={{audio: 'shnurok/kontrol02-mix.wav'}} />
+	<Composition id="Kontrol2Cover" component={KontrolEp2} width={1080} height={1920} fps={30} durationInFrames={KONTROL02_DURATION * 30} defaultProps={{audio: '', cover: true}} />
 	<Composition id="Kontrol2Sheet" component={Kontrol2Sheet} width={1080} height={1920} fps={30} durationInFrames={30} />
 	<Composition id="StenaEp1" component={StenaEp1} width={1080} height={1920} fps={30} durationInFrames={STENA01_DURATION * 30} defaultProps={{audio: 'shnurok/stena01-mix.wav'}} />
 	<Composition id="StenaEp2" component={StenaEp2} width={1080} height={1920} fps={30} durationInFrames={STENA02_DURATION * 30} defaultProps={{audio: 'shnurok/stena02-mix.wav'}} />

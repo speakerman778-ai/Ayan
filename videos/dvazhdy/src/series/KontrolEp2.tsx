@@ -2933,7 +2933,7 @@ const Layer: React.FC<{i: number; lead: number; dur: number}> = ({i, lead, dur})
 	);
 };
 
-export const KontrolEp2: React.FC<{audio?: string}> = ({audio = ''}) => {
+export const KontrolEp2: React.FC<{audio?: string; cover?: boolean}> = ({audio = '', cover = false}) => {
 	const t = useCurrentFrame() / FPS;
 	let ci = -1;
 	CAPTIONS.forEach((c, i) => {
@@ -2953,7 +2953,21 @@ export const KontrolEp2: React.FC<{audio?: string}> = ({audio = ''}) => {
 					</Sequence>
 				);
 			})}
-			{ci >= 0 && t < lastEnd + 0.6 && <KaraokeLine key={ci} words={CAPTIONS[ci]} t={t} keepSpoken />}
+			{!cover && ci >= 0 && t < lastEnd + 0.6 && <KaraokeLine key={ci} words={CAPTIONS[ci]} t={t} keepSpoken />}
+			{cover && (
+				<svg width={VW} height={VH} viewBox={`0 0 ${VW} ${VH}`} style={{position: 'absolute', inset: 0}}>
+					<defs>
+						<linearGradient id="cvfade" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stopColor="#000" stopOpacity={0} />
+							<stop offset="1" stopColor="#000" stopOpacity={0.85} />
+						</linearGradient>
+					</defs>
+					<rect y={1100} width={VW} height={VH - 1100} fill="url(#cvfade)" />
+					<text x={540} y={1330} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={70} letterSpacing={6} fill="#f5c542" stroke={O} strokeWidth={10} paintOrder="stroke">ТЕПЛОКОНТРОЛЬ · 2</text>
+					<text x={540} y={1500} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={140} fill="#ff4a3a" stroke={O} strokeWidth={16} paintOrder="stroke">СВИДЕТЕЛЬ</text>
+					<text x={540} y={1610} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={56} fill="#fff" stroke={O} strokeWidth={9} paintOrder="stroke">ВЫ ВЫБРАЛИ — БИТЬ</text>
+				</svg>
+			)}
 			<div style={{position: 'absolute', left: 0, top: 0, width: VW, height: BAR, background: '#000'}} />
 			<div style={{position: 'absolute', left: 0, bottom: 0, width: VW, height: BAR, background: '#000'}} />
 			<div style={{position: 'absolute', left: 40, top: 52, fontFamily: 'Inter', fontWeight: 800, fontSize: 34, color: '#fff', opacity: 0.85}}>Вселенная Шнурка</div>
