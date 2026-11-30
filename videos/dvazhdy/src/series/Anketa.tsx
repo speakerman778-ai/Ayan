@@ -13,7 +13,7 @@ type P = {x: number; y: number; s: number; face?: F; armL?: [number, number]; ar
 const B = {legL: 0, legR: 0, armS: 0.8, legGap: 34} as const;
 
 /** Шнурок в 5 классе: тот же, но ребёнок. */
-export const ShnKid: React.FC<P> = (p) => <Shnurok {...B} {...p} legS={0.8} s={p.s * 0.82} kid />;
+export const ShnKid: React.FC<P> = (p) => <Shnurok {...B} {...p} legS={0.8} legGap={22} legW={0.82} s={p.s * 0.82} kid />;
 /** Шнурок через 8 лет: наушники на шее. */
 export const ShnBig: React.FC<P> = (p) => <Shnurok {...B} {...p} acc="phonesNeck" />;
 /** Бабушка: платок в горошек, очки, халат в цветочек. */
@@ -42,10 +42,10 @@ export const Babushka: React.FC<P & {towel?: boolean}> = ({towel, ...p}) => {
 /** Галина Петровна: пучок, очки, синяя кофта, юбка. */
 export const GalinaP: React.FC<P> = (p) => <Char {...B} {...p} hair="wife" hairColor="#6b4a32" glasses jacket="#3d6fb5" skirt="#3a4560" pants="#3a4560" headS={0.82} bodyS={1.12} headDrop={18} />;
 /** Маленькая Галя (вставка «в детстве»): косички, бант. */
-export const GalyaKid: React.FC<P> = (p) => <Char {...B} {...p} legS={0.8} hair="pigtails" hairColor="#6b4a32" acc="bow" jacket="#8a5a3a" skirt="#8a5a3a" pants="#3a4560" kid headS={0.95} bodyS={0.85} headDrop={10} />;
+export const GalyaKid: React.FC<P> = (p) => <Char {...B} {...p} legS={0.8} legGap={22} legW={0.82} hair="pigtails" hairColor="#6b4a32" acc="bow" jacket="#8a5a3a" skirt="#8a5a3a" pants="#3a4560" kid headS={0.95} bodyS={0.85} headDrop={10} />;
 /** Гоша: кепка козырьком назад, красная олимпийка. */
 export const Gosha: React.FC<P> = (p) => <Char {...B} {...p} hair="capback" hairColor="#2b211d" jacket="#d9483b" pants="#2f3340" headS={0.84} bodyS={1.1} headDrop={18} />;
-export const GoshaKid: React.FC<P> = (p) => <Char {...B} {...p} legS={0.8} hair="capback" hairColor="#2b211d" jacket="#d9483b" pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
+export const GoshaKid: React.FC<P> = (p) => <Char {...B} {...p} legS={0.8} legGap={22} legW={0.82} hair="capback" hairColor="#2b211d" jacket="#d9483b" pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
 /** Тётя Валя: кудри, фиолетовая кофта. */
 export const TetyaValya: React.FC<P> = (p) => <Char {...B} {...p} hair="curly" hairColor="#b5652d" jacket="#8a5a9a" skirt="#5a3a6e" pants="#5a3a6e" headS={0.82} bodyS={1.05} headDrop={18} />;
 /** Кот Пельмень: рыжий, толстый. */

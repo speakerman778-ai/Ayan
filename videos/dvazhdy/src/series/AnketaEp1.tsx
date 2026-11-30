@@ -2374,7 +2374,7 @@ const GoshaKT: React.FC<FP> = (p) => <GoshaKid {...p} talk={useTalk('gosha')} />
 const BabT: React.FC<FP & {towel?: boolean}> = (p) => <Babushka {...p} talk={useTalk('bab')} />;
 const KID_HAIR = ['buzz', 'curly', 'pigtails', 'quiff', 'long', 'crew'] as const;
 const KID_COL = ['#3d6fb5', '#5f9e55', '#e8a93a', '#8a5a9a', '#d9483b', '#2f4f86'];
-const ClassKid: React.FC<FP & {k: number}> = ({k, ...p}) => <Char legL={0} legR={0} armS={0.8} legS={0.8} {...p} hair={KID_HAIR[k % 6]} hairColor={['#2b211d', '#7a4a2a', '#d9b06a', '#1b1410'][k % 4]} jacket={KID_COL[k % 6]} pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
+const ClassKid: React.FC<FP & {k: number}> = ({k, ...p}) => <Char legL={0} legR={0} armS={0.8} legS={0.8} legGap={22} legW={0.82} {...p} hair={KID_HAIR[k % 6]} hairColor={['#2b211d', '#7a4a2a', '#d9b06a', '#1b1410'][k % 4]} jacket={KID_COL[k % 6]} pants="#2f3340" kid headS={0.95} bodyS={0.85} headDrop={10} />;
 const DeskFront = (x: number, z: number) => <Quad pts={[[x - 0.65, 0.52, z + 0.3], [x + 0.65, 0.52, z + 0.3], [x + 0.65, 0.78, z + 0.3], [x - 0.65, 0.78, z + 0.3]]} fill="#d9b07a" />;
 
 const sc: Scene7[] = [];

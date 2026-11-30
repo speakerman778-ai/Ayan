@@ -225,6 +225,7 @@ export type CharProps = {
 	armS?: number; // whole-arm length multiplier (both arms)
 	legGap?: number; // half distance between the legs at the hips
 	legS?: number; // leg length multiplier
+	legW?: number; // leg thickness multiplier
 	freckles?: boolean;
 	hoodie?: boolean;
 	/** detailed leather jacket (lapels, zipper, pockets, belt, shine) */
@@ -295,6 +296,7 @@ export const Char: React.FC<CharProps> = (p) => {
 		armS = 1,
 		legGap = 34,
 		legS = 1,
+		legW = 1,
 		freckles = false,
 		hoodie = false,
 		leather = false,
@@ -332,13 +334,13 @@ export const Char: React.FC<CharProps> = (p) => {
 			{/* legs */}
 			{skirt ? (
 				<>
-					<Limb from={[-legGap, hipY + 40]} a1={legL} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" flip />
-					<Limb from={[legGap, hipY + 40]} a1={-legR} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" />
+					<Limb from={[-legGap, hipY + 40]} a1={legL} a2={0} l1={legLen - 20} l2={legLen - 20} w={36 * legW} color={skin} end="shoe" flip />
+					<Limb from={[legGap, hipY + 40]} a1={-legR} a2={0} l1={legLen - 20} l2={legLen - 20} w={36 * legW} color={skin} end="shoe" />
 				</>
 			) : (
 				<>
-					<Limb from={[-(legGap + 4), hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" flip stripe={lampas} />
-					<Limb from={[legGap + 4, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" stripe={lampas} />
+					<Limb from={[-(legGap + 4), hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={(kid ? 38 : 48) * legW} color={pants} end="shoe" flip stripe={lampas} />
+					<Limb from={[legGap + 4, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={(kid ? 38 : 48) * legW} color={pants} end="shoe" stripe={lampas} />
 				</>
 			)}
 			</>)}
