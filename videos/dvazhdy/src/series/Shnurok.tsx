@@ -28,7 +28,7 @@ export const Shnurok: React.FC<Partial<CharProps> & {x: number; y: number; think
 		pants={SHNUROK.jeans}
 		face={face ?? (thinking ? 'think' : 'smile')}
 		armR={thinking ? [-46, 213] : handOnHead ? [150, 72] : armR}
-		foreR={1}
+		foreR={rest.foreR ?? 1}
 		armL={thinking ? [18, -78] : armL}
 		armROver={thinking || handOnHead || rest.armROver}
 		look={thinking ? 0.6 : rest.look}

@@ -210,7 +210,7 @@ export type CharProps = {
 	kid?: boolean;
 	tone?: number; // 0..1 darken (silhouette)
 	beard?: boolean;
-	hat?: 'souwester' | 'mongol' | 'turban' | 'helmet' | 'ushanka';
+	hat?: 'souwester' | 'mongol' | 'turban' | 'helmet' | 'ushanka' | 'platok';
 	hatColor?: string;
 	nose?: boolean;
 	headS?: number; // head size multiplier
@@ -222,6 +222,8 @@ export type CharProps = {
 	turn?: number; // 0 = face to camera, 1 = head turned 3/4 to the right (features shift, near ear hidden) // draw only the head (used by side-view bodies)
 	acc?: 'phones' | 'phonesNeck' | 'goggles' | 'bow' | 'tipped' | 'pencil' | 'star' | 'bandaid';
 	foreR?: number; // right forearm length multiplier
+	armS?: number; // whole-arm length multiplier (both arms)
+	legGap?: number; // half distance between the legs at the hips
 	freckles?: boolean;
 	hoodie?: boolean;
 	/** detailed leather jacket (lapels, zipper, pockets, belt, shine) */
@@ -289,6 +291,8 @@ export const Char: React.FC<CharProps> = (p) => {
 		turn = 0,
 		acc,
 		foreR = 1,
+		armS = 1,
+		legGap = 34,
 		freckles = false,
 		hoodie = false,
 		leather = false,
@@ -326,13 +330,13 @@ export const Char: React.FC<CharProps> = (p) => {
 			{/* legs */}
 			{skirt ? (
 				<>
-					<Limb from={[-34, hipY + 40]} a1={legL} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" flip />
-					<Limb from={[34, hipY + 40]} a1={-legR} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" />
+					<Limb from={[-legGap, hipY + 40]} a1={legL} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" flip />
+					<Limb from={[legGap, hipY + 40]} a1={-legR} a2={0} l1={legLen - 20} l2={legLen - 20} w={36} color={skin} end="shoe" />
 				</>
 			) : (
 				<>
-					<Limb from={[-38, hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" flip stripe={lampas} />
-					<Limb from={[38, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" stripe={lampas} />
+					<Limb from={[-(legGap + 4), hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" flip stripe={lampas} />
+					<Limb from={[legGap + 4, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" stripe={lampas} />
 				</>
 			)}
 			</>)}
@@ -412,8 +416,8 @@ export const Char: React.FC<CharProps> = (p) => {
 					</g>
 				)}
 				{/* arms */}
-				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={kid ? 80 : 110} l2={(kid ? 70 : 100) * (longSleeves ? 1.3 : 1)} w={(kid ? 32 : 40) * (longSleeves ? 1.15 : 1)} color={skirt ?? jacket} end="hand" noHand={longSleeves} />
-				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={(kid ? 70 : 100) * foreR * (longSleeves ? 1.3 : 1)} w={(kid ? 32 : 40) * (longSleeves ? 1.15 : 1)} color={skirt ?? jacket} end="hand" noHand={longSleeves} />
+				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={(kid ? 80 : 110) * armS} l2={(kid ? 70 : 100) * armS * (longSleeves ? 1.3 : 1)} w={(kid ? 32 : 40) * (longSleeves ? 1.15 : 1)} color={skirt ?? jacket} end="hand" noHand={longSleeves} />
+				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={(kid ? 80 : 110) * armS} l2={(kid ? 70 : 100) * armS * foreR * (longSleeves ? 1.3 : 1)} w={(kid ? 32 : 40) * (longSleeves ? 1.15 : 1)} color={skirt ?? jacket} end="hand" noHand={longSleeves} />
 				{cane && (() => {
 					const la = kid ? 80 : 110, lb = kid ? 70 : 100;
 					const sx = shoulderX - 8, sy = shY + 26;
@@ -738,6 +742,14 @@ export const Char: React.FC<CharProps> = (p) => {
 							{fringe && <path d="M -50 -44 L -38 -14 L -28 -40 L -14 -12 L -4 -42 L 10 -16 L 18 -44 Z M -100 -36 L -104 14 L -88 0 L -90 -36 Z M 100 -36 L 104 14 L 88 0 L 90 -36 Z" fill={fringe} stroke={OL} strokeWidth={5} strokeLinejoin="round" />}
 						</g>
 					)}
+					{hat === 'platok' && (
+						<g>
+							<path d="M -132 30 C -150 -110 -70 -158 0 -158 C 70 -158 150 -110 132 30 Q 124 80 104 110 L 92 40 C 84 -40 50 -82 0 -84 C -50 -82 -84 -40 -92 40 L -104 110 Q -124 80 -132 30 Z" fill={hatColor} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+							{[[-60, -120], [10, -132], [72, -108], [-104, -40], [104, -46], [-30, -100], [46, -96]].map(([dx, dy], i) => <circle key={i} cx={dx} cy={dy} r={9} fill="#f4f1ea" opacity={0.85} />)}
+							<path d="M -104 110 Q -60 130 -16 128 L 0 150 L 16 128 Q 60 130 104 110" fill="none" stroke={OL} strokeWidth={6} strokeLinecap="round" />
+							<path d="M -6 128 L -26 168 L 4 160 Z M 6 128 L 30 166 L 2 160 Z" fill={hatColor} stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+						</g>
+					)}
 					{hat === 'souwester' && (
 						<g>
 							<path d="M -170 -40 Q 0 -90 170 -40 Q 150 0 120 -10 Q 0 -50 -120 -10 Q -150 0 -170 -40 Z" fill={hatColor} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
@@ -753,7 +765,7 @@ export const Char: React.FC<CharProps> = (p) => {
 						</g>
 					)}
 				</g>
-				{armROver && <Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={(kid ? 70 : 100) * foreR} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />}
+				{armROver && <Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={(kid ? 80 : 110) * armS} l2={(kid ? 70 : 100) * armS * foreR} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />}
 			</g>
 		</g>
 	);

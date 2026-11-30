@@ -28,6 +28,8 @@ import {Ovoshch8, OVOSHCH8_DURATION} from './series/Ovoshch8';
 import {Ovoshch8b, OVOSHCH8B_DURATION} from './series/Ovoshch8b';
 import {StenaSheet, StenaSheet2} from "./series/Stena";
 import {KontrolSheet, Kontrol2Sheet} from './series/Kontrol';
+import {AnketaSheet} from './series/Anketa';
+import {AnketaEp1, ANKETA01_DURATION} from './series/AnketaEp1';
 import {KontrolEp2, KONTROL02_DURATION} from './series/KontrolEp2';
 import {PacanySheet} from './series/Pacany';
 import {PutKSebe, PUT_DURATION} from './series/PutKSebe';
@@ -67,6 +69,8 @@ export const Root: React.FC = () => (
 	<Composition id="KontrolEp2" component={KontrolEp2} width={1080} height={1920} fps={30} durationInFrames={KONTROL02_DURATION * 30} defaultProps={{audio: 'shnurok/kontrol02-mix.wav'}} />
 	<Composition id="Kontrol2Cover" component={KontrolEp2} width={1080} height={1920} fps={30} durationInFrames={KONTROL02_DURATION * 30} defaultProps={{audio: '', cover: true}} />
 	<Composition id="Kontrol2Sheet" component={Kontrol2Sheet} width={1080} height={1920} fps={30} durationInFrames={30} />
+	<Composition id="AnketaSheet" component={AnketaSheet} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AnketaEp1" component={AnketaEp1} width={1080} height={1920} fps={30} durationInFrames={ANKETA01_DURATION * 30} defaultProps={{audio: 'shnurok/anketa01-mix.wav'}} />
 	<Composition id="StenaEp1" component={StenaEp1} width={1080} height={1920} fps={30} durationInFrames={STENA01_DURATION * 30} defaultProps={{audio: 'shnurok/stena01-mix.wav'}} />
 	<Composition id="StenaEp2" component={StenaEp2} width={1080} height={1920} fps={30} durationInFrames={STENA02_DURATION * 30} defaultProps={{audio: 'shnurok/stena02-mix.wav'}} />
 	<Composition id="Stena2D" component={Stena2D} width={1080} height={1920} fps={30} durationInFrames={STENA2D_DURATION * 30} defaultProps={{audio: 'shnurok/stena01-mix.wav'}} />

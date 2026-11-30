@@ -7,14 +7,12 @@ import {KaraokeLine, timeWords} from '../subs/Karaoke';
 const COAT = '#f2c230';
 
 /** Kitten "Kompas": chubby grey-blue cat, white chest, red sailor scarf. (x,y) = bottom centre. */
-export const Cat: React.FC<{x: number; y: number; s?: number; t: number; look?: number; kitten?: boolean; wet?: boolean}> = ({x, y, s = 1, t, look = 0, kitten = false, wet = false}) => {
+export const Cat: React.FC<{x: number; y: number; s?: number; t: number; look?: number; kitten?: boolean; wet?: boolean; fur?: string; furDark?: string; scarf?: boolean}> = ({x, y, s = 1, t, look = 0, kitten = false, wet = false, fur = '#8fa3bf', furDark = '#6f829e', scarf = true}) => {
 	const bk = kitten ? 0.7 : 1; // kitten: small body, big head
 	const headY = kitten ? -195 : -250;
 	const shiver = wet ? Math.sin(t * 40) * 2 : 0;
 	const blink = (t % 3.1) > 2.95 ? 0.15 : 1;
 	const tail = Math.sin(t * 2.4) * 10;
-	const fur = '#8fa3bf';
-	const furDark = '#6f829e';
 	return (
 		<g transform={`translate(${x + shiver} ${y}) scale(${s})`}>
 			<ellipse cx={0} cy={6} rx={120 * bk} ry={16} fill="#000" opacity={0.13} />
@@ -32,7 +30,7 @@ export const Cat: React.FC<{x: number; y: number; s?: number; t: number; look?: 
 			<ellipse cx={-42} cy={-8} rx={30} ry={20} fill="#f6f2ea" stroke={OL} strokeWidth={OW} />
 			<ellipse cx={42} cy={-8} rx={30} ry={20} fill="#f6f2ea" stroke={OL} strokeWidth={OW} />
 			{/* scarf (adult only) */}
-			{!kitten && (
+			{!kitten && scarf && (
 				<>
 					<path d="M -70 -170 Q 0 -140 70 -170 L 62 -146 Q 0 -120 -62 -146 Z" fill={C.red} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
 					<path d="M 10 -140 L 40 -95 L 0 -112 Z" fill={C.red} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
