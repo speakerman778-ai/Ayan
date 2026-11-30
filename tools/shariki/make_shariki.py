@@ -287,6 +287,17 @@ def make_gapped_audio(src, pauses, gap, dst):
                     "-map", "[a]", dst], check=True)
 
 
+def credit_layer(text):
+    """Подпись автора: мелко, полупрозрачно, но читаемо — для левого нижнего угла."""
+    f = ImageFont.truetype(FONT.replace("Black", "Bold"), 30)
+    box = f.getbbox(text, stroke_width=3)
+    im = Image.new("RGBA", (box[2] - box[0] + 8, box[3] - box[1] + 8))
+    ImageDraw.Draw(im).text((4 - box[0], 4 - box[1]), text, font=f, fill=(255, 255, 255, 190),
+                            stroke_width=3, stroke_fill=(0, 0, 0, 150))
+    a = np.asarray(im).astype(np.float32)
+    return a[..., :3], a[..., 3:] / 255.0
+
+
 def parse_times(s):
     return [float(x) for x in s.split(",") if x.strip()]
 
@@ -311,6 +322,7 @@ def main():
     ap.add_argument("--banner", help="видео баннера на зелёном фоне")
     ap.add_argument("--banner-at", help="секунды показа, по умолчанию 30,90,150,... (середина каждой минуты)")
     ap.add_argument("--banner-y", type=int, default=None, help="верх баннера; по умолчанию по центру ролика")
+    ap.add_argument("--credit", help="подпись автора в левом нижнем углу, напр. 'видео: @narezki809'")
     ap.add_argument("--clean-subs", default="off",
                     help="убрать вшитые субтитры в полосе, напр. 0.70-0.99 (доли высоты верха); по умолчанию off")
     a = ap.parse_args()
@@ -365,6 +377,7 @@ def main():
     cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out]
     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    credit = credit_layer(a.credit) if a.credit else None
     fsize = W * HALF * 3
     last = np.zeros((HALF, W, 3), np.uint8)
     for i in range(nframes):
@@ -383,6 +396,12 @@ def main():
             top_arr = last
         sim.step(1 / FPS)
         frame = np.vstack([top_arr, sim.render()])
+        if credit is not None:
+            rgb, al = credit
+            h, w = al.shape[:2]
+            y0, x0 = H - h - 28, 24
+            reg = frame[y0:y0 + h, x0:x0 + w].astype(np.float32)
+            frame[y0:y0 + h, x0:x0 + w] = (reg * (1 - al) + rgb * al).astype(np.uint8)
         enc.stdin.write(frame.tobytes())
         if i % 150 == 0:
             print(f"кадр {i}/{nframes}", flush=True)
