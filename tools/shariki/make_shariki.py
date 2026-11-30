@@ -4,8 +4,8 @@
 Использование:
     python3 tools/shariki/make_shariki.py ВХОД.mp4 [ВЫХОД.mp4] [--seed 7]
 
-1. Достаёт звук и распознаёт речь через ElevenLabs (scribe, тайминги слов).
-   Результат кешируется в ВЫХОД.words.json — повторный запуск кредиты не тратит.
+1. Распознаёт речь бесплатным Whisper (pip install faster-whisper), тайминги слов.
+   Результат кешируется в ВЫХОД.words.json — текст можно поправить руками и перезапустить.
 2. Верх 1080x960: исходное видео (обрезка по центру), крупные субтитры по 1–2 слова.
 3. Низ 1080x960: шарик прыгает внутри колец с прорезями; пролетел прорезь — кольцо лопается.
 4. Звук — оригинальный. Итог 1080x1920, 30 fps.
@@ -20,21 +20,20 @@ FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 
 
 # ---------- распознавание ----------
-def transcribe(src, cache):
+def transcribe(src, cache, model="small"):
+    """Бесплатное распознавание Whisper прямо на сервере (кредиты не тратит)."""
     if os.path.exists(cache):
         return json.load(open(cache))
-    audio = cache + ".mp3"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vn", "-ac", "1", "-b:a", "96k", audio], check=True)
-    out = subprocess.run([
-        "curl", "-sS", "--fail-with-body", "https://api.elevenlabs.io/v1/speech-to-text",
-        "-H", "xi-api-key: proxy-injected",
-        "-F", "model_id=scribe_v1", "-F", "timestamps_granularity=word",
-        "-F", "tag_audio_events=false", "-F", f"file=@{audio}",
-    ], capture_output=True, text=True)
-    os.remove(audio)
-    if out.returncode != 0:
-        sys.exit("ElevenLabs не ответил: " + (out.stdout or out.stderr)[:500])
-    data = json.loads(out.stdout)
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    from faster_whisper import WhisperModel
+    m = WhisperModel(model, device="cpu", compute_type="int8")
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", "16000",
+                          "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, np.float32)
+    segs, _ = m.transcribe(audio, language="ru", word_timestamps=True, vad_filter=True)
+    words = [{"text": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3), "type": "word"}
+             for s in segs for w in (s.words or [])]
+    data = {"words": words}
     json.dump(data, open(cache, "w"), ensure_ascii=False, indent=1)
     return data
 
