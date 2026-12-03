@@ -14,7 +14,7 @@ from scipy.signal import butter, sosfilt
 D = Path(__file__).parent
 OUT = D.parent / 'public' / 'odin'
 SR = 48000
-TOTAL = 88.5
+TOTAL = 88.8
 N = int(TOTAL * SR)
 rng = np.random.default_rng(11)
 t_all = np.arange(N) / SR
@@ -41,8 +41,19 @@ def hp(x, f, order=2):
     return sosfilt(butter(order, f, btype='high', fs=SR, output='sos'), x)
 
 
+# all event times below are on the staged (first take) timeline; W maps them onto the current voice
+import json
+_wp = np.array(json.load(open(OUT / 'warp.json')))  # [new, old]
+
+
+def W(t_old):
+    if t_old > _wp[-1, 1]:
+        return float(_wp[-1, 0] + (t_old - _wp[-1, 1]))
+    return float(np.interp(t_old, _wp[:, 1], _wp[:, 0]))
+
+
 def place(buf, clip, at, gain=1.0):
-    i = int(at * SR)
+    i = int(W(at) * SR)
     if i >= len(buf):
         return
     j = min(len(buf), i + len(clip))
@@ -56,7 +67,7 @@ def env_ar(n, a=0.01, r=0.3):
 
 def seg(a, b):
     m = np.zeros(N, np.float32)
-    m[int(a * SR):int(b * SR)] = 1
+    m[int(W(a) * SR):int(W(b) * SR)] = 1
     return m
 
 

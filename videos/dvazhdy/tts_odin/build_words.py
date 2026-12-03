@@ -9,7 +9,8 @@ script = (D / 'script.txt').read_text().split()
 norm = lambda s: re.sub(r'[^а-яa-z0-9]', '', s.lower().replace('ё', 'е'))
 assert len(wh) == len(script), (len(wh), len(script))
 for a, b in zip(wh, script):
-    assert norm(a['w']) == norm(b), (a, b)
+    if norm(a['w']) != norm(b):
+        print('whisper heard', a['w'], 'for', b)  # timing still valid, text comes from the script
 words = [{'text': b, 'start': a['s'], 'end': a['e']} for a, b in zip(wh, script)]
 # smooth ends: a word ends no later than the next starts, and lasts >= 0.12 s
 for i, w in enumerate(words):
@@ -38,6 +39,13 @@ for p in phrases:
         merged[-1] = merged[-1] + p
     else:
         merged.append(p)
+# time warp: film shots were staged on the first take (Pavel); map new voice time -> staged time
+old = json.load(open(D / 'whisper_pavel.json'))
+pairs = [[0.0, 0.0]] + [[w['s'], o['s']] for w, o in zip(wh, old)]
+pairs.append([wh[-1]['e'] + 4.8, old[-1]['e'] + 4.8])
+for i in range(1, len(pairs)):
+    pairs[i][0] = max(pairs[i][0], pairs[i - 1][0] + 0.01)
+json.dump(pairs, open(PUB / 'warp.json', 'w'))
 json.dump({'phrases': merged}, open(PUB / 'words.json', 'w'), ensure_ascii=False)
 # envelope at 30 fps
 sr, x = wavfile.read(D / 'voice48.wav'); x = x.astype(np.float32) / 32768

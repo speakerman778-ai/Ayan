@@ -6,10 +6,31 @@ import {KaraokeLine, Word} from '../subs/Karaoke';
 import {Coach, Corridor, Friend, Gym, GUARD, Headphones, Matvey, PAL, Ropes, Vlad, VladSitting} from './Odin';
 import wordsJson from '../../public/odin/words.json';
 import envJson from '../../public/odin/env.json';
+import warpJson from '../../public/odin/warp.json';
 
-export const FILM_SECONDS = 88.5;
+export const FILM_SECONDS = 88.8;
 const PHRASES = (wordsJson as {phrases: Word[][]}).phrases;
 const ENV = envJson as number[];
+const WARP = warpJson as [number, number][]; // [voice time, staged time]
+const unstaged = (S: number) => {
+	const last = WARP[WARP.length - 1];
+	if (S >= last[1]) return last[0] + (S - last[1]);
+	let i = 1;
+	while (WARP[i][1] < S) i++;
+	const [a0, b0] = WARP[i - 1];
+	const [a1, b1] = WARP[i];
+	return a0 + ((S - b0) / (b1 - b0)) * (a1 - a0);
+};
+/** Shots were staged on the first take; map the current voice time onto that staging. */
+const staged = (T: number) => {
+	const last = WARP[WARP.length - 1];
+	if (T >= last[0]) return last[1] + (T - last[0]);
+	let i = 1;
+	while (WARP[i][0] < T) i++;
+	const [a0, b0] = WARP[i - 1];
+	const [a1, b1] = WARP[i];
+	return b0 + ((T - a0) / (a1 - a0)) * (b1 - b0);
+};
 
 // ================================================================== helpers
 const d2r = Math.PI / 180;
@@ -19,8 +40,8 @@ const ek = (t: number, a: number, b: number) => easeInOut(k(t, a, b));
 type Arm = [number, number];
 const mixArm = (a: Arm, b: Arm, p: number): Arm => [mix(a[0], b[0], p), mix(a[1], b[1], p)];
 /** Voice loudness at time T (0..1) → mouth opening. */
-const talkAt = (T: number) => {
-	const i = Math.floor(T * 30);
+const talkAt = (Tstaged: number) => {
+	const i = Math.floor(unstaged(Tstaged) * 30);
 	const v = ENV[i] ?? 0;
 	return v < 0.12 ? 0 : clamp(v * 1.15);
 };
@@ -1010,11 +1031,12 @@ const Layer: React.FC<{cam: Cam; blur?: number; shake: [number, number]; childre
 
 export const OdinFilm: React.FC = () => {
 	const frame = useCurrentFrame();
-	const T = frame / 30;
+	const V = frame / 30; // real (voice) time: subtitles + lip sync
+	const T = staged(V); // staged time: shots and animation
 	const sh = SHOTS.find((s) => T >= s.a && T < s.b);
 	let phrase: Word[] | undefined;
-	for (const p of PHRASES) if (T >= p[0].start - 0.25) phrase = p;
-	if (phrase && T > phrase[phrase.length - 1].end + 0.35) phrase = undefined;
+	for (const p of PHRASES) if (V >= p[0].start - 0.25) phrase = p;
+	if (phrase && V > phrase[phrase.length - 1].end + 0.35) phrase = undefined;
 	return (
 		<ShotCtx.Provider value={{t: T, dur: FILM_SECONDS, scatter: 0}}>
 			<AbsoluteFill style={{backgroundColor: '#0c0f1c'}}>
@@ -1048,7 +1070,7 @@ export const OdinFilm: React.FC = () => {
 						<FinalCard t={T - 84.2} />
 					</svg>
 				)}
-				{phrase && <KaraokeLine words={phrase} t={T} />}
+				{phrase && <KaraokeLine words={phrase} t={V} />}
 			</AbsoluteFill>
 		</ShotCtx.Provider>
 	);
