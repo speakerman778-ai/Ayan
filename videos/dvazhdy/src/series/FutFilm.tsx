@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame} from 'remotion';
 import {ShotCtx, clamp, easeInOut, easeOut, hash} from '../lib';
 import {C, Char, NameTag, OL, OW, Face} from '../cartoon/parts';
 import {KaraokeLine, Word} from '../subs/Karaoke';
@@ -154,7 +154,31 @@ const Bedroom: React.FC<{t: number}> = ({t}) => (
 );
 
 /** Phone screen content, in a 360×640 box. */
-const Screen: React.FC<{t: number; T: number; vpn: number; mode: 'video' | 'chalk' | 'tg'}> = ({t, T, vpn, mode}) => {
+const Screen: React.FC<{t: number; T: number; vpn: number; mode: 'video' | 'chalk' | 'tg' | 'ares'}> = ({t, T, vpn, mode}) => {
+	if (mode === 'ares') {
+		const on = T > 29.3;
+		const glow = on ? 0.5 + 0.2 * Math.sin(t * 6) : 0.12;
+		return (
+			<g>
+				<rect width={360} height={640} fill="#141015" />
+				{Array.from({length: 24}).map((_, i) => (
+					<circle key={i} cx={hash(i + 3) * 360} cy={hash(i + 8) * 640} r={1.5 + hash(i) * 2} fill={C.red} opacity={0.3 + 0.4 * Math.abs(Math.sin(t * 2 + i))} />
+				))}
+				<text x={20} y={34} fontFamily="Inter" fontWeight={700} fontSize={16} fill="#fff">23:02</text>
+				{on && <rect x={296} y={20} width={44} height={20} rx={6} fill={C.red} />}
+				{on && <text x={318} y={35} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={13} fill="#fff">VPN</text>}
+				<text x={180} y={110} textAnchor="middle" fontFamily="Inter" fontWeight={300} fontSize={44} letterSpacing={10} fill="#fff">ΛRES</text>
+				<text x={180} y={136} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={13} letterSpacing={6} fill="#c9c4bd">VPN</text>
+				<circle cx={180} cy={300} r={130} fill={C.red} opacity={glow * 0.5} />
+				<circle cx={180} cy={300} r={104} fill="none" stroke={C.red} strokeWidth={on ? 6 : 3} opacity={on ? 1 : 0.5} />
+				<image href={staticFile('futbol/helmet.png')} x={84} y={204} width={192} height={192} opacity={on ? 1 : 0.55} />
+				<text x={180} y={470} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={24} fill="#fff">{on ? 'ПОДКЛЮЧЕНО' : 'НАЖМИ НА ШЛЕМ'}</text>
+				<rect x={80} y={494} width={200} height={38} rx={19} fill="none" stroke={on ? C.red : '#555'} strokeWidth={2} />
+				<circle cx={102} cy={513} r={6} fill={on ? '#4fd46b' : '#777'} />
+				<text x={190} y={519} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={15} fill="#e8e4dc">Защищено · быстро</text>
+			</g>
+		);
+	}
 	if (mode === 'tg') {
 		const typed = 'Ares VPN бот'.slice(0, Math.floor(clamp((T - 80.3) / 1.2) * 12));
 		const found = T > 81.6;
@@ -251,7 +275,7 @@ const Screen: React.FC<{t: number; T: number; vpn: number; mode: 'video' | 'chal
 	);
 };
 
-const Phone: React.FC<{x: number; y: number; s: number; t: number; T: number; vpn?: number; mode: 'video' | 'chalk' | 'tg'; tilt?: number}> = ({x, y, s, t, T, vpn = 0, mode, tilt = 0}) => (
+const Phone: React.FC<{x: number; y: number; s: number; t: number; T: number; vpn?: number; mode: 'video' | 'chalk' | 'tg' | 'ares'; tilt?: number}> = ({x, y, s, t, T, vpn = 0, mode, tilt = 0}) => (
 	<g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
 		<rect x={-200} y={-360} width={400} height={720} rx={48} fill="#1b1f2e" stroke={OL} strokeWidth={OW} />
 		<svg x={-180} y={-320} width={360} height={640} viewBox="0 0 360 640">
@@ -268,6 +292,88 @@ const Hand: React.FC<{x: number; y: number; s?: number; flip?: boolean}> = ({x, 
 		<rect x={-50} y={110} width={120} height={140} fill="#5b6f8f" stroke={OL} strokeWidth={OW} />
 	</g>
 );
+
+
+// ---- Ares VPN ad pieces (layout follows the author's reference)
+const AdLabel: React.FC = () => (
+	<g>
+		<rect x={36} y={36} width={150} height={44} rx={10} fill="#fffaf0" stroke={OL} strokeWidth={4} />
+		<text x={111} y={66} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={24} fill="#24324f">Реклама</text>
+	</g>
+);
+const NoSignal: React.FC<{T: number}> = ({T}) => (
+	<g transform={`translate(860 1060) scale(${easeOut(k(T, 25.6, 25.9))})`}>
+		<circle r={62} fill="#fffaf0" stroke={OL} strokeWidth={5} />
+		{[0, 1, 2].map((i) => (
+			<rect key={i} x={-34 + i * 22} y={20 - i * 18} width={14} height={14 + i * 18} rx={3} fill="#8a8f99" />
+		))}
+		<path d="M 14 -38 L 38 -14 M 38 -38 L 14 -14" stroke={C.red} strokeWidth={8} strokeLinecap="round" />
+	</g>
+);
+/** Kostya on his bed at night, phone in hand: watching / stuck on loading / happy. */
+const NightKostya: React.FC<{T: number; mode: 'watch' | 'stuck' | 'happy'}> = ({T, mode}) => {
+	const happy = mode === 'happy';
+	const ph: [number, number] = happy ? [690, 1130] : [628, 1400];
+	return (
+		<g>
+			<Kostya x={480} y={1780} s={0.95} kit={false} face={happy ? 'laugh' : mode === 'stuck' ? 'wince' : 'think'} look={0.6} armL={happy ? [150, -20] : [14, -10]} armR={happy ? [150, -30] : [70, -90]} />
+			<g transform={`translate(${ph[0]} ${ph[1]}) rotate(8) scale(0.8)`}>
+				<rect x={-62} y={-110} width={124} height={220} rx={20} fill="#1b1f2e" stroke={OL} strokeWidth={5} />
+				<rect x={-52} y={-96} width={104} height={190} rx={8} fill={happy ? '#5f9e55' : '#e8ecf2'} />
+				{happy ? (
+					<Ball x={-10 + ((T * 90) % 60)} y={-20 - Math.abs(Math.sin(T * 5)) * 40} r={12} spin={T * 400} />
+				) : (
+					<g transform={`rotate(${T * 300})`}>
+						{Array.from({length: 8}).map((_, i) => (
+							<circle key={i} cx={Math.cos((i / 8) * Math.PI * 2) * 26} cy={Math.sin((i / 8) * Math.PI * 2) * 26} r={5} fill="#2f8fd6" opacity={0.2 + i / 10} />
+						))}
+					</g>
+				)}
+				{!happy && <text x={0} y={70} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={15} fill="#5b6f8f">Загрузка…</text>}
+			</g>
+			<circle cx={ph[0]} cy={ph[1]} r={240} fill="#bfe3ff" opacity={0.07} />
+		</g>
+	);
+};
+const Finger: React.FC<{T: number}> = ({T}) => {
+	const p = ek(T, 28.6, 29.2) * (1 - ek(T, 29.7, 30.3));
+	const y = mix(1900, 1240, p);
+	return (
+		<g transform={`translate(${mix(700, 600, p)} ${y}) rotate(-24)`}>
+			<rect x={-50} y={0} width={100} height={700} rx={40} fill="#5b6f8f" stroke={OL} strokeWidth={OW} />
+			<rect x={-26} y={-170} width={52} height={230} rx={26} fill={C.skin} stroke={OL} strokeWidth={OW} />
+			<ellipse cx={0} cy={-140} rx={16} ry={22} fill="#f7dcc4" />
+			{T > 29.2 && T < 29.7 && <circle cx={0} cy={-185} r={30 + (T - 29.2) * 160} fill="none" stroke="#fff" strokeWidth={5} opacity={1 - (T - 29.2) * 2} />}
+		</g>
+	);
+};
+const AresCard: React.FC<{t: number; T: number}> = ({t, T}) => {
+	const pop = easeOut(k(t, 0, 0.5));
+	const pill = easeOut(k(T, 80.2, 80.6));
+	return (
+		<g>
+			<rect width={1080} height={1920} fill="#141015" />
+			{Array.from({length: 40}).map((_, i) => (
+				<circle key={i} cx={hash(i + 11) * 1080} cy={(hash(i + 17) * 1920 - t * 40 * (1 + hash(i))) % 1920 + (hash(i + 17) * 1920 - t * 40 < 0 ? 1920 : 0)} r={2 + hash(i) * 4} fill={C.red} opacity={0.25 + 0.5 * Math.abs(Math.sin(t * 2 + i))} />
+			))}
+			<g transform={`translate(540 640) scale(${0.85 + 0.15 * pop})`} opacity={pop}>
+				<circle r={330} fill={C.red} opacity={0.12 + 0.06 * Math.sin(t * 4)} />
+				<circle r={262} fill={C.red} opacity={0.18} />
+				<circle r={214} fill="none" stroke={C.red} strokeWidth={10} />
+				<image href={staticFile('futbol/helmet.png')} x={-200} y={-200} width={400} height={400} />
+			</g>
+			<text x={540} y={1080} textAnchor="middle" fontFamily="Inter" fontWeight={300} fontSize={120} letterSpacing={30} fill="#fff" opacity={pop}>ΛRES</text>
+			<text x={540} y={1140} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={36} letterSpacing={18} fill="#e8e4dc" opacity={pop}>VPN</text>
+			<text x={540} y={1200} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={30} letterSpacing={4} fill="#c9c4bd" opacity={pop}>VPN-СЕРВИС В TELEGRAM</text>
+			<g opacity={pill} transform={`translate(540 1290) scale(${0.9 + 0.1 * pill + (T > 82.6 && T < 83.2 ? 0.06 * Math.sin((T - 82.6) * 10) : 0)})`}>
+				<rect x={-250} y={-48} width={500} height={96} rx={48} fill="#1b1414" stroke={C.red} strokeWidth={5} />
+				<circle cx={-190} cy={0} r={28} fill="#2f8fd6" />
+				<path d="M -204 0 L -176 -12 L -184 14 Z" fill="#fff" />
+				<text x={30} y={14} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={42} fill="#fff">@Aress_vpn_bot</text>
+			</g>
+		</g>
+	);
+};
 
 // ================================================================== shot system
 type Cam = [number, number, number];
@@ -386,46 +492,38 @@ const SHOTS: Shot[] = [
 		a: 20.86, b: 22.36, c0: [2.2, 370, 1010], c1: [1.9, 370, 1060], ease: 'lin',
 		r: (t, T) => ({fg: <Garages t={T} />, over: <Vignette a={0.45} />}),
 	},
-	// ---- 7. night: phone video buffering, then Ares VPN (22.36 - 32.14)
+	// ---- 7. night: free-kick videos won't load (22.36 - 27.2)
 	{
-		a: 22.36, b: 27.2, c0: [1.0, 540, 980], c1: [1.2, 540, 1080],
+		a: 22.36, b: 27.2, c0: [1.0, 540, 980], c1: [1.3, 540, 1180],
 		r: (t, T) => ({
 			bg: <Bedroom t={T} />,
-			fg: (
-				<>
-					<rect x={0} y={1100} width={1080} height={300} fill="#5b6f8f" opacity={0} />
-					<Kostya x={540} y={1780} s={0.95} kit={false} face="think" look={0} headTilt={6} armL={[60, -110]} armR={[60, -110]} />
-					<g transform="translate(540 1470) scale(0.8)">
-						<rect x={-56} y={-90} width={112} height={180} rx={18} fill="#1b1f2e" stroke={OL} strokeWidth={5} />
-						<rect x={-46} y={-78} width={92} height={150} rx={8} fill="#7dbb6a" opacity={0.9} />
-					</g>
-					<circle cx={540} cy={1180} r={260} fill="#bfe3ff" opacity={0.08 + 0.03 * Math.sin(T * 7)} />
-				</>
-			),
-			over: <Vignette a={0.5} />,
+			fg: <NightKostya T={T} mode={T > 25.6 ? 'stuck' : 'watch'} />,
+			over: (<><Vignette a={0.5} />{T > 25.6 && <NoSignal T={T} />}</>),
 		}),
 	},
+	// ---- 7b. AD: Ares VPN app, tap the helmet (27.2 - 30.9)
 	{
-		a: 27.2, b: 32.14, c0: [1.0, 540, 960], c1: [1.06, 540, 940],
-		r: (t, T) => {
-			const vpn = ek(T, 28.9, 29.5);
-			return {
-				fg: (
-					<>
-						<rect width={1080} height={1920} fill="#202a47" />
-						<Hand x={300} y={1260} s={1.4} />
-						<Phone x={540} y={900} s={1.5} t={t} T={T} vpn={vpn} mode="video" />
-						<Hand x={790} y={1260} s={1.4} flip />
-					</>
-				),
-				over: (
-					<g opacity={vpn * (1 - k(T, 31.6, 32.1))}>
-						<rect x={290} y={1600} width={500} height={84} rx={42} fill="#1b1414" stroke={C.red} strokeWidth={4} />
-						<text x={540} y={1655} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={38} fill="#fff">ARES VPN · Telegram</text>
-					</g>
-				),
-			};
-		},
+		a: 27.2, b: 30.9, c0: [1.0, 540, 960], c1: [1.05, 540, 940],
+		r: (t, T) => ({
+			fg: (
+				<>
+					<Bedroom t={T} />
+					<rect width={1080} height={1920} fill="#000" opacity={0.35} />
+					<Phone x={560} y={860} s={1.55} t={t} T={T} mode="ares" tilt={-4} />
+					<Finger T={T} />
+				</>
+			),
+			over: <AdLabel />,
+		}),
+	},
+	// ---- 7c. AD: and everything flies (30.9 - 32.14)
+	{
+		a: 30.9, b: 32.14, c0: [1.15, 540, 1120],
+		r: (t, T) => ({
+			bg: <Bedroom t={T} />,
+			fg: <NightKostya T={T} mode="happy" />,
+			over: <AdLabel />,
+		}),
 	},
 	// ---- 8. run-up, foot, impact point (32.14 - 34.98)
 	{
@@ -653,25 +751,10 @@ const SHOTS: Shot[] = [
 			};
 		},
 	},
-	// ---- 22. call to action: Telegram, Ares VPN bot (78.06 - BANNER_AT)
+	// ---- 22. AD end card: Ares VPN bot in Telegram (78.06 - BANNER_AT)
 	{
-		a: 78.06, b: BANNER_AT, c0: [1.0, 540, 940], c1: [1.12, 540, 900],
-		r: (t, T) => ({
-			fg: (
-				<>
-					<rect width={1080} height={1920} fill="#202a47" />
-					<Hand x={300} y={1260} s={1.4} />
-					<Phone x={540} y={900} s={1.5} t={t} T={T} mode="tg" />
-					<Hand x={790} y={1260} s={1.4} flip />
-				</>
-			),
-			over: (
-				<g opacity={easeOut(k(T, 81.4, 81.8))}>
-					<rect x={240} y={1600} width={600} height={90} rx={45} fill="#1b1414" stroke={C.red} strokeWidth={5} />
-					<text x={540} y={1659} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={44} fill="#fff">@Aress_vpn_bot</text>
-				</g>
-			),
-		}),
+		a: 78.06, b: BANNER_AT, c0: [1.0, 540, 960], c1: [1.05, 540, 940], ease: 'lin',
+		r: (t, T) => ({fg: <AresCard t={t} T={T} />, over: <AdLabel />}),
 	},
 ];
 
