@@ -168,6 +168,110 @@ const Brows: React.FC<{face: Face}> = ({face}) => {
 	);
 };
 
+
+// ------------------------------------------------------------------ realistic face (still flat 2D)
+const RealEyes: React.FC<{face: Face; blink: number; look?: number; iris: string; skin: string}> = ({face, blink, look = 0, iris, skin}) => {
+	const ex = 44;
+	const ey = -6;
+	const lx = look * 8;
+	if (face === 'laugh' || face === 'closed' || face === 'wince') {
+		const up = face !== 'closed';
+		return (
+			<g stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round">
+				{[-1, 1].map((k) => (
+					<g key={k}>
+						<path d={up ? `M ${k * ex - 24} ${ey + 4} Q ${k * ex} ${ey - 14} ${k * ex + 24} ${ey + 4}` : `M ${k * ex - 24} ${ey} Q ${k * ex} ${ey + 12} ${k * ex + 24} ${ey}`} />
+						<path d={`M ${k * ex - 16} ${ey + 16} Q ${k * ex} ${ey + 22} ${k * ex + 16} ${ey + 16}`} strokeWidth={3} opacity={0.5} />
+					</g>
+				))}
+			</g>
+		);
+	}
+	const open = (face === 'shock' ? 1.25 : 1) * Math.max(0.08, blink);
+	const lid = face === 'calm' ? 0.45 : face === 'smirk' ? 0.25 : face === 'determined' ? 0.3 : 0;
+	return (
+		<g>
+			{[-1, 1].map((k) => {
+				const cx = k * ex;
+				const w = 26;
+				const top = 18 * open;
+				const bot = 13 * open;
+				const almond = `M ${cx - w} ${ey} Q ${cx - w * 0.3} ${ey - top * 1.25} ${cx + w * 0.2} ${ey - top} Q ${cx + w * 0.8} ${ey - top * 0.7} ${cx + w} ${ey} Q ${cx} ${ey + bot * 1.3} ${cx - w} ${ey} Z`;
+				const r = Math.min(13, (top + bot) * 0.48);
+				return (
+					<g key={k}>
+						<path d={almond} fill="#fbf7ef" />
+						{open > 0.3 && (
+							<g>
+								<circle cx={cx + lx} cy={ey - 1} r={r} fill={iris} />
+								<circle cx={cx + lx} cy={ey - 1} r={r * 0.48} fill="#1b1410" />
+								<circle cx={cx + lx + r * 0.35} cy={ey - r * 0.4} r={r * 0.26} fill="#fff" />
+							</g>
+						)}
+						{lid > 0 && <path d={`M ${cx - w - 2} ${ey + 1} Q ${cx} ${ey - top * 1.6} ${cx + w + 2} ${ey + 1} L ${cx + w + 2} ${ey - top * 2} L ${cx - w - 2} ${ey - top * 2} Z`} fill={skin} transform={`translate(0 ${top * 1.1 * lid})`} />}
+						{/* upper lid line + lash flick, soft lower lid */}
+						<path d={`M ${cx - w} ${ey} Q ${cx - w * 0.3} ${ey - top * 1.25 + top * 1.1 * lid} ${cx + w * 0.2} ${ey - top + top * 1.1 * lid} Q ${cx + w * 0.8} ${ey - top * 0.7 + top * 0.8 * lid} ${cx + w + 2} ${ey - 1}`} fill="none" stroke={OL} strokeWidth={6} strokeLinecap="round" transform={k < 0 ? `translate(${2 * cx} 0) scale(-1 1)` : undefined} />
+						<path d={`M ${cx - w + 6} ${ey + 4} Q ${cx} ${ey + bot * 1.25} ${cx + w - 4} ${ey + 3}`} fill="none" stroke={OL} strokeWidth={2.5} opacity={0.55} strokeLinecap="round" />
+						<path d={`M ${cx - w * 0.8} ${ey - top * 1.55 - 4} Q ${cx} ${ey - top * 1.9 - 6} ${cx + w * 0.8} ${ey - top * 1.4 - 4}`} fill="none" stroke={OL} strokeWidth={2.5} opacity={0.3} strokeLinecap="round" />
+					</g>
+				);
+			})}
+		</g>
+	);
+};
+
+const RealBrows: React.FC<{face: Face; color: string}> = ({face, color}) => {
+	const by = -48;
+	const p: Record<string, [number, number]> = {neutral: [0, 0], smile: [-4, 0], shock: [-16, 4], laugh: [-6, 0], sad: [0, 12], wince: [6, -10], think: [0, 0], closed: [0, 0], determined: [6, -12], smirk: [0, 0], calm: [3, -3]};
+	const [lift, tilt] = p[face];
+	return (
+		<g fill={color} stroke={OL} strokeWidth={3} strokeLinejoin="round">
+			{[-1, 1].map((k) => {
+				const extra = k > 0 && (face === 'think' || face === 'smirk') ? -12 : 0;
+				const yi = by + lift - tilt * 0.7 + extra;
+				const yo = by + lift + tilt * 0.5 + extra;
+				return <path key={k} d={`M ${k * 20} ${yi + 6} C ${k * 34} ${yi - 6} ${k * 56} ${yo - 14} ${k * 72} ${yo} C ${k * 56} ${yo - 6} ${k * 36} ${yi + 2} ${k * 22} ${yi + 14} Z`} />;
+			})}
+		</g>
+	);
+};
+
+const RealNose: React.FC<{skin: string}> = () => (
+	<g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
+		<path d="M -6 -16 Q -2 10 10 22" strokeWidth={3} opacity={0.45} />
+		<path d="M -16 26 Q -20 36 -8 38 Q 0 42 8 38 Q 20 36 16 26" strokeWidth={5} />
+		<circle cx={-7} cy={33} r={2.5} fill={OL} stroke="none" />
+		<circle cx={7} cy={33} r={2.5} fill={OL} stroke="none" />
+	</g>
+);
+
+const RealMouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
+	const my = 64;
+	const lip = '#c9706a';
+	if (face === 'laugh' || face === 'shock' || talk > 0.05) {
+		const h = face === 'laugh' ? 34 : face === 'shock' ? 30 : 6 + talk * 18;
+		const w = face === 'laugh' ? 40 : face === 'shock' ? 20 : 22;
+		return (
+			<g>
+				<path d={`M ${-w} ${my - 4} Q 0 ${my - 10} ${w} ${my - 4} Q ${w * 0.8} ${my + h} 0 ${my + h} Q ${-w * 0.8} ${my + h} ${-w} ${my - 4} Z`} fill="#7a2622" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+				{face === 'laugh' && <path d={`M ${-w + 6} ${my - 4} Q 0 ${my - 8} ${w - 6} ${my - 4} L ${w - 10} ${my + 6} Q 0 ${my + 4} ${-w + 10} ${my + 6} Z`} fill="#fff" />}
+				<ellipse cx={0} cy={my + h * 0.72} rx={w * 0.45} ry={h * 0.18} fill="#d9605a" />
+			</g>
+		);
+	}
+	const curve: Record<string, [number, number]> = {smile: [-8, 10], sad: [8, -6], smirk: [0, 4], determined: [2, 0], calm: [0, 2], think: [2, 0], wince: [4, -4], neutral: [0, 3], closed: [0, 3]};
+	const [corner, mid] = curve[face] ?? [0, 3];
+	const w = face === 'smile' ? 30 : 24;
+	const rc = face === 'smirk' ? -10 : corner;
+	return (
+		<g strokeLinecap="round">
+			<path d={`M ${-w * 0.7} ${my + 2} Q 0 ${my + 16 + mid} ${w * 0.7} ${my + 2} Q 0 ${my + 8} ${-w * 0.7} ${my + 2} Z`} fill={lip} opacity={0.7} />
+			<path d={`M ${-w} ${my + corner} Q 0 ${my + mid + 4} ${w} ${my + rc}`} fill="none" stroke={OL} strokeWidth={5} />
+			<path d={`M -10 ${my + 24 + mid * 0.5} Q 0 ${my + 28 + mid * 0.5} 10 ${my + 24 + mid * 0.5}`} fill="none" stroke={OL} strokeWidth={2.5} opacity={0.35} />
+		</g>
+	);
+};
+
 const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 	const my = 52;
 	switch (face) {
@@ -245,6 +349,8 @@ export type CharProps = {
 	whistle?: boolean;
 	lean?: number; // whole-body lean in degrees around the feet
 	socks?: string; // football socks: lower legs in this colour
+	real?: boolean; // more realistic face: almond eyes with iris, shaped brows, nose, lips, jaw
+	eyeColor?: string;
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -293,6 +399,8 @@ export const Char: React.FC<CharProps> = (p) => {
 		whistle = false,
 		lean = 0,
 		socks,
+		real = false,
+		eyeColor = '#6b4a32',
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -429,7 +537,14 @@ export const Char: React.FC<CharProps> = (p) => {
 					<ellipse cx={-112} cy={6} rx={20} ry={28} fill={skin} stroke={OL} strokeWidth={OW} />
 					<ellipse cx={112} cy={6} rx={20} ry={28} fill={skin} stroke={OL} strokeWidth={OW} />
 					{/* head: egg shape */}
-					<path d="M 0 -128 C 78 -128 112 -70 112 0 C 112 82 66 128 0 128 C -66 128 -112 82 -112 0 C -112 -70 -78 -128 0 -128 Z" fill={skin} stroke={OL} strokeWidth={OW} />
+					{real ? (
+						<g>
+							<path d="M 0 -132 C 80 -132 110 -76 110 -6 C 110 54 90 96 54 118 C 32 132 -32 132 -54 118 C -90 96 -110 54 -110 -6 C -110 -76 -80 -132 0 -132 Z" fill={skin} stroke={OL} strokeWidth={OW} />
+							<path d="M -24 112 Q 0 122 24 112" fill="none" stroke={OL} strokeWidth={3} opacity={0.3} strokeLinecap="round" />
+						</g>
+					) : (
+						<path d="M 0 -128 C 78 -128 112 -70 112 0 C 112 82 66 128 0 128 C -66 128 -112 82 -112 0 C -112 -70 -78 -128 0 -128 Z" fill={skin} stroke={OL} strokeWidth={OW} />
+					)}
 					{/* hair */}
 					{hair === 'guy' && <path d="M -112 -6 C -122 -96 -60 -140 8 -136 C 80 -134 122 -86 112 -10 C 96 -50 72 -70 40 -80 C 20 -60 -20 -64 -52 -82 C -74 -66 -96 -42 -112 -6 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'old' && <path d="M -112 -2 C -118 -80 -70 -128 4 -130 C 76 -128 118 -84 112 -6 C 100 -40 80 -60 50 -70 C 30 -56 -20 -60 -54 -74 C -78 -58 -98 -36 -112 -2 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
@@ -451,10 +566,10 @@ export const Char: React.FC<CharProps> = (p) => {
 					{hair === 'boy' && <path d="M -114 -4 C -124 -96 -64 -138 0 -136 C 64 -138 124 -96 114 -4 L 80 -40 L 50 -20 L 20 -44 L -14 -22 L -44 -44 L -76 -22 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'boss' && <path d="M -112 -10 C -116 -70 -96 -110 -60 -118 C -50 -96 -90 -70 -108 -10 Z M 112 -10 C 116 -70 96 -110 60 -118 C 50 -96 90 -70 108 -10 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{/* cheeks */}
-					<ellipse cx={-62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />
-					<ellipse cx={62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={0.55} />
-					<Brows face={face} />
-					<Eyes face={face} blink={blink} look={look} />
+					<ellipse cx={-62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={real ? 0.25 : 0.55} />
+					<ellipse cx={62} cy={34} rx={18} ry={11} fill={C.cheek} opacity={real ? 0.25 : 0.55} />
+					{real ? <RealBrows face={face} color={hairCol} /> : <Brows face={face} />}
+					{real ? <RealEyes face={face} blink={blink} look={look} iris={eyeColor} skin={skin} /> : <Eyes face={face} blink={blink} look={look} />}
 					{glasses && (
 						<g fill="none" stroke={OL} strokeWidth={6}>
 							<circle cx={-44} cy={-8} r={30} />
@@ -462,7 +577,7 @@ export const Char: React.FC<CharProps> = (p) => {
 							<line x1={-14} y1={-10} x2={14} y2={-10} />
 						</g>
 					)}
-					<path d="M -4 16 Q 8 28 -6 34" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />
+					{real ? <RealNose skin={skin} /> : <path d="M -4 16 Q 8 28 -6 34" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />}
 					{beard && (
 						<g>
 							<path d="M -92 34 C -96 92 -56 128 -22 132 L 0 150 L 22 132 C 56 128 96 92 92 34 C 70 62 40 72 0 72 C -40 72 -70 62 -92 34 Z" fill="#f4f1ea" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
@@ -472,7 +587,7 @@ export const Char: React.FC<CharProps> = (p) => {
 					)}
 					{nose && <ellipse cx={0} cy={22} rx={20} ry={16} fill={C.cheek} stroke={OL} strokeWidth={5} />}
 					{mustache && <path d="M -46 40 Q -20 24 0 36 Q 20 24 46 40 Q 24 50 0 44 Q -24 50 -46 40 Z" fill={C.gray} stroke={OL} strokeWidth={5} />}
-					{(!beard || face === 'shock' || talk > 0) && <Mouth face={face} talk={talk} />}
+					{(!beard || face === 'shock' || talk > 0) && (real ? <RealMouth face={face} talk={talk} /> : <Mouth face={face} talk={talk} />)}
 					{hair === 'old' && (
 						<g stroke={OL} strokeWidth={4} opacity={0.5} fill="none">
 							<path d="M -80 18 q 8 6 16 0" />
