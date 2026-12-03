@@ -227,6 +227,40 @@ export const Garages: React.FC<{t: number}> = ({t}) => (
 			<circle cx={420} cy={992} r={7} fill="#b5654a" />
 			<circle cx={598} cy={1220} r={9} fill="#b5654a" />
 		</g>
+		{/* fence, bushes with flowers, bin, puddle, a cat on the garage roof */}
+		{Array.from({length: 9}).map((_, i) => (
+			<rect key={i} x={640 + i * 50} y={1080} width={34} height={90} rx={4} fill="#9c6338" stroke={OL} strokeWidth={4} />
+		))}
+		<rect x={630} y={1100} width={450} height={14} fill="#7a4a2a" stroke={OL} strokeWidth={3} />
+		{[[40, 1200], [620, 1185], [1010, 1210]].map(([x, y], i) => (
+			<g key={i}>
+				<ellipse cx={x} cy={y} rx={80} ry={46} fill="#4e8a46" stroke={OL} strokeWidth={OW} />
+				<ellipse cx={x + 40} cy={y - 26} rx={50} ry={34} fill="#5f9e55" stroke={OL} strokeWidth={5} />
+				{[0, 1, 2, 3].map((f) => (
+					<circle key={f} cx={x - 50 + f * 34} cy={y - 10 + (f % 2) * 18} r={7} fill={['#f2c230', '#fffaf0', '#d9483b', '#e8a93a'][f]} stroke={OL} strokeWidth={2} />
+				))}
+			</g>
+		))}
+		<g transform="translate(760 1250)">
+			<rect x={-40} y={-90} width={80} height={96} rx={6} fill="#5f7f6a" stroke={OL} strokeWidth={5} />
+			<rect x={-46} y={-100} width={92} height={18} rx={4} fill="#4e6b58" stroke={OL} strokeWidth={4} />
+			<path d="M 20 -100 L 40 -130 L 52 -110" fill="#fffaf0" stroke={OL} strokeWidth={3} />
+		</g>
+		<ellipse cx={330} cy={1620} rx={150} ry={34} fill="#6f9ad0" opacity={0.55} />
+		<ellipse cx={330} cy={1620} rx={60} ry={10} fill="#fff1c0" opacity={0.45} />
+		<g transform="translate(300 846)">
+			<ellipse cx={0} cy={-26} rx={40} ry={26} fill="#3a3f55" stroke={OL} strokeWidth={5} />
+			<circle cx={34} cy={-50} r={22} fill="#3a3f55" stroke={OL} strokeWidth={5} />
+			<path d="M 22 -68 L 26 -82 L 34 -70 M 40 -70 L 48 -82 L 50 -66" fill="#3a3f55" stroke={OL} strokeWidth={4} />
+			<circle cx={30} cy={-52} r={4} fill="#d6f06a" />
+			<circle cx={42} cy={-52} r={4} fill="#d6f06a" />
+			<path d={`M -38 -20 Q -70 ${-40 + Math.sin(t * 3) * 20} -60 -70`} fill="none" stroke={OL} strokeWidth={14} strokeLinecap="round" />
+			<path d={`M -38 -20 Q -70 ${-40 + Math.sin(t * 3) * 20} -60 -70`} fill="none" stroke="#3a3f55" strokeWidth={8} strokeLinecap="round" />
+		</g>
+		{/* moths around the lamp */}
+		{[0, 1, 2].map((i) => (
+			<circle key={i} cx={830 + Math.sin(t * (4 + i) + i * 2) * 40} cy={690 + Math.cos(t * (5 + i) + i) * 24} r={4} fill="#fff6c8" />
+		))}
 		{/* street lamp + light cone */}
 		<rect x={900} y={700} width={22} height={600} fill="#3a3f55" stroke={OL} strokeWidth={5} />
 		<path d="M 910 710 Q 910 660 850 660 L 830 660" fill="none" stroke="#3a3f55" strokeWidth={16} />
@@ -269,6 +303,13 @@ export const Stadium: React.FC<{t: number; bench?: boolean}> = ({t, bench = true
 				return <circle key={`${r}-${c}`} cx={20 + c * 42 + (r % 2) * 21} cy={330 + r * 60 + bounce} r={15} fill={col} stroke={OL} strokeWidth={3} />;
 			}),
 		)}
+		{/* waving flags in the crowd */}
+		{[150, 420, 700, 930].map((x, i) => (
+			<g key={i}>
+				<line x1={x} y1={560} x2={x} y2={420} stroke={OL} strokeWidth={6} />
+				<path d={`M ${x} 420 Q ${x + 40} ${410 + Math.sin(t * 6 + i) * 12} ${x + 80} 420 L ${x + 80} 470 Q ${x + 40} ${460 + Math.sin(t * 6 + i) * 12} ${x} 470 Z`} fill={i % 2 ? '#24324f' : '#f2c230'} stroke={OL} strokeWidth={4} />
+			</g>
+		))}
 		{/* ad boards (no brands) */}
 		{Array.from({length: 6}).map((_, i) => (
 			<g key={i}>
@@ -286,6 +327,15 @@ export const Stadium: React.FC<{t: number; bench?: boolean}> = ({t, bench = true
 		<ellipse cx={540} cy={1180} rx={260} ry={70} fill="none" stroke="#fffaf0" strokeWidth={8} opacity={0.85} />
 		{bench && (
 			<g>
+				{/* kit bags, cones, towels, first-aid box */}
+				<rect x={70} y={1250} width={120} height={60} rx={20} fill="#24324f" stroke={OL} strokeWidth={5} />
+				<rect x={70} y={1270} width={120} height={10} fill={C.red} />
+				{[0, 1, 2].map((i) => (
+					<path key={i} d={`M ${860 + i * 34} 1300 L ${876 + i * 34} 1250 L ${892 + i * 34} 1300 Z`} fill="#e8a93a" stroke={OL} strokeWidth={4} />
+				))}
+				<rect x={950} y={1250} width={70} height={50} rx={6} fill="#fffaf0" stroke={OL} strokeWidth={5} />
+				<path d="M 985 1262 L 985 1288 M 972 1275 L 998 1275" stroke={C.red} strokeWidth={8} />
+				<path d="M 300 1120 Q 320 1160 300 1200 L 330 1200 Q 350 1160 330 1120 Z" fill="#fffaf0" stroke={OL} strokeWidth={4} />
 				{/* dugout: bench + roof */}
 				<rect x={60} y={1120} width={960} height={36} rx={10} fill="#3a3f55" stroke={OL} strokeWidth={OW} />
 				{[100, 980].map((x, i) => (

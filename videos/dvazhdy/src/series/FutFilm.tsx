@@ -98,6 +98,12 @@ const Pitch: React.FC<{t: number; score?: string; clock?: string; hl?: number; r
 		<rect x={0} y={930} width={1080} height={6} fill="#fffaf0" opacity={0.8} />
 		<path d="M 170 930 L 60 1240 L 1020 1240 L 910 930" fill="none" stroke="#fffaf0" strokeWidth={7} opacity={0.8} />
 		<Goal />
+		{[30, 1050].map((x, i) => (
+			<g key={i}>
+				<line x1={x} y1={940} x2={x} y2={860} stroke="#fffaf0" strokeWidth={5} />
+				<path d={`M ${x} 860 L ${x + (i ? -40 : 40)} ${872 + Math.sin(t * 5 + i) * 5} L ${x} 884 Z`} fill={C.red} stroke={OL} strokeWidth={3} />
+			</g>
+		))}
 		{/* tufts so the grass is not flat */}
 		{Array.from({length: 16}).map((_, i) => {
 			const x = hash(i + 70) * 1080;
@@ -115,43 +121,128 @@ const OppWall: React.FC<{t: number; y?: number; s?: number}> = ({t, y = 1170, s 
 	</g>
 );
 
-const Bedroom: React.FC<{t: number}> = ({t}) => (
-	<g>
-		<rect width={1080} height={1920} fill="#2b3557" />
-		{/* window with moon and the far stadium glow */}
-		<rect x={600} y={260} width={380} height={420} rx={10} fill="#1d2b4f" stroke={OL} strokeWidth={OW} />
-		<circle cx={860} cy={360} r={46} fill="#fff1c0" />
-		{Array.from({length: 10}).map((_, i) => (
-			<circle key={i} cx={630 + hash(i + 40) * 330} cy={300 + hash(i + 41) * 300} r={3} fill="#fff6c8" opacity={0.4 + 0.5 * Math.abs(Math.sin(t * 1.5 + i))} />
-		))}
-		<line x1={790} y1={260} x2={790} y2={680} stroke={OL} strokeWidth={OW} />
-		<line x1={600} y1={470} x2={980} y2={470} stroke={OL} strokeWidth={OW} />
-		{/* curtain */}
-		<path d="M 570 240 L 640 240 Q 620 470 650 700 L 570 700 Z" fill="#9c6338" stroke={OL} strokeWidth={OW} />
-		{/* poster: a goalkeeper silhouette, no real people */}
-		<rect x={110} y={300} width={260} height={340} rx={8} fill="#e8a93a" stroke={OL} strokeWidth={OW} />
-		<circle cx={240} cy={420} r={56} fill="#fffaf0" stroke={OL} strokeWidth={5} />
-		<path d="M 240 390 L 262 408 L 254 436 L 226 436 L 218 408 Z" fill={OL} />
-		<rect x={150} y={520} width={180} height={22} rx={8} fill={C.red} />
-		<rect x={170} y={560} width={140} height={14} rx={7} fill="#9c6338" />
-		{/* shelf with a cup and a ball */}
-		<rect x={90} y={760} width={420} height={24} fill={C.wood} stroke={OL} strokeWidth={5} />
-		<path d="M 150 760 L 140 700 L 200 700 L 190 760 Z" fill="#f2c230" stroke={OL} strokeWidth={5} />
-		<Ball x={300} y={726} r={32} />
-		<rect x={380} y={690} width={36} height={70} fill="#6f9ad0" stroke={OL} strokeWidth={5} />
-		<rect x={420} y={704} width={30} height={56} fill={C.red} stroke={OL} strokeWidth={5} />
-		{/* bed */}
-		<rect x={0} y={1180} width={1080} height={740} fill="#3a3f55" />
-		<rect x={-20} y={1120} width={1120} height={240} rx={40} fill="#5b6f8f" stroke={OL} strokeWidth={OW} />
-		<rect x={60} y={1060} width={300} height={120} rx={40} fill="#fffaf0" stroke={OL} strokeWidth={OW} />
-		{Array.from({length: 6}).map((_, i) => (
-			<line key={i} x1={i * 200} y1={1140} x2={i * 200 + 80} y2={1350} stroke="#4a5d7d" strokeWidth={8} />
-		))}
-		{/* rug */}
-		<ellipse cx={540} cy={1720} rx={420} ry={110} fill="#d9483b" stroke={OL} strokeWidth={OW} />
-		<ellipse cx={540} cy={1720} rx={300} ry={70} fill="none" stroke="#e8a93a" strokeWidth={10} />
-	</g>
-);
+const Bedroom: React.FC<{t: number}> = ({t}) => {
+	const lamp = 0.9 + 0.1 * Math.sin(t * 11) * Math.sin(t * 3.1);
+	return (
+		<g>
+			{/* wall with soft vertical wallpaper stripes */}
+			<rect width={1080} height={1300} fill="#34406a" />
+			{Array.from({length: 14}).map((_, i) => (
+				<rect key={i} x={i * 80 + 20} y={0} width={34} height={1300} fill="#3a4775" />
+			))}
+			<rect x={0} y={1180} width={1080} height={26} fill="#2a3355" stroke={OL} strokeWidth={5} />
+			{/* window: moon, stars, far houses and the stadium glow */}
+			<rect x={640} y={150} width={360} height={430} rx={10} fill="#1d2b4f" stroke={OL} strokeWidth={OW} />
+			<circle cx={720} cy={420} r={150} fill="#fff6c8" opacity={0.08} />
+			<circle cx={900} cy={240} r={42} fill="#fff1c0" />
+			<circle cx={888} cy={230} r={10} fill="#f3d98a" />
+			{Array.from({length: 12}).map((_, i) => (
+				<circle key={i} cx={660 + hash(i + 40) * 320} cy={170 + hash(i + 41) * 200} r={2.5} fill="#fff6c8" opacity={0.4 + 0.5 * Math.abs(Math.sin(t * 1.5 + i))} />
+			))}
+			{[0, 1, 2, 3].map((i) => (
+				<g key={i}>
+					<rect x={650 + i * 88} y={470 - (i % 2) * 40} width={80} height={110 + (i % 2) * 40} fill="#2a3a63" />
+					{[0, 1, 2, 3].map((w) => (
+						<rect key={w} x={660 + i * 88 + (w % 2) * 34} y={485 - (i % 2) * 40 + Math.floor(w / 2) * 40} width={20} height={22} fill={hash(i * 7 + w) > 0.45 ? '#ffd36a' : '#3d4f80'} />
+					))}
+				</g>
+			))}
+			<line x1={820} y1={150} x2={820} y2={580} stroke={OL} strokeWidth={OW} />
+			<line x1={640} y1={365} x2={1000} y2={365} stroke={OL} strokeWidth={OW} />
+			<rect x={620} y={575} width={400} height={28} rx={6} fill="#efe0c2" stroke={OL} strokeWidth={5} />
+			{/* cactus on the window sill */}
+			<rect x={950} y={540} width={44} height={36} rx={6} fill={C.red} stroke={OL} strokeWidth={4} />
+			<rect x={960} y={490} width={24} height={56} rx={12} fill="#5f9e55" stroke={OL} strokeWidth={4} />
+			{/* curtains both sides with a rod */}
+			<rect x={600} y={126} width={440} height={14} rx={7} fill={C.woodDark} stroke={OL} strokeWidth={4} />
+			<path d="M 606 140 L 680 140 Q 650 380 690 640 L 606 640 Z" fill="#c9604f" stroke={OL} strokeWidth={OW} />
+			<path d="M 1034 140 L 970 140 Q 1000 380 960 640 L 1034 640 Z" fill="#c9604f" stroke={OL} strokeWidth={OW} />
+			{/* poster, scarf, pennant, clock */}
+			<rect x={80} y={180} width={230} height={300} rx={8} fill="#e8a93a" stroke={OL} strokeWidth={OW} />
+			<circle cx={195} cy={290} r={60} fill="#fffaf0" stroke={OL} strokeWidth={5} />
+			<path d="M 195 262 L 219 280 L 210 310 L 180 310 L 171 280 Z" fill={OL} />
+			<rect x={115} y={390} width={160} height={22} rx={8} fill={C.red} />
+			<rect x={135} y={428} width={120} height={14} rx={7} fill="#9c6338" />
+			{[0, 1, 2, 3, 4, 5].map((i) => (
+				<rect key={i} x={340 + i * 40} y={210 + Math.sin(i * 0.8) * 12} width={40} height={46} fill={i % 2 ? '#24324f' : '#f2c230'} stroke={OL} strokeWidth={4} />
+			))}
+			<path d="M 340 220 L 320 330 M 580 220 L 600 330" stroke="#f2c230" strokeWidth={10} strokeLinecap="round" />
+			<path d="M 400 300 L 540 340 L 400 380 Z" fill={C.red} stroke={OL} strokeWidth={5} />
+			<text x={440} y={350} fontFamily="Inter" fontWeight={900} fontSize={30} fill="#fffaf0">17</text>
+			<g transform="translate(480 120)">
+				<circle r={46} fill="#fffaf0" stroke={OL} strokeWidth={5} />
+				<line x1={0} y1={0} x2={0} y2={-30} stroke={OL} strokeWidth={6} strokeLinecap="round" />
+				<line x1={0} y1={0} x2={18} y2={-6} stroke={OL} strokeWidth={5} strokeLinecap="round" />
+				<circle r={5} fill={C.red} />
+			</g>
+			{/* shelf: ball, cup, books, a toy car */}
+			<rect x={70} y={600} width={460} height={22} fill={C.wood} stroke={OL} strokeWidth={5} />
+			<path d="M 110 600 L 100 540 L 160 540 L 150 600 Z" fill="#f2c230" stroke={OL} strokeWidth={5} />
+			<Ball x={230} y={566} r={32} />
+			{['#6f9ad0', C.red, '#5f9e55', '#e8a93a'].map((c, i) => (
+				<rect key={i} x={300 + i * 30} y={530 + (i % 2) * 10} width={26} height={70 - (i % 2) * 10} fill={c} stroke={OL} strokeWidth={4} />
+			))}
+			<rect x={430} y={566} width={74} height={30} rx={10} fill={C.red} stroke={OL} strokeWidth={4} />
+			<circle cx={448} cy={598} r={9} fill={OL} />
+			<circle cx={488} cy={598} r={9} fill={OL} />
+			{/* desk with lamp, books, notebook; chair with the №17 shirt */}
+			<rect x={20} y={880} width={330} height={24} fill={C.wood} stroke={OL} strokeWidth={5} />
+			<rect x={36} y={904} width={20} height={300} fill={C.woodDark} stroke={OL} strokeWidth={4} />
+			<rect x={314} y={904} width={20} height={300} fill={C.woodDark} stroke={OL} strokeWidth={4} />
+			<rect x={200} y={904} width={130} height={110} fill={C.wood} stroke={OL} strokeWidth={4} />
+			<circle cx={265} cy={960} r={7} fill={OL} />
+			<path d="M 70 880 L 70 780 L 130 730" fill="none" stroke="#3a3f55" strokeWidth={10} strokeLinecap="round" />
+			<path d="M 108 712 L 170 712 L 150 760 L 120 760 Z" fill="#e8a93a" stroke={OL} strokeWidth={5} />
+			<path d="M 120 760 L 60 880 L 220 880 L 150 760 Z" fill="#ffe9a8" opacity={0.25 * lamp} />
+			<ellipse cx={70} cy={882} rx={36} ry={8} fill="#3a3f55" stroke={OL} strokeWidth={4} />
+			{['#5f9e55', '#d9483b', '#6f9ad0'].map((c, i) => (
+				<rect key={i} x={190 + i * 4} y={850 - i * 22} width={130} height={22} rx={4} fill={c} stroke={OL} strokeWidth={4} />
+			))}
+			<rect x={110} y={862} width={70} height={18} rx={3} fill="#fffaf0" stroke={OL} strokeWidth={3} transform="rotate(-6 145 870)" />
+			<rect x={60} y={1000} width={150} height={20} rx={6} fill={C.woodDark} stroke={OL} strokeWidth={4} />
+			<rect x={70} y={860} width={20} height={140} fill={C.woodDark} stroke={OL} strokeWidth={4} transform="rotate(-6 80 930)" />
+			<path d="M 64 880 L 150 880 L 160 990 L 60 990 Z" fill="#f2c230" stroke={OL} strokeWidth={5} />
+			<text x={110} y={950} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={40} fill="#24324f">17</text>
+			{/* floor boards */}
+			<rect x={0} y={1206} width={1080} height={714} fill="#8a5a36" />
+			{Array.from({length: 8}).map((_, i) => (
+				<line key={i} x1={0} y1={1260 + i * 85} x2={1080} y2={1260 + i * 85} stroke="#6f4528" strokeWidth={5} />
+			))}
+			{Array.from({length: 18}).map((_, i) => (
+				<line key={i} x1={(i * 260 + (Math.floor(i / 4) % 2) * 130) % 1080} y1={1206 + Math.floor(i / 4) * 85 + 54} x2={(i * 260 + (Math.floor(i / 4) % 2) * 130) % 1080} y2={1206 + Math.floor(i / 4) * 85 + 139} stroke="#6f4528" strokeWidth={4} />
+			))}
+			{/* rug */}
+			<ellipse cx={540} cy={1760} rx={430} ry={110} fill="#d9483b" stroke={OL} strokeWidth={OW} />
+			<ellipse cx={540} cy={1760} rx={320} ry={74} fill="none" stroke="#e8a93a" strokeWidth={10} />
+			{/* nightstand with alarm clock and a glass of water */}
+			<rect x={40} y={1150} width={190} height={180} rx={8} fill={C.wood} stroke={OL} strokeWidth={OW} />
+			<rect x={58} y={1200} width={154} height={50} rx={6} fill={C.woodDark} stroke={OL} strokeWidth={4} />
+			<circle cx={135} cy={1225} r={7} fill="#f2c230" stroke={OL} strokeWidth={3} />
+			<rect x={70} y={1100} width={86} height={50} rx={10} fill="#1b1f2e" stroke={OL} strokeWidth={4} />
+			<text x={113} y={1136} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={26} fill={C.red}>23:02</text>
+			<rect x={170} y={1090} width={34} height={60} rx={4} fill="#9fd0e8" opacity={0.8} stroke={OL} strokeWidth={4} />
+			{/* bed: headboard, legs */}
+			<rect x={240} y={1020} width={36} height={420} rx={10} fill={C.woodDark} stroke={OL} strokeWidth={OW} />
+			<rect x={1040} y={1140} width={36} height={300} rx={10} fill={C.woodDark} stroke={OL} strokeWidth={OW} />
+			<rect x={260} y={1300} width={800} height={110} fill={C.wood} stroke={OL} strokeWidth={OW} />
+			<rect x={270} y={1220} width={790} height={90} rx={20} fill="#fffaf0" stroke={OL} strokeWidth={OW} />
+			{/* boots with blue laces, a ball and the school bag on the floor */}
+			{[0, 1].map((i) => (
+				<g key={i} transform={`translate(${620 + i * 110} ${1520}) rotate(${i ? 8 : -6})`}>
+					<path d="M -50 0 Q -50 -40 -10 -44 L 20 -44 Q 30 -20 56 -10 Q 60 10 50 14 L -50 14 Z" fill={FPAL.kostyaBoots} stroke={OL} strokeWidth={5} />
+					<path d="M -6 -36 L 14 -20 M 2 -40 L 22 -26" stroke={FPAL.laces} strokeWidth={5} strokeLinecap="round" />
+					<rect x={-48} y={12} width={104} height={8} rx={3} fill="#2b2b33" />
+				</g>
+			))}
+			<Ball x={900} y={1560} r={44} />
+			<g transform="translate(360 1560)">
+				<rect x={-80} y={-90} width={160} height={120} rx={26} fill="#5b6f8f" stroke={OL} strokeWidth={OW} />
+				<rect x={-56} y={-40} width={112} height={56} rx={12} fill="#4a5d7d" stroke={OL} strokeWidth={4} />
+				<path d="M -50 -90 Q 0 -140 50 -90" fill="none" stroke={OL} strokeWidth={8} />
+			</g>
+		</g>
+	);
+};
 
 /** Phone screen content, in a 360×640 box. */
 const Screen: React.FC<{t: number; T: number; vpn: number; mode: 'video' | 'chalk' | 'tg' | 'ares'}> = ({t, T, vpn, mode}) => {
@@ -302,7 +393,7 @@ const AdLabel: React.FC = () => (
 	</g>
 );
 const NoSignal: React.FC<{T: number}> = ({T}) => (
-	<g transform={`translate(860 1060) scale(${easeOut(k(T, 25.6, 25.9))})`}>
+	<g transform={`translate(720 900) scale(${easeOut(k(T, 25.6, 25.9))})`}>
 		<circle r={62} fill="#fffaf0" stroke={OL} strokeWidth={5} />
 		{[0, 1, 2].map((i) => (
 			<rect key={i} x={-34 + i * 22} y={20 - i * 18} width={14} height={14 + i * 18} rx={3} fill="#8a8f99" />
@@ -310,36 +401,55 @@ const NoSignal: React.FC<{T: number}> = ({T}) => (
 		<path d="M 14 -38 L 38 -14 M 38 -38 L 14 -14" stroke={C.red} strokeWidth={8} strokeLinecap="round" />
 	</g>
 );
-/** Kostya on his bed at night, phone in hand: watching / stuck on loading / happy. */
+/** Kostya lying in bed at night, head on the pillow, phone above his face: watching / stuck / happy. */
 const NightKostya: React.FC<{T: number; mode: 'watch' | 'stuck' | 'happy'}> = ({T, mode}) => {
 	const happy = mode === 'happy';
-	const ph: [number, number] = happy ? [690, 1130] : [628, 1400];
+	const face: Face = happy ? 'laugh' : mode === 'stuck' ? 'wince' : 'think';
+	const ph: [number, number] = happy ? [520, 1000 - Math.abs(Math.sin(T * 6)) * 14] : [500, 1040];
 	return (
 		<g>
-			<Kostya x={480} y={1780} s={0.95} kit={false} face={happy ? 'laugh' : mode === 'stuck' ? 'wince' : 'think'} look={0.6} armL={happy ? [150, -20] : [14, -10]} armR={happy ? [150, -30] : [70, -90]} />
-			<g transform={`translate(${ph[0]} ${ph[1]}) rotate(8) scale(0.8)`}>
-				<rect x={-62} y={-110} width={124} height={220} rx={20} fill="#1b1f2e" stroke={OL} strokeWidth={5} />
+			{/* pillow */}
+			<path d="M 280 1130 Q 270 1080 330 1074 L 470 1074 Q 520 1080 510 1130 Q 520 1200 470 1206 L 330 1206 Q 272 1200 280 1130 Z" fill="#fffaf0" stroke={OL} strokeWidth={OW} />
+			{/* Kostya lying: rotated so the head rests on the pillow */}
+			<g transform="rotate(-90 860 1190)">
+				<Kostya x={860} y={1190} s={0.78} kit={false} face={face} look={0.9} headTilt={14} armL={[10, -6]} armR={[10, -6]} />
+			</g>
+			{/* blanket over the body */}
+			<path d="M 470 1150 Q 500 1100 560 1096 L 1050 1096 Q 1070 1180 1060 1320 L 470 1320 Q 450 1240 470 1150 Z" fill="#6f9ad0" stroke={OL} strokeWidth={OW} />
+			{Array.from({length: 6}).map((_, i) => (
+				<line key={i} x1={560 + i * 90} y1={1100} x2={540 + i * 90} y2={1318} stroke="#5b85c0" strokeWidth={14} />
+			))}
+			{Array.from({length: 2}).map((_, i) => (
+				<line key={i} x1={480} y1={1160 + i * 90} x2={1058} y2={1160 + i * 90} stroke="#5b85c0" strokeWidth={14} />
+			))}
+			<path d="M 520 1110 Q 560 1150 520 1200" fill="none" stroke={OL} strokeWidth={4} opacity={0.4} />
+			{/* arm out of the blanket holding the phone above the face */}
+			<path d={`M 560 1150 Q ${(560 + ph[0]) / 2 + 40} ${(1150 + ph[1]) / 2} ${ph[0] + 20} ${ph[1] + 60}`} fill="none" stroke={OL} strokeWidth={50} strokeLinecap="round" />
+			<path d={`M 560 1150 Q ${(560 + ph[0]) / 2 + 40} ${(1150 + ph[1]) / 2} ${ph[0] + 20} ${ph[1] + 60}`} fill="none" stroke="#5b6f8f" strokeWidth={36} strokeLinecap="round" />
+			<g transform={`translate(${ph[0]} ${ph[1]}) rotate(-12) scale(0.55)`}>
+				<rect x={-62} y={-110} width={124} height={220} rx={20} fill="#1b1f2e" stroke={OL} strokeWidth={8} />
 				<rect x={-52} y={-96} width={104} height={190} rx={8} fill={happy ? '#5f9e55' : '#e8ecf2'} />
 				{happy ? (
-					<Ball x={-10 + ((T * 90) % 60)} y={-20 - Math.abs(Math.sin(T * 5)) * 40} r={12} spin={T * 400} />
+					<Ball x={-10 + ((T * 90) % 60)} y={-20 - Math.abs(Math.sin(T * 5)) * 40} r={14} spin={T * 400} />
 				) : (
 					<g transform={`rotate(${T * 300})`}>
 						{Array.from({length: 8}).map((_, i) => (
-							<circle key={i} cx={Math.cos((i / 8) * Math.PI * 2) * 26} cy={Math.sin((i / 8) * Math.PI * 2) * 26} r={5} fill="#2f8fd6" opacity={0.2 + i / 10} />
+							<circle key={i} cx={Math.cos((i / 8) * Math.PI * 2) * 26} cy={Math.sin((i / 8) * Math.PI * 2) * 26} r={6} fill="#2f8fd6" opacity={0.2 + i / 10} />
 						))}
 					</g>
 				)}
-				{!happy && <text x={0} y={70} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={15} fill="#5b6f8f">Загрузка…</text>}
 			</g>
-			<circle cx={ph[0]} cy={ph[1]} r={240} fill="#bfe3ff" opacity={0.07} />
+			<circle cx={ph[0] + 20} cy={ph[1] + 60} r={18} fill={C.skin} stroke={OL} strokeWidth={5} />
+			{/* phone light on the face */}
+			<ellipse cx={400} cy={1110} rx={170} ry={120} fill="#cfe9ff" opacity={0.1 + 0.03 * Math.sin(T * 7)} />
 		</g>
 	);
 };
 const Finger: React.FC<{T: number}> = ({T}) => {
 	const p = ek(T, 28.6, 29.2) * (1 - ek(T, 29.7, 30.3));
-	const y = mix(1900, 1240, p);
+	const y = mix(1900, 969, p);
 	return (
-		<g transform={`translate(${mix(700, 600, p)} ${y}) rotate(-24)`}>
+		<g transform={`translate(${mix(760, 635, p)} ${y}) rotate(-24)`}>
 			<rect x={-50} y={0} width={100} height={700} rx={40} fill="#5b6f8f" stroke={OL} strokeWidth={OW} />
 			<rect x={-26} y={-170} width={52} height={230} rx={26} fill={C.skin} stroke={OL} strokeWidth={OW} />
 			<ellipse cx={0} cy={-140} rx={16} ry={22} fill="#f7dcc4" />
@@ -494,7 +604,7 @@ const SHOTS: Shot[] = [
 	},
 	// ---- 7. night: free-kick videos won't load (22.36 - 27.2)
 	{
-		a: 22.36, b: 27.2, c0: [1.0, 540, 980], c1: [1.3, 540, 1180],
+		a: 22.36, b: 27.2, c0: [1.0, 540, 960], c1: [1.35, 560, 1120],
 		r: (t, T) => ({
 			bg: <Bedroom t={T} />,
 			fg: <NightKostya T={T} mode={T > 25.6 ? 'stuck' : 'watch'} />,
@@ -509,7 +619,7 @@ const SHOTS: Shot[] = [
 				<>
 					<Bedroom t={T} />
 					<rect width={1080} height={1920} fill="#000" opacity={0.35} />
-					<Phone x={560} y={860} s={1.55} t={t} T={T} mode="ares" tilt={-4} />
+					<Phone x={560} y={820} s={1.05} t={t} T={T} mode="ares" tilt={-4} />
 					<Finger T={T} />
 				</>
 			),
@@ -518,7 +628,7 @@ const SHOTS: Shot[] = [
 	},
 	// ---- 7c. AD: and everything flies (30.9 - 32.14)
 	{
-		a: 30.9, b: 32.14, c0: [1.15, 540, 1120],
+		a: 30.9, b: 32.14, c0: [1.3, 560, 1100], c1: [1.4, 540, 1080],
 		r: (t, T) => ({
 			bg: <Bedroom t={T} />,
 			fg: <NightKostya T={T} mode="happy" />,
@@ -531,8 +641,9 @@ const SHOTS: Shot[] = [
 		r: (t, T) => ({
 			fg: (
 				<>
-					<rect width={1080} height={1920} fill="#202a47" />
-					<Phone x={540} y={900} s={1.5} t={t} T={T} vpn={1} mode="chalk" />
+					<Bedroom t={T} />
+					<rect width={1080} height={1920} fill="#000" opacity={0.45} />
+					<Phone x={540} y={860} s={1.05} t={t} T={T} vpn={1} mode="chalk" />
 				</>
 			),
 		}),
@@ -590,7 +701,7 @@ const SHOTS: Shot[] = [
 			return {
 				bg: <Pitch t={T} clock="90:00" />,
 				fg: (
-					<g transform={`translate(${260 * fall} ${-60 * fall}) rotate(${-82 * fall} 520 1640)`}>
+					<g transform={`translate(${300 * fall} ${-300 * fall}) rotate(${-86 * fall} 520 1640)`}>
 						<Mate i={1} num={9} x={520} y={1640} s={0.9} face={fall > 0.5 ? 'wince' : 'determined'} look={0} legL={3} legR={fall > 0.5 ? -40 : 3} armL={fall > 0.5 ? [40, -150] : [20, -20]} armR={fall > 0.5 ? [150, -20] : [20, -20]} />
 					</g>
 				),
