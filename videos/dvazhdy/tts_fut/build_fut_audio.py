@@ -9,7 +9,7 @@ D = Path(__file__).parent
 OUT = D.parent / 'public' / 'futbol'
 SR = 48000
 BANNER_AT = 85.3
-TOTAL = BANNER_AT + 5.5
+TOTAL = BANNER_AT + 0.7
 N = int(TOTAL * SR)
 rng = np.random.default_rng(17)
 
@@ -225,7 +225,7 @@ place(sfx, whistle, 66.6, 0.5)
 
 # ------------------------------------------------------------------ banner audio
 ban = np.zeros(N, np.float32)
-place(ban, load('banner.wav'), BANNER_AT, 1.0)
+# banner removed
 
 pre_banner = 1 - seg(BANNER_AT - 0.2, TOTAL, 0.2)
 mix = voice * 1.0 + (music * 0.9 + amb * 0.8) * duck * pre_banner + sfx * 0.9 * pre_banner + ban * 0.8

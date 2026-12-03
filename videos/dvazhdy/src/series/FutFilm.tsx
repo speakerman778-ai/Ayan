@@ -9,7 +9,7 @@ import envJson from '../../public/futbol/env.json';
 
 // «Запасной»: voice 0..85.1 s, then the Ares VPN banner (5.5 s)
 export const BANNER_AT = 85.3;
-export const FUT_SECONDS = BANNER_AT + 5.5;
+export const FUT_SECONDS = BANNER_AT + 0.7; // banner removed by author request
 const PHRASES = (wordsJson as {phrases: Word[][]}).phrases;
 const ENV = envJson as number[];
 
@@ -743,9 +743,6 @@ export const FutFilm: React.FC = () => {
 							</>
 						);
 					})()}
-				<Sequence from={Math.round(BANNER_AT * 30)}>
-					<OffthreadVideo src={staticFile('futbol/banner.mp4')} muted />
-				</Sequence>
 				{phrase && T < BANNER_AT && <KaraokeLine words={phrase} t={T} />}
 			</AbsoluteFill>
 		</ShotCtx.Provider>
