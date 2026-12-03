@@ -8,7 +8,7 @@ from scipy.signal import butter, sosfilt
 D = Path(__file__).parent
 OUT = D.parent / 'public' / 'futbol'
 SR = 48000
-BANNER_AT = 85.3
+BANNER_AT = 92.78
 TOTAL = BANNER_AT + 0.7
 N = int(TOTAL * SR)
 rng = np.random.default_rng(17)
@@ -116,9 +116,12 @@ heartbeat(53.3, 61.6, 80, 120, 0.45)
 heartbeat(61.7, 64.4, 52, 52, 0.6)
 # 4) goal: bright C major swell, then warm resolve for the moral
 pad([note(48), note(55), note(60), note(64), note(67)], 66.42, 71.4, 0.2, cutoff=2600, attack=0.15)
-for chord, a in [([53, 57, 60, 65], 71.2), ([55, 59, 62, 67], 74.6), ([57, 60, 64, 69], 78.0), ([60, 64, 67, 72], 81.4)]:
+pad([note(40), note(46)], 71.2, 82.6, 0.16, cutoff=500, attack=1.0, release=0.8)
+pad([note(28)], 77.4, 85.4, 0.14, cutoff=160, attack=0.5, release=1.0)
+heartbeat(77.6, 85.0, 60, 60, 0.4)
+for chord, a in [([53, 57, 60, 65], 85.5), ([55, 59, 62, 67], 89.0)]:
     pad([note(m) for m in chord], a, a + 3.8, 0.13, cutoff=1800, attack=0.8, release=0.9)
-pad([note(36)], 71.2, 85.2, 0.1, cutoff=200, attack=2.0, release=1.5)
+pad([note(36)], 85.5, 92.7, 0.1, cutoff=200, attack=2.0, release=1.5)
 
 # ------------------------------------------------------------------ ambience
 amb = np.zeros(N, np.float32)
@@ -145,7 +148,7 @@ tt = np.arange(N) / SR
 cr = (np.sin(2 * np.pi * 4300 * tt) * (np.sin(2 * np.pi * 28 * tt) > 0.3) * (np.sin(2 * np.pi * 0.9 * tt) > -0.2)).astype(np.float32) * 0.025
 cr += (np.sin(2 * np.pi * 3700 * tt + 1) * (np.sin(2 * np.pi * 23 * tt + 2) > 0.4) * (np.sin(2 * np.pi * 0.6 * tt + 1) > 0)).astype(np.float32) * 0.018
 hum = filt(noise, 'low', 160) * 0.08
-night = seg(14.1, 22.4) + seg(34.98, 40.36, 0.3) + seg(71.3, 78.1)
+night = seg(14.1, 22.4) + seg(34.98, 40.36, 0.3) + seg(71.3, 71.31)
 amb += (cr + hum) * night
 
 # ------------------------------------------------------------------ SFX
@@ -202,10 +205,10 @@ for at in np.arange(27.4, 28.9, 0.5):
     tap(at, 0.08)
 pluck(note(84), 29.0, 0.25, 0.6)
 pluck(note(88), 29.12, 0.25, 0.8)
-for at in np.arange(80.3, 81.5, 0.11):
+for at in np.arange(87.7, 88.6, 0.11):
     tap(at, 0.12)
-tap(82.7, 0.3)
-pluck(note(81), 82.75, 0.2, 0.6)
+tap(90.1, 0.3)
+pluck(note(81), 90.15, 0.2, 0.6)
 # striker falls
 thud(45.3, 0.6)
 place(sfx, whistle, 45.6, 0.5)

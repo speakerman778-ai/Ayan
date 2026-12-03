@@ -1,14 +1,14 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame} from 'remotion';
 import {ShotCtx, clamp, easeInOut, easeOut, hash} from '../lib';
-import {C, Char, NameTag, OL, OW, Face} from '../cartoon/parts';
+import {C, Char, CharProps, NameTag, OL, OW, Face} from '../cartoon/parts';
 import {KaraokeLine, Word} from '../subs/Karaoke';
 import {Artem, Ball, DugoutRoof, FCoach, FPAL, Garages, Kostya, Mate, Seated, Stadium, WaterCrate} from './Futbol';
 import wordsJson from '../../public/futbol/words.json';
 import envJson from '../../public/futbol/env.json';
 
 // «Запасной»: voice 0..85.1 s, then the Ares VPN banner (5.5 s)
-export const BANNER_AT = 85.3;
+export const BANNER_AT = 92.78; // end of the CTA voice
 export const FUT_SECONDS = BANNER_AT + 0.7; // banner removed by author request
 const PHRASES = (wordsJson as {phrases: Word[][]}).phrases;
 const ENV = envJson as number[];
@@ -385,6 +385,12 @@ const Hand: React.FC<{x: number; y: number; s?: number; flip?: boolean}> = ({x, 
 );
 
 
+
+/** Отец Артёма: высокий, седой кок как у сына, тёмное пальто, красный шарф. */
+const ArtemDad: React.FC<Partial<CharProps> & {x: number; y: number; s?: number}> = (p) => (
+	<Char headS={0.86} bodyS={1.16} headDrop={16} shoulderW={100} hair="quiff" hairColor="#8a8f99" mustache outfit="jacket" jacket="#2b2b33" pants="#2b2b33" shoes="#1b1b20" trim={C.red} blinkSeed={4.2} {...p} />
+);
+
 // ---- Ares VPN ad pieces (layout follows the author's reference)
 const AdLabel: React.FC = () => (
 	<g>
@@ -459,7 +465,7 @@ const Finger: React.FC<{T: number}> = ({T}) => {
 };
 const AresCard: React.FC<{t: number; T: number}> = ({t, T}) => {
 	const pop = easeOut(k(t, 0, 0.5));
-	const pill = easeOut(k(T, 80.2, 80.6));
+	const pill = easeOut(k(T, 87.68, 88.08));
 	return (
 		<g>
 			<rect width={1080} height={1920} fill="#141015" />
@@ -475,7 +481,7 @@ const AresCard: React.FC<{t: number; T: number}> = ({t, T}) => {
 			<text x={540} y={1080} textAnchor="middle" fontFamily="Inter" fontWeight={300} fontSize={120} letterSpacing={30} fill="#fff" opacity={pop}>ΛRES</text>
 			<text x={540} y={1140} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={36} letterSpacing={18} fill="#e8e4dc" opacity={pop}>VPN</text>
 			<text x={540} y={1200} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={30} letterSpacing={4} fill="#c9c4bd" opacity={pop}>VPN-СЕРВИС В TELEGRAM</text>
-			<g opacity={pill} transform={`translate(540 1290) scale(${0.9 + 0.1 * pill + (T > 82.6 && T < 83.2 ? 0.06 * Math.sin((T - 82.6) * 10) : 0)})`}>
+			<g opacity={pill} transform={`translate(540 1290) scale(${0.9 + 0.1 * pill + (T > 90.1 && T < 90.7 ? 0.06 * Math.sin((T - 90.1) * 10) : 0)})`}>
 				<rect x={-250} y={-48} width={500} height={96} rx={48} fill="#1b1414" stroke={C.red} strokeWidth={5} />
 				<circle cx={-190} cy={0} r={28} fill="#2f8fd6" />
 				<path d="M -204 0 L -176 -12 L -184 14 Z" fill="#fff" />
@@ -845,26 +851,70 @@ const SHOTS: Shot[] = [
 			over: <Vignette a={0.5} />,
 		}),
 	},
-	// ---- 21. moral: alone under the lamp again (71.3 - 78.06)
+	// ---- 21. after the match: a man from the stands walks up (71.3 - 74.85)
 	{
-		a: 71.3, b: 78.06, c0: [1.5, 620, 1220], c1: [1.0, 540, 960],
+		a: 71.3, b: 74.85, c0: [1.0, 540, 1000], c1: [1.2, 600, 1120],
 		r: (t, T) => {
-			const cyc = ((T - 71.3) % 1.6) / 1.6;
+			const w = walk(t, 7);
+			const fx = mix(1250, 760, ek(t, 0.4, 3.0));
+			const walking = t > 0.4 && t < 3.0;
 			return {
-				bg: <Garages t={T} />,
+				bg: <Pitch t={T} score="2 : 1" clock="90:00" />,
 				fg: (
 					<>
-						<Ball x={cyc < 0.6 ? mix(700, 400, cyc / 0.6) : 400} y={cyc < 0.6 ? mix(1600, 1000, easeOut(cyc / 0.6)) : mix(1000, 1180, (cyc - 0.6) / 0.4)} r={28} spin={T * 500} />
-						<Kostya x={760} y={1660} s={0.92} kit={false} face="determined" look={-0.7} legL={cyc < 0.1 ? -48 : 3} armL={cyc < 0.1 ? [60, -10] : [16, -10]} armR={cyc < 0.1 ? [46, -30] : [16, -10]} />
+						<Kostya x={380} y={1660} s={0.86} face={t > 2.4 ? 'neutral' : 'smile'} look={t > 1.6 ? 0.8 : 0} armL={[16, -10]} armR={[30, -60]} />
+						<ArtemDad x={fx} y={1700 + (walking ? w.bob : 0)} s={0.95} face="neutral" look={-0.8} legL={walking ? w.legL : 3} legR={walking ? w.legR : 3} armL={walking ? w.armL : [12, -8]} armR={[10, -6]} />
 					</>
 				),
-				over: <Vignette a={0.45} />,
+				over: <rect width={1080} height={1920} fill="#05070d" opacity={0.25} />,
 			};
 		},
 	},
+	// ---- 21b. it was the captain's father (74.85 - 77.55)
+	{
+		a: 74.85, b: 77.55, c0: [1.5, 700, 1150], c1: [1.7, 720, 1120],
+		r: (t, T) => ({
+			bg: <Pitch t={T} score="2 : 1" clock="90:00" />,
+			fg: (
+				<>
+					<Artem x={1000} y={1560} s={0.66} face="smirk" look={-0.6} armL={[8, -4]} armR={[8, -4]} />
+					<ArtemDad x={720} y={1700} s={0.95} face="neutral" look={-0.6} armL={[12, -8]} armR={[10, -6]} />
+				</>
+			),
+			over: (
+				<>
+					<Vignette a={0.5} />
+					<NameTag name="Отец Артёма" role="с трибуны" from={75.0} to={77.3} x={50} y={140} avatar={<ArtemDad x={0} y={240} s={0.4} />} />
+				</>
+			),
+		}),
+	},
+	// ---- 21c. «Ты унизил моего сына…» (77.55 - 82.4)
+	{
+		a: 77.55, b: 82.4, c0: [2.0, 560, 1180], c1: [2.3, 560, 1160], ease: 'lin',
+		r: (t, T) => ({
+			bg: <Pitch t={T} score="2 : 1" clock="90:00" />,
+			fg: <ArtemDad x={560} y={1700} s={0.95} face={T > 79.4 ? 'determined' : 'smirk'} look={0} talk={talk(T, 77.6, 81.8)} armL={[12, -8]} armR={T > 79.4 ? [96, -10] : [10, -6]} />,
+			over: <Vignette a={0.6} />,
+		}),
+	},
+	// ---- 21d. «…это только начало» — floodlights go out (82.4 - 85.5)
+	{
+		a: 82.4, b: 85.5, c0: [1.9, 380, 1170], c1: [2.2, 380, 1150], ease: 'lin',
+		r: (t, T) => ({
+			bg: <Pitch t={T} score="2 : 1" clock="90:00" />,
+			fg: <Kostya x={380} y={1660} s={0.86} face="sad" look={0.3} armL={[10, -6]} armR={[10, -6]} />,
+			over: (
+				<>
+					<rect width={1080} height={1920} fill="#05070d" opacity={T < 83.85 ? 0.3 : T < 84.6 ? 0.55 : 0.8} />
+					<Vignette a={0.7} />
+				</>
+			),
+		}),
+	},
 	// ---- 22. AD end card: Ares VPN bot in Telegram (78.06 - BANNER_AT)
 	{
-		a: 78.06, b: BANNER_AT, c0: [1.0, 540, 960], c1: [1.05, 540, 940], ease: 'lin',
+		a: 85.5, b: 999, c0: [1.0, 540, 960], c1: [1.05, 540, 940], ease: 'lin',
 		r: (t, T) => ({fg: <AresCard t={t} T={T} />, over: <AdLabel />}),
 	},
 ];
