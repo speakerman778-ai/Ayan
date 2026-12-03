@@ -244,6 +244,7 @@ export type CharProps = {
 	chain?: boolean;
 	whistle?: boolean;
 	lean?: number; // whole-body lean in degrees around the feet
+	socks?: string; // football socks: lower legs in this colour
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -291,6 +292,7 @@ export const Char: React.FC<CharProps> = (p) => {
 		chain = false,
 		whistle = false,
 		lean = 0,
+		socks,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -317,6 +319,12 @@ export const Char: React.FC<CharProps> = (p) => {
 				<>
 					<Limb from={[-38, hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={shorts ? legW - 8 : legW} color={shorts ? C.skin : pants} end="shoe" endColor={shoes} flip />
 					<Limb from={[38, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={shorts ? legW - 8 : legW} color={shorts ? C.skin : pants} end="shoe" endColor={shoes} />
+					{socks && (
+						<>
+							<Limb from={[-38 + Math.sin(legL * d2r) * legLen, hipY + Math.cos(legL * d2r) * legLen]} a1={legL} a2={0} l1={legLen * 0.15} l2={legLen * 0.85} w={legW - 4} color={socks} end="shoe" endColor={shoes} flip />
+							<Limb from={[38 + Math.sin(-legR * d2r) * legLen, hipY + Math.cos(-legR * d2r) * legLen]} a1={-legR} a2={0} l1={legLen * 0.15} l2={legLen * 0.85} w={legW - 4} color={socks} end="shoe" endColor={shoes} />
+						</>
+					)}
 					{shorts && (
 						<g>
 							<path d={`M ${-shoulderX + 6} ${hipY - 20} L ${shoulderX - 6} ${hipY - 20} L ${shoulderX + 6 + Math.sin(-legR * d2r) * 60} ${hipY + legLen * 0.78} L ${8} ${hipY + legLen * 0.78} L 0 ${hipY + 30} L ${-8} ${hipY + legLen * 0.78} L ${-shoulderX - 6 + Math.sin(legL * d2r) * 60} ${hipY + legLen * 0.78} Z`} fill={shorts} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
