@@ -8,6 +8,7 @@ import {KeeperPreview} from './series/Keeper';
 import {OdinFilm, FILM_SECONDS} from './series/OdinFilm';
 import {OdinSheetMatvey, OdinSheetVlad, OdinTrialCorridor, OdinTrialRing} from './series/Odin';
 import {FutTrialField, FutTrialBench} from './series/Futbol';
+import {FutFilm, FUT_SECONDS} from './series/FutFilm';
 import timeline from '../public/timeline.json';
 
 export const Root: React.FC = () => (
@@ -15,6 +16,7 @@ export const Root: React.FC = () => (
 	<Composition id="DvazhdyCartoon" component={DvazhdyCartoon} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(timeline.total * 30)} />
 	<Composition id="SubsDemo" component={SubsDemo} width={1080} height={1920} fps={30} durationInFrames={180} />
 	<Composition id="KeeperPreview" component={KeeperPreview} width={1080} height={1920} fps={30} durationInFrames={72} />
+	<Composition id="FutFilm" component={FutFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(FUT_SECONDS * 30)} />
 	<Composition id="FutTrialField" component={FutTrialField} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="FutTrialBench" component={FutTrialBench} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="OdinFilm" component={OdinFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(FILM_SECONDS * 30)} />

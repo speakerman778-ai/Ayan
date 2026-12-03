@@ -306,7 +306,7 @@ export const DugoutRoof: React.FC = () => (
 	</g>
 );
 
-const WaterCrate: React.FC<{x: number; y: number}> = ({x, y}) => (
+export const WaterCrate: React.FC<{x: number; y: number}> = ({x, y}) => (
 	<g transform={`translate(${x} ${y})`}>
 		{[0, 1, 2, 3].map((i) => (
 			<g key={i}>
