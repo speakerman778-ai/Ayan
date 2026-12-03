@@ -21,7 +21,7 @@ export const FPAL = {
 };
 
 type Pose = Partial<CharProps> & {x: number; y: number; s?: number};
-const TEEN = {headS: 0.84, bodyS: 1.1, headDrop: 14} as const;
+const TEEN = {headS: 0.84, bodyS: 1.1, headDrop: 14, mouthS: 0.65} as const;
 const HEAD = 565; // head centre above the feet, in body units
 
 /** Shirt number on the chest + optional captain band on the right arm. */
@@ -101,7 +101,7 @@ export const FCoach: React.FC<Pose> = (p) => {
 	const s = p.s ?? 1;
 	return (
 		<g>
-			<Char headS={0.86} bodyS={1.1} headDrop={16} shoulderW={96} hair="guy" hairColor="#6b6b6b" eyeColor="#5f6f4f" mustache outfit="track" jacket={FPAL.coachSuit} trim="#fffaf0" pants={FPAL.coachSuit} shoes="#2b2b33" whistle blinkSeed={0.7} {...p} />
+			<Char headS={0.86} bodyS={1.1} headDrop={16} shoulderW={96} hair="guy" hairColor="#6b6b6b" mouthS={0.65} eyeColor="#5f6f4f" mustache outfit="track" jacket={FPAL.coachSuit} trim="#fffaf0" pants={FPAL.coachSuit} shoes="#2b2b33" whistle blinkSeed={0.7} {...p} />
 			<g transform={`translate(${p.x} ${p.y - HEAD * s}) scale(${s * 0.86})`}>
 				<path d="M -116 -40 C -120 -130 -60 -150 0 -150 C 60 -150 120 -130 116 -40 Q 0 -70 -116 -40 Z" fill={FPAL.cap} stroke={OL} strokeWidth={OW} />
 				<path d="M 40 -52 Q 120 -60 170 -30 Q 120 -22 60 -34 Z" fill={FPAL.cap} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />

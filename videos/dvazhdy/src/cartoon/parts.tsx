@@ -351,6 +351,7 @@ export type CharProps = {
 	socks?: string; // football socks: lower legs in this colour
 	real?: boolean; // more realistic face: almond eyes with iris, shaped brows, nose, lips, jaw
 	eyeColor?: string;
+	mouthS?: number; // smile / laugh size
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -401,6 +402,7 @@ export const Char: React.FC<CharProps> = (p) => {
 		socks,
 		real = false,
 		eyeColor = '#6b4a32',
+		mouthS = 1,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -587,7 +589,7 @@ export const Char: React.FC<CharProps> = (p) => {
 					)}
 					{nose && <ellipse cx={0} cy={22} rx={20} ry={16} fill={C.cheek} stroke={OL} strokeWidth={5} />}
 					{mustache && <path d="M -46 40 Q -20 24 0 36 Q 20 24 46 40 Q 24 50 0 44 Q -24 50 -46 40 Z" fill={C.gray} stroke={OL} strokeWidth={5} />}
-					{(!beard || face === 'shock' || talk > 0) && (real ? <RealMouth face={face} talk={talk} /> : <Mouth face={face} talk={talk} />)}
+					{(!beard || face === 'shock' || talk > 0) && (real ? <RealMouth face={face} talk={talk} /> : <g transform={`translate(0 52) scale(${mouthS}) translate(0 -52)`}><Mouth face={face} talk={talk} /></g>)}
 					{hair === 'old' && (
 						<g stroke={OL} strokeWidth={4} opacity={0.5} fill="none">
 							<path d="M -80 18 q 8 6 16 0" />
