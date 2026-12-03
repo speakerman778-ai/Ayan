@@ -70,10 +70,12 @@ export const Coach: React.FC<Pose & {x: number; y: number}> = (p) => (
 );
 
 /** Друзья Влада — всегда одни и те же трое. */
-const FRIENDS: Pose[] = [
+export const FRIENDS: Pose[] = [
 	{hair: 'buzz', hairColor: '#6b4a32', outfit: 'hoodie', jacket: '#5f9e55', trim: '#fffaf0', pants: '#3d4a66', shoes: PAL.sneaker, blinkSeed: 0.9},
 	{hair: 'boy', hairColor: '#2b211d', outfit: 'bomber', jacket: '#2b2b33', trim: '#e8a93a', pants: '#4a4f5c', shoes: PAL.sneaker, blinkSeed: 3.1},
 	{hair: 'guy', hairColor: '#9c6338', outfit: 'tee', jacket: '#e8a93a', pants: '#3d4a66', shoes: '#d9483b', blinkSeed: 1.9},
+	{hair: 'neat', hairColor: '#c98c55', outfit: 'jacket', jacket: '#7a6a5a', pants: '#2a3142', shoes: '#24242b', glasses: true, blinkSeed: 2.2},
+	{hair: 'buzz', hairColor: '#2b211d', outfit: 'track', jacket: '#2f5fa8', trim: '#fffaf0', pants: '#2f5fa8', shoes: PAL.sneaker, blinkSeed: 0.5},
 ];
 export const Friend: React.FC<Pose & {x: number; y: number; i: number}> = ({i, ...p}) => (
 	<Char headS={0.84} bodyS={1.06} headDrop={14} {...FRIENDS[i]} {...p} />
@@ -83,7 +85,7 @@ export const Friend: React.FC<Pose & {x: number; y: number; i: number}> = ({i, .
 export const GUARD: {armL: [number, number]; armR: [number, number]} = {armL: [24, -168], armR: [24, -168]};
 
 // ================================================================== SETS
-const Corridor: React.FC<{t: number}> = ({t}) => {
+export const Corridor: React.FC<{t: number}> = ({t}) => {
 	const wall = '#efe0c2';
 	return (
 		<g>
@@ -162,7 +164,7 @@ const Corridor: React.FC<{t: number}> = ({t}) => {
 	);
 };
 
-const Gym: React.FC<{t: number}> = ({t}) => (
+export const Gym: React.FC<{t: number}> = ({t}) => (
 	<g>
 		{/* brick wall */}
 		<rect width={1080} height={1920} fill="#b5654a" />
@@ -232,7 +234,7 @@ const Gym: React.FC<{t: number}> = ({t}) => (
 );
 
 /** Ring ropes on the far side of the ring, drawn behind the fighters so faces stay clear. */
-const Ropes: React.FC<{t: number}> = ({t}) => (
+export const Ropes: React.FC<{t: number}> = ({t}) => (
 	<g>
 		{[0, 1, 2].map((r) => {
 			const y = 760 + r * 110;

@@ -12,3 +12,4 @@ out/sheet-*.png
 out/sheet-*.jpg
 out/
 tts_pavel/*.mp3
+tts_odin/*.wav
