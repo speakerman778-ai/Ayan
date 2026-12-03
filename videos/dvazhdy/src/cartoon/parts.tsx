@@ -3,7 +3,7 @@ import {useShot, clamp, prog, easeOut} from '../lib';
 
 // ------------------------------------------------------------------ palette
 export const OL = '#3b2a22'; // outline
-export const OW = 4; // was 7; thinner by author request 2026-12-03
+export const OW = 7;
 export const C = {
 	skin: '#f6c9a0',
 	skinShade: '#e8b088',
@@ -73,7 +73,7 @@ export const Glove: React.FC<{x: number; y: number; ang: number; w: number; colo
 		<g transform={`translate(${x} ${y}) rotate(${-ang}) scale(${k * sx} ${k})`}>
 			{wrap && (
 				<g>
-					<rect x={-22} y={-46} width={44} height={30} rx={6} fill={C.bandage} stroke={OL} strokeWidth={3} />
+					<rect x={-22} y={-46} width={44} height={30} rx={6} fill={C.bandage} stroke={OL} strokeWidth={5} />
 					<path d="M -20 -40 L 20 -30 M -20 -28 L 20 -18" stroke="#d8cfc0" strokeWidth={4} />
 				</g>
 			)}
@@ -121,7 +121,7 @@ const Eyes: React.FC<{face: Face; blink: number; look?: number}> = ({face, blink
 			<g>
 				{[-1, 1].map((k) => (
 					<g key={k}>
-						<ellipse cx={k * ex} cy={ey} rx={24} ry={28 * blink} fill="#fff" stroke={OL} strokeWidth={3.5} />
+						<ellipse cx={k * ex} cy={ey} rx={24} ry={28 * blink} fill="#fff" stroke={OL} strokeWidth={6} />
 						<circle cx={k * ex + lx} cy={ey} r={8 * Math.max(0.2, blink)} fill={OL} />
 					</g>
 				))}
@@ -174,13 +174,13 @@ const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 		case 'smile':
 			return <path d={`M -30 ${my - 6} Q 0 ${my + 22} 30 ${my - 6}`} stroke={OL} strokeWidth={8} fill="none" strokeLinecap="round" />;
 		case 'laugh':
-			return <path d={`M -42 ${my - 10} Q 0 ${my - 14} 42 ${my - 10} Q 36 ${my + 46} 0 ${my + 46} Q -36 ${my + 46} -42 ${my - 10} Z`} fill="#8c2f2a" stroke={OL} strokeWidth={4} />;
+			return <path d={`M -42 ${my - 10} Q 0 ${my - 14} 42 ${my - 10} Q 36 ${my + 46} 0 ${my + 46} Q -36 ${my + 46} -42 ${my - 10} Z`} fill="#8c2f2a" stroke={OL} strokeWidth={7} />;
 		case 'shock':
-			return <ellipse cx={0} cy={my + 8} rx={18} ry={24} fill="#8c2f2a" stroke={OL} strokeWidth={4} />;
+			return <ellipse cx={0} cy={my + 8} rx={18} ry={24} fill="#8c2f2a" stroke={OL} strokeWidth={7} />;
 		case 'sad':
 			return <path d={`M -24 ${my + 10} Q 0 ${my - 8} 24 ${my + 10}`} stroke={OL} strokeWidth={8} fill="none" strokeLinecap="round" />;
 		case 'wince':
-			return <path d={`M -30 ${my} L -15 ${my - 8} L 0 ${my} L 15 ${my - 8} L 30 ${my}`} stroke={OL} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+			return <path d={`M -30 ${my} L -15 ${my - 8} L 0 ${my} L 15 ${my - 8} L 30 ${my}`} stroke={OL} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
 		case 'think':
 			return <path d={`M -10 ${my + 4} L 26 ${my - 4}`} stroke={OL} strokeWidth={8} strokeLinecap="round" />;
 		case 'smirk':
@@ -191,7 +191,7 @@ const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 			return <path d={`M -24 ${my + 2} L 24 ${my + 2}`} stroke={OL} strokeWidth={8} strokeLinecap="round" />;
 		default:
 			return talk > 0 ? (
-				<ellipse cx={0} cy={my + 4} rx={16} ry={4 + talk * 12} fill="#8c2f2a" stroke={OL} strokeWidth={3.5} />
+				<ellipse cx={0} cy={my + 4} rx={16} ry={4 + talk * 12} fill="#8c2f2a" stroke={OL} strokeWidth={6} />
 			) : (
 				<path d={`M -16 ${my + 2} Q 0 ${my + 8} 16 ${my + 2}`} stroke={OL} strokeWidth={8} fill="none" strokeLinecap="round" />
 			);
@@ -328,7 +328,7 @@ export const Char: React.FC<CharProps> = (p) => {
 					{shorts && (
 						<g>
 							<path d={`M ${-shoulderX + 6} ${hipY - 20} L ${shoulderX - 6} ${hipY - 20} L ${shoulderX + 6 + Math.sin(-legR * d2r) * 60} ${hipY + legLen * 0.78} L ${8} ${hipY + legLen * 0.78} L 0 ${hipY + 30} L ${-8} ${hipY + legLen * 0.78} L ${-shoulderX - 6 + Math.sin(legL * d2r) * 60} ${hipY + legLen * 0.78} Z`} fill={shorts} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
-							<rect x={-shoulderX + 4} y={hipY - 22} width={(shoulderX - 4) * 2} height={20} rx={6} fill={trim} stroke={OL} strokeWidth={3} />
+							<rect x={-shoulderX + 4} y={hipY - 22} width={(shoulderX - 4) * 2} height={20} rx={6} fill={trim} stroke={OL} strokeWidth={5} />
 						</g>
 					)}
 				</>
@@ -359,24 +359,24 @@ export const Char: React.FC<CharProps> = (p) => {
 					<g>
 						<path d={`M -70 ${shY + 6} Q -84 ${shY - 30} -40 ${shY - 22} L 40 ${shY - 22} Q 84 ${shY - 30} 70 ${shY + 6} Q 0 ${shY + 60} -70 ${shY + 6} Z`} fill={jacket} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
 						<path d={`M -16 ${shY + 30} L -20 ${shY + 110} M 16 ${shY + 30} L 20 ${shY + 110}`} stroke={trim} strokeWidth={6} strokeLinecap="round" />
-						<path d={`M -56 ${hipY - 110} L 56 ${hipY - 110} L 70 ${hipY - 20} L -70 ${hipY - 20} Z`} fill="none" stroke={OL} strokeWidth={3} strokeLinejoin="round" opacity={0.7} />
-						<rect x={-shoulderX + 6} y={hipY - 16} width={(shoulderX - 6) * 2} height={22} rx={8} fill={jacket} stroke={OL} strokeWidth={3} />
+						<path d={`M -56 ${hipY - 110} L 56 ${hipY - 110} L 70 ${hipY - 20} L -70 ${hipY - 20} Z`} fill="none" stroke={OL} strokeWidth={5} strokeLinejoin="round" opacity={0.7} />
+						<rect x={-shoulderX + 6} y={hipY - 16} width={(shoulderX - 6) * 2} height={22} rx={8} fill={jacket} stroke={OL} strokeWidth={5} />
 					</g>
 				)}
 				{!skirt && outfit === 'bomber' && (
 					<g>
 						<path d={`M -34 ${shY + 2} L 0 ${shY + 40} L 34 ${shY + 2}`} fill={trim} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
 						<path d={`M -40 ${shY - 2} Q 0 ${shY + 22} 40 ${shY - 2}`} fill="none" stroke="#2b2b33" strokeWidth={12} />
-						<line x1={0} y1={shY + 40} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={3} />
-						<rect x={-shoulderX + 4} y={hipY - 18} width={(shoulderX - 4) * 2} height={26} rx={8} fill="#2b2b33" stroke={OL} strokeWidth={3} />
+						<line x1={0} y1={shY + 40} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
+						<rect x={-shoulderX + 4} y={hipY - 18} width={(shoulderX - 4) * 2} height={26} rx={8} fill="#2b2b33" stroke={OL} strokeWidth={5} />
 						<path d={`M ${-shoulderX + 6} ${hipY - 4} L ${shoulderX - 6} ${hipY - 4}`} stroke={trim} strokeWidth={5} />
 						<rect x={26} y={shY + 60} width={36} height={12} rx={4} fill={trim} stroke={OL} strokeWidth={3} />
 					</g>
 				)}
 				{!skirt && outfit === 'track' && (
 					<g>
-						<line x1={0} y1={shY + 10} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={3} />
-						<path d={`M -36 ${shY} L -20 ${shY + 30} L 20 ${shY + 30} L 36 ${shY}`} fill={jacket} stroke={OL} strokeWidth={3} strokeLinejoin="round" />
+						<line x1={0} y1={shY + 10} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
+						<path d={`M -36 ${shY} L -20 ${shY + 30} L 20 ${shY + 30} L 36 ${shY}`} fill={jacket} stroke={OL} strokeWidth={5} strokeLinejoin="round" />
 						<path d={`M ${-shoulderX + 14} ${shY + 20} L ${-shoulderX + 14} ${hipY} M ${shoulderX - 14} ${shY + 20} L ${shoulderX - 14} ${hipY}`} stroke={trim} strokeWidth={8} />
 					</g>
 				)}
@@ -384,17 +384,17 @@ export const Char: React.FC<CharProps> = (p) => {
 				{whistle && (
 					<g>
 						<path d={`M -30 ${shY + 2} L 0 ${shY + 90} L 30 ${shY + 2}`} fill="none" stroke={C.red} strokeWidth={5} />
-						<rect x={-14} y={shY + 86} width={30} height={20} rx={8} fill="#d6d9de" stroke={OL} strokeWidth={3} />
+						<rect x={-14} y={shY + 86} width={30} height={20} rx={8} fill="#d6d9de" stroke={OL} strokeWidth={5} />
 					</g>
 				)}
 				{!skirt && !kid && outfit === 'jacket' && (
 					<g>
 						<path d={`M -30 ${shY + 2} L 0 ${shY + 46} L 30 ${shY + 2}`} fill={C.shirt} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
-						<line x1={0} y1={shY + 50} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={3} />
+						<line x1={0} y1={shY + 50} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
 						{[0, 1, 2].map((i) => (
 							<circle key={i} cx={-14} cy={shY + 80 + i * 48} r={6} fill={OL} />
 						))}
-						<rect x={28} y={shY + 70} width={40} height={30} rx={6} fill="none" stroke={OL} strokeWidth={3} />
+						<rect x={28} y={shY + 70} width={40} height={30} rx={6} fill="none" stroke={OL} strokeWidth={5} />
 					</g>
 				)}
 				{/* arms */}
@@ -456,25 +456,25 @@ export const Char: React.FC<CharProps> = (p) => {
 					<Brows face={face} />
 					<Eyes face={face} blink={blink} look={look} />
 					{glasses && (
-						<g fill="none" stroke={OL} strokeWidth={3.5}>
+						<g fill="none" stroke={OL} strokeWidth={6}>
 							<circle cx={-44} cy={-8} r={30} />
 							<circle cx={44} cy={-8} r={30} />
 							<line x1={-14} y1={-10} x2={14} y2={-10} />
 						</g>
 					)}
-					<path d="M -4 16 Q 8 28 -6 34" stroke={OL} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+					<path d="M -4 16 Q 8 28 -6 34" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />
 					{beard && (
 						<g>
 							<path d="M -92 34 C -96 92 -56 128 -22 132 L 0 150 L 22 132 C 56 128 96 92 92 34 C 70 62 40 72 0 72 C -40 72 -70 62 -92 34 Z" fill="#f4f1ea" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
 							<path d="M -46 90 q 8 14 18 4 M 28 94 q 10 10 18 -4 M -6 112 q 6 12 14 0" fill="none" stroke="#cfc8bb" strokeWidth={5} strokeLinecap="round" />
-							<path d="M -50 50 Q -24 30 0 44 Q 24 30 50 50 Q 28 62 0 56 Q -28 62 -50 50 Z" fill="#f4f1ea" stroke={OL} strokeWidth={3} />
+							<path d="M -50 50 Q -24 30 0 44 Q 24 30 50 50 Q 28 62 0 56 Q -28 62 -50 50 Z" fill="#f4f1ea" stroke={OL} strokeWidth={5} />
 						</g>
 					)}
-					{nose && <ellipse cx={0} cy={22} rx={20} ry={16} fill={C.cheek} stroke={OL} strokeWidth={3} />}
-					{mustache && <path d="M -46 40 Q -20 24 0 36 Q 20 24 46 40 Q 24 50 0 44 Q -24 50 -46 40 Z" fill={C.gray} stroke={OL} strokeWidth={3} />}
+					{nose && <ellipse cx={0} cy={22} rx={20} ry={16} fill={C.cheek} stroke={OL} strokeWidth={5} />}
+					{mustache && <path d="M -46 40 Q -20 24 0 36 Q 20 24 46 40 Q 24 50 0 44 Q -24 50 -46 40 Z" fill={C.gray} stroke={OL} strokeWidth={5} />}
 					{(!beard || face === 'shock' || talk > 0) && <Mouth face={face} talk={talk} />}
 					{hair === 'old' && (
-						<g stroke={OL} strokeWidth={2.5} opacity={0.5} fill="none">
+						<g stroke={OL} strokeWidth={4} opacity={0.5} fill="none">
 							<path d="M -80 18 q 8 6 16 0" />
 							<path d="M 64 18 q 8 6 16 0" />
 							<path d="M -30 -84 q 30 -8 60 0" />
@@ -484,13 +484,13 @@ export const Char: React.FC<CharProps> = (p) => {
 						<g>
 							<path d="M -170 -40 Q 0 -90 170 -40 Q 150 0 120 -10 Q 0 -50 -120 -10 Q -150 0 -170 -40 Z" fill={hatColor} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
 							<path d="M -112 -50 C -116 -150 -50 -176 0 -176 C 50 -176 116 -150 112 -50 Q 0 -80 -112 -50 Z" fill={hatColor} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
-							<path d="M -60 -150 Q 0 -165 60 -150" fill="none" stroke={OL} strokeWidth={2.5} opacity={0.5} />
+							<path d="M -60 -150 Q 0 -165 60 -150" fill="none" stroke={OL} strokeWidth={4} opacity={0.5} />
 						</g>
 					)}
 					{bandage && (
 						<g>
-							<path d="M -116 -50 C -60 -84 60 -84 116 -50 L 112 -18 C 60 -52 -60 -52 -112 -18 Z" fill={C.bandage} stroke={OL} strokeWidth={3.5} strokeLinejoin="round" />
-							<path d="M 70 70 l 34 -10 l 4 26 l -34 10 Z" fill={C.bandage} stroke={OL} strokeWidth={3} />
+							<path d="M -116 -50 C -60 -84 60 -84 116 -50 L 112 -18 C 60 -52 -60 -52 -112 -18 Z" fill={C.bandage} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+							<path d="M 70 70 l 34 -10 l 4 26 l -34 10 Z" fill={C.bandage} stroke={OL} strokeWidth={5} />
 							<path d="M 76 74 l 24 18 M 100 66 l -18 26" stroke="#d8cfc0" strokeWidth={3} />
 						</g>
 					)}
@@ -583,7 +583,7 @@ export const Thought: React.FC<{x: number; y: number; r?: number; from: number; 
 	return (
 		<g opacity={a}>
 			{[0.25, 0.5, 0.72].map((k, i) => (
-				<circle key={i} cx={tailTo[0] + (x - tailTo[0]) * k} cy={tailTo[1] + (y + r * 0.8 - tailTo[1]) * k} r={12 + i * 10} fill={C.white} stroke={OL} strokeWidth={3.5} />
+				<circle key={i} cx={tailTo[0] + (x - tailTo[0]) * k} cy={tailTo[1] + (y + r * 0.8 - tailTo[1]) * k} r={12 + i * 10} fill={C.white} stroke={OL} strokeWidth={6} />
 			))}
 			<g transform={`translate(${x} ${y}) scale(${0.7 + 0.3 * a})`}>
 				{Array.from({length: puffs}).map((_, i) => {

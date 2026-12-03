@@ -39,7 +39,7 @@ const KitMarks: React.FC<{x: number; y: number; s: number; num: number; arm?: [n
 			</text>
 			{captain && (
 				<g transform={`translate(${bx} ${by}) rotate(${-arm[0]})`}>
-					<rect x={-26} y={-11} width={52} height={22} rx={5} fill={C.red} stroke={OL} strokeWidth={3} />
+					<rect x={-26} y={-11} width={52} height={22} rx={5} fill={C.red} stroke={OL} strokeWidth={5} />
 					<text x={0} y={7} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={18} fill="#fff">
 						C
 					</text>
@@ -104,7 +104,7 @@ export const FCoach: React.FC<Pose> = (p) => {
 			<g transform={`translate(${p.x} ${p.y - HEAD * s}) scale(${s * 0.86})`}>
 				<path d="M -116 -40 C -120 -130 -60 -150 0 -150 C 60 -150 120 -130 116 -40 Q 0 -70 -116 -40 Z" fill={FPAL.cap} stroke={OL} strokeWidth={OW} />
 				<path d="M 40 -52 Q 120 -60 170 -30 Q 120 -22 60 -34 Z" fill={FPAL.cap} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
-				<circle cx={0} cy={-148} r={10} fill={FPAL.cap} stroke={OL} strokeWidth={2.5} />
+				<circle cx={0} cy={-148} r={10} fill={FPAL.cap} stroke={OL} strokeWidth={4} />
 			</g>
 		</g>
 	);
@@ -169,9 +169,9 @@ export const Garages: React.FC<{t: number}> = ({t}) => (
 		{/* panel houses far away */}
 		{[0, 1, 2].map((i) => (
 			<g key={i}>
-				<rect x={-30 + i * 380} y={480 + (i % 2) * 60} width={320} height={520} fill="#2a3a63" stroke={OL} strokeWidth={3} />
+				<rect x={-30 + i * 380} y={480 + (i % 2) * 60} width={320} height={520} fill="#2a3a63" stroke={OL} strokeWidth={5} />
 				{Array.from({length: 12}).map((_, w) => (
-					<rect key={w} x={-6 + i * 380 + (w % 4) * 76} y={510 + (i % 2) * 60 + Math.floor(w / 4) * 90} width={46} height={56} rx={4} fill={hash(i * 13 + w) > 0.5 ? '#ffd36a' : '#3d4f80'} stroke={OL} strokeWidth={2.5} />
+					<rect key={w} x={-6 + i * 380 + (w % 4) * 76} y={510 + (i % 2) * 60 + Math.floor(w / 4) * 90} width={46} height={56} rx={4} fill={hash(i * 13 + w) > 0.5 ? '#ffd36a' : '#3d4f80'} stroke={OL} strokeWidth={4} />
 				))}
 			</g>
 		))}
@@ -182,11 +182,11 @@ export const Garages: React.FC<{t: number}> = ({t}) => (
 			return (
 				<g key={i}>
 					<rect x={x} y={860} width={190} height={300} fill="#c9c4bd" stroke={OL} strokeWidth={OW} />
-					<rect x={x + 18} y={900} width={154} height={260} fill={col} stroke={OL} strokeWidth={3} />
+					<rect x={x + 18} y={900} width={154} height={260} fill={col} stroke={OL} strokeWidth={5} />
 					{Array.from({length: 9}).map((__, k) => (
 						<line key={k} x1={x + 18} y1={920 + k * 28} x2={x + 172} y2={920 + k * 28} stroke="#000" strokeWidth={3} opacity={0.2} />
 					))}
-					<rect x={x - 6} y={846} width={202} height={22} fill="#8a8f99" stroke={OL} strokeWidth={3} />
+					<rect x={x - 6} y={846} width={202} height={22} fill="#8a8f99" stroke={OL} strokeWidth={5} />
 				</g>
 			);
 		})}
@@ -203,7 +203,7 @@ export const Garages: React.FC<{t: number}> = ({t}) => (
 			[520, 1700, 240, 60],
 			[900, 1760, 140, 40],
 		].map(([x, y, rx, ry], i) => (
-			<ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="#a88a5a" stroke={OL} strokeWidth={2.5} />
+			<ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="#a88a5a" stroke={OL} strokeWidth={4} />
 		))}
 		{Array.from({length: 18}).map((_, i) => {
 			const x = hash(i + 40) * 1080;
@@ -219,27 +219,27 @@ export const Garages: React.FC<{t: number}> = ({t}) => (
 			{Array.from({length: 4}).map((_, i) => (
 				<line key={i} x1={150} y1={1060 + i * 45} x2={590} y2={1060 + i * 45} stroke="#c9c4bd" strokeWidth={3} />
 			))}
-			<rect x={130} y={990} width={24} height={300} fill="#f4efe4" stroke={OL} strokeWidth={3} />
-			<rect x={586} y={990} width={24} height={300} fill="#f4efe4" stroke={OL} strokeWidth={3} />
-			<rect x={130} y={980} width={480} height={24} fill="#f4efe4" stroke={OL} strokeWidth={3} />
+			<rect x={130} y={990} width={24} height={300} fill="#f4efe4" stroke={OL} strokeWidth={5} />
+			<rect x={586} y={990} width={24} height={300} fill="#f4efe4" stroke={OL} strokeWidth={5} />
+			<rect x={130} y={980} width={480} height={24} fill="#f4efe4" stroke={OL} strokeWidth={5} />
 			<circle cx={142} cy={1120} r={8} fill="#b5654a" />
 			<circle cx={420} cy={992} r={7} fill="#b5654a" />
 			<circle cx={598} cy={1220} r={9} fill="#b5654a" />
 		</g>
 		{/* street lamp + light cone */}
-		<rect x={900} y={700} width={22} height={600} fill="#3a3f55" stroke={OL} strokeWidth={3} />
+		<rect x={900} y={700} width={22} height={600} fill="#3a3f55" stroke={OL} strokeWidth={5} />
 		<path d="M 910 710 Q 910 660 850 660 L 830 660" fill="none" stroke="#3a3f55" strokeWidth={16} />
-		<path d="M 790 660 L 870 660 L 860 690 L 800 690 Z" fill="#3a3f55" stroke={OL} strokeWidth={3} />
+		<path d="M 790 660 L 870 660 L 860 690 L 800 690 Z" fill="#3a3f55" stroke={OL} strokeWidth={5} />
 		<path d="M 800 690 L 420 1800 L 1080 1800 L 1080 1500 L 860 690 Z" fill="#fff1c0" opacity={0.13 + 0.015 * Math.sin(t * 9)} />
 		{/* bag, bottle, tyre */}
 		<g transform="translate(960 1480)">
 			<rect x={-70} y={-40} width={140} height={74} rx={30} fill="#24324f" stroke={OL} strokeWidth={OW} />
 			<rect x={-70} y={-10} width={140} height={12} fill={C.red} />
 		</g>
-		<rect x={850} y={1420} width={30} height={70} rx={8} fill="#6f9ad0" stroke={OL} strokeWidth={3} />
+		<rect x={850} y={1420} width={30} height={70} rx={8} fill="#6f9ad0" stroke={OL} strokeWidth={5} />
 		<g transform="translate(90 1320)">
 			<ellipse rx={70} ry={34} fill="#2b2b33" stroke={OL} strokeWidth={OW} />
-			<ellipse rx={32} ry={14} fill="#5f9e55" stroke={OL} strokeWidth={3} />
+			<ellipse rx={32} ry={14} fill="#5f9e55" stroke={OL} strokeWidth={5} />
 		</g>
 	</g>
 );
@@ -251,8 +251,8 @@ export const Stadium: React.FC<{t: number; bench?: boolean}> = ({t, bench = true
 		{/* floodlights */}
 		{[120, 960].map((x, i) => (
 			<g key={i}>
-				<rect x={x - 8} y={120} width={16} height={520} fill="#3a3f55" stroke={OL} strokeWidth={2.5} />
-				<rect x={x - 70} y={70} width={140} height={70} rx={8} fill="#3a3f55" stroke={OL} strokeWidth={3} />
+				<rect x={x - 8} y={120} width={16} height={520} fill="#3a3f55" stroke={OL} strokeWidth={4} />
+				<rect x={x - 70} y={70} width={140} height={70} rx={8} fill="#3a3f55" stroke={OL} strokeWidth={5} />
 				{[0, 1, 2].map((k) => (
 					<circle key={k} cx={x - 44 + k * 44} cy={105} r={16} fill="#fffbe6" />
 				))}
@@ -271,7 +271,7 @@ export const Stadium: React.FC<{t: number; bench?: boolean}> = ({t, bench = true
 		{/* ad boards (no brands) */}
 		{Array.from({length: 6}).map((_, i) => (
 			<g key={i}>
-				<rect x={i * 180} y={760} width={180} height={80} fill={i % 2 ? '#d9483b' : '#24324f'} stroke={OL} strokeWidth={3} />
+				<rect x={i * 180} y={760} width={180} height={80} fill={i % 2 ? '#d9483b' : '#24324f'} stroke={OL} strokeWidth={5} />
 				<circle cx={i * 180 + 50} cy={800} r={18} fill="#fffaf0" />
 				<rect x={i * 180 + 80} y={790} width={70} height={18} rx={6} fill="#fffaf0" />
 			</g>
@@ -288,7 +288,7 @@ export const Stadium: React.FC<{t: number; bench?: boolean}> = ({t, bench = true
 				{/* dugout: bench + roof */}
 				<rect x={60} y={1120} width={960} height={36} rx={10} fill="#3a3f55" stroke={OL} strokeWidth={OW} />
 				{[100, 980].map((x, i) => (
-					<rect key={i} x={x - 10} y={1156} width={20} height={130} fill="#3a3f55" stroke={OL} strokeWidth={2.5} />
+					<rect key={i} x={x - 10} y={1156} width={20} height={130} fill="#3a3f55" stroke={OL} strokeWidth={4} />
 				))}
 			</g>
 		)}
@@ -300,7 +300,7 @@ export const DugoutRoof: React.FC = () => (
 	<g>
 		<path d="M 20 560 L 1060 560 L 1080 640 L 0 640 Z" fill="#9fd0e8" opacity={0.55} stroke={OL} strokeWidth={OW} />
 		{[60, 1020].map((x, i) => (
-			<rect key={i} x={x - 10} y={640} width={20} height={520} fill="#c9c4bd" stroke={OL} strokeWidth={3} />
+			<rect key={i} x={x - 10} y={640} width={20} height={520} fill="#c9c4bd" stroke={OL} strokeWidth={5} />
 		))}
 	</g>
 );
@@ -309,7 +309,7 @@ const WaterCrate: React.FC<{x: number; y: number}> = ({x, y}) => (
 	<g transform={`translate(${x} ${y})`}>
 		{[0, 1, 2, 3].map((i) => (
 			<g key={i}>
-				<rect x={-70 + i * 36} y={-110} width={28} height={70} rx={8} fill="#9fd0e8" stroke={OL} strokeWidth={2.5} />
+				<rect x={-70 + i * 36} y={-110} width={28} height={70} rx={8} fill="#9fd0e8" stroke={OL} strokeWidth={4} />
 				<rect x={-64 + i * 36} y={-122} width={16} height={14} rx={3} fill="#2f5fa8" stroke={OL} strokeWidth={3} />
 			</g>
 		))}
