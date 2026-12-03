@@ -35,7 +35,7 @@ const d2r = Math.PI / 180;
 const seg = (o: Pt, ang: number, len: number): Pt => [o[0] + Math.sin(ang * d2r) * len, o[1] + Math.cos(ang * d2r) * len];
 
 /** Thick limb with outline. angle in degrees: 0 = straight down, +90 = to the right. */
-export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: number; w: number; color: string; end?: 'hand' | 'shoe' | 'none'; endColor?: string; flip?: boolean}> = ({
+export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: number; w: number; color: string; end?: 'hand' | 'shoe' | 'glove' | 'none'; endColor?: string; flip?: boolean; wrap?: boolean}> = ({
 	from,
 	a1,
 	a2,
@@ -46,6 +46,7 @@ export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: n
 	end = 'none',
 	endColor,
 	flip = false,
+	wrap = false,
 }) => {
 	const j = seg(from, a1, l1);
 	const e = seg(j, a1 + a2, l2);
@@ -54,6 +55,7 @@ export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: n
 		<g>
 			<path d={d} stroke={OL} strokeWidth={w + OW * 2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
 			<path d={d} stroke={color} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+			{end === 'glove' && <Glove x={e[0]} y={e[1]} ang={a1 + a2} w={w} color={endColor ?? C.red} wrap={wrap} flip={flip} />}
 			{end === 'hand' && <circle cx={e[0]} cy={e[1]} r={w * 0.62} fill={endColor ?? C.skin} stroke={OL} strokeWidth={OW} />}
 			{end === 'shoe' && (
 				<ellipse cx={e[0] + (flip ? -10 : 10)} cy={e[1] + 4} rx={w * 0.95} ry={w * 0.5} fill={endColor ?? C.shoes} stroke={OL} strokeWidth={OW} />
@@ -62,8 +64,35 @@ export const Limb: React.FC<{from: Pt; a1: number; a2: number; l1: number; l2: n
 	);
 };
 
+
+/** Boxing glove at the end of a forearm. ang = forearm direction (0 = down). Same shape every frame. */
+export const Glove: React.FC<{x: number; y: number; ang: number; w: number; color: string; wrap?: boolean; flip?: boolean}> = ({x, y, ang, w, color, wrap = false, flip = false}) => {
+	const k = (w / 40) * 1.3;
+	const sx = flip ? -1 : 1;
+	return (
+		<g transform={`translate(${x} ${y}) rotate(${-ang}) scale(${k * sx} ${k})`}>
+			{wrap && (
+				<g>
+					<rect x={-22} y={-46} width={44} height={30} rx={6} fill={C.bandage} stroke={OL} strokeWidth={5} />
+					<path d="M -20 -40 L 20 -30 M -20 -28 L 20 -18" stroke="#d8cfc0" strokeWidth={4} />
+				</g>
+			)}
+			{/* cuff */}
+			<rect x={-26} y={-20} width={52} height={30} rx={8} fill={color} stroke={OL} strokeWidth={OW} />
+			<rect x={-26} y={-8} width={52} height={8} fill="#fff" opacity={0.9} />
+			{/* fist */}
+			<path d="M -34 8 C -40 40 -30 66 0 68 C 34 68 42 40 36 8 Z" fill={color} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+			{/* thumb */}
+			<path d="M 30 14 C 50 18 52 40 36 46" fill={color} stroke={OL} strokeWidth={OW - 1} strokeLinecap="round" />
+			{/* seams + shine */}
+			<path d="M -22 22 Q 0 30 22 22" fill="none" stroke={OL} strokeWidth={3} opacity={0.45} />
+			<ellipse cx={-14} cy={38} rx={8} ry={14} fill="#fff" opacity={0.28} />
+		</g>
+	);
+};
+
 // ------------------------------------------------------------------ face
-export type Face = 'neutral' | 'smile' | 'shock' | 'laugh' | 'sad' | 'wince' | 'think' | 'closed' | 'determined';
+export type Face = 'neutral' | 'smile' | 'shock' | 'laugh' | 'sad' | 'wince' | 'think' | 'closed' | 'determined' | 'smirk' | 'calm';
 
 const Eyes: React.FC<{face: Face; blink: number; look?: number}> = ({face, blink, look = 0}) => {
 	const ex = 44;
@@ -99,10 +128,11 @@ const Eyes: React.FC<{face: Face; blink: number; look?: number}> = ({face, blink
 			</g>
 		);
 	}
+	const lid = face === 'calm' ? 0.78 : 1;
 	return (
 		<g fill={OL}>
 			{[-1, 1].map((k) => (
-				<ellipse key={k} cx={k * ex + lx} cy={ey} rx={18} ry={24 * blink} />
+				<ellipse key={k} cx={k * ex + lx} cy={ey + (1 - lid) * 10} rx={18} ry={24 * blink * lid} />
 			))}
 			{[-1, 1].map((k) => (
 				<circle key={'h' + k} cx={k * ex + lx + 6} cy={ey - 8} r={6.5 * blink} fill="#fff" />
@@ -126,12 +156,14 @@ const Brows: React.FC<{face: Face}> = ({face}) => {
 		think: [0, 0],
 		closed: [0, 0],
 		determined: [6, -12],
+		smirk: [0, 0],
+		calm: [4, -4],
 	};
 	const [lift, tilt] = p[face];
 	return (
 		<g stroke={OL} strokeWidth={8} strokeLinecap="round">
 			<line x1={-66} y1={by + lift + tilt * 0.6} x2={-24} y2={by + lift - tilt * 0.6} />
-			<line x1={24} y1={by + lift - tilt * 0.6 + (face === 'think' ? -14 : 0)} x2={66} y2={by + lift + tilt * 0.6 + (face === 'think' ? -10 : 0)} />
+			<line x1={24} y1={by + lift - tilt * 0.6 + (face === 'think' || face === 'smirk' ? -14 : 0)} x2={66} y2={by + lift + tilt * 0.6 + (face === 'think' || face === 'smirk' ? -10 : 0)} />
 		</g>
 	);
 };
@@ -151,6 +183,10 @@ const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 			return <path d={`M -30 ${my} L -15 ${my - 8} L 0 ${my} L 15 ${my - 8} L 30 ${my}`} stroke={OL} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
 		case 'think':
 			return <path d={`M -10 ${my + 4} L 26 ${my - 4}`} stroke={OL} strokeWidth={8} strokeLinecap="round" />;
+		case 'smirk':
+			return <path d={`M -26 ${my + 4} Q 4 ${my + 12} 30 ${my - 10}`} stroke={OL} strokeWidth={8} fill="none" strokeLinecap="round" />;
+		case 'calm':
+			return <path d={`M -16 ${my + 4} L 16 ${my + 4}`} stroke={OL} strokeWidth={8} strokeLinecap="round" />;
 		case 'determined':
 			return <path d={`M -24 ${my + 2} L 24 ${my + 2}`} stroke={OL} strokeWidth={8} strokeLinecap="round" />;
 		default:
@@ -163,7 +199,8 @@ const Mouth: React.FC<{face: Face; talk?: number}> = ({face, talk = 0}) => {
 };
 
 // ------------------------------------------------------------------ character
-export type Hair = 'guy' | 'wife' | 'boy' | 'boss' | 'old';
+export type Hair = 'guy' | 'wife' | 'boy' | 'boss' | 'old' | 'neat' | 'quiff' | 'buzz' | 'bald';
+export type Outfit = 'jacket' | 'hoodie' | 'bomber' | 'tank' | 'tee' | 'track';
 export type CharProps = {
 	x: number;
 	y: number;
@@ -196,6 +233,17 @@ export type CharProps = {
 	headS?: number; // head size multiplier
 	bodyS?: number; // torso + legs length multiplier
 	headDrop?: number; // move head down toward shoulders
+	outfit?: Outfit;
+	trim?: string; // stripes / under-shirt colour
+	gloves?: string; // boxing glove colour (replaces hands)
+	wraps?: boolean; // hand wraps visible at the glove cuff
+	shorts?: string; // gym shorts colour (legs become bare below)
+	shoes?: string;
+	hairColor?: string;
+	shoulderW?: number;
+	chain?: boolean;
+	whistle?: boolean;
+	lean?: number; // whole-body lean in degrees around the feet
 };
 
 export const Char: React.FC<CharProps> = (p) => {
@@ -232,6 +280,17 @@ export const Char: React.FC<CharProps> = (p) => {
 		headS = 1,
 		bodyS = 1,
 		headDrop = 0,
+		outfit = 'jacket',
+		trim = C.white,
+		gloves,
+		wraps = false,
+		shorts,
+		shoes,
+		hairColor,
+		shoulderW,
+		chain = false,
+		whistle = false,
+		lean = 0,
 	} = p;
 	const breathe = Math.sin(t * 2.2 + blinkSeed) * 0.012;
 	const cyc = (t + blinkSeed * 1.7) % 3.4;
@@ -240,11 +299,14 @@ export const Char: React.FC<CharProps> = (p) => {
 	const hipY = -legLen * 2 - 10;
 	const shY = hipY - (kid ? 150 : 210) * bodyS;
 	const headY = shY - (kid ? 120 : 140) * headS + headDrop;
-	const shoulderX = kid ? 62 : 84;
-	const hairCol = hair === 'old' || hair === 'boss' ? C.gray : C.hair;
+	const shoulderX = shoulderW ?? (kid ? 62 : 84);
+	const hairCol = hairColor ?? (hair === 'old' || hair === 'boss' ? C.gray : C.hair);
+	const armCol = outfit === 'tank' ? C.skin : outfit === 'tee' ? C.skin : jacket;
+	const handEnd = gloves ? 'glove' : 'hand';
+	const legW = kid ? 38 : 48;
 	const skin = C.skin;
 	const body = (
-		<g>
+		<g transform={`rotate(${lean} 0 0)`}>
 			{/* legs */}
 			{skirt ? (
 				<>
@@ -253,8 +315,14 @@ export const Char: React.FC<CharProps> = (p) => {
 				</>
 			) : (
 				<>
-					<Limb from={[-38, hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" flip />
-					<Limb from={[38, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={kid ? 38 : 48} color={pants} end="shoe" />
+					<Limb from={[-38, hipY]} a1={legL} a2={0} l1={legLen} l2={legLen} w={shorts ? legW - 8 : legW} color={shorts ? C.skin : pants} end="shoe" endColor={shoes} flip />
+					<Limb from={[38, hipY]} a1={-legR} a2={0} l1={legLen} l2={legLen} w={shorts ? legW - 8 : legW} color={shorts ? C.skin : pants} end="shoe" endColor={shoes} />
+					{shorts && (
+						<g>
+							<path d={`M ${-shoulderX + 6} ${hipY - 20} L ${shoulderX - 6} ${hipY - 20} L ${shoulderX + 6 + Math.sin(-legR * d2r) * 60} ${hipY + legLen * 0.78} L ${8} ${hipY + legLen * 0.78} L 0 ${hipY + 30} L ${-8} ${hipY + legLen * 0.78} L ${-shoulderX - 6 + Math.sin(legL * d2r) * 60} ${hipY + legLen * 0.78} Z`} fill={shorts} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+							<rect x={-shoulderX + 4} y={hipY - 22} width={(shoulderX - 4) * 2} height={20} rx={6} fill={trim} stroke={OL} strokeWidth={5} />
+						</g>
+					)}
 				</>
 			)}
 			<g transform={`rotate(${stoop * 14} 0 ${hipY})`}>
@@ -267,10 +335,51 @@ export const Char: React.FC<CharProps> = (p) => {
 						strokeWidth={OW}
 						strokeLinejoin="round"
 					/>
+				) : outfit === 'tank' ? (
+					<g>
+						<rect x={-shoulderX} y={shY} width={shoulderX * 2} height={hipY - shY + 14} rx={44} fill={C.skin} stroke={OL} strokeWidth={OW} />
+						<path d={`M ${-shoulderX + 30} ${shY + 4} L ${-shoulderX + 10} ${shY + 90} Q ${-shoulderX} ${hipY - 40} ${-shoulderX} ${hipY + 14} L ${shoulderX} ${hipY + 14} Q ${shoulderX} ${hipY - 40} ${shoulderX - 10} ${shY + 90} L ${shoulderX - 30} ${shY + 4} L ${shoulderX - 52} ${shY + 4} Q 0 ${shY + 70} ${-shoulderX + 52} ${shY + 4} Z`} fill={jacket} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+						<path d={`M ${-shoulderX + 6} ${shY + 150} L ${shoulderX - 6} ${shY + 150}`} stroke={trim} strokeWidth={10} />
+					</g>
 				) : (
 					<rect x={-shoulderX} y={shY} width={shoulderX * 2} height={hipY - shY + 14} rx={kid ? 34 : 44} fill={jacket} stroke={OL} strokeWidth={OW} />
 				)}
-				{!skirt && !kid && (
+				{!skirt && outfit === 'tee' && (
+					<path d={`M -30 ${shY + 2} Q 0 ${shY + 30} 30 ${shY + 2}`} fill={C.skin} stroke={OL} strokeWidth={OW - 1} />
+				)}
+				{!skirt && outfit === 'hoodie' && (
+					<g>
+						<path d={`M -70 ${shY + 6} Q -84 ${shY - 30} -40 ${shY - 22} L 40 ${shY - 22} Q 84 ${shY - 30} 70 ${shY + 6} Q 0 ${shY + 60} -70 ${shY + 6} Z`} fill={jacket} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+						<path d={`M -16 ${shY + 30} L -20 ${shY + 110} M 16 ${shY + 30} L 20 ${shY + 110}`} stroke={trim} strokeWidth={6} strokeLinecap="round" />
+						<path d={`M -56 ${hipY - 110} L 56 ${hipY - 110} L 70 ${hipY - 20} L -70 ${hipY - 20} Z`} fill="none" stroke={OL} strokeWidth={5} strokeLinejoin="round" opacity={0.7} />
+						<rect x={-shoulderX + 6} y={hipY - 16} width={(shoulderX - 6) * 2} height={22} rx={8} fill={jacket} stroke={OL} strokeWidth={5} />
+					</g>
+				)}
+				{!skirt && outfit === 'bomber' && (
+					<g>
+						<path d={`M -34 ${shY + 2} L 0 ${shY + 40} L 34 ${shY + 2}`} fill={trim} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
+						<path d={`M -40 ${shY - 2} Q 0 ${shY + 22} 40 ${shY - 2}`} fill="none" stroke="#2b2b33" strokeWidth={12} />
+						<line x1={0} y1={shY + 40} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
+						<rect x={-shoulderX + 4} y={hipY - 18} width={(shoulderX - 4) * 2} height={26} rx={8} fill="#2b2b33" stroke={OL} strokeWidth={5} />
+						<path d={`M ${-shoulderX + 6} ${hipY - 4} L ${shoulderX - 6} ${hipY - 4}`} stroke={trim} strokeWidth={5} />
+						<rect x={26} y={shY + 60} width={36} height={12} rx={4} fill={trim} stroke={OL} strokeWidth={3} />
+					</g>
+				)}
+				{!skirt && outfit === 'track' && (
+					<g>
+						<line x1={0} y1={shY + 10} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
+						<path d={`M -36 ${shY} L -20 ${shY + 30} L 20 ${shY + 30} L 36 ${shY}`} fill={jacket} stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+						<path d={`M ${-shoulderX + 14} ${shY + 20} L ${-shoulderX + 14} ${hipY} M ${shoulderX - 14} ${shY + 20} L ${shoulderX - 14} ${hipY}`} stroke={trim} strokeWidth={8} />
+					</g>
+				)}
+				{chain && <path d={`M -34 ${shY + 4} Q 0 ${shY + 64} 34 ${shY + 4}`} fill="none" stroke="#d6d9de" strokeWidth={7} strokeDasharray="8 5" />}
+				{whistle && (
+					<g>
+						<path d={`M -30 ${shY + 2} L 0 ${shY + 90} L 30 ${shY + 2}`} fill="none" stroke={C.red} strokeWidth={5} />
+						<rect x={-14} y={shY + 86} width={30} height={20} rx={8} fill="#d6d9de" stroke={OL} strokeWidth={5} />
+					</g>
+				)}
+				{!skirt && !kid && outfit === 'jacket' && (
 					<g>
 						<path d={`M -30 ${shY + 2} L 0 ${shY + 46} L 30 ${shY + 2}`} fill={C.shirt} stroke={OL} strokeWidth={OW - 1} strokeLinejoin="round" />
 						<line x1={0} y1={shY + 50} x2={0} y2={hipY + 8} stroke={OL} strokeWidth={5} />
@@ -281,8 +390,8 @@ export const Char: React.FC<CharProps> = (p) => {
 					</g>
 				)}
 				{/* arms */}
-				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />
-				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? jacket} end="hand" />
+				<Limb from={[-shoulderX + 8, shY + 26]} a1={-armL[0]} a2={-armL[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? armCol} end={handEnd} endColor={gloves} wrap={wraps} flip />
+				<Limb from={[shoulderX - 8, shY + 26]} a1={armR[0]} a2={armR[1]} l1={kid ? 80 : 110} l2={kid ? 70 : 100} w={kid ? 32 : 40} color={skirt ?? armCol} end={handEnd} endColor={gloves} wrap={wraps} />
 				{cane && (() => {
 					const la = kid ? 80 : 110, lb = kid ? 70 : 100;
 					const sx = shoulderX - 8, sy = shY + 26;
@@ -316,6 +425,20 @@ export const Char: React.FC<CharProps> = (p) => {
 					{/* hair */}
 					{hair === 'guy' && <path d="M -112 -6 C -122 -96 -60 -140 8 -136 C 80 -134 122 -86 112 -10 C 96 -50 72 -70 40 -80 C 20 -60 -20 -64 -52 -82 C -74 -66 -96 -42 -112 -6 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'old' && <path d="M -112 -2 C -118 -80 -70 -128 4 -130 C 76 -128 118 -84 112 -6 C 100 -40 80 -60 50 -70 C 30 -56 -20 -60 -54 -74 C -78 -58 -98 -36 -112 -2 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
+					{hair === 'neat' && (
+						<g>
+							<path d="M -114 -2 C -124 -98 -62 -140 4 -138 C 74 -138 124 -98 114 -2 C 108 -40 96 -62 78 -72 C 40 -66 -10 -70 -40 -86 C -54 -64 -86 -48 -114 -2 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+							<path d="M -40 -86 C -34 -104 -30 -118 -22 -130" fill="none" stroke="#5a4636" strokeWidth={5} strokeLinecap="round" />
+						</g>
+					)}
+					{hair === 'quiff' && (
+						<g>
+							<path d="M -112 -10 C -116 -60 -100 -96 -70 -112 L -70 -40 C -88 -36 -104 -26 -112 -10 Z M 112 -10 C 116 -60 100 -96 70 -112 L 70 -40 C 88 -36 104 -26 112 -10 Z" fill="#8a6a4a" opacity={0.55} />
+							<path d="M -82 -60 C -96 -130 -40 -196 30 -190 C 90 -186 112 -140 88 -98 C 96 -128 70 -150 40 -146 C 70 -128 84 -96 80 -62 C 40 -86 -30 -84 -82 -60 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
+							<path d="M -30 -150 C 0 -172 40 -172 60 -160 M -46 -112 C -10 -136 30 -134 56 -120" fill="none" stroke="#b5832e" strokeWidth={5} strokeLinecap="round" />
+						</g>
+					)}
+					{hair === 'buzz' && <path d="M -112 -14 C -118 -92 -64 -132 0 -132 C 64 -132 118 -92 112 -14 C 96 -64 60 -92 0 -94 C -60 -92 -96 -64 -112 -14 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'wife' && <path d="M -114 20 C -126 -90 -60 -136 0 -134 C 64 -136 126 -90 114 20 C 104 -30 70 -78 0 -86 C -70 -78 -104 -30 -114 20 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
 					{hair === 'boy' && <path d="M -114 -4 C -124 -96 -64 -138 0 -136 C 64 -138 124 -96 114 -4 L 80 -40 L 50 -20 L 20 -44 L -14 -22 L -44 -44 L -76 -22 Z" fill={hairCol} stroke={OL} strokeWidth={OW} strokeLinejoin="round" />}
 					{hair === 'boss' && <path d="M -112 -10 C -116 -70 -96 -110 -60 -118 C -50 -96 -90 -70 -108 -10 Z M 112 -10 C 116 -70 96 -110 60 -118 C 50 -96 90 -70 108 -10 Z" fill={hairCol} stroke={OL} strokeWidth={OW} />}
