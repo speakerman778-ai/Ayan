@@ -55,7 +55,7 @@ place(voice, load('voice48.wav'), 0.0)
 k = int(0.25 * SR)
 c = np.cumsum(np.concatenate([[0], voice ** 2]))
 venv = np.sqrt(np.concatenate([(c[k:] - c[:-k]) / k, np.zeros(k - 1)]))[:N]
-duck = 1 - 0.5 * np.clip(venv / (venv.max() * 0.25), 0, 1)
+duck = 1 - 0.8 * np.clip(venv / (venv.max() * 0.25), 0, 1)
 
 # ------------------------------------------------------------------ score
 music = np.zeros(N, np.float32)
@@ -136,10 +136,10 @@ murmur = filt(noise, 'band', [250, 1800]) * 0.25
 bed = bed + murmur
 roar = filt(noise, 'band', [300, 4000]) * 0.9
 roar_m = seg(66.35, 71.3, 0.1)
-amb += bed * (seg(0, 14.2) * 0.25 + seg(40.3, 62.4, 1.0) * 0.4)
-amb += roar * roar_m * (0.4 + 0.6 * np.exp(-np.maximum(0, np.arange(N) / SR - 66.4) / 2.5))
-place(amb, load('sfx_roar.wav'), 66.42, 1.0)
-place(amb, load('sfx_roar.wav'), 67.3, 0.8)
+amb += bed * (seg(0, 14.2) * 0.25 + seg(40.3, 62.4, 1.0) * 0.18)
+amb += roar * roar_m * 0.35 * (0.3 + 0.7 * np.exp(-np.maximum(0, np.arange(N) / SR - 66.4) / 2.5))
+place(amb, load('sfx_roar.wav'), 66.42, 0.3)
+place(amb, load('sfx_roar.wav'), 67.3, 0.2)
 # night: crickets (amplitude-modulated high tones) + soft hum
 tt = np.arange(N) / SR
 cr = (np.sin(2 * np.pi * 4300 * tt) * (np.sin(2 * np.pi * 28 * tt) > 0.3) * (np.sin(2 * np.pi * 0.9 * tt) > -0.2)).astype(np.float32) * 0.025
@@ -218,7 +218,7 @@ for at in (61.8, 62.15, 62.5):
 slow = np.interp(np.arange(0, len(thump) * 2) / 2, np.arange(len(thump)), thump).astype(np.float32)
 place(sfx, slow, 62.9, 0.9)
 whoosh(62.95, 64.5, 0.5)
-clang(64.5, 0.6, 2.4)
+clang(64.5, 0.3, 2.4)
 whoosh(64.6, 65.5, 0.25, up=False)
 thud(65.5, 0.4)
 place(sfx, whistle, 66.6, 0.5)
@@ -228,7 +228,7 @@ ban = np.zeros(N, np.float32)
 # banner removed
 
 pre_banner = 1 - seg(BANNER_AT - 0.2, TOTAL, 0.2)
-mix = voice * 1.0 + (music * 0.9 + amb * 0.8) * duck * pre_banner + sfx * 0.9 * pre_banner + ban * 0.8
+mix = voice * 1.0 + (music * 0.9 + amb * 0.8) * duck * pre_banner + sfx * 0.6 * duck * pre_banner + ban * 0.8
 st = np.stack([mix, mix], 1)
 st /= np.abs(st).max() / 0.9
 tmp = D / 'mix_raw.wav'
