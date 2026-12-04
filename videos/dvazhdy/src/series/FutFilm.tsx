@@ -14,24 +14,24 @@ const PHRASES = (wordsJson as {phrases: Word[][]}).phrases;
 const ENV = envJson as number[];
 
 // ================================================================== helpers
-const mix = (a: number, b: number, p: number) => a + (b - a) * p;
-const k = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
-const ek = (t: number, a: number, b: number) => easeInOut(k(t, a, b));
-type Arm = [number, number];
+export const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+export const k = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+export const ek = (t: number, a: number, b: number) => easeInOut(k(t, a, b));
+export type Arm = [number, number];
 /** mouth opening from the voice envelope, only inside a quote window */
 const talk = (T: number, a: number, b: number) => {
 	if (T < a || T > b) return 0;
 	const v = ENV[Math.floor(T * 30)] ?? 0;
 	return v < 0.12 ? 0 : clamp(v * 1.15);
 };
-const walk = (t: number, rate = 9) => {
+export const walk = (t: number, rate = 9) => {
 	const w = Math.sin(t * rate);
 	return {legL: 3 + w * 8, legR: 3 - w * 8, armL: [12 - w * 12, -12] as Arm, armR: [12 + w * 12, -12] as Arm, bob: -Math.abs(Math.cos(t * rate)) * 10};
 };
-const OPP = {outfit: 'tee' as const, jacket: '#2f5fa8', shorts: '#fffaf0', socks: '#2f5fa8', shoes: '#2b2b33', trim: '#fffaf0', headS: 0.84, bodyS: 1.1, headDrop: 14, mouthS: 0.65};
+export const OPP = {outfit: 'tee' as const, jacket: '#2f5fa8', shorts: '#fffaf0', socks: '#2f5fa8', shoes: '#2b2b33', trim: '#fffaf0', headS: 0.84, bodyS: 1.1, headDrop: 14, mouthS: 0.65};
 
 // ================================================================== overlays
-const Vignette: React.FC<{a?: number}> = ({a = 0.4}) => (
+export const Vignette: React.FC<{a?: number}> = ({a = 0.4}) => (
 	<>
 		<defs>
 			<radialGradient id="fvig" cx="50%" cy="45%" r="75%">
@@ -42,8 +42,8 @@ const Vignette: React.FC<{a?: number}> = ({a = 0.4}) => (
 		<rect width={1080} height={1920} fill="url(#fvig)" />
 	</>
 );
-const Flash: React.FC<{a: number; color?: string}> = ({a, color = '#fff'}) => (a > 0 ? <rect width={1080} height={1920} fill={color} opacity={a} /> : null);
-const Confetti: React.FC<{t: number; n?: number}> = ({t, n = 70}) => (
+export const Flash: React.FC<{a: number; color?: string}> = ({a, color = '#fff'}) => (a > 0 ? <rect width={1080} height={1920} fill={color} opacity={a} /> : null);
+export const Confetti: React.FC<{t: number; n?: number}> = ({t, n = 70}) => (
 	<g>
 		{Array.from({length: n}).map((_, i) => {
 			const x = hash(i) * 1080 + Math.sin(t * 2 + i) * 30;
@@ -53,7 +53,7 @@ const Confetti: React.FC<{t: number; n?: number}> = ({t, n = 70}) => (
 		})}
 	</g>
 );
-const Speed: React.FC<{t: number; a?: number}> = ({t, a = 0.5}) => (
+export const Speed: React.FC<{t: number; a?: number}> = ({t, a = 0.5}) => (
 	<g opacity={a}>
 		{Array.from({length: 22}).map((_, i) => {
 			const ang = (i / 22) * Math.PI * 2 + hash(i) * 0.2;
@@ -113,7 +113,7 @@ export const Pitch: React.FC<{t: number; score?: string; clock?: string; hl?: nu
 	</g>
 );
 
-const OppWall: React.FC<{t: number; y?: number; s?: number}> = ({t, y = 1170, s = 0.36}) => (
+export const OppWall: React.FC<{t: number; y?: number; s?: number}> = ({t, y = 1170, s = 0.36}) => (
 	<g>
 		{[0, 1, 2, 3].map((i) => (
 			<Char key={i} {...OPP} x={400 + i * 74} y={y + Math.sin(t * 3 + i) * 2} s={s} hair={(['buzz', 'guy', 'neat', 'buzz'] as const)[i]} hairColor={['#2b211d', '#c98c55', '#2b211d', '#6b4a32'][i]} face="determined" armL={[14, -150]} armR={[14, -150]} blinkSeed={i} />
@@ -121,7 +121,7 @@ const OppWall: React.FC<{t: number; y?: number; s?: number}> = ({t, y = 1170, s 
 	</g>
 );
 
-const Bedroom: React.FC<{t: number}> = ({t}) => {
+export const Bedroom: React.FC<{t: number}> = ({t}) => {
 	const lamp = 0.9 + 0.1 * Math.sin(t * 11) * Math.sin(t * 3.1);
 	return (
 		<g>
@@ -366,7 +366,7 @@ const Screen: React.FC<{t: number; T: number; vpn: number; mode: 'video' | 'chal
 	);
 };
 
-const Phone: React.FC<{x: number; y: number; s: number; t: number; T: number; vpn?: number; mode: 'video' | 'chalk' | 'tg' | 'ares'; tilt?: number}> = ({x, y, s, t, T, vpn = 0, mode, tilt = 0}) => (
+export const Phone: React.FC<{x: number; y: number; s: number; t: number; T: number; vpn?: number; mode: 'video' | 'chalk' | 'tg' | 'ares'; tilt?: number}> = ({x, y, s, t, T, vpn = 0, mode, tilt = 0}) => (
 	<g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
 		<rect x={-200} y={-360} width={400} height={720} rx={48} fill="#1b1f2e" stroke={OL} strokeWidth={OW} />
 		<svg x={-180} y={-320} width={360} height={640} viewBox="0 0 360 640">
@@ -376,7 +376,7 @@ const Phone: React.FC<{x: number; y: number; s: number; t: number; T: number; vp
 	</g>
 );
 
-const Hand: React.FC<{x: number; y: number; s?: number; flip?: boolean}> = ({x, y, s = 1, flip}) => (
+export const Hand: React.FC<{x: number; y: number; s?: number; flip?: boolean}> = ({x, y, s = 1, flip}) => (
 	<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
 		<path d="M -40 120 L -40 20 Q -40 -10 -10 -10 L 40 -10 Q 60 -10 60 10 L 60 120 Z" fill={C.skin} stroke={OL} strokeWidth={OW} />
 		<path d="M 60 10 Q 90 0 90 30 L 70 60" fill={C.skin} stroke={OL} strokeWidth={OW} />
@@ -387,18 +387,18 @@ const Hand: React.FC<{x: number; y: number; s?: number; flip?: boolean}> = ({x, 
 
 
 /** Отец Артёма: высокий, седой кок как у сына, тёмное пальто, красный шарф. */
-const ArtemDad: React.FC<Partial<CharProps> & {x: number; y: number; s?: number}> = (p) => (
+export const ArtemDad: React.FC<Partial<CharProps> & {x: number; y: number; s?: number}> = (p) => (
 	<Char headS={0.86} bodyS={1.16} headDrop={16} shoulderW={100} hair="quiff" hairColor="#8a8f99" mustache outfit="jacket" jacket="#2b2b33" pants="#2b2b33" shoes="#1b1b20" trim={C.red} blinkSeed={4.2} {...p} />
 );
 
 // ---- Ares VPN ad pieces (layout follows the author's reference)
-const AdLabel: React.FC = () => (
+export const AdLabel: React.FC = () => (
 	<g>
 		<rect x={36} y={36} width={150} height={44} rx={10} fill="#fffaf0" stroke={OL} strokeWidth={4} />
 		<text x={111} y={66} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={24} fill="#24324f">Реклама</text>
 	</g>
 );
-const NoSignal: React.FC<{T: number}> = ({T}) => (
+export const NoSignal: React.FC<{T: number}> = ({T}) => (
 	<g transform={`translate(720 900) scale(${easeOut(k(T, 25.6, 25.9))})`}>
 		<circle r={62} fill="#fffaf0" stroke={OL} strokeWidth={5} />
 		{[0, 1, 2].map((i) => (
@@ -408,7 +408,7 @@ const NoSignal: React.FC<{T: number}> = ({T}) => (
 	</g>
 );
 /** Kostya lying in bed at night, head on the pillow, phone above his face: watching / stuck / happy. */
-const NightKostya: React.FC<{T: number; mode: 'watch' | 'stuck' | 'happy'}> = ({T, mode}) => {
+export const NightKostya: React.FC<{T: number; mode: 'watch' | 'stuck' | 'happy'}> = ({T, mode}) => {
 	const happy = mode === 'happy';
 	const face: Face = happy ? 'laugh' : mode === 'stuck' ? 'wince' : 'think';
 	const ph: [number, number] = happy ? [520, 1000 - Math.abs(Math.sin(T * 6)) * 14] : [500, 1040];
@@ -451,7 +451,7 @@ const NightKostya: React.FC<{T: number; mode: 'watch' | 'stuck' | 'happy'}> = ({
 		</g>
 	);
 };
-const Finger: React.FC<{T: number}> = ({T}) => {
+export const Finger: React.FC<{T: number}> = ({T}) => {
 	const p = ek(T, 28.6, 29.2) * (1 - ek(T, 29.7, 30.3));
 	const y = mix(1900, 969, p);
 	return (
@@ -463,7 +463,7 @@ const Finger: React.FC<{T: number}> = ({T}) => {
 		</g>
 	);
 };
-const AresCard: React.FC<{t: number; T: number}> = ({t, T}) => {
+export const AresCard: React.FC<{t: number; T: number}> = ({t, T}) => {
 	const pop = easeOut(k(t, 0, 0.5));
 	const pill = easeOut(k(T, 87.68, 88.08));
 	return (
@@ -492,10 +492,10 @@ const AresCard: React.FC<{t: number; T: number}> = ({t, T}) => {
 };
 
 // ================================================================== shot system
-type Cam = [number, number, number];
-type Out = {bg?: React.ReactNode; fg: React.ReactNode; over?: React.ReactNode; blur?: number};
-type Shot = {a: number; b: number; c0: Cam; c1?: Cam; blur?: number; ease?: 'io' | 'out' | 'lin'; r: (t: number, T: number) => Out};
-const WIDE: Cam = [1, 540, 960];
+export type Cam = [number, number, number];
+export type Out = {bg?: React.ReactNode; fg: React.ReactNode; over?: React.ReactNode; blur?: number};
+export type Shot = {a: number; b: number; c0: Cam; c1?: Cam; blur?: number; ease?: 'io' | 'out' | 'lin'; r: (t: number, T: number) => Out};
+export const WIDE: Cam = [1, 540, 960];
 
 const BenchRow: React.FC<{T: number; kFace?: Face; kLook?: number; laugh?: number; slump?: number}> = ({T, kFace = 'sad', kLook = 0.4, laugh = 0, slump = 0}) => (
 	<g>
@@ -919,7 +919,7 @@ const SHOTS: Shot[] = [
 	},
 ];
 
-const camAt = (sh: Shot, t: number): Cam => {
+export const camAt = (sh: Shot, t: number): Cam => {
 	const c1 = sh.c1 ?? sh.c0;
 	const p0 = t / (sh.b - sh.a);
 	const p = sh.ease === 'lin' ? p0 : sh.ease === 'out' ? easeOut(p0) : easeInOut(p0);
@@ -946,7 +946,7 @@ const shakeOf = (T: number): [number, number] => {
 	}
 	return [x, y];
 };
-const Layer: React.FC<{cam: Cam; blur?: number; shake: [number, number]; children: React.ReactNode}> = ({cam, blur = 0, shake, children}) => (
+export const Layer: React.FC<{cam: Cam; blur?: number; shake: [number, number]; children: React.ReactNode}> = ({cam, blur = 0, shake, children}) => (
 	<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, filter: blur ? `blur(${blur}px)` : undefined}}>
 		<g transform={`translate(${540 + shake[0]} ${960 + shake[1]}) scale(${cam[0]}) translate(${-cam[1]} ${-cam[2]})`}>{children}</g>
 	</svg>
