@@ -84,8 +84,6 @@ export const Room: React.FC<{t: number}> = ({t}) => (
 			<line key={i} x1={110 + i * 36} y1={1090} x2={110 + i * 36} y2={1210} stroke={OL2} strokeWidth={6} />
 		))}
 		<ellipse cx={180} cy={1150} rx={150} ry={120} fill="#ffb347" opacity={0.12 + 0.04 * Math.sin(t * 6)} />
-		{/* bunk */}
-		<rect x={0} y={1130} width={620} height={60} rx={10} fill="#5b7fb0" stroke={OL2} strokeWidth={W2} />
 	</g>
 );
 
@@ -102,8 +100,8 @@ export const AntTrialOutside: React.FC = () => {
 				<Penguin x={140} y={1300} s={1.0} t={t} seed={1} />
 				<Penguin x={900} y={1240} s={0.85} t={t} seed={2} flip />
 				<Penguin x={980} y={1420} s={1.1} t={t} seed={3} flip />
-				<Big x={540} y={1160} s={0.78} face="laugh" look={0.4} hood coat="#d9343b" armL={20} armR={150} />
-				<Penguin x={250} y={1760} s={1.3} t={t} seed={4} />
+				<Big x={540} y={760} s={0.74} face="laugh" look={0.4} hood coat="#d9343b" armL={20} armR={150} />
+				<Penguin x={200} y={1820} s={1.2} t={t} seed={4} />
 				<TitleStack x={540} y={240} lines={['ГДЕ ТЫ', 'РОДИШЬСЯ', 'НА ЭТОТ РАЗ?']} red={1} p={1} />
 			</svg>
 			<PlateSubs words={SUB1} t={t + 1.5} hot={{пингвины: '#7ee08a'}} />
@@ -120,8 +118,8 @@ export const AntTrialRoom: React.FC = () => {
 				<Room t={t} />
 				<Big
 					x={540}
-					y={1140}
-					s={0.8}
+					y={740}
+					s={0.76}
 					face="sad"
 					look={0.6}
 					lookY={0.6}

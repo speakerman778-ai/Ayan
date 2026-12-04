@@ -97,9 +97,9 @@ export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, 
 	const hs = 1 + kid * 0.12;
 	const arm = (sd: number, ang: number) => {
 		const a = ((sd * ang) * Math.PI) / 180;
-		const sx = sd * 150;
-		const sy = 90;
-		const len = 400;
+		const sx = sd * 160;
+		const sy = 110;
+		const len = 380;
 		const ex = sx + Math.sin(a) * len;
 		const ey = sy + Math.cos(a) * len;
 		return {sx, sy, ex, ey};
@@ -112,11 +112,19 @@ export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, 
 			{[-1, 1].map((sd) => (
 				<g key={sd}>
 					<rect x={sd * 80 - 62} y={500} width={124} height={300} rx={40} fill={pants} stroke={OL2} strokeWidth={W2} />
-					<path d={`M ${sd * 80 - 72} 780 Q ${sd * 80 - 76} 740 ${sd * 80 - 40} 740 L ${sd * 80 + 50} 740 Q ${sd * 80 + sd * 110} 750 ${sd * 80 + sd * 118} 820 L ${sd * 80 - 72 * sd} 830 Z`} fill={boots} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
+					<path d={`M ${sd * 80 - sd * 64} 730 L ${sd * 80 + sd * 64} 730 L ${sd * 80 + sd * 64} 768 Q ${sd * 80 + sd * 132} 770 ${sd * 80 + sd * 132} 824 L ${sd * 80 - sd * 70} 824 Z`} fill={boots} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
 				</g>
 			))}
 			{/* body: puffy parka */}
 			<g transform={`scale(${breathe})`}>
+				<path d="M -170 40 Q -200 300 -190 560 L 190 560 Q 200 300 170 40 Q 0 -20 -170 40 Z" fill={coat} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
+				{[170, 300, 430].map((yy) => (
+					<path key={yy} d={`M -186 ${yy} Q 0 ${yy + 30} 186 ${yy}`} fill="none" stroke={OL2} strokeWidth={5} opacity={0.35} />
+				))}
+				<line x1={0} y1={30} x2={0} y2={560} stroke={OL2} strokeWidth={6} />
+				<rect x={-12} y={80} width={24} height={50} rx={6} fill={coatTrim} stroke={OL2} strokeWidth={4} />
+				{/* collar the chin sits in */}
+				<path d="M -120 30 Q 0 90 120 30 Q 0 0 -120 30 Z" fill={coatTrim} stroke={OL2} strokeWidth={7} />
 				{[L, R].map((A, i) => (
 					<g key={i}>
 						<path d={`M ${A.sx} ${A.sy} L ${A.ex} ${A.ey}`} stroke={OL2} strokeWidth={98} strokeLinecap="round" />
@@ -129,14 +137,6 @@ export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, 
 						</g>
 					</g>
 				))}
-				<path d="M -170 40 Q -200 300 -190 560 L 190 560 Q 200 300 170 40 Q 0 -20 -170 40 Z" fill={coat} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
-				{[170, 300, 430].map((yy) => (
-					<path key={yy} d={`M -186 ${yy} Q 0 ${yy + 30} 186 ${yy}`} fill="none" stroke={OL2} strokeWidth={5} opacity={0.35} />
-				))}
-				<line x1={0} y1={30} x2={0} y2={560} stroke={OL2} strokeWidth={6} />
-				<rect x={-12} y={80} width={24} height={50} rx={6} fill={coatTrim} stroke={OL2} strokeWidth={4} />
-				{/* collar the chin sits in */}
-				<path d="M -120 30 Q 0 90 120 30 Q 0 0 -120 30 Z" fill={coatTrim} stroke={OL2} strokeWidth={7} />
 				{hold && <g transform={`translate(${R.ex} ${R.ey})`}>{hold}</g>}
 			</g>
 			{/* head */}
