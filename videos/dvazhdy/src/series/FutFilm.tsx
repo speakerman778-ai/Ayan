@@ -64,19 +64,19 @@ const Speed: React.FC<{t: number; a?: number}> = ({t, a = 0.5}) => (
 );
 
 // ================================================================== sets & props
-const SCORE: React.FC<{left: string; clock: string; hl?: number}> = ({left, clock, hl = 0}) => (
+const SCORE: React.FC<{left: string; clock: string; hl?: number; teams?: [string, string]}> = ({left, clock, hl = 0, teams = ['НАШИ', 'ГОСТИ']}) => (
 	<g transform="translate(540 190)">
 		<rect x={-290} y={-70} width={580} height={150} rx={18} fill="#1b1f2e" stroke={OL} strokeWidth={OW} />
-		<text x={-185} y={26} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={44} fill="#f2c230">НАШИ</text>
+		<text x={teams[0].length > 6 ? -200 : -185} y={26} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={teams[0].length > 6 ? 27 : 44} fill="#f2c230">{teams[0]}</text>
 		<text x={0} y={34} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={76} fill="#fff">{left}</text>
-		<text x={185} y={26} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={44} fill="#6f9ad0">ГОСТИ</text>
+		<text x={teams[1].length > 6 ? 200 : 185} y={26} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={teams[1].length > 6 ? 27 : 44} fill="#6f9ad0">{teams[1]}</text>
 		<rect x={-90} y={88} width={180} height={64} rx={12} fill={hl ? C.red : '#1b1f2e'} stroke={OL} strokeWidth={5} />
 		<text x={0} y={134} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={46} fill="#fff">{clock}</text>
 	</g>
 );
 
 /** Goal seen from the free-kick spot, standing on the pitch. */
-const Goal: React.FC<{x?: number; y?: number; s?: number; net?: number}> = ({x = 540, y = 930, s = 1, net = 0}) => (
+export const Goal: React.FC<{x?: number; y?: number; s?: number; net?: number}> = ({x = 540, y = 930, s = 1, net = 0}) => (
 	<g transform={`translate(${x} ${y}) scale(${s})`}>
 		<path d="M -230 0 L -200 -40 L 200 -40 L 230 0" fill="none" stroke="#c9c4bd" strokeWidth={4} />
 		{Array.from({length: 15}).map((_, i) => (
@@ -91,10 +91,10 @@ const Goal: React.FC<{x?: number; y?: number; s?: number; net?: number}> = ({x =
 	</g>
 );
 
-const Pitch: React.FC<{t: number; score?: string; clock?: string; hl?: number; roar?: number}> = ({t, score = '1 : 1', clock = '89:12', hl = 0, roar = 0}) => (
+export const Pitch: React.FC<{t: number; score?: string; clock?: string; hl?: number; roar?: number; teams?: [string, string]}> = ({t, score = '1 : 1', clock = '89:12', hl = 0, roar = 0, teams}) => (
 	<g>
 		<Stadium t={t * (1 + roar * 2)} bench={false} />
-		<SCORE left={score} clock={clock} hl={hl} />
+		<SCORE left={score} clock={clock} hl={hl} teams={teams} />
 		<rect x={0} y={930} width={1080} height={6} fill="#fffaf0" opacity={0.8} />
 		<path d="M 170 930 L 60 1240 L 1020 1240 L 910 930" fill="none" stroke="#fffaf0" strokeWidth={7} opacity={0.8} />
 		<Goal />
