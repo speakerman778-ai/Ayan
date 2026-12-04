@@ -29,6 +29,9 @@ export type BigProps = {
 	tilt?: number;
 	glasses?: boolean;
 	kid?: number; // 0 = teen, 1 = toddler proportions
+	pants?: string;
+	boots?: string;
+	mitten?: string;
 };
 
 const Eyes: React.FC<{face: BigFace; look: number; lookY: number; blink: number}> = ({face, look, lookY, blink}) => {
@@ -85,7 +88,7 @@ const Mouth: React.FC<{face: BigFace; talk: number}> = ({face, talk}) => {
 	);
 };
 
-export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, lookY = 0, talk = 0, blinkSeed = 0, hair = '#6b3f22', hairStyle = 'spiky', coat = '#d9343b', coatTrim = '#fffaf0', hood = false, armL = 10, armR = 10, hold, tilt = 0, glasses = false, kid = 0}) => {
+export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, lookY = 0, talk = 0, blinkSeed = 0, hair = '#6b3f22', hairStyle = 'spiky', coat = '#d9343b', coatTrim = '#fffaf0', hood = false, armL = 10, armR = 10, hold, tilt = 0, glasses = false, kid = 0, pants = '#24324f', boots = '#5a3a24', mitten = '#24324f'}) => {
 	const frame = useCurrentFrame();
 	const t = frame / 30;
 	const ph = (t + blinkSeed * 1.7) % 3.6;
@@ -95,8 +98,8 @@ export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, 
 	const arm = (sd: number, ang: number) => {
 		const a = ((sd * ang) * Math.PI) / 180;
 		const sx = sd * 150;
-		const sy = 70;
-		const len = 300;
+		const sy = 90;
+		const len = 400;
 		const ex = sx + Math.sin(a) * len;
 		const ey = sy + Math.cos(a) * len;
 		return {sx, sy, ex, ey};
@@ -105,25 +108,39 @@ export const Big: React.FC<BigProps> = ({x, y, s = 1, face = 'smile', look = 0, 
 	const R = arm(1, armR);
 	return (
 		<g transform={`translate(${x} ${y}) scale(${s}) rotate(${tilt})`}>
+			{/* legs: snow pants + boots */}
+			{[-1, 1].map((sd) => (
+				<g key={sd}>
+					<rect x={sd * 80 - 62} y={500} width={124} height={300} rx={40} fill={pants} stroke={OL2} strokeWidth={W2} />
+					<path d={`M ${sd * 80 - 72} 780 Q ${sd * 80 - 76} 740 ${sd * 80 - 40} 740 L ${sd * 80 + 50} 740 Q ${sd * 80 + sd * 110} 750 ${sd * 80 + sd * 118} 820 L ${sd * 80 - 72 * sd} 830 Z`} fill={boots} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
+				</g>
+			))}
 			{/* body: puffy parka */}
 			<g transform={`scale(${breathe})`}>
 				{[L, R].map((A, i) => (
 					<g key={i}>
 						<path d={`M ${A.sx} ${A.sy} L ${A.ex} ${A.ey}`} stroke={OL2} strokeWidth={98} strokeLinecap="round" />
 						<path d={`M ${A.sx} ${A.sy} L ${A.ex} ${A.ey}`} stroke={coat} strokeWidth={80} strokeLinecap="round" />
-						<circle cx={A.ex} cy={A.ey} r={38} fill={i ? '#24324f' : '#24324f'} stroke={OL2} strokeWidth={W2} />
+						{/* mitten with a thumb */}
+						<g transform={`translate(${A.ex} ${A.ey}) rotate(${(i ? -1 : 1) * (i ? armR : armL) * -1})`}>
+							<ellipse cx={0} cy={14} rx={46} ry={54} fill={mitten} stroke={OL2} strokeWidth={W2} />
+							<ellipse cx={(i ? -1 : 1) * 40} cy={-6} rx={18} ry={26} fill={mitten} stroke={OL2} strokeWidth={7} transform={`rotate(${(i ? 1 : -1) * 30} ${(i ? -1 : 1) * 40} -6)`} />
+							<rect x={-44} y={-34} width={88} height={22} rx={8} fill={coatTrim} stroke={OL2} strokeWidth={6} />
+						</g>
 					</g>
 				))}
-				<path d="M -170 60 Q -200 300 -190 700 L 190 700 Q 200 300 170 60 Q 0 0 -170 60 Z" fill={coat} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
-				{[180, 320, 460].map((yy) => (
+				<path d="M -170 40 Q -200 300 -190 560 L 190 560 Q 200 300 170 40 Q 0 -20 -170 40 Z" fill={coat} stroke={OL2} strokeWidth={W2} strokeLinejoin="round" />
+				{[170, 300, 430].map((yy) => (
 					<path key={yy} d={`M -186 ${yy} Q 0 ${yy + 30} 186 ${yy}`} fill="none" stroke={OL2} strokeWidth={5} opacity={0.35} />
 				))}
-				<line x1={0} y1={40} x2={0} y2={700} stroke={OL2} strokeWidth={6} />
-				<rect x={-12} y={90} width={24} height={50} rx={6} fill={coatTrim} stroke={OL2} strokeWidth={4} />
+				<line x1={0} y1={30} x2={0} y2={560} stroke={OL2} strokeWidth={6} />
+				<rect x={-12} y={80} width={24} height={50} rx={6} fill={coatTrim} stroke={OL2} strokeWidth={4} />
+				{/* collar the chin sits in */}
+				<path d="M -120 30 Q 0 90 120 30 Q 0 0 -120 30 Z" fill={coatTrim} stroke={OL2} strokeWidth={7} />
 				{hold && <g transform={`translate(${R.ex} ${R.ey})`}>{hold}</g>}
 			</g>
 			{/* head */}
-			<g transform={`translate(0 ${-10}) scale(${hs})`}>
+			<g transform={`translate(0 ${70}) scale(${hs})`}>
 				{hood && <ellipse cx={0} cy={-200} rx={250} ry={240} fill="#e9e4da" stroke={OL2} strokeWidth={W2} />}
 				{hood && Array.from({length: 18}).map((_, i) => {
 					const a = (i / 18) * Math.PI * 2;

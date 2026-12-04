@@ -102,7 +102,7 @@ export const AntTrialOutside: React.FC = () => {
 				<Penguin x={140} y={1300} s={1.0} t={t} seed={1} />
 				<Penguin x={900} y={1240} s={0.85} t={t} seed={2} flip />
 				<Penguin x={980} y={1420} s={1.1} t={t} seed={3} flip />
-				<Big x={520} y={1180} s={0.95} face="laugh" look={0.4} hood coat="#d9343b" armL={20} armR={150} />
+				<Big x={540} y={1160} s={0.78} face="laugh" look={0.4} hood coat="#d9343b" armL={20} armR={150} />
 				<Penguin x={250} y={1760} s={1.3} t={t} seed={4} />
 				<TitleStack x={540} y={240} lines={['ГДЕ ТЫ', 'РОДИШЬСЯ', 'НА ЭТОТ РАЗ?']} red={1} p={1} />
 			</svg>
@@ -119,9 +119,9 @@ export const AntTrialRoom: React.FC = () => {
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<Room t={t} />
 				<Big
-					x={520}
-					y={1060}
-					s={1.05}
+					x={540}
+					y={1140}
+					s={0.8}
 					face="sad"
 					look={0.6}
 					lookY={0.6}
