@@ -150,6 +150,8 @@ export type KidProps = {
   hairdo?: 'long' | 'braids' | 'bun' | 'scarf';
   /** long hair: show a neck in front of the hair (test) */
   hairNeck?: boolean;
+  /** grown man: lower-face stubble shadow (old men get it automatically) */
+  adult?: boolean;
   /** eyes squeezed shut «> <» (wince) */
   squint?: boolean;
   /** unwashed gamer: stains + crumbs on the top, greasy spiky hair, eye bags (0..1) */
@@ -199,6 +201,16 @@ const longHair = (yT: number) => {
   return `M 0 ${yT - 22} ${side(1)} L ${-96} ${yT + 344} C ${-104} ${yT + 350} ${-132} ${yT + 400} ${-136} ${yT + 456} Q ${-140} ${yT + 494} ${-114} ${yT + 516} C ${-150} ${yT + 528} ${-174} ${yT + 502} ${-182} ${yT + 450} C ${-196} ${yT + 370} ${-164} ${yT + 300} ${-166} ${yT + 190} C ${-168} ${yT + 60} ${-104} ${yT - 22} 0 ${yT - 22} Z`;
 };
 
+/** almond eye for grown-up women: inner corner a bit lower, outer corner lifted */
+const almond = (sd: number, cy: number) => {
+  const cx = sd * 49.5;
+  return `M ${cx - sd * 33} ${cy + 4} Q ${cx - sd * 4} ${cy - 48} ${cx + sd * 34} ${cy - 6} Q ${cx + sd * 4} ${cy + 34} ${cx - sd * 33} ${cy + 4} Z`;
+};
+const qpt = (p0: number[], c: number[], p2: number[], t: number) => [
+  (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0],
+  (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p2[1],
+];
+
 export const Kid: React.FC<KidProps> = ({
   x,
   y,
@@ -238,6 +250,7 @@ export const Kid: React.FC<KidProps> = ({
   ponytail,
   hairdo,
   hairNeck = false,
+  adult = false,
   messy = 0,
   squint = false,
 }) => {
@@ -405,7 +418,7 @@ export const Kid: React.FC<KidProps> = ({
         </clipPath>
         {[-1, 1].map((sd) => (
           <clipPath key={sd} id={`ke${id}${sd}`}>
-            <ellipse cx={sd * 49.5} cy={yT + 162} rx={31.5} ry={36.75} />
+            {pretty ? <path d={almond(sd, yT + 162)} /> : <ellipse cx={sd * 49.5} cy={yT + 162} rx={31.5} ry={36.75} />}
           </clipPath>
         ))}
         <filter id={`kbl${id}`} x="-50%" y="-50%" width="200%" height="200%">
@@ -862,7 +875,7 @@ export const Kid: React.FC<KidProps> = ({
             </g>
           ))}
           <path d={egg(yT)} fill={sk} />
-          <g clipPath={`url(#kh${id})`} opacity={fem ? 0 : 1}>
+          <g clipPath={`url(#kh${id})`} opacity={fem || !(old || adult) ? 0 : 1}>
             <path
               d={`M -150 ${yT + 189} Q ${fx * 0.4} ${yT + 213} 150 ${yT + 189} L 150 ${yT + 330} L -150 ${yT + 330} Z`}
               fill={SKIN_SH}
@@ -1146,6 +1159,9 @@ export const Kid: React.FC<KidProps> = ({
               const top = yT + 162 - 36.75;
               return (
                 <g key={sd}>
+                  {pretty ? (
+                    <path d={almond(sd, yT + 162)} fill="#fbf6ee" />
+                  ) : (
                   <ellipse
                     cx={sd * 49.5}
                     cy={yT + 162}
@@ -1153,6 +1169,7 @@ export const Kid: React.FC<KidProps> = ({
                     ry={36.75}
                     fill="#fbf6ee"
                   />
+                  )}
                   <g clipPath={`url(#ke${id}${sd})`}>
                     <circle
                       cx={sd * 49.5 + px}
@@ -1216,11 +1233,8 @@ export const Kid: React.FC<KidProps> = ({
                     </g>
                   ) : pretty ? (
                     <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
-                      <path d={`M ${sd * 49.5 - 31.5} ${yT + 162} A 31.5 36.75 0 0 0 ${sd * 49.5 + 31.5} ${yT + 162}`} strokeWidth={LINE2} opacity={0.75} />
-                      <path
-                        d={`M ${sd * 49.5 - sd * 31.5} ${yT + 162} A 31.5 36.75 0 0 ${sd > 0 ? 1 : 0} ${sd * 49.5 + sd * 30} ${yT + 150} L ${sd * 49.5 + sd * 40} ${yT + 140}`}
-                        strokeWidth={LINE * 1.3}
-                      />
+                      <path d={`M ${sd * 49.5 + sd * 34} ${yT + 156} Q ${sd * 49.5 + sd * 4} ${yT + 196} ${sd * 49.5 - sd * 33} ${yT + 166}`} strokeWidth={LINE2} opacity={0.7} />
+                      <path d={`M ${sd * 49.5 - sd * 33} ${yT + 166} Q ${sd * 49.5 - sd * 4} ${yT + 114} ${sd * 49.5 + sd * 34} ${yT + 156} L ${sd * 49.5 + sd * 44} ${yT + 146}`} strokeWidth={LINE * 1.35} />
                     </g>
                   ) : (
                   <ellipse
@@ -1240,7 +1254,13 @@ export const Kid: React.FC<KidProps> = ({
                       strokeLinecap="round"
                       fill="none"
                     >
-                      {[0, 1, 2].map((k) => {
+                      {pretty && [0.55, 0.72, 0.88].map((tt, k) => {
+                        const cx = sd * 49.5;
+                        const [lx, ly] = qpt([cx - sd * 33, yT + 166], [cx - sd * 4, yT + 114], [cx + sd * 34, yT + 156], tt);
+                        const ang = (-60 + k * 18) * (Math.PI / 180);
+                        return <line key={`pl${k}`} x1={lx} y1={ly} x2={lx + sd * Math.cos(ang) * 14} y2={ly + Math.sin(ang) * 14} />;
+                      })}
+                      {!pretty && [0, 1, 2].map((k) => {
                         const a = (-50 - k * 28) * (Math.PI / 180);
                         const ex = sd * 49.5 + sd * Math.cos(a) * 31.5;
                         const ey = yT + 162 + Math.sin(a) * 36.75;
