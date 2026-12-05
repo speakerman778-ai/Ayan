@@ -24,6 +24,7 @@ import {REAL_SECONDS, RealFilm} from './series/real/Film';
 import {WalkTest} from './series/real/WalkTest';
 import {HairTest} from './series/real/HairTest';
 import {HairAB} from './series/real/HairAB';
+import {RealFilm2, REAL2_SECONDS} from './series/real/Film2';
 import timeline from '../public/timeline.json';
 
 export const Root: React.FC = () => (
@@ -45,6 +46,7 @@ export const Root: React.FC = () => (
 	<Composition id="HairAB" component={HairAB} width={1080} height={1920} fps={30} durationInFrames={30} />
 	<Composition id="HairTest" component={HairTest} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="WalkTest" component={WalkTest} width={1080} height={1920} fps={30} durationInFrames={120} />
+	<Composition id="RealFilm2" component={RealFilm2} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL2_SECONDS * 30)} />
 	<Composition id="RealFilm" component={RealFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL_SECONDS * 30)} />
 	<Composition id="AntMotion" component={AntMotion} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTION_SECONDS * 30)} />
 	<Composition id="Ovo9Film" component={Ovo9Film} width={1080} height={1920} fps={30} durationInFrames={Math.round(OVO9_SECONDS * 30)} />

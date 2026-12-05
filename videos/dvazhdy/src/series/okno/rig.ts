@@ -21,7 +21,7 @@ export const kidHand = (P: KidProps, side: -1 | 1, reach = 40) => {
 	const a = side === -1 ? P.armL ?? [6, 14] : P.armR ?? [6, 14];
 	const hand = side === -1 ? P.handL : P.handR;
 	const px = side * 92;
-	const py = -640;
+	const py = -640 + (P.female && !P.girl ? 44 : 0); // in step with KidRig shoulderY
 	const [ex, ey] = seg(px, py, side * a[0], 132);
 	const ang = side * (a[0] - a[1]);
 	const [wx, wy] = seg(ex, ey, ang, 120);

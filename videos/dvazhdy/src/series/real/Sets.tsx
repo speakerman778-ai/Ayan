@@ -338,7 +338,7 @@ export const YardDay: React.FC<{t: number; children?: React.ReactNode; front?: R
 export const GG = 1600;
 export const GDOOR = {x0: 495, x1: 905, top: GG - 590};
 
-export const Garages: React.FC<{t: number; lift?: number; marks?: number; children?: React.ReactNode; front?: React.ReactNode; inside?: React.ReactNode}> = ({t, lift = 0, marks = 0, children, front, inside}) => {
+export const Garages: React.FC<{t: number; lift?: number; marks?: number; dawn?: number; children?: React.ReactNode; front?: React.ReactNode; inside?: React.ReactNode}> = ({t, lift = 0, marks = 0, dawn = 0, children, front, inside}) => {
 	const dh = GG - GDOOR.top;
 	const open = lift * (dh - 20);
 	return (
@@ -348,6 +348,14 @@ export const Garages: React.FC<{t: number; lift?: number; marks?: number; childr
 				<circle key={i} cx={hash(i) * 1800 - 300} cy={hash(i + 50) * 900 + 200} r={hash(i + 9) * 2.5 + 1} fill="#e8e8f0" opacity={0.4 + 0.5 * Math.abs(Math.sin(t * 2 + i))} />
 			))}
 			<circle cx={1150} cy={500} r={60} fill="#e8e4d0" />
+			{dawn > 0 && (
+				<g opacity={dawn}>
+					<rect x={-400} y={0} width={2400} height={GG} fill="#6a5070" opacity={0.75} />
+					<rect x={-400} y={500} width={2400} height={GG - 500} fill="#c87860" opacity={0.45} />
+					<ellipse cx={300} cy={GG - 600} rx={700} ry={260} fill="#f2b070" opacity={0.55} />
+					<circle cx={300} cy={GG - 640} r={70} fill="#ffe0a0" />
+				</g>
+			)}
 			{/* row of garages */}
 			{[-25, 495, 1015].map((gx, i) => (
 				<g key={gx}>
