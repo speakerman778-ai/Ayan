@@ -49,7 +49,15 @@ export const BathSet: React.FC<{t: number; light?: number}> = ({t, light = 1}) =
 			<path d="M 380 780 L 420 780 L 384 840 Z" fill="#fff" opacity={0.3} />
 			<rect x={350} y={980} width={190} height={24} rx={6} fill="#efe8da" stroke={OL} strokeWidth={4} />
 			<rect x={330} y={1004} width={230} height={60} rx={20} fill="#efe8da" stroke={OL} strokeWidth={LW} />
-			<rect x={420} y={1064} width={50} height={120} fill="#e0d8c8" stroke={OL} strokeWidth={4} />
+			{/* wall-hung: brackets into the wall + drain trap going into the wall */}
+			<path d="M 350 1050 L 350 1110 L 372 1110 L 380 1060 Z" fill="#9a958c" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+			<path d="M 540 1050 L 540 1110 L 518 1110 L 510 1060 Z" fill="#9a958c" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+			<circle cx={358} cy={1100} r={4} fill={OL} />
+			<circle cx={532} cy={1100} r={4} fill={OL} />
+			<path d="M 445 1064 L 445 1120 Q 445 1150 470 1150 Q 494 1150 494 1124 L 494 1112 L 560 1112" fill="none" stroke={OL} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M 445 1064 L 445 1120 Q 445 1150 470 1150 Q 494 1150 494 1124 L 494 1112 L 560 1112" fill="none" stroke="#c8c2b6" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+			<rect x={556} y={1098} width={18} height={28} rx={4} fill="#b8b0a0" stroke={OL} strokeWidth={3.5} />
+			<path d="M 340 1064 Q 445 1080 550 1064" fill="none" stroke={OL} strokeWidth={3} opacity={0.35} />
 			<path d="M 444 980 L 444 954 L 470 954" fill="none" stroke="#b8b0a0" strokeWidth={10} strokeLinecap="round" />
 			{/* toothbrush cup */}
 			<rect x={366} y={950} width={28} height={30} rx={4} fill="#6aa0c0" stroke={OL} strokeWidth={3} />
