@@ -275,6 +275,7 @@ export const Kid: React.FC<KidProps> = ({
   const pretty = female && !girl;
   const yg = pretty && (young || !!bigEyes);
   const ygHair = pretty && young;
+  const lz = ygHair;
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
@@ -904,13 +905,27 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={lz ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -132 ${yT + 128} -112 ${yT + 108} C -84 ${yT + 120} -46 ${yT + 104} -22 ${yT + 80} C 2 ${yT + 94} 30 ${yT + 80} 50 ${yT + 64} C 76 ${yT + 70} 104 ${yT + 62} 120 ${yT + 74} Q 136 ${yT + 110} 138 ${yT + 190} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
                 strokeLinejoin="round"
               />
-              {ygHair ? (
+              {lz ? (
+                <>
+                  {[[-40, -90], [0, -40], [44, 20], [86, 70]].map(([a, b], k) => (
+                    <path key={k} d={`M ${a + 30} ${yT + 4} Q ${a + 6} ${yT + 40} ${b} ${yT + 70 + (k < 2 ? 14 : 0)}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.3} strokeLinecap="round" />
+                  ))}
+                  <path d={`M -96 ${yT + 40} Q -20 ${yT + 8} 74 ${yT + 26}`} fill="none" stroke={O.hairHi} strokeWidth={13} strokeLinecap="round" opacity={0.95} />
+                  <path d={`M 30 ${yT + 14} Q 58 ${yT + 16} 78 ${yT + 26}`} fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" opacity={0.45} />
+                  <g transform={`translate(104 ${yT + 66})`}>
+                    {[0, 72, 144, 216, 288].map((a) => (
+                      <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 11} cy={Math.sin((a * Math.PI) / 180) * 11} r={9} fill="#f6a8b8" stroke={OL} strokeWidth={LINE2 * 0.7} />
+                    ))}
+                    <circle r={6} fill="#f6d36a" stroke={OL} strokeWidth={LINE2 * 0.6} />
+                  </g>
+                </>
+              ) : ygHair ? (
                 <>
                   {[-88, -52, -16, 22, 58, 92].map((xx, k) => (
                     <path key={k} d={`M ${xx * 0.7} ${yT + 4} Q ${xx * 0.95} ${yT + 50} ${xx + (k % 2 ? 4 : -4)} ${yT + 84}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.28} strokeLinecap="round" />
@@ -1202,6 +1217,15 @@ export const Kid: React.FC<KidProps> = ({
                         <circle cx={sd * 49.5 + px + 5} cy={yT + 162 + py + 6} r={2.5} fill="#fff" opacity={0.8} />
                         <ellipse cx={sd * 49.5 + px - 4} cy={yT + 162 + py - 5} rx={4} ry={3} fill="#fff" />
                       </>
+                    ) : lz ? (
+                      <g transform={`translate(${sd * 49.5 + px} ${yT + 166 + py})`}>
+                        <ellipse rx={25} ry={31} fill={iris} stroke="#3a2412" strokeWidth={3} />
+                        <ellipse cy={15} rx={18} ry={12} fill="#c8d890" opacity={0.6} />
+                        <ellipse cy={-17} rx={22} ry={12} fill="#2a3a1a" opacity={0.45} />
+                        <ellipse rx={8} ry={11} fill="#1c120a" />
+                        <ellipse cx={-9} cy={-12} rx={10} ry={12} fill="#fff" />
+                        <circle cx={10} cy={14} r={4} fill="#fff" opacity={0.9} />
+                      </g>
                     ) : yg ? (
                       <g transform={`translate(${sd * 49.5 + px} ${yT + 164 + py})`}>
                         <ellipse rx={23} ry={30} fill={iris} />
@@ -1279,6 +1303,12 @@ export const Kid: React.FC<KidProps> = ({
                       <path d={`M ${sd * 49.5 + sd * 32} ${yT + 162} C ${sd * 49.5 + sd * 28} ${yT + 194} ${sd * 49.5 - sd * 26} ${yT + 196} ${sd * 49.5 - sd * 31} ${yT + 164}`} strokeWidth={LINE2} opacity={0.7} />
                       <path d={`M ${sd * 49.5 - sd * 31} ${yT + 164} C ${sd * 49.5 - sd * 28} ${yT + 126} ${sd * 49.5 + sd * 28} ${yT + 124} ${sd * 49.5 + sd * 32} ${yT + 162}`} strokeWidth={LINE * 1.2} />
                     </g>
+                  ) : lz ? (
+                    <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
+                      <path d={`M ${sd * 49.5 + sd * 30} ${yT + 176} C ${sd * 49.5 + sd * 24} ${yT + 200} ${sd * 49.5 - sd * 8} ${yT + 206} ${sd * 49.5 - sd * 22} ${yT + 196}`} strokeWidth={LINE2 * 0.7} opacity={0} />
+                      <path d={`M ${sd * 49.5 - sd * 33} ${yT + 170} C ${sd * 49.5 - sd * 32} ${yT + 118} ${sd * 49.5 + sd * 30} ${yT + 112} ${sd * 49.5 + sd * 36} ${yT + 158} C ${sd * 49.5 + sd * 26} ${yT + 128} ${sd * 49.5 - sd * 26} ${yT + 128} ${sd * 49.5 - sd * 33} ${yT + 170} Z`} fill={OL} strokeWidth={2} />
+                      <path d={`M ${sd * 49.5 + sd * 31} ${yT + 138} q ${sd * 7} -6 ${sd * 8} -14`} strokeWidth={LINE2 * 0.9} />
+                    </g>
                   ) : yg ? (
                     <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
                       <path d={`M ${sd * 49.5 + sd * 32} ${yT + 164} C ${sd * 49.5 + sd * 32} ${yT + 200} ${sd * 49.5 - sd * 28} ${yT + 204} ${sd * 49.5 - sd * 31} ${yT + 166}`} strokeWidth={LINE2} opacity={0.6} />
@@ -1330,9 +1360,9 @@ export const Kid: React.FC<KidProps> = ({
                         );
                       })}
                       <path
-                        d={yg ? `M ${sd * 49.5 - sd * 24} ${top - 14} Q ${sd * 49.5 + sd * 4} ${top - 26 - brow * 6} ${sd * 49.5 + sd * 30} ${top - 16}` : `M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
-                        strokeWidth={yg ? LINE2 * 1.1 : undefined}
-                        stroke={yg ? '#4a2c1c' : undefined}
+                        d={lz ? `M ${sd * 49.5 - sd * 22} ${top - 20} Q ${sd * 49.5 + sd * 6} ${top - 34 - brow * 6} ${sd * 49.5 + sd * 28} ${top - 22}` : yg ? `M ${sd * 49.5 - sd * 24} ${top - 14} Q ${sd * 49.5 + sd * 4} ${top - 26 - brow * 6} ${sd * 49.5 + sd * 30} ${top - 16}` : `M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
+                        strokeWidth={lz ? LINE2 * 0.9 : yg ? LINE2 * 1.1 : undefined}
+                        stroke={lz ? '#8a4a26' : yg ? '#4a2c1c' : undefined}
                         transform={`rotate(${sd * brow * 10} ${sd * 49.5} ${top - 24})`}
                       />
                     </g>
@@ -1376,7 +1406,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill={yg ? "#f08a90" : "#e8907a"}
-                opacity={fem ? 0.85 : 0.45}
+                opacity={lz ? 0.55 : fem ? 0.85 : 0.45}
               />
               <ellipse
                 cx={75}
@@ -1384,7 +1414,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill={yg ? "#f08a90" : "#e8907a"}
-                opacity={fem ? 0.85 : 0.45}
+                opacity={lz ? 0.55 : fem ? 0.85 : 0.45}
               />
             </g>
             {glasses && (
