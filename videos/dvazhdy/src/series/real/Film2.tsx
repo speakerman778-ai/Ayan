@@ -376,15 +376,15 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const up = kf(t, [[17.2, 0], [18.2, 1, 'io']]);
 			const m = talk(t, 'narr');
-			const go: KidProps = {...GO(true, {messy: 0.3}), x: 400, y: GG - 4 + (1 - up) * 160, look: 0.9, lookY: 0.2, lid: 0.45, brow: -0.4, mouth: m ?? 'sad', turn: 0.4, lean: (1 - up) * -70 + wob(t, 18.2, 6), armL: [20 + (1 - up) * 60, 40], armR: [20 + (1 - up) * 60, 40], legL: [-4 - wob(t, 18.2, 10), 3 + (1 - up) * 60], legR: [4, 3 + (1 - up) * 60], headTilt: drift(t, 5, 2) + nod(t, 19.0, 0.5, 4)};
-			const pb: KidProps = {...PAL, x: 760, y: GG - 4, look: -1, lookY: 0.3, lid: 0.3, brow: 0.7, mouth: 'sad', turn: -0.4, headTilt: drift(t, 31, 2), armL: [16, 30], armR: [24, 70], handR: 'point'};
+			const go: KidProps = {...GO(true, {messy: 0.3}), x: 640, y: GG - 4 + (1 - up) * 160, look: 0.9, lookY: 0.2, lid: 0.45, brow: -0.4, mouth: m ?? 'sad', turn: 0.4, lean: (1 - up) * -70 + wob(t, 18.2, 6), armL: [20 + (1 - up) * 60, 40], armR: [20 + (1 - up) * 60, 40], legL: [-4 - wob(t, 18.2, 10), 3 + (1 - up) * 60], legR: [4, 3 + (1 - up) * 60], headTilt: drift(t, 5, 2) + nod(t, 19.0, 0.5, 4)};
+			const pb: KidProps = {...PAL, x: 840, y: GG - 4, look: -1, lookY: 0.3, lid: 0.3, brow: 0.7, mouth: 'sad', turn: -0.4, headTilt: drift(t, 31, 2), armL: [16, 30], armR: [24, 70], handR: 'point'};
 			return (
 				<Garages t={t} dawn={1}>
-					<Puddle x={400} y={GG + 30} />
-					<Post x={160} />
+					<Puddle x={600} y={GG + 30} />
+					<Post x={300} />
 					<Kid {...go} />
 					<Kid {...pb} />
-					<Ball x={880} y={GG - 22} r={22} />
+					<Ball x={960} y={GG - 22} r={22} />
 				</Garages>
 			);
 		},
@@ -445,7 +445,7 @@ const SHOTS: Shot[] = [
 	/* 8. Gosha reads a book on the chair; Mum opens the door — «Гоша… ты читаешь?» */
 	{
 		t0: 31.6,
-		cam: [1000, 1180, 1.45],
+		cam: [1060, 1180, 1.45],
 		plate: 'ВЕЧЕР · БЕЗ ТЕЛЕФОНА',
 		draw: (t) => {
 			const open = kf(t, [[32.0, 0], [32.45, 1, 'out']]);
@@ -457,7 +457,9 @@ const SHOTS: Shot[] = [
 			const ch = reachArm(mb, 1, momX + 30, RFY - 4 - 0.5 * 600);
 			const mom: KidProps = {...mb, armL: doorArm, handL: 'open', armR: [kf(cheek, [[0, 10], [1, ch[0]]]), kf(cheek, [[0, 20], [1, ch[1]]])], handR: 'open'};
 			const gb: KidProps = {...GO(false, {messy: 0}), x: 820, y: RFY - 4, look: kf(t, [[32.5, 0], [33.0, 1]]), lookY: kf(t, [[32.5, 0.5], [33.0, 0]]), lid: kf(t, [[32.5, 0.35], [33.0, 0.1]]), brow: kf(t, [[33.0, 0], [33.3, 0.4]]), mouth: 'X', turn: kf(t, [[32.5, 0], [33.0, 0.6]]), headTilt: drift(t, 5, 2) + shake(t, 34.2, 34.8, 4)};
-			const go = {...gb, ...phoneUp(gb), hold: <Book />};
+			const bR = reachArm(gb, 1, 820 + 30, RFY - 4 - 0.42 * 470);
+			const bL = reachArm(gb, -1, 820 - 50, RFY - 4 - 0.42 * 450);
+			const go: KidProps = {...gb, armR: bR, armL: bL, handR: 'fist', handL: 'open', hold: <Book />, holdRot: Math.sin(t * 1.5) * 3};
 			return (
 				<GoshaRoom t={t} night={0.6} clean={0.6} door={open} front={<Kid {...mom} />}>
 					<Desk />
@@ -495,7 +497,14 @@ const SHOTS: Shot[] = [
 		over: (t) => {
 			if (t < 38.6) return null;
 			const noNet = kf(t, [[39.4, 0], [39.7, 1, 'out']]);
-			return <PhoneBig x={790} y={480} k={0.44} s={{k: 'vid', state: 'loading', noNet}} t={t} />;
+			const k = ramp(t, 38.6, 38.85);
+			return (
+				<g opacity={k}>
+					<path d="M 330 1060 L 650 700 L 930 700 Z" fill="#fff" opacity={0.12} />
+					<circle cx={330} cy={1060} r={34} fill="none" stroke="#fff" strokeWidth={4} opacity={0.7} />
+					<PhoneBig x={790} y={480} k={0.44} s={{k: 'vid', state: 'loading', noNet}} t={t} />
+				</g>
+			);
 		},
 	},
 	/* 10. POV: finger on the helmet */
@@ -572,13 +581,13 @@ const SHOTS: Shot[] = [
 		plate: plateDays,
 		draw: (t) => {
 			const ph = (t - 49) * Math.PI * 2 * 0.9;
-			const gx = 420 + 0.42 * sideWalkX(ph, 0.9);
+			const gx = 230 + 0.42 * sideWalkX(ph, 0.9) * 0.8;
 			return (
 				<Garages t={t} dawn={1}>
-					<path d={`M ${gx - 40} ${GG - 290} Q ${gx - 160} ${GG - 120} ${gx - 300} ${GG - 70}`} fill="none" stroke="#c8a870" strokeWidth={9} />
-					<Tyre x={gx - 330} y={GG + 4} rot={-80} s={0.9} />
+					<path d={`M ${gx - 30} ${GG - 250} Q ${gx - 110} ${GG - 110} ${gx - 190} ${GG - 60}`} fill="none" stroke="#c8a870" strokeWidth={9} />
+					<Tyre x={gx - 220} y={GG + 4} rot={-80} s={0.75} />
 					<Side x={gx} y={GG - 4} s={0.46} outfit={GOSHA_FIT} phase={ph} walk={0.9} tilt={8} look={0.8} lid={0.4} brow={0.6} mouth="sad" headS={1.15} armNear={[40, 80]} armFar={[30, 70]} />
-					<Kid {...PAL} x={980} y={GG - 4} look={-0.9} lookY={0.2} lid={0.35} brow={0.7} mouth="sad" turn={-0.5} armL={[30, 120]} armR={[30, 120]} headTilt={drift(t, 31, 2)} />
+					<Kid {...PAL} x={880} y={GG - 4} look={-0.9} lookY={0.2} lid={0.35} brow={0.7} mouth="sad" turn={-0.5} armL={[30, 120]} armR={[30, 120]} headTilt={drift(t, 31, 2)} />
 				</Garages>
 			);
 		},
@@ -686,28 +695,19 @@ const SHOTS: Shot[] = [
 	/* 18. Liza stops, laughs kindly and waves — «Привет, вратарь!» */
 	{
 		t0: 67.7,
-		cam: [600, 1270, 1.9],
+		cam: [600, 1300, 1.75],
 		plate: 'ДЕНЬ 25 · 6:41',
 		draw: (t) => {
 			const wave = t > 70.9 ? Math.sin((t - 70.9) * 12) * 18 : 0;
-			const lz: KidProps = {...LZ, x: 470, y: GG - 4, look: 0.9, lookY: 0, lid: t > 68.5 && t < 69.6 ? 0.4 : 0, brow: 0.3, mouth: talk(t, 'liza') ?? 'smile', turn: 0.45, headTilt: drift(t, 41, 3) + (t > 68.5 && t < 69.5 ? Math.sin(t * 20) * 3 : 0) + 4, armL: [12 + Math.sin(t * 1.6) * 3, 20], armR: [kf(t, [[70.6, 16], [70.9, 140, 'out']]), kf(t, [[70.6, 30], [70.9, 40]]) + wave], handR: 'open', legL: [-2 + Math.sin(t * 2.4) * 3, 3], legR: [2, 3]};
-			const go: KidProps = {...GO(true), x: 820, y: GG - 4, look: -0.9, lookY: 0, lid: 0, brow: 0.7, mouth: t > 70.9 ? 'smile' : 'O', turn: -0.5, headTilt: drift(t, 5, 2) - 4, armL: [16, 30], armR: [kf(t, [[71.3, 16], [71.6, 60]]), kf(t, [[71.3, 30], [71.6, 90]])], handR: 'open'};
+			const lz: KidProps = {...LZ, x: 440, y: GG - 4, look: 0.9, lookY: 0, lid: t > 68.5 && t < 69.6 ? 0.4 : 0, brow: 0.3, mouth: talk(t, 'liza') ?? 'smile', turn: 0.45, headTilt: drift(t, 41, 3) + (t > 68.5 && t < 69.5 ? Math.sin(t * 20) * 3 : 0) + 4, armL: [12 + Math.sin(t * 1.6) * 3, 20], armR: [kf(t, [[70.6, 16], [70.9, 140, 'out']]), kf(t, [[70.6, 30], [70.9, 40]]) + wave], handR: 'open', legL: [-2 + Math.sin(t * 2.4) * 3, 3], legR: [2, 3]};
+			const go: KidProps = {...GO(true), x: 740, y: GG - 4, look: -0.9, lookY: 0, lid: 0, brow: 0.7, mouth: t > 70.9 ? 'smile' : 'O', turn: -0.5, headTilt: drift(t, 5, 2) - 4, armL: [16, 30], armR: [kf(t, [[71.3, 16], [71.6, 60]]), kf(t, [[71.3, 30], [71.6, 90]])], handR: 'open'};
 			return (
 				<Garages t={t} dawn={1}>
-					<Dog x={300} y={GG - 4} s={0.6} t={t} sit />
+					<Dog x={330} y={GG + 30} s={0.6} t={t} sit />
 					<Kid {...lz} />
 					<Kid {...go} />
 				</Garages>
 			);
-		},
-		over: (t) => {
-			const k = ramp(t, 70.9, 71.2);
-			return k > 0 ? (
-				<g opacity={k * 0.9}>
-					<ellipse cx={720} cy={1030} rx={26} ry={12} fill="#f08a90" />
-					<ellipse cx={860} cy={1030} rx={26} ry={12} fill="#f08a90" />
-				</g>
-			) : null;
 		},
 		subY: 1640,
 	},
@@ -807,7 +807,7 @@ const SHOTS: Shot[] = [
 			const pb: KidProps = {...PAL, x: 640 + step * 120, y: GG - 4, look: 0.9, lookY: 0.1, lid: 0.25, brow: 0.9, mouth: talk(t, 'palych') ?? 'sad', turn: 0.5, headTilt: drift(t, 31, 2) + nod(t, 85.4, 0.4, 5) + nod(t, 87.5, 0.4, 5), legL: [-2 - Math.max(0, Math.sin(sph)) * 22 * (step < 1 ? 1 : 0), 3], legR: [2 + Math.max(0, -Math.sin(sph)) * 22 * (step < 1 ? 1 : 0), 3]};
 			const point = kf(t, [[86.5, 0], [86.8, 1, 'out'], [87.4, 1], [87.6, 0]]);
 			const toGosha = kf(t, [[87.4, 0], [87.6, 1, 'out'], [88.3, 1], [88.5, 0]]);
-			const pal: KidProps = {...pb, armR: point > 0 ? [16 + point * 70, 30 + point * 50] : [kf(t, [[85.2, 16], [85.4, 90], [86.0, 90], [86.2, 16]]), kf(t, [[85.2, 30], [85.4, 150]])], handR: 'point', armL: [16 + toGosha * 70, 30 + toGosha * 50], handL: 'point'};
+			const pal: KidProps = {...pb, armR: point > 0 ? [16 + point * 70, 30 + point * 50] : [kf(t, [[85.2, 16], [85.4, 50], [86.0, 50], [86.2, 16]]), kf(t, [[85.2, 30], [85.4, 90], [86.0, 90], [86.2, 30]])], handR: point > 0 ? 'point' : 'open', armL: [16 + toGosha * 70, 30 + toGosha * 50], handL: 'point'};
 			const tim: KidProps = {...TIM, x: 1020, y: GG - 4, look: -0.9, lookY: 0.1, lid: kf(t, [[84.4, 0.35], [84.8, 0]]), brow: kf(t, [[84.4, 0.4], [84.8, -0.3]]), mouth: t > 84.6 ? 'O' : 'smile', turn: -0.5, headTilt: drift(t, 11, 2), legL: [-2 - kf(t, [[84.6, 0], [84.9, 18]]), 3], legR: [2, 3], armL: [16, 30], armR: [30, 110], hold: <HPhone glow={0.4} />, holdRot: 0, handR: 'fist'};
 			const go: KidProps = {...GO(true), x: 430, y: GG - 4, look: 0.9, lookY: 0, lid: kf(t, [[88.0, 0.1], [88.3, 0]]), brow: 0.4, mouth: 'O', turn: 0.4, headTilt: drift(t, 5, 2), armL: [16, 30], armR: [16, 30]};
 			return (
