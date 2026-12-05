@@ -293,7 +293,7 @@ export const Kid: React.FC<KidProps> = ({
   const hipY = -36 - Math.max(legs[0].ay, legs[1].ay) - rootY;
   const up = hipY + 350; // design hip at -350
   const sx = 0;
-  const shoulderY = -640 - bTorso * 0.4;
+  const shoulderY = -640 - bTorso * 0.4 + (pretty ? 44 : 0);
   const arms = [
     { sd: -1, a: armL, hand: handL },
     { sd: 1, a: armR, hand: handR },
