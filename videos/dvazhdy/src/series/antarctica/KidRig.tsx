@@ -1278,7 +1278,9 @@ export const Kid: React.FC<KidProps> = ({
             })}
             <path
               d={
-                fem
+                pretty
+                  ? `M ${nside * 3 - 9} ${yT + 204} Q ${nside * 3} ${yT + 213} ${nside * 3 + 9} ${yT + 204}`
+                  : girl
                   ? `M ${nside * 4} ${yT + 186} Q ${nside * 10} ${yT + 194} ${nside * -2} ${yT + 196}`
                   : `M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`
               }
@@ -1335,29 +1337,19 @@ export const Kid: React.FC<KidProps> = ({
             )}
             <g
               transform={`translate(0 ${yT + 246})`}
-              fill={pretty ? "#b8434f" : girl ? "#8a2f3a" : "#361907"}
+              fill={fem ? "#8a2f3a" : "#361907"}
               stroke={OL}
               strokeWidth={LINE2}
               strokeLinejoin="round"
             >
-              {mouth === "X" && !pretty && (
+              {mouth === "X" && (
                 <path d="M -22 -2 Q 0 -8 22 -2 Q 0 6 -22 -2 Z" />
-              )}
-              {mouth === "X" && pretty && (
-                <g strokeWidth={LINE2 * 0.8}>
-                  <path d="M -24 0 Q -12 -12 0 -5 Q 12 -12 24 0 Q 0 3 -24 0 Z" fill="#c4505e" />
-                  <path d="M -22 1 Q 0 18 22 1 Q 0 4 -22 1 Z" fill="#d86a74" />
-                  <path d="M -6 8 Q 0 10 6 8" stroke="#fff" opacity={0.5} fill="none" />
-                </g>
               )}
               {mouth === "sad" && (
                 <path d="M -22 4 Q 0 -10 22 4 Q 0 -2 -22 4 Z" />
               )}
               {mouth === "smile" && (
                 <path d="M -26 -6 Q 0 16 26 -6 Q 0 2 -26 -6 Z" />
-              )}
-              {mouth === "smile" && pretty && (
-                <path d="M -26 -6 Q 0 2 26 -6 Q 0 -1 -26 -6 Z" fill="#fff" stroke="none" opacity={0.85} />
               )}
               {mouth === "s" && (
                 <path d="M -18 -6 L 18 -6 Q 14 10 0 10 Q -14 10 -18 -6 Z" />
