@@ -211,7 +211,7 @@ const longHair = (yT: number) => {
 const almond = (sd: number, cy: number, big = false) => {
   const cx = sd * 49.5;
   if (!big) return `M ${cx - sd * 31} ${cy + 2} C ${cx - sd * 28} ${cy - 36} ${cx + sd * 28} ${cy - 38} ${cx + sd * 32} ${cy} C ${cx + sd * 28} ${cy + 32} ${cx - sd * 26} ${cy + 34} ${cx - sd * 31} ${cy + 2} Z`;
-  return `M ${cx - sd * 31} ${cy + 4} C ${cx - sd * 33} ${cy - 42} ${cx + sd * 31} ${cy - 46} ${cx + sd * 33} ${cy - 2} C ${cx + sd * 34} ${cy + 38} ${cx - sd * 27} ${cy + 44} ${cx - sd * 31} ${cy + 4} Z`;
+  return `M ${cx - sd * 32} ${cy + 6} C ${cx - sd * 33} ${cy - 40} ${cx + sd * 32} ${cy - 44} ${cx + sd * 33} ${cy + 2} C ${cx + sd * 33} ${cy + 38} ${cx - sd * 28} ${cy + 42} ${cx - sd * 32} ${cy + 6} Z`;
 };
 const qpt = (p0: number[], c: number[], p2: number[], t: number) => [
   (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0],
@@ -1281,11 +1281,15 @@ export const Kid: React.FC<KidProps> = ({
                     </g>
                   ) : yg ? (
                     <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
-                      <path d={`M ${sd * 49.5 + sd * 33} ${yT + 162} C ${sd * 49.5 + sd * 34} ${yT + 200} ${sd * 49.5 - sd * 27} ${yT + 206} ${sd * 49.5 - sd * 31} ${yT + 166}`} strokeWidth={LINE2} opacity={0.75} />
-                      <path d={`M ${sd * 49.5 - sd * 33} ${yT + 170} C ${sd * 49.5 - sd * 34} ${yT + 118} ${sd * 49.5 + sd * 32} ${yT + 112} ${sd * 49.5 + sd * 36} ${yT + 160}`} strokeWidth={LINE * 1.1} />
-                      {[0, 1, 2].map((k) => (
-                        <path key={k} d={`M ${sd * 49.5 + sd * (24 + k * 6)} ${yT + 132 + k * 11} q ${sd * 9} ${-6 + k * 2} ${sd * 13} ${-12 + k * 6}`} strokeWidth={LINE2 * 0.85} />
-                      ))}
+                      <path d={`M ${sd * 49.5 + sd * 32} ${yT + 164} C ${sd * 49.5 + sd * 32} ${yT + 200} ${sd * 49.5 - sd * 28} ${yT + 204} ${sd * 49.5 - sd * 31} ${yT + 166}`} strokeWidth={LINE2} opacity={0.6} />
+                      <path d={`M ${sd * 49.5 - sd * 32} ${yT + 168} C ${sd * 49.5 - sd * 33} ${yT + 120} ${sd * 49.5 + sd * 32} ${yT + 116} ${sd * 49.5 + sd * 33} ${yT + 164}`} strokeWidth={LINE * 1.15} />
+                      {[0.3, 0.5, 0.68, 0.84].map((tt, k) => {
+                        const cx = sd * 49.5;
+                        const [lx, ly] = qpt([cx - sd * 32, yT + 168], [cx, yT + 112], [cx + sd * 33, yT + 164], tt);
+                        const ang = (-100 + k * 14) * (Math.PI / 180);
+                        const L = 9 + k * 1.5;
+                        return <path key={k} d={`M ${lx} ${ly} q ${sd * Math.cos(ang) * L * 0.4} ${Math.sin(ang) * L} ${sd * Math.cos(ang) * L + sd * 4} ${Math.sin(ang) * L - 2}`} strokeWidth={LINE2 * 0.9} />;
+                      })}
                     </g>
                   ) : (
                   <ellipse

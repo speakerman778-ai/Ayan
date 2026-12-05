@@ -16,13 +16,14 @@ export const HairAB: React.FC = () => (
 		<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 			<rect width={1080} height={1920} fill="#7a6656" />
 			{V.map((v, i) => {
-				const cx = 190 + i * 350;
+				const cx = 540;
+				if (i > 0) return null;
 				return (
 					<g key={i}>
-						<g transform={`translate(${cx} 1100) scale(1.75) translate(${-cx} -1060)`}>
+						<g transform={`translate(${cx} 1100) scale(3.4) translate(${-cx} -900)`}>
 							<Kid id={`ab${i}`} x={cx} y={1290} s={0.42} headS={1.05} female hairdo={v.hd} bigEyes iris={v.iris} lid={v.lid} mouth="smile" outfit={{...MOM, hair: v.hair, hairHi: v.hairHi}} look={0} armL={[10, 20]} armR={[10, 20]} />
 						</g>
-						<text x={cx} y={1700} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={100} fill="#fbd75e" stroke="#2b1a10" strokeWidth={8} paintOrder="stroke">
+						<text x={cx} y={1860} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={100} fill="#fbd75e" stroke="#2b1a10" strokeWidth={8} paintOrder="stroke">
 							{v.l}
 						</text>
 					</g>
