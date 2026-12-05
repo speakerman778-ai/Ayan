@@ -53,6 +53,29 @@ const TEM: Omit<KidProps, 'x' | 'y'> = {id: 'tema', s: 0.31, headS: 1.14, outfit
 /** Phone held in the right hand, small. */
 const Ph: React.FC<{glow?: number}> = ({glow = 1}) => <PhoneProp glow={glow} />;
 
+/** Sonya's phone in her right hand in the bathroom (drawn over the knees) + callout to the inset. */
+const BATH_HAND = () => kidHand({...SON(KOFTA), x: 820, y: BFLOOR + 0.42 * 330, noLegs: true, armR: [30, 120]}, 1);
+const BathPhone: React.FC = () => {
+	const h = BATH_HAND();
+	return (
+		<g transform={`translate(${h[0]} ${h[1] - 8}) rotate(-24) scale(0.42)`}>
+			<Ph glow={0.8} />
+		</g>
+	);
+};
+const BathCallout: React.FC = () => {
+	const h = BATH_HAND();
+	const sx = 540 + (h[0] - 700) * 1.5;
+	const sy = 960 + (h[1] - 8 - 1250) * 1.5 + 40;
+	return (
+		<g opacity={0.55}>
+			<line x1={sx} y1={sy} x2={800 - 131} y2={430 + 267} stroke="#fff" strokeWidth={4} strokeDasharray="12 10" />
+			<line x1={sx} y1={sy} x2={800 + 131} y2={430 + 267} stroke="#fff" strokeWidth={4} strokeDasharray="12 10" />
+			<circle cx={sx} cy={sy} r={34} fill="none" stroke="#fff" strokeWidth={4} />
+		</g>
+	);
+};
+
 /** Soft light from a phone screen (screen blend), drawn above darkness. */
 const Glow: React.FC<{x: number; y: number; r: number; o?: number}> = ({x, y, r, o = 0.3}) => (
 	<g>
@@ -420,10 +443,10 @@ const SHOTS: Shot[] = [
 			const ok = t < 21.5;
 			return (
 				<g>
-					<HoldBack x={540} y={880} k={0.92} sleeve="#8c8a92" sleeveSh="#706e78" />
+					<HoldBack x={540} y={880} k={0.92} />
 					<PhoneBig x={540} y={880} k={0.92} s={{k: 'story', zoom: z}} t={t} />
-					<HoldHand x={540} y={880} k={0.92} sleeve="#8c8a92" sleeveSh="#706e78" />
-					{ok && <Pinch x={600} y={820} d={d} />}
+					<HoldHand x={540} y={880} k={0.92} />
+					{ok && <Pinch x={600} y={820} d={d} sleeve="#5f9a5a" />}
 					{hi > 0 && <ellipse cx={540 + (400 - 286) * 0.92} cy={880 + (400 - 596) * 0.92} rx={210 * hi} ry={90 * hi} fill="none" stroke="#fa625b" strokeWidth={8} opacity={0.9} />}
 				</g>
 			);
@@ -458,7 +481,7 @@ const SHOTS: Shot[] = [
 				[0, WIN.x1 - 14],
 				[1, 1214],
 			]);
-			const hy = 1190;
+			const hy = kf(close, [[0, 1170], [1, 1262]]);
 			const rest: [number, number] = [8, 14];
 			const aL = reachArm(base, -1, lx, hy);
 			const aR = reachArm(base, 1, rx, hy);
@@ -682,10 +705,10 @@ const SHOTS: Shot[] = [
 		cam: [2150, 1190, 2.3],
 		draw: (t) => {
 			const st = {...flatBase(t), curL: 1200, curR: 1200, klamp: t >= 53.86 ? 1 : 0};
-			const base: KidProps = {...SON(KOFTA), x: 2050, y: FLY - 4, legL: [-80, -110], legR: [70, 110], lean: 14, look: 1, lookY: 0.1, lid: 0.1, brow: -0.6, mouth: 'X', turn: 0.8, headTilt: drift(t, 3, 1) - 6, armL: [20, 100], hold: undefined};
+			const base: KidProps = {...SON(KOFTA), x: 2115, y: FLY - 4, legL: [-30, -50], legR: [26, 50], lean: 8, look: 1, lookY: 0.1, lid: 0.1, brow: -0.6, mouth: 'X', turn: 0.8, headTilt: drift(t, 3, 1) - 6, armL: [20, 100], hold: undefined};
 			const reach = kf(t, [
 				[53.4, 0],
-				[53.75, 1, 'out'],
+				[53.8, 1, 'out'],
 				[54.4, 1],
 				[54.9, 0],
 			]);
@@ -921,6 +944,7 @@ const SHOTS: Shot[] = [
 					<Knees x={620} y={1290} s={0.31} O={TEMA} />
 					<Kid {...son} />
 					<Knees x={820} y={BFLOOR + 30} s={0.42} O={KOFTA} />
+					<BathPhone />
 					<Glow x={kidHand(son, 1)[0]} y={kidHand(son, 1)[1] - 30} r={90} o={0.3} />
 				</g>
 			);
@@ -930,7 +954,7 @@ const SHOTS: Shot[] = [
 				[74.3, 0],
 				[74.55, 1, 'out'],
 			]);
-			return <PhoneBig x={800} y={430} k={0.42} s={{k: 'papa', state: 'connecting', noNet}} t={t} />;
+			return (<g><BathCallout /><PhoneBig x={800} y={430} k={0.42} s={{k: 'papa', state: 'connecting', noNet}} t={t} /></g>);
 		},
 		subY: 1740,
 	},
@@ -991,10 +1015,11 @@ const SHOTS: Shot[] = [
 					<Knees x={620} y={1290} s={0.31} O={TEMA} />
 					<Kid {...son} />
 					<Knees x={820} y={BFLOOR + 30} s={0.42} O={KOFTA} />
+					<BathPhone />
 				</g>
 			);
 		},
-		over: (t) => <PhoneBig x={800} y={430} k={0.42} s={{k: 'papa', state: 'delivered', deliv: kf(t, [[79.0, 0], [79.25, 1]])}} t={t} />,
+		over: (t) => (<g><BathCallout /><PhoneBig x={800} y={430} k={0.42} s={{k: 'papa', state: 'delivered', deliv: kf(t, [[79.0, 0], [79.25, 1]])}} t={t} /></g>),
 		subY: 1740,
 	},
 	/* 31. Ares card */
@@ -1021,10 +1046,11 @@ const SHOTS: Shot[] = [
 					<Knees x={640} y={1290} s={0.31} O={TEMA} />
 					<Kid {...son} />
 					<Knees x={820} y={BFLOOR + 30} s={0.42} O={KOFTA} />
+					<BathPhone />
 				</g>
 			);
 		},
-		over: (t) => <PhoneBig x={800} y={430} k={0.42} s={{k: 'voice', prog: kf(t, [[84.6, 0], [89.8, 1, 'lin']])}} t={t} />,
+		over: (t) => (<g><BathCallout /><PhoneBig x={800} y={430} k={0.42} s={{k: 'voice', prog: kf(t, [[84.6, 0], [89.8, 1, 'lin']])}} t={t} /></g>),
 		subY: 1740,
 	},
 	/* 33. phone at her ear, Тёма presses close */
@@ -1053,6 +1079,7 @@ const SHOTS: Shot[] = [
 	/* 34. «Папа едет. Сиди тихо, ладно?» */
 	{
 		t0: 89.9,
+		subY: 330,
 		cam: [760, 1220, 2.0],
 		draw: (t) => {
 			const tem: KidProps = {...TEM, x: 680, y: BFLOOR + 0.31 * 330, noLegs: true, armL: [24, 110], armR: [24, 110], look: 1, lookY: -0.3, lid: 0.2, mouth: 'sad', turn: 0.6, headTilt: 4 + drift(t, 8, 2) + (t > 92.2 && t < 92.8 ? Math.sin((t - 92.2) * 16) * 5 : 0)};
@@ -1078,6 +1105,7 @@ const SHOTS: Shot[] = [
 	/* 35. twenty minutes on the bathroom floor */
 	{
 		t0: 93.2,
+		subY: 330,
 		cam: [640, 1180, 1.25],
 		plate: 'TIME',
 		draw: (t) => {
