@@ -508,39 +508,38 @@ export const PhoneBig: React.FC<{x: number; y: number; k?: number; tilt?: number
 	</g>
 );
 
-/** POV hand holding the phone from below (drawn over the phone): fingers wrap the left edge, thumb on the right edge. */
-export const HoldHand: React.FC<{x: number; y: number; k?: number; tilt?: number; sleeve?: string; sleeveSh?: string}> = ({x, y, k = 1, tilt = 0, sleeve = '#5f9a5a', sleeveSh = '#4a7e46'}) => {
+/** POV left hand behind the phone: palm cradling the bottom + sleeve. Draw BEFORE PhoneBig. */
+export const HoldBack: React.FC<{x: number; y: number; k?: number; tilt?: number; sleeve?: string; sleeveSh?: string}> = ({x, y, k = 1, tilt = 0, sleeve = '#5f9a5a', sleeveSh = '#4a7e46'}) => (
+	<g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${k})`}>
+		<path d={`M -150 ${SH / 2 + 200} L 170 ${SH / 2 + 200} L 230 ${SH / 2 + 700} L -230 ${SH / 2 + 700} Z`} fill={sleeve} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
+		<path d={`M -150 ${SH / 2 + 200} L 170 ${SH / 2 + 200} L 176 ${SH / 2 + 250} L -156 ${SH / 2 + 250} Z`} fill={sleeveSh} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+		<path d={`M -330 ${SH / 2 - 120} Q -350 ${SH / 2 + 120} -150 ${SH / 2 + 220} L 170 ${SH / 2 + 220} Q 350 ${SH / 2 + 120} 330 ${SH / 2 - 160} Z`} fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
+		<path d={`M -120 ${SH / 2 + 150} Q 0 ${SH / 2 + 180} 120 ${SH / 2 + 150}`} stroke={OL} strokeWidth={5} fill="none" opacity={0.4} />
+	</g>
+);
+
+/** POV left hand, front parts: thumb over the left edge, fingertips over the right edge. Draw AFTER PhoneBig. */
+export const HoldHand: React.FC<{x: number; y: number; k?: number; tilt?: number; sleeve?: string; sleeveSh?: string}> = ({x, y, k = 1, tilt = 0}) => {
 	const L = SW / 2 + 26;
+	const cap = (x1: number, y1: number, x2: number, y2: number, w: number, key?: number) => (
+		<g key={key}>
+			<path d={`M ${x1} ${y1} L ${x2} ${y2}`} stroke={OL} strokeWidth={w + 16} strokeLinecap="round" />
+			<path d={`M ${x1} ${y1} L ${x2} ${y2}`} stroke={SKIN_F} strokeWidth={w} strokeLinecap="round" />
+		</g>
+	);
 	return (
 		<g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${k})`}>
-			{/* palm + wrist behind bottom-right */}
-			<path d={`M ${L - 60} ${SH / 2 - 120} Q ${L + 90} ${SH / 2 - 40} ${L + 120} ${SH / 2 + 260} L ${L - 160} ${SH / 2 + 300} Q ${L - 120} ${SH / 2 + 100} ${L - 60} ${SH / 2 - 120} Z`} fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
-			<path d={`M ${L + 130} ${SH / 2 + 200} L ${L - 190} ${SH / 2 + 260} L ${L - 220} ${SH / 2 + 500} L ${L + 200} ${SH / 2 + 500} Z`} fill={sleeve} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
-			<path d={`M ${L + 130} ${SH / 2 + 200} L ${L - 190} ${SH / 2 + 260} L ${L - 186} ${SH / 2 + 300} L ${L + 136} ${SH / 2 + 240} Z`} fill={sleeveSh} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
-			{/* thumb on the right edge */}
-			<path d={`M ${L - 30} ${SH / 2 - 100} Q ${L - 10} ${SH / 2 - 260} ${L - 50} ${SH / 2 - 330} Q ${L - 80} ${SH / 2 - 340} ${L - 70} ${SH / 2 - 300} Q ${L - 50} ${SH / 2 - 220} ${L - 70} ${SH / 2 - 130} Z`} fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
-			<path d={`M ${L - 64} ${SH / 2 - 318} q 8 -8 16 2`} stroke={OL} strokeWidth={4} fill="none" opacity={0.5} />
-			{/* fingers wrapping the left edge */}
-			{[0, 1, 2].map((i) => {
-				const fy = SH / 2 - 330 + i * 110;
-				return (
-					<path
-						key={i}
-						d={`M ${-L - 40} ${fy + 120} Q ${-L - 50} ${fy + 20} ${-L + 4} ${fy} Q ${-L + 40} ${fy + 4} ${-L + 34} ${fy + 40} Q ${-L + 10} ${fy + 50} ${-L + 4} ${fy + 90}`}
-						fill={SKIN_F}
-						stroke={OL}
-						strokeWidth={8}
-						strokeLinejoin="round"
-					/>
-				);
-			})}
-			<path d={`M ${-L - 40} ${SH / 2 - 230} Q ${-L - 120} ${SH / 2 + 100} ${-L + 40} ${SH / 2 + 300} L ${L - 160} ${SH / 2 + 300} Q ${-L + 60} ${SH / 2 + 60} ${-L - 10} ${SH / 2 - 200} Z`} fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
+			{/* thumb wraps the left edge */}
+			{cap(-L - 40, SH / 2 - 60, -L + 30, SH / 2 - 250, 66)}
+			<path d={`M ${-L + 14} ${SH / 2 - 268} q 16 -6 26 8`} stroke={OL} strokeWidth={4} fill="none" opacity={0.5} />
+			{/* fingertips over the right edge */}
+			{[0, 1, 2].map((i) => cap(L + 40, SH / 2 - 330 + i * 92, L - 14, SH / 2 - 344 + i * 92, 58, i))}
 		</g>
 	);
 };
 
 /** Index finger of the other hand, tip at (x,y), coming from bottom-right. */
-export const Finger: React.FC<{x: number; y: number; k?: number; ang?: number; sleeve?: string; press?: number}> = ({x, y, k = 1, ang = -28, sleeve = '#5f9a5a', press = 0}) => (
+export const Finger: React.FC<{x: number; y: number; k?: number; ang?: number; sleeve?: string; press?: number; thumb?: [number, number]}> = ({x, y, k = 1, ang = -28, sleeve = '#5f9a5a', press = 0, thumb}) => (
 	<g transform={`translate(${x} ${y}) rotate(${ang}) scale(${k * (1 - press * 0.04)})`}>
 		{/* curled fist behind */}
 		<path d="M -70 120 Q -90 230 -40 300 L 110 300 Q 140 200 90 120 Q 10 90 -70 120 Z" fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
@@ -548,6 +547,12 @@ export const Finger: React.FC<{x: number; y: number; k?: number; ang?: number; s
 			<path key={i} d={`M ${-10 + i * 40} ${130 + i * 4} q 22 -10 34 14`} stroke={OL} strokeWidth={5} fill="none" opacity={0.5} />
 		))}
 		<path d="M -60 300 L 120 300 L 140 520 L -80 520 Z" fill={sleeve} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
+		{thumb && (
+			<g>
+				<path d={`M -50 170 L ${thumb[0]} ${thumb[1]}`} stroke={OL} strokeWidth={80} strokeLinecap="round" />
+				<path d={`M -50 170 L ${thumb[0]} ${thumb[1]}`} stroke={SKIN_F} strokeWidth={64} strokeLinecap="round" />
+			</g>
+		)}
 		{/* index finger */}
 		<path d="M -34 0 Q -36 -40 0 -42 Q 36 -40 34 0 L 36 140 L -36 140 Z" fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
 		<path d="M -18 -30 Q 0 -38 18 -30 L 16 -6 Q 0 -2 -16 -6 Z" fill="#fbe3d0" stroke={OL} strokeWidth={3} opacity={0.9} />
@@ -555,16 +560,9 @@ export const Finger: React.FC<{x: number; y: number; k?: number; ang?: number; s
 	</g>
 );
 
-/** Two fingers (thumb + index) doing a pinch-zoom, centred at (x,y), spread d. */
+/** Pinch-zoom: index tip at (x,y), thumb spread by d. */
 export const Pinch: React.FC<{x: number; y: number; d: number; sleeve?: string}> = ({x, y, d, sleeve = '#8c8a92'}) => (
-	<g>
-		<g transform={`translate(${x + d * 0.7} ${y + d * 0.7})`}>
-			<Finger x={0} y={0} ang={-40} sleeve={sleeve} />
-		</g>
-		<g transform={`translate(${x - d * 0.7} ${y - d * 0.7})`}>
-			<path d="M -30 0 Q -32 -36 0 -38 Q 32 -36 30 0 L 70 160 L 10 190 Z" transform="rotate(-40)" fill={SKIN_F} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
-		</g>
-	</g>
+	<Finger x={x} y={y} ang={-30} sleeve={sleeve} thumb={[-60 - d * 1.1, 200 + d * 0.5]} />
 );
 
 export {LIT};

@@ -12,7 +12,7 @@ export const FLY = 1500;
 export const CEIL = 760;
 export const ROOM = {tema: [0, 700], sonya: [730, 1600], cor: [1630, 2110], kit: [2140, 2820]} as const;
 export const WIN = {x0: 1050, x1: 1350, y0: 880, y1: 1220};
-export const SWITCH = {x: 1566, y: 1160};
+export const SWITCH = {x: 1566, y: 1236};
 export const KLAMP = {x: 2222, y: 1250, btnX: 2252, btnY: 1238};
 export const BATH_DOOR = {x0: 1880, x1: 2030};
 
@@ -549,7 +549,7 @@ export const FlatSet: React.FC<FlatState & {children?: React.ReactNode}> = ({t, 
 
 /** Darkness overlays per room, drawn after characters. 1 = lit. */
 export const FlatDark: React.FC<FlatState> = ({lampS, lampT, lampC, klamp}) => {
-	const dk = (x0: number, x1: number, lit: number, base = 0.72) => (lit < 1 ? <rect x={x0} y={CEIL - 30} width={x1 - x0} height={FLY - CEIL + 60} fill="#0a0812" opacity={base * (1 - lit)} /> : null);
+	const dk = (x0: number, x1: number, lit: number, base = 0.78) => (lit < 1 ? <rect x={x0} y={CEIL - 30} width={x1 - x0} height={FLY - CEIL + 60} fill="#0a0812" opacity={base * (1 - lit)} /> : null);
 	return (
 		<g>
 			{dk(-60, 715, lampT, 0.55)}
