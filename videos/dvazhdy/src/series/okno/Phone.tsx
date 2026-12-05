@@ -139,7 +139,9 @@ export type Screen =
 	| {k: 'ares'; on: number; press?: number}
 	| {k: 'voice'; prog: number}
 	| {k: 'lock'; notif: number}
-	| {k: 'off'};
+	| {k: 'off'}
+	| {k: 'post'; zoom?: number}
+	| {k: 'vid'; state: 'loading' | 'play'; noNet?: number; prog?: number};
 
 export const ScreenView: React.FC<{s: Screen; t: number}> = ({s, t}) => {
 	if (s.k === 'off') return <rect width={SW} height={SH} fill="#0c0b10" />;
@@ -375,6 +377,128 @@ export const ScreenView: React.FC<{s: Screen; t: number}> = ({s, t}) => {
 				<text x={50} y={SH - 68} fontFamily={COND} fontWeight={700} fontSize={30} fill="#9a8f86">
 					Сообщение
 				</text>
+			</g>
+		);
+	}
+	if (s.k === 'post') {
+		return (
+			<g>
+				<rect width={SW} height={SH} fill="#f3ede2" />
+				<Status time="14:12" />
+				<rect x={0} y={64} width={SW} height={96} fill="#fff" />
+				<circle cx={62} cy={112} r={30} fill="#fff" stroke="#c9a050" strokeWidth={5} />
+				<path d="M 50 98 L 74 98 L 74 116 Q 62 132 50 116 Z" fill="#3a5aa0" stroke={OL} strokeWidth={2} />
+				<text x={106} y={106} fontFamily={COND} fontWeight={700} fontSize={30} fill="#2a1d16">
+					Футбол города
+				</text>
+				<text x={106} y={140} fontFamily={COND} fontWeight={700} fontSize={22} fill="#8a7f76">
+					2 мин назад
+				</text>
+				<rect x={24} y={186} width={SW - 48} height={420} rx={18} fill="#1d4a2e" />
+				{[0, 1, 2, 3, 4].map((i) => (
+					<rect key={i} x={24} y={186 + i * 84} width={SW - 48} height={42} fill="#235a37" />
+				))}
+				<circle cx={SW / 2} cy={396} r={70} fill="none" stroke="#e8f0e0" strokeWidth={5} opacity={0.8} />
+				<line x1={SW / 2} y1={186} x2={SW / 2} y2={606} stroke="#e8f0e0" strokeWidth={5} opacity={0.8} />
+				<g transform={`translate(${SW / 2} 380)`}>
+					<path d="M -70 -90 L 70 -90 L 70 10 Q 0 90 -70 10 Z" fill="#f6f2e8" stroke="#c9a050" strokeWidth={8} />
+					<path d="M -40 -130 L -20 -100 L 0 -140 L 20 -100 L 40 -130 L 40 -96 L -40 -96 Z" fill="#e8b23a" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+					<text x={0} y={-10} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={56} fill="#3a5aa0">
+						RM
+					</text>
+				</g>
+				<text x={36} y={680} fontFamily={COND} fontWeight={700} fontSize={44} fill="#2a1d16">
+					Академия «Реала» —
+				</text>
+				<text x={36} y={732} fontFamily={COND} fontWeight={700} fontSize={44} fill="#2a1d16">
+					открытый просмотр
+				</text>
+				<text x={36} y={790} fontFamily={COND} fontWeight={700} fontSize={36} fill="#c9473a">
+					В нашем городе · через 365 дней
+				</text>
+				<rect x={36} y={826} width={SW - 72} height={92} rx={18} fill="#fbd75e" stroke={OL} strokeWidth={3} />
+				<text x={SW / 2} y={886} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={42} fill="#2a1d16">
+					ВОЗЬМУТ ОДНОГО
+				</text>
+				<text x={36} y={980} fontFamily={COND} fontWeight={700} fontSize={28} fill="#8a7f76">
+					❤ 12 340 · 💬 1 802
+				</text>
+			</g>
+		);
+	}
+	if (s.k === 'vid') {
+		const play = s.state === 'play';
+		const spin = t * 6;
+		const pr = s.prog ?? 0;
+		// a kicker: run-up and strike, loops
+		const ph = (t * 0.8) % 1;
+		const kx = 120 + Math.min(ph, 0.6) * 260;
+		const leg = ph > 0.55 && ph < 0.7 ? -60 + (ph - 0.55) * 900 : 20 * Math.sin(ph * 30);
+		const bx = ph < 0.62 ? 300 : 300 + (ph - 0.62) * 900;
+		const by = ph < 0.62 ? 520 : 520 - (ph - 0.62) * 600;
+		return (
+			<g>
+				<rect width={SW} height={SH} fill="#101014" />
+				<Status time="22:41" dark bars={play ? 3 : 0} />
+				<rect x={0} y={64} width={SW} height={80} fill="#18181e" />
+				<text x={30} y={116} fontFamily={COND} fontWeight={700} fontSize={32} fill="#fff">
+					Разбор удара · штрафной
+				</text>
+				<rect x={0} y={160} width={SW} height={420} fill={play ? '#2a6a3c' : '#1c1c22'} />
+				{play ? (
+					<g>
+						{[0, 1, 2, 3].map((i) => (
+							<rect key={i} x={0} y={160 + i * 105} width={SW} height={52} fill="#307545" />
+						))}
+						<rect x={430} y={300} width={130} height={150} fill="none" stroke="#f2f2f2" strokeWidth={8} />
+						<path d="M 430 300 L 560 300 L 560 450" fill="none" stroke="#cfcfcf" strokeWidth={2} strokeDasharray="6 6" />
+						{/* wall of defenders */}
+						{[0, 1, 2].map((i) => (
+							<g key={i} transform={`translate(${360 + i * 22} 520)`}>
+								<rect x={-9} y={-70} width={18} height={50} rx={6} fill="#e8e8e8" stroke={OL} strokeWidth={2} />
+								<circle cy={-82} r={11} fill="#c8956a" stroke={OL} strokeWidth={2} />
+								<rect x={-8} y={-22} width={6} height={30} fill="#222" />
+								<rect x={2} y={-22} width={6} height={30} fill="#222" />
+							</g>
+						))}
+						{/* kicker */}
+						<g transform={`translate(${kx} 528)`}>
+							<rect x={-10} y={-80} width={22} height={52} rx={6} fill="#f2f2f2" stroke={OL} strokeWidth={2} />
+							<circle cy={-94} r={12} fill="#c8956a" stroke={OL} strokeWidth={2} />
+							<line x1={-2} y1={-30} x2={-6} y2={4} stroke="#f2f2f2" strokeWidth={8} strokeLinecap="round" />
+							<line x1={6} y1={-30} x2={6 + Math.sin((leg * Math.PI) / 180) * 34} y2={-30 + Math.cos((leg * Math.PI) / 180) * 34} stroke="#f2f2f2" strokeWidth={8} strokeLinecap="round" />
+						</g>
+						<circle cx={bx} cy={by} r={9} fill="#fff" stroke={OL} strokeWidth={2} />
+						<path d={`M 300 520 Q 420 300 ${Math.min(bx, 520)} ${Math.max(by, 330)}`} fill="none" stroke="#fbd75e" strokeWidth={4} strokeDasharray="10 8" opacity={ph > 0.62 ? 0.9 : 0} />
+						<text x={SW - 24} y={210} textAnchor="end" fontFamily={COND} fontWeight={700} fontSize={30} fill="#fbd75e">
+							стопа · 3 точки
+						</text>
+					</g>
+				) : (
+					<g transform={`translate(${SW / 2} 370)`}>
+						<path d="M 0 -40 A 40 40 0 1 1 -40 0" fill="none" stroke="#8a8a96" strokeWidth={8} strokeLinecap="round" transform={`rotate(${(spin * 57) % 360})`} />
+						<text y={90} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={34} fill="#8a8a96">
+							Соединение…
+						</text>
+					</g>
+				)}
+				<rect x={0} y={576} width={SW} height={8} fill="#333" />
+				<rect x={0} y={576} width={SW * (play ? pr : 0)} height={8} fill="#ff2b1c" />
+				{!play && (s.noNet ?? 0) > 0 && (
+					<g transform={`translate(${SW / 2} 760) scale(${0.6 + 0.4 * (s.noNet ?? 0)})`} opacity={s.noNet}>
+						<rect x={-170} y={-46} width={340} height={92} rx={46} fill="#fa625b" stroke={OL} strokeWidth={4} />
+						<text x={0} y={16} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={40} fill="#fff">
+							сайт не грузится
+						</text>
+					</g>
+				)}
+				{[0, 1, 2].map((i) => (
+					<g key={i} transform={`translate(24 ${640 + i * 150})`}>
+						<rect width={200} height={120} rx={12} fill="#24242c" />
+						<rect x={220} y={18} width={300} height={22} rx={8} fill="#2e2e38" />
+						<rect x={220} y={58} width={200} height={18} rx={8} fill="#2a2a32" />
+					</g>
+				))}
 			</g>
 		);
 	}

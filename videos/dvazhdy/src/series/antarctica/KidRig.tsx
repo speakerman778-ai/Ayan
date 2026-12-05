@@ -148,6 +148,8 @@ export type KidProps = {
   ponytail?: -1 | 1;
   /** eyes squeezed shut «> <» (wince) */
   squint?: boolean;
+  /** unwashed gamer: stains + crumbs on the top, greasy spiky hair, eye bags (0..1) */
+  messy?: number;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -223,6 +225,7 @@ export const Kid: React.FC<KidProps> = ({
   girl = false,
   female = false,
   ponytail,
+  messy = 0,
   squint = false,
 }) => {
   const t = useCurrentFrame() / 30;
@@ -690,6 +693,18 @@ export const Kid: React.FC<KidProps> = ({
             d="M -67.5 -676 Q 0 -630 67.5 -676 Z"
             fill={parka ? "#b8a88f" : O.topSh}
           />
+          {messy > 0 && (
+            <g opacity={messy}>
+              <ellipse cx={-38} cy={-560} rx={30} ry={22} fill="#b8432e" opacity={0.75} transform="rotate(-20 -38 -560)" />
+              <ellipse cx={-52} cy={-535} rx={10} ry={8} fill="#b8432e" opacity={0.7} />
+              <ellipse cx={44} cy={-470} rx={34} ry={26} fill="#8a7440" opacity={0.45} />
+              <ellipse cx={10} cy={-610} rx={18} ry={12} fill="#6a5434" opacity={0.4} />
+              <path d="M 60 -620 q 10 30 -4 52" stroke="#8a7440" strokeWidth={8} opacity={0.45} fill="none" strokeLinecap="round" />
+              {[[-70,-600],[-20,-520],[30,-560],[64,-540],[-6,-455],[-60,-470],[20,-640]].map(([cx, cy], k) => (
+                <circle key={k} cx={cx} cy={cy} r={6 + (k % 3) * 2} fill="#f0c45a" stroke={OL} strokeWidth={2} />
+              ))}
+            </g>
+          )}
         </g>
         {O.kind === "hoodie" && (
           <g>
@@ -821,6 +836,18 @@ export const Kid: React.FC<KidProps> = ({
           <path d={egg(yT)} fill="none" stroke={OL} strokeWidth={LINE} />
           {/* hair */}
           <g transform={`translate(${fx * 0.3} 0)`}>
+            {messy > 0 &&
+              [[-110, 70, -150, 20, -40], [-60, 0, -80, -60, -12], [0, -8, 20, -78, 8], [60, 0, 96, -54, 24], [108, 64, 158, 30, 40]].map(([bx, by, tx, ty, r], k) => (
+                <path
+                  key={k}
+                  d={`M ${bx - 26} ${yT + by + 20} Q ${(bx + tx) / 2 - 10} ${yT + (by + ty) / 2} ${tx} ${yT + ty} Q ${(bx + tx) / 2 + 14} ${yT + (by + ty) / 2 + 8} ${bx + 26} ${yT + by + 20} Z`}
+                  fill={O.hair}
+                  stroke={OL}
+                  strokeWidth={LINE}
+                  strokeLinejoin="round"
+                  transform={`rotate(${Math.sin(t * 1.3 + k) * 2 + r * 0} ${bx} ${yT + by})`}
+                />
+              ))}
             <path
               d={`M -133 ${yT + 160} C -136 ${yT + 50} -72 ${yT - 10} 0 ${yT - 10} C 72 ${yT - 10} 136 ${yT + 50} 133 ${yT + 160} L 112 ${yT + 112} Q 85 ${yT + 146} 58 ${yT + 114} Q 31 ${yT + 146} 4 ${yT + 114} Q -23 ${yT + 146} -50 ${yT + 114} Q -77 ${yT + 146} -104 ${yT + 114} Z`}
               fill={O.hair}
@@ -1012,6 +1039,18 @@ export const Kid: React.FC<KidProps> = ({
             ))}
           {/* face */}
           <g transform={`translate(${fx} 0)`}>
+            {messy > 0 &&
+              [-1, 1].map((sd) => (
+                <path
+                  key={`bag${sd}`}
+                  d={`M ${sd * 49.5 - 30} ${yT + 202} Q ${sd * 49.5} ${yT + 222} ${sd * 49.5 + 30} ${yT + 202}`}
+                  fill="none"
+                  stroke="#8a5a7a"
+                  strokeWidth={7}
+                  strokeLinecap="round"
+                  opacity={0.55 * messy}
+                />
+              ))}
             {[-1, 1].map((sd) => {
               const lidH = 73.5 * lidNow;
               const top = yT + 162 - 36.75;
