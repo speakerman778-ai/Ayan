@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {COND, CondFont, CutFlash, DayPlate, Grade, SoftSubs} from '../antarctica/Dusk';
 import {Kid, KidProps, Mouth, OL, Outfit, drift, kf, mouthAt} from '../antarctica/KidRig';
-import {AresFrame, AdSubs, MontFont} from '../zamelo/AresFrame';
+import {AresFrame, MontFont, MONT as MONT_F} from '../zamelo/AresFrame';
 import {PhoneProp} from '../zamelo/Cast';
 import {AdTag, AresCard} from './Ad';
 import {BinoBack, BinoFront, GAP0, GLINT} from './Bino';
@@ -394,7 +394,7 @@ const SHOTS: Shot[] = [
 		cam: [1010, 1240, 2.3],
 		draw: (t) => {
 			const shake = t > 18.6 && t < 19.5 ? Math.sin((t - 18.6) * 16) * 6 : 0;
-			const p = sonyaBed(t, HOODIE, {lid: 0.3, brow: -0.5, mouth: 'sad', turn: shake / 20, headTilt: drift(t, 3, 2) + 3 + shake, look: 0.3 + shake / 10, armL: [kf(t, [[19.6, 16], [19.9, 40]]), kf(t, [[19.6, 70], [19.9, 110]])]});
+			const p = sonyaBed(t, KOFTA, {lid: 0.3, brow: -0.5, mouth: 'sad', turn: shake / 20, headTilt: drift(t, 3, 2) + 3 + shake, look: 0.3 + shake / 10, armL: [kf(t, [[19.6, 16], [19.9, 40]]), kf(t, [[19.6, 70], [19.9, 110]])]});
 			return flatShot(t, <Kid {...p} />, flatBase(t), undefined, true);
 		},
 	},
@@ -449,7 +449,7 @@ const SHOTS: Shot[] = [
 				[27.45, 0],
 				[28.25, 1, 'io'],
 			]);
-			const base: KidProps = {...SON(HOODIE), x: 1200, y: FLY - 6, look: kf(t, [[27.2, 0], [27.4, -0.7], [27.9, 0.6], [28.3, 0]]), lookY: -0.1, lid: 0.15, brow: -0.6, mouth: talk(t, 'sonya') ?? 'X', headTilt: (t > 26.85 && t < 27.2 ? Math.sin((t - 26.85) * 18) * 5 : 0) + drift(t, 3, 2), turn: kf(t, [[27.2, 0], [27.4, -0.3], [27.9, 0.3], [28.3, 0]]), lean: 0};
+			const base: KidProps = {...SON(KOFTA), x: 1200, y: FLY - 6, look: kf(t, [[27.2, 0], [27.4, -0.7], [27.9, 0.6], [28.3, 0]]), lookY: -0.1, lid: 0.15, brow: -0.6, mouth: talk(t, 'sonya') ?? 'X', headTilt: (t > 26.85 && t < 27.2 ? Math.sin((t - 26.85) * 18) * 5 : 0) + drift(t, 3, 2), turn: kf(t, [[27.2, 0], [27.4, -0.3], [27.9, 0.3], [28.3, 0]]), lean: 0};
 			const lx = kf(close, [
 				[0, WIN.x0 + 14],
 				[1, 1186],
@@ -477,7 +477,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const st = flatBase(t);
 			const shake = t > 29.45 && t < 30.6 ? Math.sin((t - 29.45) * 14) * 6 : 0;
-			const p: KidProps = {...SON(HOODIE), x: 1200, y: FLY - 6, armR: [40, 120], armL: [44, 126], hold: <Ph />, holdRot: 30, look: 0.4 + shake / 12, lookY: 0.7, lid: 0.15, brow: -0.7, mouth: talk(t, 'sonya') ?? 'X', turn: shake / 18, headTilt: drift(t, 3, 2) + shake, lean: 2};
+			const p: KidProps = {...SON(KOFTA), x: 1200, y: FLY - 6, armR: [40, 120], armL: [44, 126], hold: <Ph />, holdRot: 30, look: 0.4 + shake / 12, lookY: 0.7, lid: 0.15, brow: -0.7, mouth: talk(t, 'sonya') ?? 'X', turn: shake / 18, headTilt: drift(t, 3, 2) + shake, lean: 2};
 			const hR = kidHand(p, 1);
 			return flatShot(t, <Kid {...p} />, st, <g opacity={pulse(t, 28.6, 0.15) + pulse(t, 29.5, 0.15)}><circle cx={hR[0]} cy={hR[1]} r={60} fill="#fff" /></g>);
 		},
@@ -589,7 +589,7 @@ const SHOTS: Shot[] = [
 		t0: 42.67,
 		cam: [1500, 1170, 2.4],
 		draw: (t) => {
-			const base: KidProps = {...SON(KOFTA), x: 1478, y: FLY - 6, look: 0.9, lookY: -0.2, lid: 0.15, brow: -0.6, mouth: 'X', turn: 0.6, headTilt: drift(t, 3, 2) + 4, armL: [10, 30], hold: <Ph glow={1} />, holdRot: 0};
+			const base: KidProps = {...SON(KOFTA), x: 1405, y: FLY - 6, look: 0.9, lookY: -0.2, lid: 0.15, brow: -0.6, mouth: 'X', turn: 0.6, headTilt: drift(t, 3, 2) + 4, armL: [10, 30], hold: <Ph glow={1} />, holdRot: 0};
 			const reach = kf(t, [
 				[43.2, 0],
 				[43.75, 1, 'out'],
@@ -930,7 +930,7 @@ const SHOTS: Shot[] = [
 				[74.3, 0],
 				[74.55, 1, 'out'],
 			]);
-			return <PhoneBig x={540} y={500} k={0.5} s={{k: 'papa', state: 'connecting', noNet}} t={t} />;
+			return <PhoneBig x={800} y={430} k={0.42} s={{k: 'papa', state: 'connecting', noNet}} t={t} />;
 		},
 		subY: 1740,
 	},
@@ -994,7 +994,7 @@ const SHOTS: Shot[] = [
 				</g>
 			);
 		},
-		over: (t) => <PhoneBig x={540} y={500} k={0.5} s={{k: 'papa', state: 'delivered', deliv: kf(t, [[79.0, 0], [79.25, 1]])}} t={t} />,
+		over: (t) => <PhoneBig x={800} y={430} k={0.42} s={{k: 'papa', state: 'delivered', deliv: kf(t, [[79.0, 0], [79.25, 1]])}} t={t} />,
 		subY: 1740,
 	},
 	/* 31. Ares card */
@@ -1024,7 +1024,7 @@ const SHOTS: Shot[] = [
 				</g>
 			);
 		},
-		over: (t) => <PhoneBig x={540} y={500} k={0.5} s={{k: 'voice', prog: kf(t, [[84.6, 0], [89.8, 1, 'lin']])}} t={t} />,
+		over: (t) => <PhoneBig x={800} y={430} k={0.42} s={{k: 'voice', prog: kf(t, [[84.6, 0], [89.8, 1, 'lin']])}} t={t} />,
 		subY: 1740,
 	},
 	/* 33. phone at her ear, Тёма presses close */
@@ -1179,7 +1179,7 @@ const SHOTS: Shot[] = [
 							<Kid {...gena} />
 						</g>
 					</g>
-					<Side x={GDOOR.x0 - 100} y={LANDING} s={0.44} outfit={POLICE} beard walk={0} look={0.8} lid={0.25} headwear="cap" hat="#2a3a5a" hatSh="#1c2840" armNear={[40, 60]} />
+					<Side x={GDOOR.x0 - 100} y={LANDING} s={0.44} outfit={POLICE} beard walk={0} look={0.8} lid={0.25} headwear="cap" hat="#2a3a5a" hatSh="#1c2840" armNear={[12 + Math.sin(t * 1.3) * 4, 24]} />
 				</g>
 			);
 		},
@@ -1201,14 +1201,14 @@ const SHOTS: Shot[] = [
 	/* 41. dad is home: «Соня была не первой» */
 	{
 		t0: 109.8,
-		cam: [1880, 1180, 2.0],
+		cam: [1940, 1180, 2.0],
 		draw: (t) => {
 			const st = {...flatBase(t), curL: 1200, curR: 1200};
-			const papa: KidProps = {id: 'papa', x: 1940, y: FLY - 4, s: 0.5, outfit: PAPA, look: -0.6, lookY: 0.5, lid: 0.35, brow: -0.3, mouth: 'X', turn: -0.4, armR: [20, 40], seed: 12, headTilt: -6 + drift(t, 12, 2)};
+			const papa: KidProps = {id: 'papa', x: 2010, y: FLY - 4, s: 0.5, outfit: PAPA, look: -0.6, lookY: 0.5, lid: 0.35, brow: -0.3, mouth: 'X', turn: -0.4, armR: [20, 40], seed: 12, headTilt: -6 + drift(t, 12, 2)};
 			const son: KidProps = {...SON(KOFTA), x: 1800, y: FLY - 4, look: 0.1, lookY: 0.4, lid: 0.4, brow: -0.2, mouth: 'X', armL: [10, 20], armR: [20, 60], headTilt: drift(t, 3, 2) + 4, lean: 3};
 			const shoulder = kidHand({...son, armR: [0, 0]}, 1, 0);
-			const tgt = reachArm(papa, -1, son.x + 30, shoulder[1] - 0.42 * 250);
-			const tem: KidProps = {...TEM, x: 2040, y: FLY - 4, look: -0.8, lookY: -0.6, lid: 0.25, mouth: 'X', turn: -0.6, armL: [60, 60], armR: [10, 30], headTilt: -8 + drift(t, 8, 2), lean: -6};
+			const tgt = reachArm(papa, -1, son.x + 44, shoulder[1] - 0.42 * 250);
+			const tem: KidProps = {...TEM, x: 2130, y: FLY - 4, look: -0.8, lookY: -0.6, lid: 0.25, mouth: 'X', turn: -0.6, armL: [60, 60], armR: [10, 30], headTilt: -8 + drift(t, 8, 2), lean: -6};
 			return flatShot(t, (
 				<g>
 					<Kid {...tem} />
@@ -1285,7 +1285,7 @@ const SHOTS: Shot[] = [
 				[121.2, 0],
 				[122.9, 1, 'io'],
 			]);
-			const son: KidProps = {...SON(KOFTA), x: 1000, y: 1492, noLegs: true, armL: [16, 70], armR: [26, 116], hold: <Ph glow={1} />, holdRot: -14, look: kf(turn, [[0, 0.3], [1, 1]]), lookY: kf(turn, [[0, 0.85], [1, -0.6]]), turn: turn * 0.7, lid: 0, brow: -0.8, mouth: talk(t, 'sonya') ?? 'X', headTilt: drift(t, 3, 1) - turn * 5};
+			const son: KidProps = {...SON(KOFTA), x: 1000, y: 1492, noLegs: true, armL: [16, 70], armR: [26, 116], hold: <Ph glow={1} />, holdRot: -14, look: kf(turn, [[0, 0.3], [1, 1]]), lookY: kf(turn, [[0, 0.85], [1, -0.6]]), turn: turn * 0.7, lid: 0, brow: -1, mouth: 'O', rootY: kf(t, [[119.6, 0], [119.8, 8, 'out']]), headTilt: drift(t, 3, 1) - turn * 5};
 			const h = kidHand(son, 1);
 			return flatShot(t, <Kid {...son} />, {...st, t: t * 1.6}, <Glow x={h[0]} y={h[1] - 30} r={120} o={0.8} />, true);
 		},
@@ -1340,7 +1340,9 @@ const SHOTS: Shot[] = [
 		html: (t, lt) => (
 			<>
 				<AresFrame lt={lt} />
-				<AdSubs text="Ares VPN — бот в Телеграме" red={['ARES', 'VPN', 'БОТ']} />
+				<div style={{position: 'absolute', left: 70, right: 70, top: 880, padding: '34px 40px', borderRadius: 36, background: 'rgba(7,5,5,0.9)', border: '4px solid #ff2b1c', textAlign: 'center', fontFamily: MONT_F, fontWeight: 800, fontSize: 60, lineHeight: '74px', color: '#fff', opacity: kf(lt, [[0.4, 0], [0.8, 1]]), transform: `translateY(${(1 - kf(lt, [[0.4, 0], [0.8, 1, 'out']])) * 30}px)`}}>
+					Чтобы продолжение вышло быстрее — найди в Телеграме <span style={{color: '#ff2b1c'}}>ARES VPN БОТ</span> и запусти
+				</div>
 			</>
 		),
 		noSubs: true,
