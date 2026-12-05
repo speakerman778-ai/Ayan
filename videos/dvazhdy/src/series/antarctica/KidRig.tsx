@@ -8,8 +8,9 @@ import { hash } from "../../lib";
  */
 export const OL = "#2b1a10";
 export const LW = 5.5; // props/background line
-export const SKIN = "#ebb48a";
-export const SKIN_SH = "#d29e76";
+export const SKIN = "#f3caa6";
+export const SKIN_SH = "#e2b28e";
+export const SKIN_F = "#f8dcc6"; // women and girls: lighter, no lower-face shadow
 export const SH = "rgba(70,35,15,0.2)";
 const H = 300;
 const LINE = 0.028 * H; // 8.4
@@ -142,6 +143,7 @@ export type KidProps = {
   noLegs?: boolean;
   old?: boolean;
   girl?: boolean;
+  female?: boolean;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -215,6 +217,7 @@ export const Kid: React.FC<KidProps> = ({
   noLegs = false,
   old = false,
   girl = false,
+  female = false,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -223,6 +226,8 @@ export const Kid: React.FC<KidProps> = ({
   const bHead = breathe
     ? 5.6 * Math.sin((2 * Math.PI * (t - 0.15)) / 2.7 + seed)
     : 0;
+  const fem = female || girl;
+  const sk = fem ? SKIN_F : SKIN;
   const lidNow = Math.max(lid, blinkLid(t, seed + 3));
   // legs from hip centre
   const legs = [
@@ -262,7 +267,7 @@ export const Kid: React.FC<KidProps> = ({
   const px = look * 11;
   const py = lookY * 13;
   const nside = turn !== 0 ? Math.sign(turn) : look !== 0 ? Math.sign(look) : 1;
-  const glove = O.glove ?? SKIN;
+  const glove = O.glove ?? sk;
   const parka = O.kind === "parka";
 
   const arm = (A: (typeof arms)[number]) => {
@@ -722,7 +727,7 @@ export const Kid: React.FC<KidProps> = ({
                 cy={yT + 171}
                 rx={21}
                 ry={33}
-                fill={SKIN}
+                fill={sk}
                 stroke={OL}
                 strokeWidth={LINE}
               />
@@ -735,8 +740,8 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           ))}
-          <path d={egg(yT)} fill={SKIN} />
-          <g clipPath={`url(#kh${id})`}>
+          <path d={egg(yT)} fill={sk} />
+          <g clipPath={`url(#kh${id})`} opacity={fem ? 0 : 1}>
             <path
               d={`M -150 ${yT + 189} Q ${fx * 0.4} ${yT + 213} 150 ${yT + 189} L 150 ${yT + 330} L -150 ${yT + 330} Z`}
               fill={SKIN_SH}
@@ -744,7 +749,7 @@ export const Kid: React.FC<KidProps> = ({
             <path
               d={`M -90 ${yT + 296} Q 0 ${yT + 286} 90 ${yT + 296}`}
               fill="none"
-              stroke={SKIN}
+              stroke={sk}
               strokeWidth={7}
             />
           </g>
@@ -924,8 +929,19 @@ export const Kid: React.FC<KidProps> = ({
                   />
                 ))}
                 <g transform={`translate(${sd * 136} ${yT + 336})`}>
-                  <path d="M 0 0 L -26 -16 L -26 16 Z M 0 0 L 26 -16 L 26 16 Z" fill="#e0607a" stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
-                  <circle r={8} fill="#e0607a" stroke={OL} strokeWidth={LINE2} />
+                  <path
+                    d="M 0 0 L -26 -16 L -26 16 Z M 0 0 L 26 -16 L 26 16 Z"
+                    fill="#e0607a"
+                    stroke={OL}
+                    strokeWidth={LINE2}
+                    strokeLinejoin="round"
+                  />
+                  <circle
+                    r={8}
+                    fill="#e0607a"
+                    stroke={OL}
+                    strokeWidth={LINE2}
+                  />
                 </g>
               </g>
             ))}
@@ -962,7 +978,7 @@ export const Kid: React.FC<KidProps> = ({
                       y={top - 2}
                       width={68}
                       height={lidH + 2}
-                      fill={SKIN}
+                      fill={sk}
                     />
                     {lidNow > 0.25 && (
                       <rect
@@ -994,14 +1010,30 @@ export const Kid: React.FC<KidProps> = ({
                     strokeWidth={LINE}
                   />
                   {girl && (
-                    <g stroke={OL} strokeWidth={LINE2} strokeLinecap="round" fill="none">
+                    <g
+                      stroke={OL}
+                      strokeWidth={LINE2}
+                      strokeLinecap="round"
+                      fill="none"
+                    >
                       {[0, 1, 2].map((k) => {
                         const a = (-50 - k * 28) * (Math.PI / 180);
                         const ex = sd * 49.5 + sd * Math.cos(a) * 31.5;
                         const ey = yT + 162 + Math.sin(a) * 36.75;
-                        return <line key={k} x1={ex} y1={ey} x2={ex + sd * Math.cos(a) * 16} y2={ey + Math.sin(a) * 16} />;
+                        return (
+                          <line
+                            key={k}
+                            x1={ex}
+                            y1={ey}
+                            x2={ex + sd * Math.cos(a) * 16}
+                            y2={ey + Math.sin(a) * 16}
+                          />
+                        );
                       })}
-                      <path d={`M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`} transform={`rotate(${sd * brow * 10} ${sd * 49.5} ${top - 24})`} />
+                      <path
+                        d={`M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
+                        transform={`rotate(${sd * brow * 10} ${sd * 49.5} ${top - 24})`}
+                      />
                     </g>
                   )}
                   {brow !== 0 && !girl && (
@@ -1021,7 +1053,11 @@ export const Kid: React.FC<KidProps> = ({
               );
             })}
             <path
-              d={girl ? `M ${nside * 4} ${yT + 186} Q ${nside * 10} ${yT + 194} ${nside * -2} ${yT + 196}` : `M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`}
+              d={
+                girl
+                  ? `M ${nside * 4} ${yT + 186} Q ${nside * 10} ${yT + 194} ${nside * -2} ${yT + 196}`
+                  : `M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`
+              }
               fill="none"
               stroke={OL}
               strokeWidth={LINE}

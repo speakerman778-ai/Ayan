@@ -472,6 +472,7 @@ const grannyAt = (t: number): KidProps => {
     hat: "#b8433a",
     hatSh: "#93342d",
     glasses: true,
+    female: true,
     old: true,
     noLegs: true,
     armL: [10, 40],
