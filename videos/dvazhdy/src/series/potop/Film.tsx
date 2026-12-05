@@ -162,14 +162,14 @@ const Hall: React.FC<{t: number; level: number; open?: number; doorway?: boolean
 		<g transform="translate(720 760)">
 			<rect x={0} y={0} width={280} height={880} fill="#1d1612" stroke={OL} strokeWidth={LW} />
 			<rect x={40} y={200} width={160} height={60} fill="#e7c06a" opacity={0.25 * open} />
-			<g transform={`translate(280 0) scale(${1 - 0.72 * open} 1) translate(-280 0)`}>
+			<g transform={`scale(${1 - 0.72 * open} 1)`}>
 				<rect x={0} y={0} width={280} height={880} fill="#6b4a32" stroke={OL} strokeWidth={LW} />
 				<rect x={36} y={60} width={208} height={320} fill="#5a3c28" stroke={OL} strokeWidth={4} />
 				<rect x={36} y={460} width={208} height={340} fill="#5a3c28" stroke={OL} strokeWidth={4} />
 				<circle cx={140} cy={30} r={10} fill="#1d1612" stroke="#d8b04a" strokeWidth={4} />
 			</g>
-			{/* handle sits on the free (left) edge of the panel */}
-			<rect x={22 + 0.72 * open * 280 - 6} y={428} width={42} height={18} rx={8} fill="#d8b04a" stroke={OL} strokeWidth={4} />
+			{/* handle sits on the free (right) edge of the panel */}
+			<rect x={236 * (1 - 0.72 * open)} y={428} width={42} height={18} rx={8} fill="#d8b04a" stroke={OL} strokeWidth={4} />
 		</g>
 		<path d="M 520 300 L 300 1640 L 900 1640 L 640 300 Z" fill="#ffe9a0" opacity={0.12} />
 		{children}
@@ -234,8 +234,8 @@ const SceneBurst: React.FC<{t: number}> = ({t}) => {
 		seed: 4,
 	};
 	const zoom = close > 0 ? L(K(t, 6, 9.9, 'io'), 1.85, 1.95) : L(K(t, 0, 6), 1, 1.06);
-	const cx = close > 0 ? 830 : 560;
-	const cy = close > 0 ? 1150 : 1260;
+	const cx = close > 0 ? 790 : 560;
+	const cy = close > 0 ? 1270 : 1260;
 	return (
 		<g transform={cam(zoom, cx, cy)}>
 			<Room t={t} />
@@ -255,7 +255,7 @@ const SceneBurst: React.FC<{t: number}> = ({t}) => {
 /** 9.9–17.6: wades to the main valve, shuts it; «if not — call». */
 const SceneValve: React.FC<{t: number}> = ({t}) => {
 	const level = 70 + 3 * Math.sin(t);
-	const valveA = kf(t, [[12.8, 0], [13.6, 90]]);
+	const valveA = kf(t, [[12.8, 0], [13.6, -60]]);
 	const power = 0.85 * (1 - K(t, 13.0, 13.8));
 	const walking = t < 11.55;
 	const phase = kf(t, [[9.95, 0], [11.55, 3 * Math.PI, 'lin']]);
@@ -317,15 +317,15 @@ const SceneValve: React.FC<{t: number}> = ({t}) => {
 		);
 	}
 	const z = part2 ? L(K(t, 14.3, 17.6), 1.45, 1.5) : L(K(t, 9.9, 14.3), 1.0, 1.08);
-	const cx = part2 ? 330 : 470;
+	const cx = part2 ? 380 : 470;
 	const cy = part2 ? 1180 : 1250;
 	return (
 		<g transform={cam(z, cx, cy)}>
 			<Room t={t} />
 			<Pipes t={t} valve={valveA} leak={1 - K(t, 13, 13.8)} />
 			<WaterLayer x0={0} x1={1080} level={level} t={t} />
-			{hero}
 			<Burst x={420} y={1078} t={t} power={power} />
+			{hero}
 			<WaterLayer x0={0} x1={1080} level={level - 8} t={t + 0.4} front />
 			<Below t={t} stain={1} />
 		</g>
@@ -374,7 +374,7 @@ const SceneSocket: React.FC<{t: number}> = ({t}) => {
 	const pulse = t > 22 ? 0.5 + 0.5 * Math.sin(t * 10) : 0;
 	return (
 		<g>
-			<g transform={cam(L(zoom, 1, 1.45), L(zoom, 540, 360), L(zoom, 1260, 1380))}>
+			<g transform={cam(L(zoom, 1, 1.3), L(zoom, 540, 480), L(zoom, 1260, 1360))}>
 				<Hall t={t} level={level}>
 					<Socket x={250} y={FLOOR - 190} t={t} spark={spark} />
 				</Hall>
@@ -398,11 +398,11 @@ const SceneLeave: React.FC<{t: number}> = ({t}) => {
 	const stop = K(t, 29.9, 30.2, 'out');
 	const sh = t > 30.1 && t < 31.5 ? Math.sin((t - 30.1) * Math.PI * 2 * 1.5) * (1 - (t - 30.1) / 1.4) : 0;
 	const turnR = K(t, 31.8, 32.15);
-	const reachK = K(t, 32.1, 32.6, 'out');
-	const open = kf(t, [[32.75, 0], [33.6, 1]]);
-	const base: KidProps = {id: 'max', x: 600, y: FLOOR + 6, s: 0.74, outfit: MAX, lean: 0, seed: 4};
-	// handle: on the left edge of the door panel, slides right as it opens
-	const hx = 720 + 22 + 0.72 * open * 280 + 15;
+	const reachK = K(t, 32.1, 32.55, 'out');
+	const open = kf(t, [[32.65, 0], [33.5, 1]]);
+	const base: KidProps = {id: 'max', x: 770, y: FLOOR + 6, s: 0.74, outfit: MAX, lean: 0, seed: 4};
+	// handle: on the right edge of the door panel, swings left as it opens
+	const hx = 720 + 236 * (1 - 0.72 * open) + 21;
 	const hy = 760 + 437;
 	const z = L(K(t, 25.4, 34.6), 1.0, 1.06);
 	return (
@@ -444,7 +444,10 @@ const SceneNeighbour: React.FC<{t: number}> = ({t}) => {
 	const reachK = K(t, 34.65, 34.85, 'out') * (1 - K(t, 36.4, 36.7));
 	const doorX = 560;
 	const open = kf(t, [[36.6, 0], [37.2, 1]]);
-	const granny = K(t, 36.7, 37.0, 'out');
+	const granny = K(t, 36.55, 36.75, 'out');
+	const edgeX = doorX + 232 * open;
+	const gBase: KidProps = {id: 'granny', x: doorX + 110, y: FLOOR + 6, s: 0.62, outfit: GRANNY, female: true, old: true, seed: 8};
+	const hold = t < 37.35 ? 1 : 1 - K(t, 37.35, 37.6);
 	const up = K(t, 37.3, 37.6);
 	const phone = K(t, 37.95, 38.3, 'out');
 	const z = L(K(t, 34.6, 40.5), 1.0, 1.06);
@@ -478,18 +481,12 @@ const SceneNeighbour: React.FC<{t: number}> = ({t}) => {
 			{/* granny in the doorway */}
 			<g opacity={granny}>
 				<Kid
-					id="granny"
-					x={doorX + 140}
-					y={FLOOR + 6}
-					s={0.62}
-					outfit={GRANNY}
-					female
-					old
+										{...gBase}
 					headwear="kerchief"
 					hat="#c4562e"
 					hatSh="#9e4322"
 					armL={[30, 70]}
-					armR={LA(up, [20, 30], [40, 120])}
+					armR={hold > 0 ? reachTo(gBase, 1, hold, [20, 30], edgeX + 6, 1196) : LA(up, [20, 30], [40, 120])}
 					handR="open"
 					look={L(up, -0.8, 0)}
 					lookY={L(up, 0.1, -1)}
@@ -498,7 +495,6 @@ const SceneNeighbour: React.FC<{t: number}> = ({t}) => {
 					mouth={up > 0.3 ? 'O' : 'X'}
 					turn={L(up, -0.4, 0)}
 					headTilt={L(up, 0, -10) + drift(t, 7, 1.5)}
-					seed={8}
 				/>
 			</g>
 			{/* door panel: hinge right, opened by granny's hand on the free edge */}
@@ -509,10 +505,10 @@ const SceneNeighbour: React.FC<{t: number}> = ({t}) => {
 				))}
 				<rect x={30} y={430} width={40} height={18} rx={8} fill="#d8b04a" stroke={OL} strokeWidth={4} />
 			</g>
-			{open > 0.05 && open < 1 && <ellipse cx={doorX + 290 - 290 * (1 - 0.8 * open) + 10} cy={1196} rx={22} ry={26} fill="#f2c8a6" stroke={OL} strokeWidth={5} />}
+			{t > 36.5 && t < 36.95 && <ellipse cx={edgeX + 6} cy={1196} rx={26} ry={30} fill="#f2c8a6" stroke={OL} strokeWidth={5} />}
 			<Kid
 				{...base}
-				armR={phone > 0 ? LA(phone, [14, 20], [24, 118]) : reachTo(base, 1, reachK, [10, 16], doorX + 40 - 22 * knockPhase, 1160)}
+				armR={phone > 0 ? LA(phone, [14, 20], [24, 118]) : reachTo(base, 1, reachK, [10, 16], doorX + 30 - 80 * knockPhase, 1160 - 30 * knockPhase)}
 				handR={phone > 0 ? 'open' : 'fist'}
 				hold={phone > 0.3 ? <PhoneProp glow={phone} /> : undefined}
 				holdRot={-8}
@@ -568,12 +564,14 @@ const SceneAbove: React.FC<{t: number}> = ({t}) => {
 	// world: top flat 0..600, slab 600..670, Max flat 670..1270, slab, bottom flat 1340..
 	const pan = kf(t, [[42.8, 0], [45.0, 1]]);
 	const out = kf(t, [[46.9, 0], [48.3, 1]]);
-	const z = L(out, L(pan, 1.35, 1.25), 0.95);
-	const cy = L(out, L(pan, 1000, 360), 640);
+	const z = L(out, L(pan, 1.35, 1.25), 1.05);
+	const cy = L(out, L(pan, 1000, 300), 870);
 	const puzzled = K(t, 40.6, 41.0);
 	return (
 		<g transform={cam(z, 540, cy)}>
 			<rect x={-400} y={-600} width={1880} height={3200} fill="#3a3330" />
+			<FlatSlice y={-670} wall="#c9bfa8" t={t} />
+			<SlabH y={-70} t={t} />
 			{/* top flat: nobody home, pipe burst */}
 			<FlatSlice y={0} wall="#b8a6c0" t={t}>
 				<rect x={600} y={330} width={300} height={210} rx={20} fill="#5a6a8a" stroke={OL} strokeWidth={LW} />
@@ -592,7 +590,7 @@ const SceneAbove: React.FC<{t: number}> = ({t}) => {
 			<FlatSlice y={670} wall="#9fb4b0" t={t}>
 				<g transform="translate(156 300)">
 					<rect x={-38} y={-34} width={76} height={68} rx={10} fill="#a98a3e" stroke={OL} strokeWidth={LW} />
-					<rect x={-70} y={-92} width={140} height={30} rx={14} fill="#d24a3c" stroke={OL} strokeWidth={LW} transform="rotate(90)" />
+					<rect x={-70} y={-92} width={140} height={30} rx={14} fill="#d24a3c" stroke={OL} strokeWidth={LW} transform="rotate(-60)" />
 				</g>
 				<ellipse cx={480} cy={8} rx={150} ry={30} fill="#7a8a80" opacity={0.8} />
 				{[0, 1, 2, 3].map((i) => {
@@ -642,7 +640,7 @@ const SceneEnd: React.FC<{t: number}> = ({t}) => {
 		<g>
 			<g transform={cam(L(K(t, 49.6, 57.8), 1.1, 1.18), 600, 1250)}>
 				<Room t={t} />
-				<Pipes t={t} valve={90} leak={0} />
+				<Pipes t={t} valve={-60} leak={0} />
 				<WaterLayer x0={0} x1={1080} level={level} t={t * 0.4} />
 				<Kid
 					id="max"
@@ -694,7 +692,7 @@ const SceneEnd: React.FC<{t: number}> = ({t}) => {
 
 /* ------------------------------------------------------------------ */
 
-const CUTS = [9.9, 17.6, 25.4, 34.6, 40.5, 49.6];
+const CUTS = [6.0, 9.9, 17.6, 25.4, 34.6, 40.5, 49.6];
 const PLATES: [number, string][] = [
 	[0, '23:47'],
 	[17.6, '23:49'],
