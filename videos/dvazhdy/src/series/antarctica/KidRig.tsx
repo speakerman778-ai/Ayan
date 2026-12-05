@@ -249,6 +249,7 @@ export const Kid: React.FC<KidProps> = ({
     ? 5.6 * Math.sin((2 * Math.PI * (t - 0.15)) / 2.7 + seed)
     : 0;
   const fem = female || girl;
+  const pretty = female && !girl;
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
@@ -818,12 +819,13 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0) rotate(${Math.sin(t * 1.6 + seed) * 0.8} 0 ${yT})`}>
               <path d={longHair(yT)} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
-              {hairNeck && (
-                <>
-                  <path d={`M -40 ${yT + 250} L -42 ${yT + 344} Q 0 ${yT + 360} 42 ${yT + 344} L 40 ${yT + 250} Z`} fill={sk} stroke={OL} strokeWidth={LINE2} />
-                  <path d={`M -40 ${yT + 296} Q 0 ${yT + 326} 40 ${yT + 296} L 40 ${yT + 280} L -40 ${yT + 280} Z`} fill={SKIN_SH} opacity={0.35} />
-                </>
-              )}
+              {/* soft neck, its base hidden by a round sweater collar */}
+              <path d={`M -36 ${yT + 250} Q -40 ${yT + 310} -50 ${yT + 340} L 50 ${yT + 340} Q 40 ${yT + 310} 36 ${yT + 250} Z`} fill={sk} stroke={OL} strokeWidth={LINE2} />
+              <path d={`M -38 ${yT + 286} Q 0 ${yT + 316} 38 ${yT + 286} L 38 ${yT + 270} L -38 ${yT + 270} Z`} fill="#e3a98a" opacity={0.45} />
+              <path d={`M -78 ${yT + 326} Q 0 ${yT + 368} 78 ${yT + 326} L 84 ${yT + 352} Q 0 ${yT + 396} -84 ${yT + 352} Z`} fill={O.topSh} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+              {[-48, -24, 0, 24, 48].map((xx) => (
+                <line key={xx} x1={xx} y1={yT + 340 + (1 - (xx / 80) ** 2) * 20} x2={xx * 1.05} y2={yT + 360 + (1 - (xx / 80) ** 2) * 22} stroke={OL} strokeWidth={2.5} opacity={0.35} />
+              ))}
               {[-1, 1].map((sd) => (
                 <g key={sd} fill="none" strokeLinecap="round">
                   <path d={`M ${sd * 140} ${yT + 120} C ${sd * 156} ${yT + 220} ${sd * 150} ${yT + 300} ${sd * 168} ${yT + 380} Q ${sd * 176} ${yT + 440} ${sd * 156} ${yT + 486}`} stroke={O.hairHi} strokeWidth={9} opacity={0.75} />
@@ -1155,9 +1157,11 @@ export const Kid: React.FC<KidProps> = ({
                     <circle
                       cx={sd * 49.5 + px}
                       cy={yT + 162 + py}
-                      r={12}
-                      fill="#23170e"
+                      r={pretty ? 16 : 12}
+                      fill={pretty ? "#6a4426" : "#23170e"}
                     />
+                    {pretty && <circle cx={sd * 49.5 + px} cy={yT + 162 + py} r={8} fill="#1c120a" />}
+                    {pretty && <circle cx={sd * 49.5 + px + 5} cy={yT + 162 + py + 6} r={2.5} fill="#fff" opacity={0.8} />}
                     <ellipse
                       cx={sd * 49.5 + px - 4}
                       cy={yT + 162 + py - 5}
@@ -1210,6 +1214,14 @@ export const Kid: React.FC<KidProps> = ({
                         strokeLinejoin="round"
                       />
                     </g>
+                  ) : pretty ? (
+                    <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
+                      <path d={`M ${sd * 49.5 - 31.5} ${yT + 162} A 31.5 36.75 0 0 0 ${sd * 49.5 + 31.5} ${yT + 162}`} strokeWidth={LINE2} opacity={0.75} />
+                      <path
+                        d={`M ${sd * 49.5 - sd * 31.5} ${yT + 162} A 31.5 36.75 0 0 ${sd > 0 ? 1 : 0} ${sd * 49.5 + sd * 30} ${yT + 150} L ${sd * 49.5 + sd * 40} ${yT + 140}`}
+                        strokeWidth={LINE * 1.3}
+                      />
+                    </g>
                   ) : (
                   <ellipse
                     cx={sd * 49.5}
@@ -1237,8 +1249,8 @@ export const Kid: React.FC<KidProps> = ({
                             key={k}
                             x1={ex}
                             y1={ey}
-                            x2={ex + sd * Math.cos(a) * 16}
-                            y2={ey + Math.sin(a) * 16}
+                            x2={ex + sd * Math.cos(a) * (pretty ? 20 : 16)}
+                            y2={ey + Math.sin(a) * (pretty ? 20 : 16)}
                           />
                         );
                       })}
@@ -1266,7 +1278,7 @@ export const Kid: React.FC<KidProps> = ({
             })}
             <path
               d={
-                girl
+                fem
                   ? `M ${nside * 4} ${yT + 186} Q ${nside * 10} ${yT + 194} ${nside * -2} ${yT + 196}`
                   : `M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`
               }
@@ -1283,7 +1295,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill="#e8907a"
-                opacity={girl ? 0.85 : 0.45}
+                opacity={fem ? 0.85 : 0.45}
               />
               <ellipse
                 cx={75}
@@ -1291,7 +1303,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill="#e8907a"
-                opacity={girl ? 0.85 : 0.45}
+                opacity={fem ? 0.85 : 0.45}
               />
             </g>
             {glasses && (
@@ -1323,19 +1335,29 @@ export const Kid: React.FC<KidProps> = ({
             )}
             <g
               transform={`translate(0 ${yT + 246})`}
-              fill={girl ? "#8a2f3a" : "#361907"}
+              fill={pretty ? "#b8434f" : girl ? "#8a2f3a" : "#361907"}
               stroke={OL}
               strokeWidth={LINE2}
               strokeLinejoin="round"
             >
-              {mouth === "X" && (
+              {mouth === "X" && !pretty && (
                 <path d="M -22 -2 Q 0 -8 22 -2 Q 0 6 -22 -2 Z" />
+              )}
+              {mouth === "X" && pretty && (
+                <g strokeWidth={LINE2 * 0.8}>
+                  <path d="M -24 0 Q -12 -12 0 -5 Q 12 -12 24 0 Q 0 3 -24 0 Z" fill="#c4505e" />
+                  <path d="M -22 1 Q 0 18 22 1 Q 0 4 -22 1 Z" fill="#d86a74" />
+                  <path d="M -6 8 Q 0 10 6 8" stroke="#fff" opacity={0.5} fill="none" />
+                </g>
               )}
               {mouth === "sad" && (
                 <path d="M -22 4 Q 0 -10 22 4 Q 0 -2 -22 4 Z" />
               )}
               {mouth === "smile" && (
                 <path d="M -26 -6 Q 0 16 26 -6 Q 0 2 -26 -6 Z" />
+              )}
+              {mouth === "smile" && pretty && (
+                <path d="M -26 -6 Q 0 2 26 -6 Q 0 -1 -26 -6 Z" fill="#fff" stroke="none" opacity={0.85} />
               )}
               {mouth === "s" && (
                 <path d="M -18 -6 L 18 -6 Q 14 10 0 10 Q -14 10 -18 -6 Z" />

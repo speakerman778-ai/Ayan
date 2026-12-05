@@ -9,15 +9,15 @@ export const HairAB: React.FC = () => (
 		<CondFont />
 		<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 			<rect width={1080} height={1920} fill="#7a6656" />
-			{[false, true].map((neck, i) => {
+			{['smile', 'X'].map((m, i) => {
 				const cx = 290 + i * 500;
 				return (
 					<g key={i}>
-						<g transform={`translate(${cx} 1100) scale(2.6) translate(${-cx} -1100)`}>
-							<Kid id={`ab${i}`} x={cx} y={1290} s={0.42} headS={1.05} outfit={MOM} female hairdo="long" hairNeck={neck} look={0} mouth="smile" armL={[10, 20]} armR={[10, 20]} />
+						<g transform={`translate(${cx} 1100) scale(2.2) translate(${-cx} -1060)`}>
+							<Kid id={`ab${i}`} x={cx} y={1290} s={0.42} headS={1.05} outfit={MOM} female hairdo="long" mouth={m as 'smile' | 'X'} look={0} armL={[10, 20]} armR={[10, 20]} />
 						</g>
 						<text x={cx} y={1800} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={110} fill="#fbd75e" stroke="#2b1a10" strokeWidth={8} paintOrder="stroke">
-							{neck ? 'Б' : 'А'}
+							{''}
 						</text>
 					</g>
 				);
