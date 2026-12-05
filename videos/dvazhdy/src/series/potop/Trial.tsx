@@ -17,14 +17,14 @@ export const MAX: Outfit = {
 	hairHi: '#7a5640',
 };
 
-const WATER = '#5f8fa8';
-const WATER_HI = '#a9d2e2';
-const FLOOR = 1640; // top of our floor slab
-const SLAB = 70;
+export const WATER = '#5f8fa8';
+export const WATER_HI = '#a9d2e2';
+export const FLOOR = 1640; // top of our floor slab
+export const SLAB = 70;
 
 /* ---------- set pieces ---------- */
 
-const Tiles: React.FC<{x0: number; x1: number; y0: number; y1: number; c: string; line: string}> = ({x0, x1, y0, y1, c, line}) => (
+export const Tiles: React.FC<{x0: number; x1: number; y0: number; y1: number; c: string; line: string}> = ({x0, x1, y0, y1, c, line}) => (
 	<g>
 		<rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={c} />
 		{Array.from({length: Math.ceil((y1 - y0) / 90)}, (_, i) => (
@@ -43,7 +43,7 @@ const wave = (x0: number, x1: number, y: number, t: number, amp = 7, len = 70, s
 	return d;
 };
 
-const WaterLayer: React.FC<{x0: number; x1: number; level: number; t: number; front?: boolean}> = ({x0, x1, level, t, front}) => {
+export const WaterLayer: React.FC<{x0: number; x1: number; level: number; t: number; front?: boolean}> = ({x0, x1, level, t, front}) => {
 	const y = FLOOR - level;
 	const body = wave(x0, x1, y, t) + ` L ${x1} ${FLOOR} L ${x0} ${FLOOR} Z`;
 	return (
@@ -56,7 +56,7 @@ const WaterLayer: React.FC<{x0: number; x1: number; level: number; t: number; fr
 };
 
 /** Burst point + spray jet with droplets. */
-const Burst: React.FC<{x: number; y: number; t: number; dir?: 1 | -1; power?: number}> = ({x, y, t, dir = 1, power = 1}) => {
+export const Burst: React.FC<{x: number; y: number; t: number; dir?: 1 | -1; power?: number}> = ({x, y, t, dir = 1, power = 1}) => {
 	const drops = Array.from({length: 26}, (_, i) => {
 		const ph = (t * 1.6 + i * 0.137) % 1;
 		const vx = dir * (240 + (i % 5) * 70) * power;
@@ -65,10 +65,11 @@ const Burst: React.FC<{x: number; y: number; t: number; dir?: 1 | -1; power?: nu
 		const dy = vy * ph + 900 * ph * ph;
 		return {dx, dy, r: 5 + (i % 3) * 3, o: 1 - ph * 0.6};
 	});
+	if (power < 0.02) return null;
 	const jet = `M ${x} ${y} Q ${x + dir * 260 * power} ${y - 120} ${x + dir * 420 * power} ${y + 260}`;
 	return (
 		<g>
-			<path d={jet} fill="none" stroke={WATER_HI} strokeWidth={34 + 4 * Math.sin(t * 20)} strokeLinecap="round" opacity={0.85} />
+			<path d={jet} fill="none" stroke={WATER_HI} strokeWidth={(34 + 4 * Math.sin(t * 20)) * Math.min(1, power + 0.2)} strokeLinecap="round" opacity={0.85} />
 			<path d={jet} fill="none" stroke="#e6f4fa" strokeWidth={10} strokeLinecap="round" opacity={0.9} strokeDasharray="40 30" strokeDashoffset={-t * 600} />
 			{drops.map((d, i) => (
 				<ellipse key={i} cx={x + d.dx} cy={y + d.dy} rx={d.r} ry={d.r * 1.3} fill={WATER_HI} stroke={OL} strokeWidth={2} opacity={d.o} />
@@ -80,7 +81,7 @@ const Burst: React.FC<{x: number; y: number; t: number; dir?: 1 | -1; power?: nu
 };
 
 /** Riser pipe with a horizontal branch, rust, clamp and the split. */
-const Pipes: React.FC<{t: number}> = ({t}) => (
+export const Pipes: React.FC<{t: number; valve?: number; leak?: number}> = ({t, valve = 0, leak = 1}) => (
 	<g>
 		{/* vertical riser through the slab */}
 		<rect x={128} y={0} width={56} height={FLOOR + SLAB} fill="#8d8f8c" stroke={OL} strokeWidth={LW} />
@@ -94,7 +95,7 @@ const Pipes: React.FC<{t: number}> = ({t}) => (
 		<g transform="translate(156 1300)">
 			<rect x={-38} y={-34} width={76} height={68} rx={10} fill="#a98a3e" stroke={OL} strokeWidth={LW} />
 			<rect x={-8} y={-70} width={16} height={40} fill="#6c6a66" stroke={OL} strokeWidth={4} />
-			<rect x={-70} y={-92} width={140} height={30} rx={14} fill="#d24a3c" stroke={OL} strokeWidth={LW} transform={`rotate(${drift(t, 4, 1)})`} />
+			<rect x={-70} y={-92} width={140} height={30} rx={14} fill="#d24a3c" stroke={OL} strokeWidth={LW} transform={`rotate(${valve + drift(t, 4, 1) * (1 - Math.min(1, Math.abs(valve)))})`} />
 		</g>
 		{/* rust stains */}
 		<ellipse cx={330} cy={1112} rx={34} ry={9} fill="#9a5a2e" opacity={0.55} />
@@ -102,12 +103,12 @@ const Pipes: React.FC<{t: number}> = ({t}) => (
 		{/* the split */}
 		<path d="M 392 1080 L 404 1072 L 414 1084 L 426 1074" fill="none" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
 		{/* water running down the riser */}
-		<rect x={150} y={1124} width={14} height={FLOOR - 1124} fill={WATER_HI} opacity={0.55} />
+		<rect x={150} y={1124} width={14} height={FLOOR - 1124} fill={WATER_HI} opacity={0.55 * leak} />
 	</g>
 );
 
 /** Bathroom-kitchen corner: tiles, washing machine, shelf, towel. */
-const Room: React.FC<{t: number}> = ({t}) => (
+export const Room: React.FC<{t: number}> = ({t}) => (
 	<g>
 		<rect x={0} y={0} width={1080} height={FLOOR} fill="#c9bfa8" />
 		<Tiles x0={0} x1={1080} y0={760} y1={FLOOR} c="#9fb4b0" line="#7f9692" />
@@ -147,7 +148,7 @@ const Room: React.FC<{t: number}> = ({t}) => (
 );
 
 /** Floor slab + neighbour's flat below, with a growing stain. */
-const Below: React.FC<{t: number; stain: number}> = ({t, stain}) => (
+export const Below: React.FC<{t: number; stain: number}> = ({t, stain}) => (
 	<g>
 		<rect x={0} y={FLOOR} width={1080} height={SLAB} fill="#6e655c" stroke={OL} strokeWidth={LW} />
 		<rect x={0} y={FLOOR + SLAB} width={1080} height={700} fill="#b9a88c" />
@@ -222,7 +223,7 @@ export const PotopTrialBurst: React.FC = () => {
 
 /* ---------- frame 2: water reaches the socket ---------- */
 
-const Socket: React.FC<{x: number; y: number; t: number; spark: number}> = ({x, y, t, spark}) => (
+export const Socket: React.FC<{x: number; y: number; t: number; spark: number}> = ({x, y, t, spark}) => (
 	<g transform={`translate(${x} ${y})`}>
 		<rect x={-60} y={-60} width={120} height={120} rx={18} fill="#efe9dc" stroke={OL} strokeWidth={LW} />
 		<circle cx={0} cy={0} r={38} fill="#ddd6c8" stroke={OL} strokeWidth={4} />

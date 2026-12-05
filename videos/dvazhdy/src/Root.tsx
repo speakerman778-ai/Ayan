@@ -21,6 +21,7 @@ import {FutFilm, FUT_SECONDS} from './series/FutFilm';
 import {OknoTrialBinocular, OknoTrialHook} from './series/okno/Trial';
 import {OKNO_SECONDS, OknoFilm} from './series/okno/Film';
 import {PotopTrialBurst, PotopTrialSocket} from './series/potop/Trial';
+import {POTOP_SECONDS, PotopFilm} from './series/potop/Film';
 import timeline from '../public/timeline.json';
 
 export const Root: React.FC = () => (
@@ -36,6 +37,7 @@ export const Root: React.FC = () => (
 	<Composition id="AntDuskRoom" component={AntDuskRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="SideSheet" component={SideSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
 	<Composition id="ZameloFilm" component={ZameloFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(ZAMELO_SECONDS * 30)} />
+	<Composition id="PotopFilm" component={PotopFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(POTOP_SECONDS * 30)} />
 	<Composition id="PotopTrialBurst" component={PotopTrialBurst} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="PotopTrialSocket" component={PotopTrialSocket} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="OknoTrialHook" component={OknoTrialHook} width={1080} height={1920} fps={30} durationInFrames={60} />
