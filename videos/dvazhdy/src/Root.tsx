@@ -13,6 +13,7 @@ import {Fut2Film, FUT2_SECONDS} from './series/Fut2Film';
 import {NamesFilm, NAMES_SECONDS} from './series/Names';
 import {Ovo9Film, OVO9_SECONDS} from './series/ovo/Ovo9';
 import {AntTrialOutside, AntTrialRoom} from './series/antarctica/Sets';
+import {AntDuskOutside, AntDuskRoom} from './series/antarctica/Dusk';
 import {FutFilm, FUT_SECONDS} from './series/FutFilm';
 import timeline from '../public/timeline.json';
 
@@ -25,6 +26,8 @@ export const Root: React.FC = () => (
 	<Composition id="FutTrialField" component={FutTrialField} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="AntTrialOutside" component={AntTrialOutside} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="AntTrialRoom" component={AntTrialRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AntDuskOutside" component={AntDuskOutside} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AntDuskRoom" component={AntDuskRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="Ovo9Film" component={Ovo9Film} width={1080} height={1920} fps={30} durationInFrames={Math.round(OVO9_SECONDS * 30)} />
 	<Composition id="NamesFilm" component={NamesFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(NAMES_SECONDS * 30)} />
 	<Composition id="Fut2Film" component={Fut2Film} width={1080} height={1920} fps={30} durationInFrames={Math.round(FUT2_SECONDS * 30)} />
