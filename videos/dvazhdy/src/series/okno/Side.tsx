@@ -14,6 +14,49 @@ const seg = (x: number, y: number, ang: number, len: number) => {
 	return [x + Math.sin(a) * len, y + Math.cos(a) * len] as const;
 };
 
+/* ---- gait ----
+ * phase p: near leg contact (heel strike) at p = 0, toe-off at p = π, swing π..2π.
+ * Thigh angle th = 26·cos(p): continuous, forward at contact, back at toe-off.
+ * Knee: small loading bend in stance, big bend early in swing.
+ * Foot: heel strike (toe up) → flat → heel up / toe push-off → hangs in swing.
+ */
+const TAU = Math.PI * 2;
+const wrap = (p: number) => ((p % TAU) + TAU) % TAU;
+export const gaitLeg = (ph: number, walk: number, crouch = 0) => {
+	const q = wrap(ph);
+	const th = 26 * Math.cos(q) * walk + crouch * 55;
+	let bend: number;
+	if (q < Math.PI) bend = 5 + 9 * Math.sin(q) * walk;
+	else {
+		const u = (q - Math.PI) / Math.PI;
+		bend = 5 + 64 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 1.2) * walk;
+	}
+	bend += crouch * 95;
+	const [kx, ky] = seg(0, 0, th, 140);
+	const [ax, ay] = seg(kx, ky, th - bend, 130);
+	// foot rotation (deg, + = heel up / toe down)
+	let foot: number;
+	if (q < Math.PI * 0.18) foot = -14 * (1 - q / (Math.PI * 0.18));
+	else if (q < Math.PI * 0.62) foot = 0;
+	else if (q < Math.PI * 1.12) foot = 30 * Math.sin(((q - Math.PI * 0.62) / (Math.PI * 0.5)) * (Math.PI / 2));
+	else foot = 30 - 44 * Math.min(1, (q - Math.PI * 1.12) / (Math.PI * 0.8));
+	return {kx, ky, ax, ay, foot: foot * walk};
+};
+const stanceX = (q: number, walk: number) => gaitLeg(q, walk).ax;
+/** Body advance (local units, × s for world) that keeps the planted foot still on the ground. */
+export const sideWalkX = (phase: number, walk = 1) => {
+	if (walk <= 0) return 0;
+	const D = stanceX(0, walk) - stanceX(Math.PI, walk);
+	const n = Math.floor(phase / Math.PI);
+	const q = phase - n * Math.PI;
+	return n * D + stanceX(0, walk) - stanceX(q, walk);
+};
+const armAng = (ph: number, walk: number, ov?: [number, number]): [number, number] => {
+	if (ov) return ov;
+	const a = -26 * Math.cos(ph + 0.35) * walk; // lags the opposite leg a little
+	return [a, 12 + 20 * Math.max(0, a / 26) * walk + 4 * walk];
+};
+
 const Limb: React.FC<{d: string; w: number; fill: string}> = ({d, w, fill}) => (
 	<>
 		<path d={d} fill="none" stroke={OL} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
@@ -48,6 +91,11 @@ export type SideProps = {
 	hatSh?: string;
 	girl?: boolean;
 	headS?: number;
+	/** spiky gamer hair (Gosha) 0..1 = how greasy/messy */
+	spiky?: number;
+	/** brows -1 sad .. 1 angry/determined */
+	brow?: number;
+	mustache?: string;
 };
 
 export const Side: React.FC<SideProps> = ({
@@ -73,28 +121,25 @@ export const Side: React.FC<SideProps> = ({
 	armFar,
 	tilt = 0,
 	beard = false,
+	spiky,
+	brow = 0,
+	mustache,
 }) => {
 	const sk = girl ? SKIN_F : SKIN;
 	const p = phase;
 	// legs: near leg = phase, far leg = phase + PI
-	const leg = (ph: number) => {
-		const th = Math.sin(ph) * 28 * walk + crouch * 55; // + forward
-		const bend = Math.max(0, Math.sin(ph - 1.2)) * 55 * walk + 4 + crouch * 95;
-		const [kx, ky] = seg(0, 0, th, 140);
-		const [ax, ay] = seg(kx, ky, th - bend, 130);
-		return {kx, ky, ax, ay, lift: Math.max(0, Math.sin(ph - 1.2)) * 18 * walk};
-	};
+	const leg = (ph: number) => gaitLeg(ph, walk, crouch);
 	const L1 = leg(p);
 	const L2 = leg(p + Math.PI);
 	const hipDrop = Math.max(L1.ay, L2.ay);
 	const hipY = -36 - hipDrop;
-	const bob = Math.cos(p * 2) * 7 * walk;
-	const lean = 3 * walk + crouch * 24 + tilt;
-	// arms swing opposite to legs
+	const bob = 0;
+	const lean = 4 * walk + crouch * 24 + tilt + Math.sin(p * 2) * 1.2 * walk;
+	// arms swing opposite to legs, elbow bends more on the forward swing
 	const arm = (ph: number, ov?: [number, number]) => {
-		const a = ov ? ov[0] : -Math.sin(ph) * 26 * walk;
+		const [a, b] = armAng(ph + Math.PI, walk, ov);
 		const [ex, ey] = seg(0, -630, a, 132);
-		const [wx, wy] = seg(ex, ey, ov ? a + ov[1] : a + 14 + 10 * walk * Math.max(0, -Math.sin(ph)), 120);
+		const [wx, wy] = seg(ex, ey, a + b, 120);
 		return {ex, ey, wx, wy};
 	};
 	const A1 = arm(p, armNear);
@@ -103,20 +148,32 @@ export const Side: React.FC<SideProps> = ({
 	const hy = yT + 150; // head centre
 	const legPath = (L: ReturnType<typeof leg>) => `M 0 0 L ${L.kx} ${L.ky} L ${L.ax} ${L.ay}`;
 	const shoe = (L: ReturnType<typeof leg>, c: string) => (
-		<path d={`M ${L.ax - 28} ${L.ay - 10} Q ${L.ax - 30} ${L.ay + 30} ${L.ax} ${L.ay + 34} L ${L.ax + 58} ${L.ay + 34} Q ${L.ax + 66} ${L.ay + 8} ${L.ax + 26} ${L.ay - 6} Z`} fill={c} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+		<g transform={`rotate(${L.foot} ${L.foot > 0 ? L.ax + 50 : L.ax - 20} ${L.ay + 34})`}>
+			<path d={`M ${L.ax - 28} ${L.ay - 10} Q ${L.ax - 30} ${L.ay + 30} ${L.ax} ${L.ay + 34} L ${L.ax + 58} ${L.ay + 34} Q ${L.ax + 66} ${L.ay + 8} ${L.ax + 26} ${L.ay - 6} Z`} fill={c} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+			<path d={`M ${L.ax - 30} ${L.ay + 22} L ${L.ax + 62} ${L.ay + 22} L ${L.ax + 60} ${L.ay + 36} L ${L.ax - 24} ${L.ay + 36} Z`} fill="#efe8dc" stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+			<path d={`M ${L.ax + 8} ${L.ay - 2} l 22 8 M ${L.ax + 4} ${L.ay + 8} l 22 8`} stroke={OL} strokeWidth={LINE2 * 0.7} strokeLinecap="round" />
+		</g>
 	);
-	const hand = (A: ReturnType<typeof arm>) => <circle cx={A.wx} cy={A.wy + 22} r={30} fill={sk} stroke={OL} strokeWidth={LINE} />;
+	const hand = (A: ReturnType<typeof arm>) => {
+		const ang = (Math.atan2(A.wx - A.ex, A.wy - A.ey) * 180) / Math.PI;
+		return (
+			<g transform={`translate(${A.wx} ${A.wy}) rotate(${-ang})`}>
+				<path d="M -26 -6 Q -30 40 -6 50 Q 22 54 28 30 Q 30 6 22 -8 Z" fill={sk} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+				<path d="M 22 4 Q 40 10 34 26" fill={sk} stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />
+			</g>
+		);
+	};
 	const lidH = 70 * lid;
 	return (
 		<g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
 			<ellipse cx={0} cy={4} rx={110} ry={14} fill="#000" opacity={0.22} />
 			<g transform={`translate(0 ${hipY + 306 + bob}) rotate(${lean} 0 -330)`}>
 				{/* far arm */}
-				<Limb d={`M 0 -630 L ${A2.ex} ${A2.ey} L ${A2.wx} ${A2.wy}`} w={78} fill={O.topSh} />
+				<Limb d={`M 0 -630 L ${A2.ex} ${A2.ey} L ${A2.wx} ${A2.wy}`} w={84} fill={O.topSh} />
 				{hand(A2)}
 				{/* far leg */}
 				<g transform={`translate(0 -306)`}>
-					<Limb d={legPath(L2)} w={94} fill={O.pantsSh} />
+					<Limb d={legPath(L2)} w={108} fill={O.pantsSh} />
 					{shoe(L2, O.shoeSh)}
 				</g>
 				{/* torso */}
@@ -126,6 +183,13 @@ export const Side: React.FC<SideProps> = ({
 					<g>
 						<rect x={-102} y={-560} width={200} height={34} fill={O.accent ?? '#eadcbc'} />
 						<path d="M -76 -543 l 14 -12 l 14 12 l 14 -12 l 14 12 l 14 -12 l 14 12 l 14 -12 l 14 12 l 14 -12 l 14 12" fill="none" stroke={O.topSh} strokeWidth={5} />
+					</g>
+				)}
+				{O.kind === 'hoodie' && (
+					<g>
+						<path d="M -96 -690 Q -150 -650 -118 -592 Q -90 -560 -50 -600 Q -40 -660 -70 -700 Z" fill={O.topSh} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+						<path d="M 10 -470 L 92 -470 Q 100 -420 96 -380 L 24 -380 Q 4 -420 10 -470 Z" fill={O.topSh} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+						<path d="M 52 -676 q 6 50 -2 92 M 66 -674 q 8 40 2 80" stroke={O.accent ?? '#eee'} strokeWidth={6} fill="none" strokeLinecap="round" />
 					</g>
 				)}
 				{O.kind === 'pajama' &&
@@ -139,14 +203,19 @@ export const Side: React.FC<SideProps> = ({
 				<rect x={-102} y={-372} width={200} height={30} rx={10} fill={O.topSh} stroke={OL} strokeWidth={LINE2} />
 				{/* near leg */}
 				<g transform={`translate(0 -306)`}>
-					<Limb d={legPath(L1)} w={94} fill={O.pants} />
+					<Limb d={legPath(L1)} w={108} fill={O.pants} />
+					{/* cargo pocket on the thigh */}
+					<g transform={`rotate(${-Math.atan2(L1.kx, L1.ky) * 57.3} 0 0)`}>
+						<rect x={-26} y={58} width={50} height={46} rx={6} fill={O.pantsSh} stroke={OL} strokeWidth={LINE2} />
+						<line x1={-26} y1={70} x2={24} y2={70} stroke={OL} strokeWidth={LINE2 * 0.8} />
+					</g>
 					<path d={`M ${L1.kx * 0.5 + 10} ${L1.ky * 0.5} L ${L1.kx + 10} ${L1.ky - 10}`} stroke={O.pantsSh} strokeWidth={10} strokeLinecap="round" opacity={0.8} />
 					{shoe(L1, O.shoe)}
 				</g>
 				{/* neck */}
 				<rect x={-26} y={-720} width={52} height={60} fill={SKIN_SH} />
 				{/* head */}
-				<g transform={`rotate(${headTilt - crouch * 16 - tilt * 0.6} 0 -690) translate(0 -684) scale(${headS}) translate(0 684)`}>
+				<g transform={`rotate(${headTilt - crouch * 16 - tilt * 0.6 - Math.sin(p * 2) * 1.5 * walk} 0 -690) translate(0 -684) scale(${headS}) translate(0 684)`}>
 					{girl && (
 						<g>
 							{[0, 1, 2, 3].map((k) => (
@@ -174,13 +243,30 @@ export const Side: React.FC<SideProps> = ({
 						strokeWidth={LINE}
 						strokeLinejoin="round"
 					/>
+					{spiky !== undefined && (
+						<g>
+							{[
+								[-118, 120, -170, 70],
+								[-96, 46, -130, -10],
+								[-52, 8, -62, -54],
+								[-4, 0, 14, -50],
+								[46, 20, 86, -20],
+								[-126, 186, -176, 176],
+							].map(([bx, by, tx, ty], i) => (
+								<path key={i} d={`M ${bx - 30} ${yT + by + 30} L ${tx + Math.sin(i * 7.1) * 8} ${yT + ty} L ${bx + 34} ${yT + by + 8} Z`} fill={i % 2 ? O.hairHi : O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+							))}
+							{spiky > 0.3 && <path d={`M 70 ${yT + 60} q 30 40 16 86`} stroke={O.hair} strokeWidth={14} fill="none" strokeLinecap="round" />}
+						</g>
+					)}
 					{/* eye: one oval, half hidden by the face edge */}
 					<g>
-						<ellipse cx={74} cy={hy + 12} rx={24} ry={36} fill="#fbf6ee" stroke={OL} strokeWidth={LINE} />
-						<circle cx={80 + look * 6} cy={hy + 12 + lookY * 12} r={11} fill="#23170e" />
-						<circle cx={77 + look * 6} cy={hy + 7 + lookY * 12} r={3.5} fill="#fff" />
-						{lid > 0.02 && <path d={`M 50 ${hy - 24} L 98 ${hy - 24} L 98 ${hy - 24 + lidH} L 50 ${hy - 24 + lidH} Z`} fill={sk} />}
-						{lid > 0.25 && <line x1={50} y1={hy - 24 + lidH} x2={98} y2={hy - 24 + lidH} stroke={OL} strokeWidth={LINE2} />}
+						<ellipse cx={76} cy={hy + 12} rx={30} ry={42} fill="#fbf6ee" stroke={OL} strokeWidth={LINE} />
+						<ellipse cx={84 + look * 7} cy={hy + 14 + lookY * 14} rx={13} ry={16} fill="#23170e" />
+						<circle cx={80 + look * 7} cy={hy + 7 + lookY * 14} r={5} fill="#fff" />
+						{lid > 0.02 && <path d={`M 44 ${hy - 32} L 108 ${hy - 32} L 108 ${hy - 32 + lidH} L 44 ${hy - 32 + lidH} Z`} fill={sk} />}
+						{lid > 0.25 && <line x1={46} y1={hy - 32 + lidH} x2={106} y2={hy - 32 + lidH} stroke={OL} strokeWidth={LINE2} />}
+						<path d={`M 44 ${hy - 46 + brow * 6} Q 76 ${hy - 62 - brow * 2} 112 ${hy - 50 + brow * 12}`} fill="none" stroke={O.hair} strokeWidth={13} strokeLinecap="round" />
+						<path d={`M 44 ${hy - 46 + brow * 6} Q 76 ${hy - 62 - brow * 2} 112 ${hy - 50 + brow * 12}`} fill="none" stroke={OL} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
 						{girl &&
 							[0, 1].map((k) => <line key={k} x1={88 + k * 8} y1={hy - 20 + k * 4} x2={102 + k * 8} y2={hy - 32 + k * 4} stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />)}
 					</g>
@@ -190,6 +276,7 @@ export const Side: React.FC<SideProps> = ({
 					) : (
 						<path d={`M 126 ${hy + 6} Q 160 ${hy + 34} 148 ${hy + 48} Q 138 ${hy + 58} 124 ${hy + 50}`} fill={sk} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
 					)}
+					{mustache && <path d={`M 140 ${hy + 66} Q 118 ${hy + 58} 92 ${hy + 66} Q 70 ${hy + 84} 74 ${hy + 104} Q 96 ${hy + 86} 140 ${hy + 84} Z`} fill={mustache} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />}
 					{/* cheek + mouth */}
 					<ellipse cx={58} cy={hy + 58} rx={22} ry={11} fill="#e8907a" opacity={girl ? 0.8 : 0.4} />
 					<g transform={`translate(104 ${hy + 96})`} fill={girl ? '#8a2f3a' : '#361907'} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round">
@@ -230,7 +317,8 @@ export const Side: React.FC<SideProps> = ({
 					)}
 				</g>
 				{/* near arm */}
-				<Limb d={`M 0 -630 L ${A1.ex} ${A1.ey} L ${A1.wx} ${A1.wy}`} w={81} fill={O.top} />
+				<Limb d={`M 0 -630 L ${A1.ex} ${A1.ey} L ${A1.wx} ${A1.wy}`} w={88} fill={O.top} />
+				<path d={`M ${A1.ex * 0.15} -600 L ${A1.ex} ${A1.ey}`} stroke={O.topSh} strokeWidth={10} strokeLinecap="round" opacity={0.5} />
 				{hand(A1)}
 			</g>
 		</g>
@@ -241,21 +329,15 @@ export const Side: React.FC<SideProps> = ({
 /** World position of a hand (palm centre) of <Side>. which: 'near' | 'far'. */
 export const sideHand = (P: SideProps, which: 'near' | 'far') => {
 	const {x, y, s = 1, flip, phase = 0, walk = 1, crouch = 0, armNear, armFar, tilt = 0} = P;
-	const leg = (ph: number) => {
-		const th = Math.sin(ph) * 28 * walk + crouch * 55;
-		const bend = Math.max(0, Math.sin(ph - 1.2)) * 55 * walk + 4 + crouch * 95;
-		const [kx, ky] = seg(0, 0, th, 140);
-		const [, ay] = seg(kx, ky, th - bend, 130);
-		return ay;
-	};
+	const leg = (ph: number) => gaitLeg(ph, walk, crouch).ay;
 	const hipY = -36 - Math.max(leg(phase), leg(phase + Math.PI));
-	const bob = Math.cos(phase * 2) * 7 * walk;
-	const lean = 3 * walk + crouch * 24 + tilt;
+	const bob = 0;
+	const lean = 4 * walk + crouch * 24 + tilt + Math.sin(phase * 2) * 1.2 * walk;
 	const ph = which === 'near' ? phase : phase + Math.PI;
 	const ov = which === 'near' ? armNear : armFar;
-	const a = ov ? ov[0] : -Math.sin(ph) * 26 * walk;
+	const [a, b] = armAng(ph + Math.PI, walk, ov);
 	const [ex, ey] = seg(0, -630, a, 132);
-	const [wx, wy] = seg(ex, ey, ov ? a + ov[1] : a + 14 + 10 * walk * Math.max(0, -Math.sin(ph)), 120);
+	const [wx, wy] = seg(ex, ey, a + b, 120);
 	// rotate around (0,-330) by lean
 	const r = (lean * Math.PI) / 180;
 	const hx = wx;
