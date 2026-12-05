@@ -346,19 +346,34 @@ const SHOTS: Shot[] = [
 	/* 5. Тёма plays with cars */
 	{
 		t0: 10.0,
-		cam: [450, 1260, 2.0],
+		cam: [450, 1300, 2.0],
+		subY: 1740,
 		draw: (t, lt) => {
+			// Тёма sits on the floor; the car rolls only because his hand pushes it
 			const push = Math.sin(lt * 3.2);
-			const carX = 470 + push * 70;
-			const p: KidProps = {...TEM, x: 400, y: FLY - 4, legL: [-70, -100], legR: [70, 100], lean: 10 + push * 4, look: 0.8, lookY: 0.9, lid: 0.15, mouth: Math.sin(lt * 9) > 0 ? 'O' : 'smile', turn: 0.5, headTilt: 6 + push * 3};
-			const target = kidHand(p, 1);
-			void target;
-			const arm = reachArm(p, 1, carX - 4, FLY - 52);
+			const sx = 400;
+			const S = TEM.s ?? 0.31;
+			const p: KidProps = {...TEM, x: sx, y: FLY - 30 + S * 330, noLegs: true, lean: 8 + push * 3, look: 0.8 + push * 0.15, lookY: 0.95, lid: 0.15, mouth: Math.sin(lt * 9) > 0 ? 'O' : 'smile', turn: 0.5, headTilt: 8 + push * 3 + drift(t, 8, 1.5), armL: [24 + push * 4, 60]};
+			const carTX = sx + 150 + push * 55;
+			const arm = reachArm(p, 1, carTX, FLY - 36);
+			const pp: KidProps = {...p, armR: arm, handR: 'fist'};
+			const h = kidHand(pp, 1);
 			return flatShot(t, (
 				<g>
-					<ToyCar x={300} y={FLY - 6} s={0.5} c="#4f6a8a" t={0} />
-					<ToyCar x={carX} y={FLY - 6} s={0.55} c="#e8a93a" t={t * push * 0.3} />
-					<Kid {...p} armR={arm} handR="fist" armL={[20, 50]} />
+					<ToyCar x={250} y={FLY - 6} s={0.5} c="#4f6a8a" t={0} />
+					<defs>
+						<clipPath id="okTemaFloor">
+							<rect x={-1000} y={0} width={4000} height={FLY + 6} />
+						</clipPath>
+					</defs>
+					<g clipPath="url(#okTemaFloor)">
+						<Kid {...pp} />
+					</g>
+					<Knees x={sx} y={FLY - 2} s={S} O={TEMA} />
+					<ToyCar x={h[0]} y={FLY - 6} s={0.55} c="#e8a93a" t={(h[0] - sx) * 0.05} />
+					<g transform={`translate(${h[0]} ${h[1] + 4}) scale(${S})`}>
+						<circle r={36} fill="#efbe96" stroke="#2b1a10" strokeWidth={8} />
+					</g>
 				</g>
 			), flatBase(t));
 		},
@@ -1261,7 +1276,7 @@ const SHOTS: Shot[] = [
 					dark={1}
 					yard={
 						<g>
-							<PoliceCar x={960} y={GROUND + 110} s={0.5} t={t} />
+							<PoliceCar x={930} y={GROUND + 110} s={0.85} t={t} />
 							<Side x={x} y={GROUND + 100} s={0.27} outfit={GENA} beard phase={lt * 2 * Math.PI * 0.8} walk={1} look={0.2} lookY={0.6} lid={0.5} mouth="sad" headwear="pompom" hat="#5a6a5a" hatSh="#46544a" armNear={[10, 20]} />
 							<Side x={x - 70} y={GROUND + 100} s={0.28} outfit={POLICE} beard phase={lt * 2 * Math.PI * 0.8 + 1} walk={1} look={0.8} headwear="cap" hat="#2a3a5a" hatSh="#1c2840" armNear={[80, 10]} />
 						</g>
