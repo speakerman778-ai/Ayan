@@ -146,6 +146,8 @@ export type KidProps = {
   female?: boolean;
   /** girl only: high ponytail on this side instead of the two braids */
   ponytail?: -1 | 1;
+  /** women/girls hairstyle. Women default to 'long'. */
+  hairdo?: 'long' | 'braids' | 'bun' | 'scarf';
   /** eyes squeezed shut «> <» (wince) */
   squint?: boolean;
   /** unwashed gamer: stains + crumbs on the top, greasy spiky hair, eye bags (0..1) */
@@ -225,6 +227,7 @@ export const Kid: React.FC<KidProps> = ({
   girl = false,
   female = false,
   ponytail,
+  hairdo,
   messy = 0,
   squint = false,
 }) => {
@@ -236,6 +239,8 @@ export const Kid: React.FC<KidProps> = ({
     ? 5.6 * Math.sin((2 * Math.PI * (t - 0.15)) / 2.7 + seed)
     : 0;
   const fem = female || girl;
+  const hd = hairdo ?? (female && !girl ? 'long' : undefined);
+  const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
   const lidNow = Math.max(lid, blinkLid(t, seed + 3));
   // legs from hip centre
@@ -800,6 +805,24 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           )}
+          {hd === 'long' && (
+            <g transform={`translate(${fx * 0.3} 0)`}>
+              <path
+                d={`M -150 ${yT + 110} C -186 ${yT + 220} -180 ${yT + 300} -150 ${yT + 340} L 150 ${yT + 340} C 180 ${yT + 300} 186 ${yT + 220} 150 ${yT + 110} Z`}
+                fill={O.hair}
+                stroke={OL}
+                strokeWidth={LINE}
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+          {hd === 'bun' && (
+            <g transform={`translate(${fx * 0.3} 0)`}>
+              <circle cx={0} cy={yT - 44} r={62} fill={O.hair} stroke={OL} strokeWidth={LINE} />
+              <path d={`M -40 ${yT - 70} Q 0 ${yT - 104} 40 ${yT - 70}`} fill="none" stroke={O.hairHi} strokeWidth={8} strokeLinecap="round" />
+              <path d={`M -34 ${yT - 6} Q 0 ${yT + 6} 34 ${yT - 6}`} fill="none" stroke="#c9473a" strokeWidth={14} strokeLinecap="round" />
+            </g>
+          )}
           {[-1, 1].map((sd) => (
             <g key={sd} transform={`translate(${-fx * 0.5} 0)`}>
               <ellipse
@@ -835,6 +858,45 @@ export const Kid: React.FC<KidProps> = ({
           </g>
           <path d={egg(yT)} fill="none" stroke={OL} strokeWidth={LINE} />
           {/* hair */}
+          {hd && hd !== 'scarf' && (
+            <g transform={`translate(${fx * 0.3} 0)`}>
+              <path
+                d={`M -138 ${yT + 182} C -144 ${yT + 40} -72 ${yT - 14} 0 ${yT - 14} C 72 ${yT - 14} 144 ${yT + 40} 138 ${yT + 182} Q 128 ${yT + 112} 80 ${yT + 92} Q 30 ${yT + 128} -20 ${yT + 82} Q -84 ${yT + 104} -138 ${yT + 182} Z`}
+                fill={O.hair}
+                stroke={OL}
+                strokeWidth={LINE}
+                strokeLinejoin="round"
+              />
+              <path d={`M -90 ${yT + 40} Q -30 ${yT + 6} 40 ${yT + 16}`} fill="none" stroke={O.hairHi} strokeWidth={10} strokeLinecap="round" />
+              <path d={`M -20 ${yT + 82} Q -6 ${yT + 30} 10 ${yT}`} fill="none" stroke={OL} strokeWidth={LINE2} strokeLinecap="round" opacity={0.7} />
+              {hd === 'long' &&
+                [-1, 1].map((sd) => (
+                  <path
+                    key={sd}
+                    d={`M ${sd * 132} ${yT + 120} C ${sd * 178} ${yT + 220} ${sd * 186} ${yT + 380} ${sd * 168} ${yT + 500} Q ${sd * 150} ${yT + 520} ${sd * 124} ${yT + 506} Q ${sd * 138} ${yT + 420} ${sd * 120} ${yT + 330} Q ${sd * 108} ${yT + 250} ${sd * 112} ${yT + 170} Z`}
+                    fill={O.hair}
+                    stroke={OL}
+                    strokeWidth={LINE}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              {hd === 'long' &&
+                [-1, 1].map((sd) => (
+                  <path key={`hl${sd}`} d={`M ${sd * 150} ${yT + 200} Q ${sd * 170} ${yT + 340} ${sd * 150} ${yT + 480}`} fill="none" stroke={O.hairHi} strokeWidth={8} strokeLinecap="round" opacity={0.8} />
+                ))}
+              {hd === 'braids' &&
+                [-1, 1].map((sd) => (
+                  <g key={sd} transform={`rotate(${Math.sin(t * 2 + sd) * 2} ${sd * 130} ${yT + 200})`}>
+                    {[0, 1, 2, 3, 4, 5].map((k) => (
+                      <ellipse key={k} cx={sd * (136 + k * 2)} cy={yT + 210 + k * 40} rx={26 - k * 1.6} ry={25} fill={k % 2 ? O.hairHi : O.hair} stroke={OL} strokeWidth={LINE2} />
+                    ))}
+                    <rect x={sd * 148 - 14} y={yT + 448} width={28} height={14} rx={6} fill="#c9473a" stroke={OL} strokeWidth={LINE2} />
+                    <path d={`M ${sd * 148 - 10} ${yT + 462} L ${sd * 148 - 14} ${yT + 500} L ${sd * 148 + 14} ${yT + 500} L ${sd * 148 + 10} ${yT + 462} Z`} fill={O.hair} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+                  </g>
+                ))}
+            </g>
+          )}
+          {!hd && (
           <g transform={`translate(${fx * 0.3} 0)`}>
             {messy > 0 &&
               [[-110, 70, -150, 20, -40], [-60, 0, -80, -60, -12], [0, -8, 20, -78, 8], [60, 0, 96, -54, 24], [108, 64, 158, 30, 40]].map(([bx, by, tx, ty, r], k) => (
@@ -870,7 +932,8 @@ export const Kid: React.FC<KidProps> = ({
               strokeLinejoin="round"
             />
           </g>
-          {headwear === "pompom" && (
+          )}
+          {headwearX === "pompom" && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
                 d={`M -136 ${yT + 120} C -140 ${yT + 20} -76 ${yT - 30} 0 ${yT - 30} C 76 ${yT - 30} 140 ${yT + 20} 136 ${yT + 120} Z`}
@@ -921,7 +984,7 @@ export const Kid: React.FC<KidProps> = ({
               <circle cx={20} cy={yT - 40} r={18} fill="#d8cdb8" />
             </g>
           )}
-          {headwear === "bunny" && (
+          {headwearX === "bunny" && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               {[-1, 1].map((sd) => (
                 <g
@@ -959,7 +1022,7 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           )}
-          {headwear === "kerchief" && (
+          {headwearX === "kerchief" && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
                 d={`M -150 ${yT + 230} C -160 ${yT + 40} -86 ${yT - 22} 0 ${yT - 22} C 86 ${yT - 22} 160 ${yT + 40} 150 ${yT + 230} Q 132 ${yT + 250} 120 ${yT + 236} Q 132 ${yT + 120} 96 ${yT + 92} Q 0 ${yT + 70} -96 ${yT + 92} Q -132 ${yT + 120} -120 ${yT + 236} Q -132 ${yT + 250} -150 ${yT + 230} Z`}
@@ -1005,7 +1068,7 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           )}
-          {girl && !ponytail &&
+          {girl && !ponytail && !hairdo &&
             [-1, 1].map((sd) => (
               <g key={`br${sd}`} transform={`translate(${fx * 0.3} 0)`}>
                 {[0, 1, 2, 3].map((k) => (
