@@ -357,21 +357,30 @@ const SHOTS: Shot[] = [
 	/* 9. the ball comes, he swings… and misses, falls on his back */
 	{
 		t0: 31.0,
-		cam: [760, 1470, 1.2],
+		cam: [700, 1470, 1.2],
 		draw: (t) => {
 			const bt = kf(t, [[31.15, 0], [32.75, 1, 'lin']]);
 			const kickT = kf(t, [[32.6, 0], [32.95, 1, 'out']]);
 			const fall = kf(t, [[33.3, 0], [33.75, 1, 'in']]);
-			const bx = 1060 - bt * 520 - (t > 32.75 ? (t - 32.75) * 400 : 0);
+			const bx = 1060 - bt * 400 - (t > 32.75 ? (t - 32.75) * 400 : 0);
 			const by = YG + 120 - Math.sin(bt * Math.PI) * 120 + (t > 32.75 ? 0 : 0);
 			const timK = kf(t, [[31.0, 0], [31.2, 1, 'out'], [31.5, 0]]);
 			const tim: KidProps = {...TIM, x: 1120, y: YG + 130, look: -1, lookY: 0.3, lid: 0.2, mouth: 'smile', turn: -0.6, legL: [-2 - timK * 30, 3 + timK * 40], legR: [2, 3], armL: [20, 30], armR: [30, 20], headTilt: drift(t, 11, 2)};
-			const goBase: KidProps = {...GO(1), x: 560, y: YG + 130, look: 0.8, lookY: 0.5, lid: 0, brow: -0.2, mouth: fall > 0.2 ? 'O' : 'X', turn: 0.4, legR: [2 + kickT * 70, 3 + kickT * 10], legL: [-2 - kickT * 6, 3], armL: [20 + kickT * 40, 30], armR: [20 + kickT * 30, 40], lean: -kickT * 8};
+			// miss: leg whips through air, arms fly up, two wobbly steps back, then the fall
+			const wob = kf(t, [[32.95, 0], [33.05, 1], [33.35, 1], [33.45, 0]]);
+			const ph = (t - 32.95) * 22;
+			const back = kf(t, [[32.95, 0], [33.35, 34, 'out']]);
+			const legBack = kf(t, [[32.95, 1], [33.15, 0.2]]);
+			const goBase: KidProps = {...GO(1), x: 680 - back, y: YG + 130, look: 0.8, lookY: 0.5 - wob * 0.6, lid: 0, brow: -0.2 + wob * 0.6, mouth: fall > 0.2 || wob > 0.3 ? 'O' : 'X', turn: 0.4,
+				legR: [2 + kickT * 88 * legBack + wob * Math.sin(ph) * 14, 3 + kickT * 10], legL: [-2 - kickT * 8 - wob * Math.sin(ph + 1.6) * 14, 3 + wob * 8],
+				armL: [20 + kickT * 70 + wob * (40 + Math.sin(ph) * 30), 30 + wob * 30], armR: [20 + kickT * 60 + wob * (40 - Math.sin(ph) * 30), 40 + wob * 30], handL: 'open', handR: 'open',
+				lean: -kickT * 14 + wob * Math.sin(ph * 0.7) * 9, headTilt: wob * Math.sin(ph * 0.8) * 8 - kickT * 4};
+			const rot = kf(t, [[33.3, 0], [33.75, -86, 'in'], [33.85, -79], [33.97, -84], [34.05, -82]]);
 			return (
 				<YardDay t={t}>
 					<Kid {...{...KID2, ...{}}} id="k2" x={420} y={YG + 40} s={0.4} outfit={KID2} look={0.8} lookY={0.3} mouth="X" armL={[10, 20]} armR={[10, 20]} />
 					<Kid {...tim} />
-					<g transform={`rotate(${-fall * 82} 560 ${YG + 130})`}>
+					<g transform={`rotate(${rot} ${680 - back} ${YG + 130})`}>
 						<Kid {...goBase} />
 					</g>
 					<Ball x={bx} y={by} r={20} rot={-t * 400} />
@@ -399,7 +408,8 @@ const SHOTS: Shot[] = [
 	/* 11. on his back: «Все смеялись. А я решил: возьмут» */
 	{
 		t0: 40.0,
-		cam: [520, 1560, 2.4],
+		cam: [340, 1540, 2.0],
+		subY: 1740,
 		draw: (t) => {
 			const fist = kf(t, [[41.35, 0], [41.7, 1, 'out']]);
 			const p: KidProps = {...GO(1), x: 560, y: YG + 130, look: 0, lookY: -0.2, lid: kf(t, [[41.2, 0.5], [41.4, 0.15]]), brow: kf(t, [[41.2, -0.3], [41.4, 0.7]]), mouth: talk(t, 'narr') ? 'X' : 'X', armL: [10, 20], armR: [kf(fist, [[0, 10], [1, 120]]), kf(fist, [[0, 20], [1, 90]])], handR: 'fist', headTilt: drift(t, 5, 1)};
@@ -666,7 +676,12 @@ const SHOTS: Shot[] = [
 			const bx = 330 + fly * (GDOOR.x0 + 60 - 330);
 			const by = GG - 22 - Math.sin(fly * Math.PI) * 120;
 			const fit = kf(t, [[67.7, 0], [73.0, 1]]);
-			const go: KidProps = {...GO(0.5 - fit * 0.4, fit > 0.5), x: 260, y: GG - 4, look: 0.9, lookY: 0.4, lid: 0.15, brow: 0.5, mouth: kick > 0.5 ? 'O' : 'X', turn: 0.6, legR: [2 + kick * 75, 3 + kick * 15], legL: [-2, 3], armL: [20 + kick * 40, 20], armR: [10 + kick * 20, 30], lean: -kick * 6, headTilt: drift(t, 5, 2)};
+			// after each kick: weight follows the ball, support leg springs, arms balance, a re-set step
+			const post = kf(cyc, [[0.12, 0], [0.24, 1, 'out'], [0.36, -0.4], [0.5, 0, 'io']]);
+			const stepBack = kf(cyc, [[0.3, 0], [0.42, 1, 'io'], [0.55, 0]]);
+			const go: KidProps = {...GO(0.5 - fit * 0.4, fit > 0.5), x: 260 + post * 10, y: GG - 4, look: 0.9, lookY: 0.4, lid: 0.15, brow: 0.5, mouth: kick > 0.5 ? 'O' : 'X', turn: 0.6,
+				legR: [2 + kick * 75 - stepBack * 10, 3 + kick * 15 + stepBack * 12], legL: [-2 - post * 10, 3 + Math.max(0, post) * 14], armL: [20 + kick * 40 + Math.abs(post) * 35, 20 + Math.abs(post) * 30], armR: [10 + kick * 20 + Math.abs(post) * 25, 30], handL: 'open',
+				lean: -kick * 6 + post * 7, rootY: Math.max(0, post) * 10, headTilt: drift(t, 5, 2) + post * 4};
 			return (
 				<Garages t={t} marks={kf(t, [[67.7, 0.1], [73.3, 1]])}>
 					<Kid {...go} />
