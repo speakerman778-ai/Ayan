@@ -1220,14 +1220,14 @@ export const Kid: React.FC<KidProps> = ({
                       </>
                     ) : lz ? (
                       <g transform={`translate(${sd * 49.5 + px} ${yT + 166 + py})`}>
-                        <ellipse rx={27} ry={35} fill={iris} />
-                        <ellipse cy={-14} rx={26} ry={21} fill="#1f3010" opacity={0.55} />
-                        <ellipse cy={19} rx={19} ry={12} fill="#c4e67a" opacity={0.7} />
-                        <ellipse rx={27} ry={35} fill="none" stroke="#24321a" strokeWidth={3.5} />
-                        <ellipse rx={9} ry={14} fill="#121a08" />
-                        <ellipse cx={-10} cy={-14} rx={10} ry={13} fill="#fff" />
-                        <circle cx={11} cy={-5} r={4} fill="#fff" opacity={0.9} />
-                        <circle cx={6} cy={21} r={3.5} fill="#fff" opacity={0.85} />
+                        <ellipse rx={21} ry={27} fill={iris} />
+                        <ellipse cy={-11} rx={20} ry={16} fill="#1f3010" opacity={0.55} />
+                        <ellipse cy={15} rx={14} ry={9} fill="#c4e67a" opacity={0.7} />
+                        <ellipse rx={21} ry={27} fill="none" stroke="#24321a" strokeWidth={3} />
+                        <ellipse rx={7} ry={11} fill="#121a08" />
+                        <ellipse cx={-8} cy={-11} rx={8} ry={10} fill="#fff" />
+                        <circle cx={9} cy={-4} r={3.2} fill="#fff" opacity={0.9} />
+                        <circle cx={5} cy={16} r={2.8} fill="#fff" opacity={0.85} />
                       </g>
                     ) : yg ? (
                       <g transform={`translate(${sd * 49.5 + px} ${yT + 164 + py})`}>
