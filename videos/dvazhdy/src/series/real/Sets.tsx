@@ -335,7 +335,7 @@ export const YardDay: React.FC<{t: number; children?: React.ReactNode; front?: R
 /* Garages at night                                                    */
 /* ------------------------------------------------------------------ */
 export const GG = 1600;
-export const GDOOR = {x0: 520, x1: 880, top: GG - 330};
+export const GDOOR = {x0: 495, x1: 905, top: GG - 590};
 
 export const Garages: React.FC<{t: number; lift?: number; marks?: number; children?: React.ReactNode; front?: React.ReactNode; inside?: React.ReactNode}> = ({t, lift = 0, marks = 0, children, front, inside}) => {
 	const dh = GG - GDOOR.top;
@@ -348,17 +348,17 @@ export const Garages: React.FC<{t: number; lift?: number; marks?: number; childr
 			))}
 			<circle cx={1150} cy={500} r={60} fill="#e8e4d0" />
 			{/* row of garages */}
-			{[80, 520, 960].map((gx, i) => (
+			{[-25, 495, 1015].map((gx, i) => (
 				<g key={gx}>
-					<rect x={gx - 40} y={GG - 400} width={440} height={400} fill={['#7a6a5e', '#6e6258', '#7a6e62'][i]} stroke={OL} strokeWidth={LW} />
-					<rect x={gx - 60} y={GG - 420} width={480} height={30} fill="#4a3e36" stroke={OL} strokeWidth={LW} />
+					<rect x={gx - 40} y={GG - 700} width={490} height={700} fill={['#7a6a5e', '#6e6258', '#7a6e62'][i]} stroke={OL} strokeWidth={LW} />
+					<rect x={gx - 60} y={GG - 720} width={530} height={30} fill="#4a3e36" stroke={OL} strokeWidth={LW} />
 					{i !== 1 && (
 						<g>
-							<rect x={gx} y={GDOOR.top} width={360} height={dh} fill={['#5a6a7a', '', '#6a5a4a'][i]} stroke={OL} strokeWidth={LW} />
-							{Array.from({length: 11}).map((_, k) => (
-								<line key={k} x1={gx} y1={GDOOR.top + 30 * k} x2={gx + 360} y2={GDOOR.top + 30 * k} stroke={OL} strokeWidth={2} opacity={0.5} />
+							<rect x={gx} y={GDOOR.top} width={410} height={dh} fill={['#5a6a7a', '', '#6a5a4a'][i]} stroke={OL} strokeWidth={LW} />
+							{Array.from({length: 20}).map((_, k) => (
+								<line key={k} x1={gx} y1={GDOOR.top + 30 * k} x2={gx + 410} y2={GDOOR.top + 30 * k} stroke={OL} strokeWidth={2} opacity={0.5} />
 							))}
-							<text x={gx + 180} y={GDOOR.top + 160} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={64} fill="#e8e0d0" opacity={0.6}>
+							<text x={gx + 205} y={GDOOR.top + 140} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={64} fill="#e8e0d0" opacity={0.6}>
 								{i === 0 ? '17' : '19'}
 							</text>
 						</g>
@@ -371,10 +371,10 @@ export const Garages: React.FC<{t: number; lift?: number; marks?: number; childr
 				<g>
 					<rect x={GDOOR.x0} y={GDOOR.top} width={GDOOR.x1 - GDOOR.x0} height={dh} fill="#e8c070" opacity={0.25 * lift} />
 					<line x1={700} y1={GDOOR.top} x2={700} y2={GDOOR.top + 60} stroke={OL} strokeWidth={3} />
-					<circle cx={700} cy={GDOOR.top + 70} r={14} fill="#fff0b0" />
-					<rect x={540} y={GG - 220} width={60} height={200} fill="#5a4a3e" stroke={OL} strokeWidth={4} />
-					<circle cx={820} cy={GG - 40} r={36} fill="#2a2a30" stroke={OL} strokeWidth={4} />
-					<circle cx={820} cy={GG - 40} r={14} fill="#5a5a60" />
+					<circle cx={700} cy={GDOOR.top + 70} r={18} fill="#fff0b0" />
+					<rect x={520} y={GG - 400} width={90} height={390} fill="#5a4a3e" stroke={OL} strokeWidth={4} />
+					<circle cx={840} cy={GG - 52} r={50} fill="#2a2a30" stroke={OL} strokeWidth={4} />
+					<circle cx={840} cy={GG - 52} r={20} fill="#5a5a60" />
 				</g>
 			)}
 			{inside}
@@ -386,20 +386,20 @@ export const Garages: React.FC<{t: number; lift?: number; marks?: number; childr
 				<g clipPath="url(#rlGd)">
 					<g transform={`translate(0 ${-open})`}>
 						<rect x={GDOOR.x0} y={GDOOR.top} width={GDOOR.x1 - GDOOR.x0} height={dh} fill="#5a6e5a" stroke={OL} strokeWidth={LW} />
-						{Array.from({length: 11}).map((_, k) => (
+						{Array.from({length: 20}).map((_, k) => (
 							<line key={k} x1={GDOOR.x0} y1={GDOOR.top + 30 * k} x2={GDOOR.x1} y2={GDOOR.top + 30 * k} stroke={OL} strokeWidth={2} opacity={0.5} />
 						))}
-						<text x={700} y={GDOOR.top + 110} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={64} fill="#e8e0d0" opacity={0.6}>
+						<text x={700} y={GDOOR.top + 120} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={64} fill="#e8e0d0" opacity={0.6}>
 							18
 						</text>
 						{/* ball marks + dents */}
 						{Array.from({length: Math.floor(marks * 26)}).map((_, k) => (
 							<g key={k}>
-								<circle cx={GDOOR.x0 + 50 + hash(k * 3) * 260} cy={GDOOR.top + 140 + hash(k * 5 + 1) * 150} r={16} fill="#3a4a3a" opacity={0.5} />
-								<circle cx={GDOOR.x0 + 50 + hash(k * 3) * 260} cy={GDOOR.top + 140 + hash(k * 5 + 1) * 150} r={16} fill="none" stroke="#2a3a2a" strokeWidth={2} opacity={0.6} />
+								<circle cx={GDOOR.x0 + 50 + hash(k * 3) * 310} cy={GDOOR.top + 260 + hash(k * 5 + 1) * 250} r={16} fill="#3a4a3a" opacity={0.5} />
+								<circle cx={GDOOR.x0 + 50 + hash(k * 3) * 310} cy={GDOOR.top + 260 + hash(k * 5 + 1) * 250} r={16} fill="none" stroke="#2a3a2a" strokeWidth={2} opacity={0.6} />
 							</g>
 						))}
-						<rect x={680} y={GG - 40} width={40} height={14} rx={5} fill="#c8c0b0" stroke={OL} strokeWidth={3} />
+						<rect x={680} y={GG - 60} width={40} height={14} rx={5} fill="#c8c0b0" stroke={OL} strokeWidth={3} />
 					</g>
 				</g>
 			</g>
@@ -410,10 +410,10 @@ export const Garages: React.FC<{t: number; lift?: number; marks?: number; childr
 				<ellipse key={i} cx={px} cy={py} rx={80} ry={10} fill="#2a3040" opacity={0.6} />
 			))}
 			{/* lamp post */}
-			<rect x={1220} y={GG - 620} width={16} height={620} fill="#3a3a40" stroke={OL} strokeWidth={4} />
-			<path d="M 1228 980 Q 1180 960 1150 990" fill="none" stroke="#3a3a40" strokeWidth={12} />
-			<path d="M 1120 990 L 1180 990 L 1170 1010 L 1130 1010 Z" fill="#fff0b0" stroke={OL} strokeWidth={3} />
-			<path d="M 1130 1010 L 1170 1010 L 1400 1600 L 700 1600 Z" fill="#ffe9a0" opacity={0.1} style={{mixBlendMode: 'screen'}} />
+			<rect x={1220} y={GG - 900} width={16} height={900} fill="#3a3a40" stroke={OL} strokeWidth={4} />
+			<path d="M 1228 700 Q 1180 680 1150 710" fill="none" stroke="#3a3a40" strokeWidth={12} />
+			<path d="M 1120 710 L 1180 710 L 1170 730 L 1130 730 Z" fill="#fff0b0" stroke={OL} strokeWidth={3} />
+			<path d="M 1130 730 L 1170 730 L 1420 1600 L 680 1600 Z" fill="#ffe9a0" opacity={0.1} style={{mixBlendMode: 'screen'}} />
 			{children}
 			{front}
 		</g>

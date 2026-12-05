@@ -700,7 +700,7 @@ const SHOTS: Shot[] = [
 			const dh = GG - GDOOR.top;
 			const edgeY = GG - lift * (dh - 20);
 			const palBase: KidProps = {...PAL, x: 700, y: GG - 4, look: -0.7, lookY: 0.2, lid: 0.3, brow: 0.7, mouth: 'sad', turn: -0.3, headTilt: drift(t, 31, 2)};
-			const a = reachArm(palBase, 1, 760, Math.max(edgeY + 8, GG - 0.5 * 760));
+			const a = reachArm(palBase, 1, 760, Math.max(edgeY + 8, GG - 540));
 			const pal: KidProps = {...palBase, armR: a, handR: 'open', armL: [16, 30]};
 			const go: KidProps = {...GO(0.15, true), x: 260, y: GG - 4, look: 1, lookY: 0, lid: 0, brow: -0.4, mouth: 'O', turn: 0.6, legL: [-2 - lift * 10, 3], legR: [2, 3 + lift * 8], armL: [20, 30], armR: [20, 40], headTilt: drift(t, 5, 2) - lift * 3};
 			return (
@@ -718,7 +718,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const point = kf(t, [[75.3, 0], [75.6, 1, 'out'], [77.2, 1], [77.5, 0]]);
 			const palBase: KidProps = {...PAL, x: 700, y: GG - 4, look: kf(t, [[75.2, -0.8], [75.5, 0.8], [77.4, 0.8], [77.6, -0.8]]), lookY: 0.2, lid: 0.3, brow: kf(t, [[77.6, 0.8], [77.9, 0.1]]), mouth: talk(t, 'palych') ?? 'X', turn: kf(t, [[75.2, -0.4], [75.5, 0.4], [77.4, 0.4], [77.6, -0.4]]), headTilt: drift(t, 31, 2) + nod(t, 78.1, 0.55, 6)};
-			const doorPt = reachArm(palBase, 1, 840, GG - 330 + 30);
+			const doorPt = reachArm(palBase, 1, 840, GG - 420);
 			const pal: KidProps = {...palBase, armR: [kf(point, [[0, 16], [1, doorPt[0]]]), kf(point, [[0, 30], [1, doorPt[1]]])], handR: point > 0.5 ? 'point' : 'open', armL: [16, 30]};
 			return (
 				<Garages t={t} lift={1} marks={1} inside={<Kid {...pal} />}>
