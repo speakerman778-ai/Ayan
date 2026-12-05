@@ -204,7 +204,7 @@ const longHair = (yT: number) => {
 /** almond eye for grown-up women: inner corner a bit lower, outer corner lifted */
 const almond = (sd: number, cy: number) => {
   const cx = sd * 49.5;
-  return `M ${cx - sd * 31} ${cy + 2} C ${cx - sd * 28} ${cy - 36} ${cx + sd * 28} ${cy - 38} ${cx + sd * 32} ${cy} C ${cx + sd * 28} ${cy + 32} ${cx - sd * 26} ${cy + 34} ${cx - sd * 31} ${cy + 2} Z`;
+  return `M ${cx - sd * 31} ${cy + 4} C ${cx - sd * 33} ${cy - 42} ${cx + sd * 31} ${cy - 46} ${cx + sd * 33} ${cy - 2} C ${cx + sd * 34} ${cy + 38} ${cx - sd * 27} ${cy + 44} ${cx - sd * 31} ${cy + 4} Z`;
 };
 const qpt = (p0: number[], c: number[], p2: number[], t: number) => [
   (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0],
@@ -892,15 +892,18 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={`M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={`M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -134 ${yT + 104} -114 ${yT + 86} L -96 ${yT + 96} L -76 ${yT + 84} L -52 ${yT + 94} L -28 ${yT + 82} L -2 ${yT + 94} L 24 ${yT + 82} L 50 ${yT + 94} L 76 ${yT + 83} L 98 ${yT + 96} L 116 ${yT + 86} Q 134 ${yT + 104} 138 ${yT + 190} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
                 strokeLinejoin="round"
               />
-              <path d={`M -96 ${yT + 46} Q -40 ${yT + 4} 36 ${yT + 10}`} fill="none" stroke={O.hairHi} strokeWidth={11} strokeLinecap="round" />
-              <path d={`M 50 ${yT + 4} Q 72 ${yT + 6} 86 ${yT + 18}`} fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" opacity={0.35} />
-              <path d={`M -60 ${yT + 96} Q 0 ${yT + 70} 40 ${yT + 66}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.8} strokeLinecap="round" opacity={0.5} />
+              {[-88, -52, -16, 22, 58, 92].map((xx, k) => (
+                <path key={k} d={`M ${xx * 0.7} ${yT + 4} Q ${xx * 0.95} ${yT + 50} ${xx + (k % 2 ? 4 : -4)} ${yT + 84}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.7} opacity={0.5} strokeLinecap="round" />
+              ))}
+              {[-70, -34, 4, 42, 78].map((xx) => (
+                <path key={`hh${xx}`} d={`M ${xx - 9} ${yT + 34 + Math.abs(xx) * 0.12} l 14 -3`} stroke="#f6d3a8" strokeWidth={9} strokeLinecap="round" opacity={0.7} />
+              ))}
               {[-1, 1].map((sd) => (
                 <path
                   key={sd}
@@ -1171,14 +1174,23 @@ export const Kid: React.FC<KidProps> = ({
                   />
                   )}
                   <g clipPath={`url(#ke${id}${sd})`}>
+                    {pretty ? (
+                      <g transform={`translate(${sd * 49.5 + px} ${yT + 164 + py})`}>
+                        <ellipse rx={23} ry={30} fill="#8c4a3e" />
+                        <ellipse cy={18} rx={17} ry={10} fill="#c98a72" opacity={0.75} />
+                        <ellipse cy={-15} rx={20} ry={14} fill="#4a2220" opacity={0.75} />
+                        <ellipse rx={9} ry={13} fill="#1c0e0a" />
+                        <ellipse cx={-8} cy={-11} rx={7.5} ry={9.5} fill="#fff" />
+                        <circle cx={8} cy={13} r={3.5} fill="#fff" opacity={0.9} />
+                      </g>
+                    ) : (
+                    <>
                     <circle
                       cx={sd * 49.5 + px}
                       cy={yT + 162 + py}
-                      r={pretty ? 16 : 12}
-                      fill={pretty ? "#6a4426" : "#23170e"}
+                      r={12}
+                      fill="#23170e"
                     />
-                    {pretty && <circle cx={sd * 49.5 + px} cy={yT + 162 + py} r={8} fill="#1c120a" />}
-                    {pretty && <circle cx={sd * 49.5 + px + 5} cy={yT + 162 + py + 6} r={2.5} fill="#fff" opacity={0.8} />}
                     <ellipse
                       cx={sd * 49.5 + px - 4}
                       cy={yT + 162 + py - 5}
@@ -1186,6 +1198,8 @@ export const Kid: React.FC<KidProps> = ({
                       ry={3}
                       fill="#fff"
                     />
+                    </>
+                    )}
                     <rect
                       x={sd * 49.5 - 34}
                       y={top - 2}
@@ -1233,8 +1247,11 @@ export const Kid: React.FC<KidProps> = ({
                     </g>
                   ) : pretty ? (
                     <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
-                      <path d={`M ${sd * 49.5 + sd * 32} ${yT + 162} C ${sd * 49.5 + sd * 28} ${yT + 194} ${sd * 49.5 - sd * 26} ${yT + 196} ${sd * 49.5 - sd * 31} ${yT + 164}`} strokeWidth={LINE2} opacity={0.7} />
-                      <path d={`M ${sd * 49.5 - sd * 31} ${yT + 164} C ${sd * 49.5 - sd * 28} ${yT + 126} ${sd * 49.5 + sd * 28} ${yT + 124} ${sd * 49.5 + sd * 32} ${yT + 162}`} strokeWidth={LINE * 1.2} />
+                      <path d={`M ${sd * 49.5 + sd * 33} ${yT + 162} C ${sd * 49.5 + sd * 34} ${yT + 200} ${sd * 49.5 - sd * 27} ${yT + 206} ${sd * 49.5 - sd * 31} ${yT + 166}`} strokeWidth={LINE2} opacity={0.75} />
+                      <path d={`M ${sd * 49.5 - sd * 33} ${yT + 170} C ${sd * 49.5 - sd * 34} ${yT + 118} ${sd * 49.5 + sd * 32} ${yT + 112} ${sd * 49.5 + sd * 36} ${yT + 160}`} strokeWidth={LINE * 1.45} />
+                      {[0, 1, 2].map((k) => (
+                        <path key={k} d={`M ${sd * 49.5 + sd * (24 + k * 6)} ${yT + 132 + k * 11} q ${sd * 10} ${-6 + k * 2} ${sd * 16} ${-14 + k * 6}`} strokeWidth={LINE2 * 1.1} />
+                      ))}
                     </g>
                   ) : (
                   <ellipse
@@ -1254,12 +1271,6 @@ export const Kid: React.FC<KidProps> = ({
                       strokeLinecap="round"
                       fill="none"
                     >
-                      {pretty && [0.62, 0.78, 0.92].map((tt, k) => {
-                        const cx = sd * 49.5;
-                        const [lx, ly] = qpt([cx - sd * 31, yT + 164], [cx, yT + 118], [cx + sd * 32, yT + 162], tt);
-                        const ang = (-60 + k * 18) * (Math.PI / 180);
-                        return <line key={`pl${k}`} x1={lx} y1={ly} x2={lx + sd * Math.cos(ang) * 11} y2={ly + Math.sin(ang) * 11} />;
-                      })}
                       {!pretty && [0, 1, 2].map((k) => {
                         const a = (-50 - k * 28) * (Math.PI / 180);
                         const ex = sd * 49.5 + sd * Math.cos(a) * 31.5;
@@ -1275,7 +1286,8 @@ export const Kid: React.FC<KidProps> = ({
                         );
                       })}
                       <path
-                        d={`M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
+                        d={pretty ? `M ${sd * 49.5 - sd * 24} ${top - 14} Q ${sd * 49.5 + sd * 4} ${top - 26 - brow * 6} ${sd * 49.5 + sd * 30} ${top - 16}` : `M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
+                        strokeWidth={pretty ? LINE * 1.1 : undefined}
                         transform={`rotate(${sd * brow * 10} ${sd * 49.5} ${top - 24})`}
                       />
                     </g>
@@ -1299,7 +1311,7 @@ export const Kid: React.FC<KidProps> = ({
             <path
               d={
                 pretty
-                  ? `M ${nside * 3 - 9} ${yT + 204} Q ${nside * 3} ${yT + 213} ${nside * 3 + 9} ${yT + 204}`
+                  ? `M ${nside * 2} ${yT + 200} L ${nside * -1} ${yT + 212}`
                   : girl
                   ? `M ${nside * 4} ${yT + 186} Q ${nside * 10} ${yT + 194} ${nside * -2} ${yT + 196}`
                   : `M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`
