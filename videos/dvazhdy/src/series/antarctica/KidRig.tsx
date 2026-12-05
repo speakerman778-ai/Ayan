@@ -141,6 +141,7 @@ export type KidProps = {
   headS?: number;
   noLegs?: boolean;
   old?: boolean;
+  girl?: boolean;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -213,6 +214,7 @@ export const Kid: React.FC<KidProps> = ({
   headS = 1,
   noLegs = false,
   old = false,
+  girl = false,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -906,6 +908,27 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           )}
+          {girl &&
+            [-1, 1].map((sd) => (
+              <g key={`br${sd}`} transform={`translate(${fx * 0.3} 0)`}>
+                {[0, 1, 2, 3].map((k) => (
+                  <ellipse
+                    key={k}
+                    cx={sd * (118 + k * 5)}
+                    cy={yT + 200 + k * 34}
+                    rx={22 - k * 1.5}
+                    ry={22}
+                    fill={k % 2 ? O.hairHi : O.hair}
+                    stroke={OL}
+                    strokeWidth={LINE2}
+                  />
+                ))}
+                <g transform={`translate(${sd * 136} ${yT + 336})`}>
+                  <path d="M 0 0 L -26 -16 L -26 16 Z M 0 0 L 26 -16 L 26 16 Z" fill="#e0607a" stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+                  <circle r={8} fill="#e0607a" stroke={OL} strokeWidth={LINE2} />
+                </g>
+              </g>
+            ))}
           {/* face */}
           <g transform={`translate(${fx} 0)`}>
             {[-1, 1].map((sd) => {
@@ -970,7 +993,18 @@ export const Kid: React.FC<KidProps> = ({
                     stroke={OL}
                     strokeWidth={LINE}
                   />
-                  {brow !== 0 && (
+                  {girl && (
+                    <g stroke={OL} strokeWidth={LINE2} strokeLinecap="round" fill="none">
+                      {[0, 1, 2].map((k) => {
+                        const a = (-50 - k * 28) * (Math.PI / 180);
+                        const ex = sd * 49.5 + sd * Math.cos(a) * 31.5;
+                        const ey = yT + 162 + Math.sin(a) * 36.75;
+                        return <line key={k} x1={ex} y1={ey} x2={ex + sd * Math.cos(a) * 16} y2={ey + Math.sin(a) * 16} />;
+                      })}
+                      <path d={`M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`} transform={`rotate(${sd * brow * 10} ${sd * 49.5} ${top - 24})`} />
+                    </g>
+                  )}
+                  {brow !== 0 && !girl && (
                     <rect
                       x={sd * 49.5 - 33}
                       y={top - 30}
@@ -987,7 +1021,7 @@ export const Kid: React.FC<KidProps> = ({
               );
             })}
             <path
-              d={`M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`}
+              d={girl ? `M ${nside * 4} ${yT + 186} Q ${nside * 10} ${yT + 194} ${nside * -2} ${yT + 196}` : `M ${nside * 2} ${yT + 159} Q ${nside * 16} ${yT + 178} ${nside * 13} ${yT + 189} Q ${nside * 9} ${yT + 198} ${nside * -3} ${yT + 195}`}
               fill="none"
               stroke={OL}
               strokeWidth={LINE}
@@ -1001,7 +1035,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill="#e8907a"
-                opacity={0.45}
+                opacity={girl ? 0.85 : 0.45}
               />
               <ellipse
                 cx={75}
@@ -1009,7 +1043,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill="#e8907a"
-                opacity={0.45}
+                opacity={girl ? 0.85 : 0.45}
               />
             </g>
             {glasses && (
@@ -1041,7 +1075,7 @@ export const Kid: React.FC<KidProps> = ({
             )}
             <g
               transform={`translate(0 ${yT + 246})`}
-              fill="#361907"
+              fill={girl ? "#8a2f3a" : "#361907"}
               stroke={OL}
               strokeWidth={LINE2}
               strokeLinejoin="round"

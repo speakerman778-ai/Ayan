@@ -317,6 +317,7 @@ const sonyaAt = (t: number): KidProps => {
 		y: FLOOR,
 		s: 0.33,
 		headS: 1.2,
+		girl: true,
 		outfit: SONYA,
 		headwear: 'bunny',
 		hat: '#efe6e8',
