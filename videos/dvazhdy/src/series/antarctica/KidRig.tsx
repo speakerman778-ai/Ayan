@@ -204,7 +204,7 @@ const longHair = (yT: number) => {
 /** almond eye for grown-up women: inner corner a bit lower, outer corner lifted */
 const almond = (sd: number, cy: number) => {
   const cx = sd * 49.5;
-  return `M ${cx - sd * 33} ${cy + 4} Q ${cx - sd * 4} ${cy - 48} ${cx + sd * 34} ${cy - 6} Q ${cx + sd * 4} ${cy + 34} ${cx - sd * 33} ${cy + 4} Z`;
+  return `M ${cx - sd * 31} ${cy + 2} C ${cx - sd * 28} ${cy - 36} ${cx + sd * 28} ${cy - 38} ${cx + sd * 32} ${cy} C ${cx + sd * 28} ${cy + 32} ${cx - sd * 26} ${cy + 34} ${cx - sd * 31} ${cy + 2} Z`;
 };
 const qpt = (p0: number[], c: number[], p2: number[], t: number) => [
   (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0],
@@ -1233,8 +1233,8 @@ export const Kid: React.FC<KidProps> = ({
                     </g>
                   ) : pretty ? (
                     <g fill="none" stroke={OL} strokeLinecap="round" strokeLinejoin="round">
-                      <path d={`M ${sd * 49.5 + sd * 34} ${yT + 156} Q ${sd * 49.5 + sd * 4} ${yT + 196} ${sd * 49.5 - sd * 33} ${yT + 166}`} strokeWidth={LINE2} opacity={0.7} />
-                      <path d={`M ${sd * 49.5 - sd * 33} ${yT + 166} Q ${sd * 49.5 - sd * 4} ${yT + 114} ${sd * 49.5 + sd * 34} ${yT + 156} L ${sd * 49.5 + sd * 44} ${yT + 146}`} strokeWidth={LINE * 1.35} />
+                      <path d={`M ${sd * 49.5 + sd * 32} ${yT + 162} C ${sd * 49.5 + sd * 28} ${yT + 194} ${sd * 49.5 - sd * 26} ${yT + 196} ${sd * 49.5 - sd * 31} ${yT + 164}`} strokeWidth={LINE2} opacity={0.7} />
+                      <path d={`M ${sd * 49.5 - sd * 31} ${yT + 164} C ${sd * 49.5 - sd * 28} ${yT + 126} ${sd * 49.5 + sd * 28} ${yT + 124} ${sd * 49.5 + sd * 32} ${yT + 162}`} strokeWidth={LINE * 1.2} />
                     </g>
                   ) : (
                   <ellipse
@@ -1254,11 +1254,11 @@ export const Kid: React.FC<KidProps> = ({
                       strokeLinecap="round"
                       fill="none"
                     >
-                      {pretty && [0.55, 0.72, 0.88].map((tt, k) => {
+                      {pretty && [0.62, 0.78, 0.92].map((tt, k) => {
                         const cx = sd * 49.5;
-                        const [lx, ly] = qpt([cx - sd * 33, yT + 166], [cx - sd * 4, yT + 114], [cx + sd * 34, yT + 156], tt);
+                        const [lx, ly] = qpt([cx - sd * 31, yT + 164], [cx, yT + 118], [cx + sd * 32, yT + 162], tt);
                         const ang = (-60 + k * 18) * (Math.PI / 180);
-                        return <line key={`pl${k}`} x1={lx} y1={ly} x2={lx + sd * Math.cos(ang) * 14} y2={ly + Math.sin(ang) * 14} />;
+                        return <line key={`pl${k}`} x1={lx} y1={ly} x2={lx + sd * Math.cos(ang) * 11} y2={ly + Math.sin(ang) * 11} />;
                       })}
                       {!pretty && [0, 1, 2].map((k) => {
                         const a = (-50 - k * 28) * (Math.PI / 180);
