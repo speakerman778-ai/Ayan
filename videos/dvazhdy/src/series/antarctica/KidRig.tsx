@@ -144,6 +144,8 @@ export type KidProps = {
   old?: boolean;
   girl?: boolean;
   female?: boolean;
+  /** girl only: high ponytail on this side instead of the two braids */
+  ponytail?: -1 | 1;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -218,6 +220,7 @@ export const Kid: React.FC<KidProps> = ({
   old = false,
   girl = false,
   female = false,
+  ponytail,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -720,6 +723,36 @@ export const Kid: React.FC<KidProps> = ({
         <g
           transform={`translate(0 ${-bHead * 0.3}) rotate(${headTilt} 0 -684) translate(0 -684) scale(${headS}) translate(0 684)`}
         >
+          {ponytail && (
+            <g
+              transform={`translate(${fx * 0.3} 0) rotate(${Math.sin(t * 2.2 + seed) * 3} ${ponytail * 96} ${yT + 44})`}
+            >
+              <path
+                d={`M ${ponytail * 84} ${yT + 30} C ${ponytail * 150} ${yT + 10} ${ponytail * 205} ${yT + 90} ${ponytail * 196} ${yT + 190} C ${ponytail * 190} ${yT + 250} ${ponytail * 168} ${yT + 290} ${ponytail * 150} ${yT + 312} C ${ponytail * 158} ${yT + 250} ${ponytail * 150} ${yT + 160} ${ponytail * 104} ${yT + 92} Z`}
+                fill={O.hair}
+                stroke={OL}
+                strokeWidth={LINE}
+                strokeLinejoin="round"
+              />
+              <path
+                d={`M ${ponytail * 140} ${yT + 60} Q ${ponytail * 178} ${yT + 120} ${ponytail * 172} ${yT + 200}`}
+                fill="none"
+                stroke={O.hairHi}
+                strokeWidth={9}
+                strokeLinecap="round"
+              />
+              <ellipse
+                cx={ponytail * 104}
+                cy={yT + 46}
+                rx={22}
+                ry={30}
+                transform={`rotate(${ponytail * -40} ${ponytail * 104} ${yT + 46})`}
+                fill="#b8586c"
+                stroke={OL}
+                strokeWidth={LINE2}
+              />
+            </g>
+          )}
           {[-1, 1].map((sd) => (
             <g key={sd} transform={`translate(${-fx * 0.5} 0)`}>
               <ellipse
@@ -913,7 +946,7 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           )}
-          {girl &&
+          {girl && !ponytail &&
             [-1, 1].map((sd) => (
               <g key={`br${sd}`} transform={`translate(${fx * 0.3} 0)`}>
                 {[0, 1, 2, 3].map((k) => (
