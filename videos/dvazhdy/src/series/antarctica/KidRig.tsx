@@ -163,9 +163,9 @@ export const Kid: React.FC<KidProps> = ({
 		{sd: -1, l: legL},
 		{sd: 1, l: legR},
 	].map(({sd, l}) => {
-		const hx = sd * 36;
-		const [kx, ky] = seg(hx, 0, l[0], 170);
-		const [ax, ay] = seg(kx, ky, l[0] - l[1] * kd, 160);
+		const hx = sd * 46;
+		const [kx, ky] = seg(hx, 0, l[0], 140);
+		const [ax, ay] = seg(kx, ky, l[0] - l[1] * kd, 130);
 		return {sd, hx, kx, ky, ax, ay, l};
 	});
 	const hipY = -36 - Math.max(legs[0].ay, legs[1].ay) - rootY;
@@ -177,8 +177,8 @@ export const Kid: React.FC<KidProps> = ({
 		{sd: 1, a: armR, hand: handR},
 	].map(({sd, a, hand}) => {
 		const px = sd * 92;
-		const [ex, ey] = seg(px, shoulderY, sd * a[0], 140);
-		const [wx, wy] = seg(ex, ey, sd * (a[0] - a[1]), 130);
+		const [ex, ey] = seg(px, shoulderY, sd * a[0], 132);
+		const [wx, wy] = seg(ex, ey, sd * (a[0] - a[1]), 120);
 		return {sd, px, py: shoulderY, ex, ey, wx, wy, hand, ang: sd * (a[0] - a[1])};
 	});
 	const yT = -984;
@@ -193,10 +193,8 @@ export const Kid: React.FC<KidProps> = ({
 		const w = parka ? 92 : 81;
 		return (
 			<g key={A.sd}>
-				<circle cx={A.ex} cy={A.ey} r={w / 2 - LINE} fill={O.top} />
-				<Capsule d={`M ${A.px} ${A.py} L ${A.ex} ${A.ey}`} w={w} fill={O.top} />
+				<Capsule d={`M ${A.px} ${A.py} L ${A.ex} ${A.ey} L ${A.wx} ${A.wy}`} w={w} fill={O.top} />
 				<path d={`M ${A.px + 14} ${A.py + 6} L ${A.ex + 14} ${A.ey}`} stroke={O.topSh} strokeWidth={14} strokeLinecap="round" opacity={0.8} />
-				<Capsule d={`M ${A.ex} ${A.ey} L ${A.wx} ${A.wy}`} w={w - 4} fill={O.top} />
 				{/* cuff in shadow tone */}
 				{(() => {
 					const [cx, cy] = seg(A.wx, A.wy, A.ang, -14);
@@ -242,15 +240,13 @@ export const Kid: React.FC<KidProps> = ({
 					const toe = dir ? dir : L.sd;
 					return (
 						<g key={L.sd}>
-							<circle cx={L.kx} cy={L.ky} r={27} fill={O.pants} />
-							<Capsule d={`M ${L.hx} 0 L ${L.kx} ${L.ky}`} w={72} fill={O.pants} />
-							<path d={`M ${L.hx + 14} 0 L ${L.kx + 14} ${L.ky}`} stroke={O.pantsSh} strokeWidth={14} strokeLinecap="round" />
+							<Capsule d={`M ${L.hx} 0 L ${L.kx} ${L.ky} L ${L.ax} ${L.ay}`} w={94} fill={O.pants} />
+							<path d={`M ${L.hx + 22} 0 L ${L.kx + 22} ${L.ky} L ${L.ax + 22} ${L.ay - 10}`} stroke={O.pantsSh} strokeWidth={16} strokeLinejoin="round" strokeLinecap="round" />
 							{/* cargo pocket */}
-							<g transform={`translate(${(L.hx + L.kx) / 2 + L.sd * 6} ${(L.ky) * 0.55}) rotate(${-L.l[0] * 0.9})`}>
+							<g transform={`translate(${(L.hx + L.kx) / 2 + L.sd * 16} ${(L.ky) * 0.55}) rotate(${-L.l[0] * 0.9})`}>
 								<rect x={-22} y={-24} width={44} height={60} rx={5} fill={O.pantsSh} stroke={OL} strokeWidth={LINE2} />
 								<rect x={-22} y={-24} width={44} height={14} rx={4} fill={O.pants} stroke={OL} strokeWidth={LINE2} />
 							</g>
-							<Capsule d={`M ${L.kx} ${L.ky} L ${L.ax} ${L.ay}`} w={70} fill={O.pants} />
 							<g transform={`translate(${L.ax} ${L.ay})`}>
 								<path d={`M ${-toe * 40} 0 Q ${-toe * 44} -26 ${-toe * 10} -30 L ${toe * 22} -30 Q ${toe * 60} -26 ${toe * 62} 4 L ${toe * 62} 18 L ${-toe * 44} 18 Z`} fill={O.shoe} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
 								<path d={`M ${-toe * 44} 18 L ${toe * 62} 18 L ${toe * 62} 30 L ${-toe * 44} 30 Z`} fill="#dcbda3" stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
