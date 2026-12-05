@@ -4,20 +4,26 @@ import {Kid} from '../antarctica/KidRig';
 import {COND, CondFont, Grade} from '../antarctica/Dusk';
 import {MOM} from './Sets';
 
+const V = [
+	{l: 'А', hd: 'long' as const, hair: '#6a3e24', hairHi: '#8a5a3a', iris: '#7a4a2a', lid: 0.18},
+	{l: 'Б', hd: 'bun' as const, hair: '#4a2c1c', hairHi: '#6a4430', iris: '#5a7a3a', lid: 0.12},
+	{l: 'В', hd: 'long' as const, hair: '#2e1c14', hairHi: '#4a3226', iris: '#4a6a8a', lid: 0.22},
+];
+
 export const HairAB: React.FC = () => (
 	<AbsoluteFill style={{background: '#6a5a4c'}}>
 		<CondFont />
 		<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 			<rect width={1080} height={1920} fill="#7a6656" />
-			{['mom', 'young'].map((m, i) => {
-				const cx = 290 + i * 500;
+			{V.map((v, i) => {
+				const cx = 190 + i * 350;
 				return (
 					<g key={i}>
-						<g transform={`translate(${cx} 1100) scale(2.2) translate(${-cx} -1060)`}>
-							<Kid id={`ab${i}`} x={cx} y={1290} s={0.42} headS={1.05} female hairdo="long" mouth="smile" young={m === 'young'} outfit={m === 'young' ? {...MOM, top: '#e8e0c8', topSh: '#c8bfa4', hair: '#c98a4a', hairHi: '#e8b070'} : MOM} look={0} armL={[10, 20]} armR={[10, 20]} />
+						<g transform={`translate(${cx} 1100) scale(1.75) translate(${-cx} -1060)`}>
+							<Kid id={`ab${i}`} x={cx} y={1290} s={0.42} headS={1.05} female hairdo={v.hd} bigEyes iris={v.iris} lid={v.lid} mouth="smile" outfit={{...MOM, hair: v.hair, hairHi: v.hairHi}} look={0} armL={[10, 20]} armR={[10, 20]} />
 						</g>
-						<text x={cx} y={1800} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={110} fill="#fbd75e" stroke="#2b1a10" strokeWidth={8} paintOrder="stroke">
-							{''}
+						<text x={cx} y={1700} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={100} fill="#fbd75e" stroke="#2b1a10" strokeWidth={8} paintOrder="stroke">
+							{v.l}
 						</text>
 					</g>
 				);

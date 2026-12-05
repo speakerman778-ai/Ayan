@@ -154,6 +154,10 @@ export type KidProps = {
   adult?: boolean;
   /** young woman (love interest): big glossy eyes, soft blunt bangs. Without it a woman gets the mum face. */
   young?: boolean;
+  /** big glossy eyes without the girlish bangs (e.g. a young-looking mum) */
+  bigEyes?: boolean;
+  /** iris colour for big eyes */
+  iris?: string;
   /** eyes squeezed shut «> <» (wince) */
   squint?: boolean;
   /** unwashed gamer: stains + crumbs on the top, greasy spiky hair, eye bags (0..1) */
@@ -255,6 +259,8 @@ export const Kid: React.FC<KidProps> = ({
   hairNeck = false,
   adult = false,
   young = false,
+  bigEyes,
+  iris = '#b0643e',
   messy = 0,
   squint = false,
 }) => {
@@ -267,7 +273,8 @@ export const Kid: React.FC<KidProps> = ({
     : 0;
   const fem = female || girl;
   const pretty = female && !girl;
-  const yg = pretty && young;
+  const yg = pretty && (young || !!bigEyes);
+  const ygHair = pretty && young;
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
@@ -897,13 +904,13 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={yg ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
                 strokeLinejoin="round"
               />
-              {yg ? (
+              {ygHair ? (
                 <>
                   {[-88, -52, -16, 22, 58, 92].map((xx, k) => (
                     <path key={k} d={`M ${xx * 0.7} ${yT + 4} Q ${xx * 0.95} ${yT + 50} ${xx + (k % 2 ? 4 : -4)} ${yT + 84}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.28} strokeLinecap="round" />
@@ -1197,7 +1204,7 @@ export const Kid: React.FC<KidProps> = ({
                       </>
                     ) : yg ? (
                       <g transform={`translate(${sd * 49.5 + px} ${yT + 164 + py})`}>
-                        <ellipse rx={23} ry={30} fill="#b0643e" />
+                        <ellipse rx={23} ry={30} fill={iris} />
                         <ellipse cy={17} rx={17} ry={11} fill="#e0a070" opacity={0.85} />
                         <ellipse cy={-16} rx={20} ry={13} fill="#5a2c1c" opacity={0.55} />
                         <ellipse rx={9} ry={13} fill="#1c0e0a" />
