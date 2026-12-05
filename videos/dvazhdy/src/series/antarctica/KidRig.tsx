@@ -8,9 +8,9 @@ import { hash } from "../../lib";
  */
 export const OL = "#2b1a10";
 export const LW = 5.5; // props/background line
-export const SKIN = "#f3caa6";
-export const SKIN_SH = "#e2b28e";
-export const SKIN_F = "#f8dcc6"; // women and girls: lighter, no lower-face shadow
+export const SKIN = "#efbe96";
+export const SKIN_SH = "#d9a681";
+export const SKIN_F = "#f2c8a6"; // women and girls: lighter, no lower-face shadow
 export const SH = "rgba(70,35,15,0.2)";
 const H = 300;
 const LINE = 0.028 * H; // 8.4
