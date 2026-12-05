@@ -193,8 +193,8 @@ const egg = (yT: number, k = 1) => {
 /** long women's hair: one soft silhouette from the crown, wavy sides, curled tips; inner edge hugs the jaw */
 const longHair = (yT: number) => {
   const side = (k: number) =>
-    `C ${k * 104} ${yT - 22} ${k * 168} ${yT + 60} ${k * 166} ${yT + 190} C ${k * 164} ${yT + 300} ${k * 196} ${yT + 370} ${k * 182} ${yT + 450} C ${k * 174} ${yT + 502} ${k * 150} ${yT + 528} ${k * 114} ${yT + 516} Q ${k * 140} ${yT + 494} ${k * 136} ${yT + 456} C ${k * 132} ${yT + 400} ${k * 104} ${yT + 350} ${k * 96} ${yT + 286}`;
-  return `M 0 ${yT - 22} ${side(1)} L ${-96} ${yT + 286} C ${-104} ${yT + 350} ${-132} ${yT + 400} ${-136} ${yT + 456} Q ${-140} ${yT + 494} ${-114} ${yT + 516} C ${-150} ${yT + 528} ${-174} ${yT + 502} ${-182} ${yT + 450} C ${-196} ${yT + 370} ${-164} ${yT + 300} ${-166} ${yT + 190} C ${-168} ${yT + 60} ${-104} ${yT - 22} 0 ${yT - 22} Z`;
+    `C ${k * 104} ${yT - 22} ${k * 168} ${yT + 60} ${k * 166} ${yT + 190} C ${k * 164} ${yT + 300} ${k * 196} ${yT + 370} ${k * 182} ${yT + 450} C ${k * 174} ${yT + 502} ${k * 150} ${yT + 528} ${k * 114} ${yT + 516} Q ${k * 140} ${yT + 494} ${k * 136} ${yT + 456} C ${k * 132} ${yT + 400} ${k * 104} ${yT + 350} ${k * 96} ${yT + 344}`;
+  return `M 0 ${yT - 22} ${side(1)} L ${-96} ${yT + 344} C ${-104} ${yT + 350} ${-132} ${yT + 400} ${-136} ${yT + 456} Q ${-140} ${yT + 494} ${-114} ${yT + 516} C ${-150} ${yT + 528} ${-174} ${yT + 502} ${-182} ${yT + 450} C ${-196} ${yT + 370} ${-164} ${yT + 300} ${-166} ${yT + 190} C ${-168} ${yT + 60} ${-104} ${yT - 22} 0 ${yT - 22} Z`;
 };
 
 export const Kid: React.FC<KidProps> = ({
@@ -815,6 +815,8 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0) rotate(${Math.sin(t * 1.6 + seed) * 0.8} 0 ${yT})`}>
               <path d={longHair(yT)} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+              <path d={`M -40 ${yT + 250} L -42 ${yT + 344} Q 0 ${yT + 360} 42 ${yT + 344} L 40 ${yT + 250} Z`} fill={sk} stroke={OL} strokeWidth={LINE2} />
+              <path d={`M -40 ${yT + 296} Q 0 ${yT + 326} 40 ${yT + 296} L 40 ${yT + 280} L -40 ${yT + 280} Z`} fill={SKIN_SH} opacity={0.35} />
               {[-1, 1].map((sd) => (
                 <g key={sd} fill="none" strokeLinecap="round">
                   <path d={`M ${sd * 140} ${yT + 120} C ${sd * 156} ${yT + 220} ${sd * 150} ${yT + 300} ${sd * 168} ${yT + 380} Q ${sd * 176} ${yT + 440} ${sd * 156} ${yT + 486}`} stroke={O.hairHi} strokeWidth={9} opacity={0.75} />
