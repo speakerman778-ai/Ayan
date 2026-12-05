@@ -9,7 +9,7 @@ export const HairAB: React.FC = () => (
 		<CondFont />
 		<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 			<rect width={1080} height={1920} fill="#7a6656" />
-			{['smile', 'X'].map((m, i) => {
+			{['smile', 'smile'].map((m, i) => {
 				const cx = 290 + i * 500;
 				return (
 					<g key={i}>
