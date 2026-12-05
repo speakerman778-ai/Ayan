@@ -38,7 +38,7 @@ const nod = (t: number, at: number, len = 0.5, amp = 7) => (t >= at && t < at + 
 /* ---- cast ---- */
 const GO = (messy = 1, fit = false): Omit<KidProps, 'x' | 'y'> => ({id: 'go', s: 0.42, headS: 1.15, outfit: fit ? GOSHA_FIT : GOSHA, seed: 5, messy});
 const TIM: Omit<KidProps, 'x' | 'y'> = {id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11};
-const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, seed: 21};
+const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, hairdo: 'long', bigEyes: true, iris: '#7a4a2a', seed: 21};
 const PAL: Omit<KidProps, 'x' | 'y'> = {id: 'pal', s: 0.5, headS: 1.0, outfit: PALYCH, old: true, seed: 31};
 
 /* ---- hand props (centred on the grip so they sit IN the hand, never below it) ---- */

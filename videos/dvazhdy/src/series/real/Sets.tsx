@@ -6,12 +6,13 @@ import {LW, OL, Outfit} from '../antarctica/KidRig';
 /* ------------------------------------------------------------------ */
 /* outfits                                                             */
 /* ------------------------------------------------------------------ */
-export const GOSHA: Outfit = {kind: 'sweater', accent: '#c9b98a', top: '#b7aa86', topSh: '#988b68', pants: '#4a4f5c', pantsSh: '#3a3e49', shoe: '#d8d0c4', shoeSh: '#b0a898', hair: '#5a4630', hairHi: '#7a6648'};
-export const GOSHA_FIT: Outfit = {kind: 'hoodie', top: '#3f6fa0', topSh: '#32597f', pants: '#2e3340', pantsSh: '#242833', shoe: '#e8e0d8', shoeSh: '#c0b8ae', hair: '#5a4630', hairHi: '#7a6648'};
-export const TIMUR: Outfit = {kind: 'hoodie', top: '#e8e6e0', topSh: '#c8c4ba', pants: '#c9473a', pantsSh: '#a3382d', shoe: '#2a2a30', shoeSh: '#1c1c22', hair: '#1e1612', hairHi: '#3a2e26'};
-export const KID2: Outfit = {kind: 'hoodie', top: '#5f9a5a', topSh: '#4a7e46', pants: '#3a3e49', pantsSh: '#2c3038', shoe: '#e8e0d8', shoeSh: '#c8bfb6', hair: '#c89a5a', hairHi: '#e0b87a'};
-export const KID3: Outfit = {kind: 'sweater', accent: '#f2e6a0', top: '#e8a93a', topSh: '#c98e28', pants: '#4a4f5c', pantsSh: '#3a3e49', shoe: '#8a4a2c', shoeSh: '#6a3820', hair: '#2a1c14', hairHi: '#4a3a2e'};
-export const MOM: Outfit = {kind: 'sweater', accent: '#f2d8c8', top: '#b8586c', topSh: '#984658', pants: '#4a4f5c', pantsSh: '#3a3e49', shoe: '#e8a0a8', shoeSh: '#c8808a', hair: '#7a4a2c', hairHi: '#9a6a48'};
+export const GOSHA: Outfit = {kind: 'jacket', accent: '#2a2a30', accent2: '#f08a3a', top: '#5a6e46', topSh: '#46583a', pants: '#3a4050', pantsSh: '#2c3240', shoe: '#e8e0d8', shoeSh: '#b8b0a6', hair: '#5a4630', hairHi: '#7a6648'};
+export const GOSHA_FIT: Outfit = {kind: 'jersey', accent: '#1c2a1c', accent2: '#f2c230', num: '1', top: '#7ac84a', topSh: '#5aa436', pants: '#22262e', pantsSh: '#181b22', shoe: '#f2f0ea', shoeSh: '#c8c4ba', hair: '#5a4630', hairHi: '#7a6648'};
+export const TIMUR: Outfit = {kind: 'jacket', accent: '#f2f0ea', accent2: '#e0402e', top: '#22242a', topSh: '#16181c', pants: '#3a3e4a', pantsSh: '#2a2e38', shoe: '#f2f0ea', shoeSh: '#c8c4ba', hair: '#1e1612', hairHi: '#3a2e26'};
+export const KID2: Outfit = {kind: 'jersey', accent: '#f2f0ea', accent2: '#2a5ab0', num: '9', top: '#c83a32', topSh: '#a42c26', pants: '#2e323c', pantsSh: '#22262e', shoe: '#2a2a30', shoeSh: '#1c1c22', hair: '#c89a5a', hairHi: '#e0b87a'};
+export const KID3: Outfit = {kind: 'jacket', accent: '#e8a93a', accent2: '#f2f0ea', top: '#4a6a9a', topSh: '#3a5480', pants: '#2a2c34', pantsSh: '#1e2026', shoe: '#8a4a2c', shoeSh: '#6a3820', hair: '#2a1c14', hairHi: '#4a3a2e'};
+export const MOM: Outfit = {kind: 'cardigan', accent: '#f4ece0', accent2: '#e8c070', top: '#b8586c', topSh: '#984658', pants: '#4a4f5c', pantsSh: '#3a3e49', shoe: '#e8a0a8', shoeSh: '#c8808a', hair: '#6a3e24', hairHi: '#8a5a3a'};
+export const LIZA: Outfit = {kind: 'dress', accent: '#f6a8b8', accent2: '#fbf2e2', top: '#3a9a94', topSh: '#2c7c76', pants: '#e8b8a0', pantsSh: '#d0a088', shoe: '#f6f0e6', shoeSh: '#d0c8bc', hair: '#c47a3a', hairHi: '#eaa868'};
 export const PALYCH: Outfit = {kind: 'sweater', accent: '#e8e4da', top: '#ece8de', topSh: '#cfc9bc', pants: '#3a4a3a', pantsSh: '#2c382c', shoe: '#3a2e26', shoeSh: '#2a201a', hair: '#d8d4cc', hairHi: '#f2eee8'};
 
 /* ------------------------------------------------------------------ */

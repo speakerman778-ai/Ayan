@@ -70,7 +70,9 @@ export const blinkLid = (t: number, seed: number) => {
 };
 
 export type Outfit = {
-  kind: "hoodie" | "parka" | "sweater" | "pajama" | "shawl";
+  kind: "hoodie" | "parka" | "sweater" | "pajama" | "shawl" | "dress" | "cardigan" | "jacket" | "jersey";
+  accent2?: string;
+  num?: string;
   accent?: string;
   shawl?: string;
   top: string;
@@ -722,6 +724,52 @@ export const Kid: React.FC<KidProps> = ({
                 />
               ))}
             </>
+          ) : O.kind === "dress" ? (
+            <>
+              <rect x={-104} y={-420} width={210} height={30} fill={O.accent2 ?? "#f6e6d0"} />
+              <line x1={-104} y1={-420} x2={106} y2={-420} stroke={OL} strokeWidth={LINE2} />
+              <line x1={-104} y1={-390} x2={106} y2={-390} stroke={OL} strokeWidth={LINE2} />
+              {Array.from({ length: 10 }).map((_, k) => (
+                <circle key={k} cx={-80 + (k % 4) * 52 + (Math.floor(k / 4) % 2) * 26} cy={-610 + Math.floor(k / 4) * 70} r={6} fill={O.accent ?? "#fff"} opacity={0.85} />
+              ))}
+            </>
+          ) : O.kind === "cardigan" ? (
+            <>
+              <path d="M -40 -690 L 40 -690 L 30 -360 L -30 -360 Z" fill={O.accent ?? "#f4ece0"} stroke={OL} strokeWidth={LINE2} />
+              <path d="M -24 -690 L 0 -640 L 24 -690" fill="none" stroke={OL} strokeWidth={LINE2} />
+              {[-600, -540, -480, -420].map((yy) => (
+                <g key={yy}>
+                  <circle cx={-46} cy={yy} r={7} fill={O.accent2 ?? "#f2d36a"} stroke={OL} strokeWidth={3} />
+                  {[-92, -78, -64].map((xx) => <line key={xx} x1={xx} y1={yy - 30} x2={xx} y2={yy + 30} stroke={O.topSh} strokeWidth={3} opacity={0.6} />)}
+                </g>
+              ))}
+              <rect x={-96} y={-470} width={44} height={40} rx={6} fill={O.topSh} stroke={OL} strokeWidth={LINE2} />
+              <rect x={56} y={-470} width={44} height={40} rx={6} fill={O.topSh} stroke={OL} strokeWidth={LINE2} />
+              <rect x={-104} y={-392} width={210} height={30} fill={O.topSh} />
+            </>
+          ) : O.kind === "jacket" ? (
+            <>
+              <path d="M -34 -690 L 34 -690 L 34 -360 L -34 -360 Z" fill={O.accent ?? "#2a2a30"} />
+              <text x={0} y={-560} textAnchor="middle" fontFamily="Roboto Condensed, sans-serif" fontWeight={700} fontSize={34} fill={O.accent2 ?? "#f2c230"}>★</text>
+              <path d="M -26 -530 L 26 -530" stroke={O.accent2 ?? "#f2c230"} strokeWidth={5} />
+              <line x1={-34} y1={-690} x2={-34} y2={-360} stroke={OL} strokeWidth={LINE2} />
+              <line x1={34} y1={-690} x2={34} y2={-360} stroke={OL} strokeWidth={LINE2} />
+              {Array.from({ length: 12 }).map((_, k) => (
+                <line key={k} x1={-40} y1={-660 + k * 24} x2={-34} y2={-660 + k * 24} stroke="#d8d0c0" strokeWidth={3} />
+              ))}
+              <path d="M -100 -480 L -60 -500 M 100 -480 L 60 -500" stroke={OL} strokeWidth={LINE2} opacity={0.7} />
+              <rect x={-104} y={-400} width={210} height={40} fill={O.topSh} />
+              {[-392, -380, -368].map((yy) => <line key={yy} x1={-104} y1={yy} x2={106} y2={yy} stroke={O.accent2 ?? "#f2c230"} strokeWidth={3} opacity={yy === -380 ? 1 : 0} />)}
+              <rect x={52} y={-640} width={36} height={36} rx={18} fill={O.accent2 ?? "#f2c230"} stroke={OL} strokeWidth={3} />
+            </>
+          ) : O.kind === "jersey" ? (
+            <>
+              <path d="M -40 -684 L 0 -620 L 40 -684" fill={O.accent ?? "#fff"} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+              <rect x={-104} y={-680} width={22} height={330} fill={O.accent ?? "#fff"} />
+              <rect x={84} y={-680} width={22} height={330} fill={O.accent ?? "#fff"} />
+              <text x={0} y={-470} textAnchor="middle" fontFamily="Roboto Condensed, sans-serif" fontWeight={700} fontSize={110} fill={O.accent ?? "#fff"} stroke={OL} strokeWidth={4} paintOrder="stroke">{O.num ?? "10"}</text>
+              <circle cx={-50} cy={-610} r={14} fill={O.accent2 ?? "#f2c230"} stroke={OL} strokeWidth={3} />
+            </>
           ) : (
             <path
               d="M -60 -560 Q -30 -548 -10 -560"
@@ -783,6 +831,20 @@ export const Kid: React.FC<KidProps> = ({
               stroke={OL}
               strokeWidth={LINE2}
             />
+          </g>
+        )}
+        {O.kind === "dress" && (
+          <g>
+            <path d="M -108 -392 L 110 -392 L 150 -230 Q 0 -206 -148 -230 Z" fill={O.top} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+            {[-80, -30, 20, 70].map((xx, k) => (
+              <path key={xx} d={`M ${xx} -390 L ${xx * 1.35} -226`} stroke={O.topSh} strokeWidth={k % 2 ? 6 : 10} opacity={0.8} />
+            ))}
+            <path d="M -148 -230 Q 0 -206 150 -230 L 146 -246 Q 0 -222 -144 -246 Z" fill={O.accent2 ?? "#f6e6d0"} stroke={OL} strokeWidth={LINE2} />
+            <path d="M -62 -684 Q -60 -636 -8 -640 L 0 -664 L 8 -640 Q 60 -636 62 -684 Q 0 -660 -62 -684 Z" fill={O.accent2 ?? "#f6e6d0"} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+            <g transform="translate(0 -404)">
+              <path d="M 0 0 L -30 -16 L -30 16 Z M 0 0 L 30 -16 L 30 16 Z" fill={O.accent ?? "#f6a8b8"} stroke={OL} strokeWidth={3} strokeLinejoin="round" />
+              <circle r={8} fill={O.accent ?? "#f6a8b8"} stroke={OL} strokeWidth={3} />
+            </g>
           </g>
         )}
         {O.kind === "shawl" && (
