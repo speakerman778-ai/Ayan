@@ -121,8 +121,8 @@ export type KidProps = {
   brow?: number; // 0 none, + angry, - worried
   armL?: [number, number]; // shoulder (deg, + outward/up), elbow bend
   armR?: [number, number];
-  handL?: "open" | "fist";
-  handR?: "open" | "fist";
+  handL?: "open" | "fist" | "point";
+  handR?: "open" | "fist" | "point";
   legL?: [number, number]; // hip (abs deg, + towards +x), knee bend
   legR?: [number, number];
   dir?: 1 | -1;
@@ -146,6 +146,8 @@ export type KidProps = {
   female?: boolean;
   /** girl only: high ponytail on this side instead of the two braids */
   ponytail?: -1 | 1;
+  /** eyes squeezed shut «> <» (wince) */
+  squint?: boolean;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -221,6 +223,7 @@ export const Kid: React.FC<KidProps> = ({
   girl = false,
   female = false,
   ponytail,
+  squint = false,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -302,7 +305,36 @@ export const Kid: React.FC<KidProps> = ({
           );
         })()}
         <g transform={`translate(${A.wx} ${A.wy}) rotate(${-A.ang})`}>
-          {A.hand === "fist" ? (
+          {A.hand === "point" ? (
+            <>
+              <path
+                d="M 0 36 L 0 100"
+                stroke={OL}
+                strokeWidth={26 + LINE * 2 - 8}
+                strokeLinecap="round"
+              />
+              <path
+                d="M 0 36 L 0 100"
+                stroke={glove}
+                strokeWidth={26 - 8}
+                strokeLinecap="round"
+              />
+              <circle
+                cx={0}
+                cy={30}
+                r={34}
+                fill={glove}
+                stroke={OL}
+                strokeWidth={LINE}
+              />
+              <path
+                d={`M ${-A.sd * 6} 44 L ${-A.sd * 6} 54`}
+                stroke={OL}
+                strokeWidth={LINE2}
+                strokeLinecap="round"
+              />
+            </>
+          ) : A.hand === "fist" ? (
             <circle
               cx={0}
               cy={30}
@@ -1033,6 +1065,25 @@ export const Kid: React.FC<KidProps> = ({
                       />
                     )}
                   </g>
+                  {squint ? (
+                    <g>
+                      <ellipse
+                        cx={sd * 49.5}
+                        cy={yT + 162}
+                        rx={36}
+                        ry={41}
+                        fill={sk}
+                      />
+                      <path
+                        d={`M ${sd * 49.5 + sd * 22} ${yT + 140} L ${sd * 49.5 - sd * 20} ${yT + 164} L ${sd * 49.5 + sd * 22} ${yT + 186}`}
+                        fill="none"
+                        stroke={OL}
+                        strokeWidth={LINE * 1.1}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                  ) : (
                   <ellipse
                     cx={sd * 49.5}
                     cy={yT + 162}
@@ -1042,7 +1093,8 @@ export const Kid: React.FC<KidProps> = ({
                     stroke={OL}
                     strokeWidth={LINE}
                   />
-                  {girl && (
+                  )}
+                  {girl && !squint && (
                     <g
                       stroke={OL}
                       strokeWidth={LINE2}

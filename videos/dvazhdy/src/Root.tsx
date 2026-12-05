@@ -19,6 +19,7 @@ import {ZAMELO_SECONDS, ZameloFilm} from './series/zamelo/Film';
 import {SideSheet} from './series/antarctica/KidSide';
 import {FutFilm, FUT_SECONDS} from './series/FutFilm';
 import {OknoTrialBinocular, OknoTrialHook} from './series/okno/Trial';
+import {OKNO_SECONDS, OknoFilm} from './series/okno/Film';
 import timeline from '../public/timeline.json';
 
 export const Root: React.FC = () => (
@@ -36,6 +37,7 @@ export const Root: React.FC = () => (
 	<Composition id="ZameloFilm" component={ZameloFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(ZAMELO_SECONDS * 30)} />
 	<Composition id="OknoTrialHook" component={OknoTrialHook} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="OknoTrialBinocular" component={OknoTrialBinocular} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OknoFilm" component={OknoFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(OKNO_SECONDS * 30)} />
 	<Composition id="AntMotion" component={AntMotion} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTION_SECONDS * 30)} />
 	<Composition id="Ovo9Film" component={Ovo9Film} width={1080} height={1920} fps={30} durationInFrames={Math.round(OVO9_SECONDS * 30)} />
 	<Composition id="NamesFilm" component={NamesFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(NAMES_SECONDS * 30)} />
