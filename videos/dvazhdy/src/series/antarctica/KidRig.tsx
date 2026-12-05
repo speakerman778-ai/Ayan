@@ -148,6 +148,8 @@ export type KidProps = {
   ponytail?: -1 | 1;
   /** women/girls hairstyle. Women default to 'long'. */
   hairdo?: 'long' | 'braids' | 'bun' | 'scarf';
+  /** long hair: show a neck in front of the hair (test) */
+  hairNeck?: boolean;
   /** eyes squeezed shut «> <» (wince) */
   squint?: boolean;
   /** unwashed gamer: stains + crumbs on the top, greasy spiky hair, eye bags (0..1) */
@@ -235,6 +237,7 @@ export const Kid: React.FC<KidProps> = ({
   female = false,
   ponytail,
   hairdo,
+  hairNeck = false,
   messy = 0,
   squint = false,
 }) => {
@@ -815,8 +818,12 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0) rotate(${Math.sin(t * 1.6 + seed) * 0.8} 0 ${yT})`}>
               <path d={longHair(yT)} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
-              <path d={`M -40 ${yT + 250} L -42 ${yT + 344} Q 0 ${yT + 360} 42 ${yT + 344} L 40 ${yT + 250} Z`} fill={sk} stroke={OL} strokeWidth={LINE2} />
-              <path d={`M -40 ${yT + 296} Q 0 ${yT + 326} 40 ${yT + 296} L 40 ${yT + 280} L -40 ${yT + 280} Z`} fill={SKIN_SH} opacity={0.35} />
+              {hairNeck && (
+                <>
+                  <path d={`M -40 ${yT + 250} L -42 ${yT + 344} Q 0 ${yT + 360} 42 ${yT + 344} L 40 ${yT + 250} Z`} fill={sk} stroke={OL} strokeWidth={LINE2} />
+                  <path d={`M -40 ${yT + 296} Q 0 ${yT + 326} 40 ${yT + 296} L 40 ${yT + 280} L -40 ${yT + 280} Z`} fill={SKIN_SH} opacity={0.35} />
+                </>
+              )}
               {[-1, 1].map((sd) => (
                 <g key={sd} fill="none" strokeLinecap="round">
                   <path d={`M ${sd * 140} ${yT + 120} C ${sd * 156} ${yT + 220} ${sd * 150} ${yT + 300} ${sd * 168} ${yT + 380} Q ${sd * 176} ${yT + 440} ${sd * 156} ${yT + 486}`} stroke={O.hairHi} strokeWidth={9} opacity={0.75} />

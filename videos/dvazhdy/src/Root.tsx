@@ -23,6 +23,7 @@ import {OKNO_SECONDS, OknoFilm} from './series/okno/Film';
 import {REAL_SECONDS, RealFilm} from './series/real/Film';
 import {WalkTest} from './series/real/WalkTest';
 import {HairTest} from './series/real/HairTest';
+import {HairAB} from './series/real/HairAB';
 import timeline from '../public/timeline.json';
 
 export const Root: React.FC = () => (
@@ -41,6 +42,7 @@ export const Root: React.FC = () => (
 	<Composition id="OknoTrialHook" component={OknoTrialHook} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="OknoTrialBinocular" component={OknoTrialBinocular} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="OknoFilm" component={OknoFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(OKNO_SECONDS * 30)} />
+	<Composition id="HairAB" component={HairAB} width={1080} height={1920} fps={30} durationInFrames={30} />
 	<Composition id="HairTest" component={HairTest} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="WalkTest" component={WalkTest} width={1080} height={1920} fps={30} durationInFrames={120} />
 	<Composition id="RealFilm" component={RealFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL_SECONDS * 30)} />
