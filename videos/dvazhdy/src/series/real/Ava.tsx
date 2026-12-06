@@ -60,7 +60,7 @@ export const Ava: React.FC = () => (
 			{/* heroes */}
 			<g transform="translate(0 0)">
 				<Kid {...LZ} s={0.62} x={760} y={ROOF + 160} look={0.8} lookY={0.1} lid={0.25} mouth="pout" brow={-0.3} blush={0.8} tsun crossed headTilt={-8} turn={0.5} />
-				<Kid {...GO(true)} s={0.62} x={380} y={ROOF + 160} look={0.7} lookY={-0.6} lid={0} brow={0.5} mouth="smile" blush={0.25} headTilt={-4} armR={[128, 0]} handR="open" hold={<Ball x={0} y={-70} r={90} rot={15} />} holdRot={0} armL={[20, 40]} />
+				<Kid {...GO(true)} s={0.62} x={380} y={ROOF + 160} look={0} lookY={0} lid={0} brow={0.4} mouth="smile" blush={0.6} headTilt={-8} turn={0.3} armR={[22, 35]} handR="open" hold={<Ball x={0} y={-10} r={80} rot={15} />} holdRot={0} armL={[125, -55]} handL="open" />
 			</g>
 			<Grade k={0.6} />
 		</svg>
