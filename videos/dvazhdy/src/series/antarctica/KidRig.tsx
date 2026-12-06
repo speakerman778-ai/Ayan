@@ -110,6 +110,7 @@ export const ANTON_OUT: Outfit = {
   glove: "#3d3a36",
 };
 
+const WAIST = 'M -100 -651 Q -100 -675 -76 -675 L 76 -675 Q 100 -675 100 -651 C 100 -585 58 -540 58 -485 C 58 -430 96 -405 96 -384 Q 96 -360 72 -360 L -72 -360 Q -96 -360 -96 -384 C -96 -405 -58 -430 -58 -485 C -58 -540 -100 -585 -100 -651 Z';
 export type KidProps = {
   x: number;
   y: number;
@@ -141,6 +142,7 @@ export type KidProps = {
   hat?: string;
   hatSh?: string;
   glasses?: boolean;
+  waist?: boolean; // hourglass torso for women and girls
   headS?: number;
   noLegs?: boolean;
   old?: boolean;
@@ -260,6 +262,7 @@ export const Kid: React.FC<KidProps> = ({
   hat = "#d9772e",
   hatSh = "#b55e22",
   glasses = false,
+  waist = false,
   headS = 1,
   noLegs = false,
   old = false,
@@ -443,7 +446,7 @@ export const Kid: React.FC<KidProps> = ({
           <path d={egg(yT)} />
         </clipPath>
         <clipPath id={`kt${id}`}>
-          <rect x={-100.5} y={-675} width={201} height={315} rx={24} />
+          {waist ? <path d={WAIST} /> : <rect x={-100.5} y={-675} width={201} height={315} rx={24} />}
         </clipPath>
         {[-1, 1].map((sd) => (
           <clipPath key={sd} id={`ke${id}${sd}`}>
@@ -568,16 +571,20 @@ export const Kid: React.FC<KidProps> = ({
           </g>
         )}
         {/* torso */}
-        <rect
-          x={-100.5}
-          y={-675}
-          width={201}
-          height={315}
-          rx={24}
-          fill={O.top}
-          stroke={OL}
-          strokeWidth={LINE}
-        />
+        {waist ? (
+          <path d={WAIST} fill={O.top} stroke={OL} strokeWidth={LINE} />
+        ) : (
+          <rect
+            x={-100.5}
+            y={-675}
+            width={201}
+            height={315}
+            rx={24}
+            fill={O.top}
+            stroke={OL}
+            strokeWidth={LINE}
+          />
+        )}
         <g clipPath={`url(#kt${id})`}>
           <rect x={86} y={-680} width={20} height={330} fill={O.topSh} />
           <rect x={-104} y={-393} width={210} height={36} fill={O.topSh} />

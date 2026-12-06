@@ -9,7 +9,7 @@ export const VLAD: Outfit = {kind: 'hoodie', accent: '#f2f0ea', top: '#3c6fb0', 
 export const ANYA: Outfit = {kind: 'cardigan', accent: '#fbf2e2', accent2: '#f6a8b8', top: '#e8dcc8', topSh: '#cfc0a8', pants: '#3a3550', pantsSh: '#2c2840', shoe: '#5a3a40', shoeSh: '#40282e', hair: '#2e1e18', hairHi: '#5a3e30'};
 export const ZINA: Outfit = {kind: 'shawl', shawl: '#b04a3a', accent: '#f2c230', top: '#7a5a8a', topSh: '#62486f', pants: '#4a3e50', pantsSh: '#3a3040', shoe: '#5a3a2a', shoeSh: '#40281c', hair: '#dcd6cc', hairHi: '#f4f0ea'};
 const VL = {id: 'vlad', s: 0.44, headS: 1.08, outfit: VLAD, seed: 61, glasses: false};
-const AN = {id: 'anya', s: 0.42, headS: 1.05, outfit: ANYA, female: true, hairdo: 'long' as const, young: true, iris: '#5a3a24', seed: 71};
+const AN = {id: 'anya', s: 0.42, headS: 1.05, outfit: ANYA, female: true, hairdo: 'long' as const, young: true, waist: true, iris: '#5a3a24', seed: 71};
 const ZN = {id: 'zina', s: 0.4, headS: 1.0, outfit: ZINA, female: true, old: true, hairdo: 'bun' as const, seed: 81};
 const FL = 1520;
 
@@ -87,7 +87,7 @@ export const LoveProba: React.FC = () => {
 					<>
 						<Flat />
 						<Kid {...VL} x={360} y={FL} look={0.2} lookY={0} lid={0} brow={0.5} mouth="O" blush={0.9} headTilt={4} armR={[100, 10]} handR="open" armL={[20, 30]} />
-						<Kid {...AN} x={545} y={FL} look={-0.5} lookY={0} lid={0.2} brow={-0.2} mouth="pout" blush={0.9} tsun headTilt={-6} turn={-0.2} armL={[20, 30]} armR={[20, 30]} />
+						<Kid {...AN} x={545} y={FL} look={-0.5} lookY={0} lid={0.2} brow={-0.2} mouth="pout" blush={0.9} tsun headTilt={-6} turn={-0.2} armL={[34, 50]} armR={[30, 20]} />
 						<Kid {...ZN} x={800} y={FL + 40} look={-0.6} lookY={0} lid={0.3} brow={0.4} mouth="smile" armR={[30, 130]} hold={<HPhone />} holdRot={0} armL={[30, 60]} />
 					</>
 				)}
