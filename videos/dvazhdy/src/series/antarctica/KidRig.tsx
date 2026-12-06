@@ -983,7 +983,7 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={lz ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -132 ${yT + 128} -112 ${yT + 108} C -84 ${yT + 120} -46 ${yT + 104} -22 ${yT + 80} C 2 ${yT + 94} 30 ${yT + 80} 50 ${yT + 64} C 76 ${yT + 70} 104 ${yT + 62} 120 ${yT + 74} Q 136 ${yT + 110} 138 ${yT + 190} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={lz ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -132 ${yT + 112} -114 ${yT + 92} C -86 ${yT + 96} -48 ${yT + 86} -22 ${yT + 70} C 2 ${yT + 82} 30 ${yT + 72} 50 ${yT + 62} C 76 ${yT + 70} 104 ${yT + 62} 120 ${yT + 74} Q 136 ${yT + 110} 138 ${yT + 190} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
@@ -1446,7 +1446,7 @@ export const Kid: React.FC<KidProps> = ({
                         );
                       })}
                       <path
-                        d={lz ? `M ${sd * 49.5 - sd * 22} ${top - 20} Q ${sd * 49.5 + sd * 6} ${top - 34 - brow * 6} ${sd * 49.5 + sd * 28} ${top - 22}` : yg ? `M ${sd * 49.5 - sd * 24} ${top - 14} Q ${sd * 49.5 + sd * 4} ${top - 26 - brow * 6} ${sd * 49.5 + sd * 30} ${top - 16}` : `M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
+                        d={lz ? `M ${sd * 49.5 - sd * 22} ${top - 12} Q ${sd * 49.5 + sd * 6} ${top - 26 - brow * 6} ${sd * 49.5 + sd * 28} ${top - 14}` : yg ? `M ${sd * 49.5 - sd * 24} ${top - 14} Q ${sd * 49.5 + sd * 4} ${top - 26 - brow * 6} ${sd * 49.5 + sd * 30} ${top - 16}` : `M ${sd * 49.5 - 24} ${top - 18 + brow * sd * 0} Q ${sd * 49.5} ${top - 32 - brow * 6} ${sd * 49.5 + 24} ${top - 18}`}
                         strokeWidth={lz ? LINE2 * 0.9 : yg ? LINE2 * 1.1 : undefined}
                         stroke={lz ? '#8a4a26' : yg ? '#4a2c1c' : undefined}
                         transform={`rotate(${sd * brow * 10} ${sd * 49.5} ${top - 24})`}
