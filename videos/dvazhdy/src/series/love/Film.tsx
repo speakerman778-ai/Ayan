@@ -312,12 +312,12 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [545, 1210, 1.55 + lt * 0.01],
 		plate: 'ПЯТНИЦА · 8:20',
 		draw: (t) => {
-			const cute = t > 37.1 && t < 39.9;
+			const cute = false;
 			return (
 				<g>
 					<Corridor />
 					{Vlad(t, {x: 400, look: 0.75, brow: t > 40.6 ? 0.8 : 0.4, blush: 0.4, armL: t > 40.6 ? [36, 50] : ARM0, armR: t > 40.6 ? [36, 50] : ARM0, handL: 'open', handR: 'open', headTilt: nod(t, 41.0, 0.5, 5)})}
-					{Anya(t, {x: 690, look: cute ? -0.7 : 0.7, lookY: cute ? 0 : -0.1, lid: cute ? 0 : 0.3, brow: cute ? 0.6 : -0.4, blush: kf(t, [[36.9, 0], [37.3, 1], [40, 1], [41.5, 0.4]]), tsun: t > 37.1 && t < 41.5, crossed: !cute, armL: [30, 60], armR: [30, 60], turn: cute ? -0.3 : 0.4, headTilt: shake(t, 38.0, 39.9, 6) + 6})}
+					{Anya(t, {x: 690, look: cute ? -0.7 : 0.7, lookY: cute ? 0 : -0.1, lid: cute ? 0 : 0.3, brow: cute ? 0.6 : -0.4, crossed: !cute, armL: [30, 60], armR: [30, 60], turn: cute ? -0.3 : 0.4, headTilt: 6 + nod(t, 36.0, 0.5, 5)})}
 				</g>
 			);
 		},
@@ -350,14 +350,14 @@ const SHOTS: Shot[] = [
 			</g>
 		),
 	},
-	/* 9. Anya: «…дурак» */
+	/* 9. Anya: «тогда перестань думать» — холодно */
 	{
 		t0: 55.5,
 		cam: [690, 1130, 2.4],
 		draw: (t) => (
 			<g>
 				<Corridor />
-				{Anya(t, {x: 690, look: 0.8, lookY: 0.2, lid: 0.4, brow: -0.2, blush: 1, tsun: true, crossed: true, turn: 0.5, headTilt: 10})}
+				{Anya(t, {x: 690, look: t > 55.9 ? -0.6 : -0.2, lookY: 0, lid: 0.45, brow: -0.5, crossed: true, turn: t > 55.9 ? 0.4 : 0, headTilt: -4 + nod(t, 56.4, 0.5, 4)})}
 			</g>
 		),
 	},
@@ -378,14 +378,14 @@ const SHOTS: Shot[] = [
 			);
 		},
 	},
-	/* 11. Anya: «н-ниоткуда!» */
+	/* 11. Anya: «я староста» — спокойно */
 	{
 		t0: 70.2,
 		cam: [600, 1130, 2.3],
 		draw: (t) => (
 			<g>
 				<Flat />
-				{Anya(t, {x: 600, look: 0.8, lookY: 0.1, lid: 0.1, brow: 0.5, blush: 1, tsun: true, crossed: t > 72.6, armL: [30, 60], armR: [30, 60], turn: 0.4, headTilt: shake(t, 70.3, 71.2, 7) + 8})}
+				{Anya(t, {x: 600, look: -0.7, lookY: 0.1, lid: 0.4, brow: -0.3, crossed: t > 71.6, armL: [30, 60], armR: [30, 60], turn: 0.2, headTilt: -4 + nod(t, 71.0, 0.5, 4) + nod(t, 72.6, 0.5, 4)})}
 			</g>
 		),
 	},
@@ -604,7 +604,7 @@ const SHOTS: Shot[] = [
 					<Corridor />
 					{Vlad(t, {x: 400, look: 0.7, lookY: 0, brow: 0.4, blush: 0.6, mouth: 'smile', armL: ARM0, armR: passed ? mix([70, 10], [40, 110], kf(t, [[126.6, 0], [127.1, 1]])) : mix(ARM0, [70, 10], vreach), handR: 'open', hold: passed ? <Jacket /> : undefined, holdRot: 0})}
 					<Mirror x={690}>
-						{Anya(t, {x: 690, look: t > 127.7 ? -0.8 : 0.4, lookY: 0.1, lid: 0.3, brow: t > 127.7 ? -0.5 : 0, blush: kf(t, [[123, 0.5], [129.4, 1]]), tsun: t > 127.7, armR: passed ? mix([70, 10], ARM0, kf(t, [[126.6, 0], [127.1, 1]])) : mix([30, 110], [70, 10], reach), hold: passed ? undefined : <Jacket />, holdRot: 0, armL: ARM0, mouth: t > 129.9 ? 'smile' : 'pout', turn: t > 127.7 ? -0.5 : 0, headTilt: t > 127.7 ? -9 : 0})}
+						{Anya(t, {x: 690, look: t > 127.7 ? -0.8 : 0.4, lookY: 0.1, lid: 0.3, brow: t > 127.7 ? -0.5 : 0, blush: 0.3, armR: passed ? mix([70, 10], ARM0, kf(t, [[126.6, 0], [127.1, 1]])) : mix([30, 110], [70, 10], reach), hold: passed ? undefined : <Jacket />, holdRot: 0, armL: ARM0, mouth: 'pout', turn: t > 127.7 ? -0.5 : 0, headTilt: t > 127.7 ? -9 : 0})}
 					</Mirror>
 				</g>
 			);
@@ -619,7 +619,7 @@ const SHOTS: Shot[] = [
 			<g>
 				<Corridor />
 				{Vlad(t, {x: 400, look: 0.7, brow: 0.4, blush: 0.6, mouth: 'smile', armL: ARM0, armR: [40, 110], hold: <Jacket />, holdRot: 0})}
-				{Anya(t, {x: 690, look: 0.7, lid: 0.3, blush: 0.9, tsun: true, crossed: true, turn: 0.4, headTilt: 8, mouth: 'smile'})}
+				{Anya(t, {x: 690, look: -0.7, lid: 0.35, brow: -0.2, crossed: true, turn: 0.4, headTilt: -5})}
 			</g>
 		),
 		html: (t) => (

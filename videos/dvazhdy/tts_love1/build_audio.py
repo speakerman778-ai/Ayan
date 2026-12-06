@@ -67,7 +67,7 @@ def pop(at, g=0.25):
     n = int(0.12 * SR); t = np.arange(n) / SR; f = 500 + 900 * t / t[-1]; place(sfx, np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 25), at, g)
 splat(17.15)
 ding(28.3); ding(28.55, 2093)
-pop(37.3)                      # «милый» heart pop
+# pop(37.3)                      # «милый» heart pop
 shutter(79.6)
 click(85.95, 0.3)              # finger tap on helmet
 ding(86.95, 1760); ding(87.1, 2349)   # delivered
