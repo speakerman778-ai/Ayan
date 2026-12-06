@@ -79,8 +79,9 @@ export const Notice: React.FC<{x: number; y: number; w?: number; lines: [string,
 );
 
 /** Subtitles: cumulative karaoke — said #fffbee, unsaid same at 0.38, key words coloured from the start. */
-export const SoftSubs: React.FC<{words: {text: string; start: number; end: number}[]; t: number; y?: number; hot?: Record<string, string>; color?: string}> = ({
+export const SoftSubs: React.FC<{words: {text: string; start: number; end: number}[]; t: number; y?: number; hot?: Record<string, string>; color?: string; strong?: boolean}> = ({
 	words,
+	strong,
 	t,
 	y = 1408,
 	hot = {},
@@ -108,7 +109,7 @@ export const SoftSubs: React.FC<{words: {text: string; start: number; end: numbe
 				const key = w.text.replace(/[^А-Яа-яЁёA-Za-z0-9]/g, '').toLowerCase();
 				const said = t >= w.start;
 				return (
-					<span key={i} style={{color: hot[key] ?? color, opacity: said ? 1 : 0.38, textShadow: '0 2px 8px rgba(9,7,5,0.55)'}}>
+					<span key={i} style={{color: hot[key] ?? color, opacity: said ? 1 : strong ? 0.62 : 0.38, textShadow: '0 2px 8px rgba(9,7,5,0.55)', ...(strong ? {WebkitTextStroke: '10px #1a0f08', paintOrder: 'stroke fill'} : {})}}>
 						{w.text}
 					</span>
 				);

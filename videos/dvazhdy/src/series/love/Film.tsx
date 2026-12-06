@@ -432,7 +432,7 @@ const SHOTS: Shot[] = [
 				<HoldHand x={540} y={860} k={0.95} />
 			</g>
 		),
-		subY: 1740,
+		subY: 1340,
 	},
 	/* 15. POV: finger on the helmet */
 	{
@@ -457,7 +457,7 @@ const SHOTS: Shot[] = [
 				</g>
 			);
 		},
-		subY: 1740,
+		subY: 1340,
 	},
 	/* 16. POV: delivered */
 	{
@@ -472,7 +472,7 @@ const SHOTS: Shot[] = [
 				<HoldHand x={540} y={860} k={0.95} />
 			</g>
 		),
-		subY: 1740,
+		subY: 1340,
 	},
 	/* 17. Ares card */
 	{
@@ -631,7 +631,7 @@ const SHOTS: Shot[] = [
 				</div>
 			</div>
 		),
-		subY: 1760,
+		subY: 1340,
 	},
 ];
 
@@ -683,7 +683,7 @@ const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {
 	const ph = PHRASES[idx];
 	const next = PHRASES[idx + 1];
 	if (t > ph.words[ph.words.length - 1].end + 0.6 && (!next || t < next.words[0].start - 0.15)) return null;
-	return <SoftSubs words={ph.words} t={t} y={y} hot={HOT} color={COLOR[ph.who]} />;
+	return <SoftSubs words={ph.words} t={t} y={y} hot={HOT} color={COLOR[ph.who]} strong />;
 };
 
 export const LoveFilm1: React.FC = () => {
@@ -707,7 +707,7 @@ export const LoveFilm1: React.FC = () => {
 				{!shot.noFlash && <CutFlash t={t} at={shot.t0} />}
 			</svg>
 			{shot.html?.(t, lt)}
-			{!shot.noSubs && <Subs t={t} y={shot.subY ?? 1700} />}
+			{!shot.noSubs && <Subs t={t} y={shot.subY ?? 1340} />}
 			{ad && <AdTag />}
 		</AbsoluteFill>
 	);
