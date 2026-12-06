@@ -51,7 +51,7 @@ export const Proba3: React.FC = () => {
 	const go: KidProps = {...GO(true), x: 530, y: GG - 4, look: 0.3, lookY: 0.2, lid: 0, brow: -0.6, mouth: 'O', turn: 0.15, legL: [-14 + knees, 18], legR: [14 - knees, 18], armL: [48, 40], armR: [48, 40], handL: 'open', handR: 'open', lean: 6, headTilt: drift(t, 5, 2)};
 	const tim: KidProps = {...({id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11} as KidProps), x: 890, y: GG + 230, look: -0.8, lookY: 0, lid: 0.35, brow: 0.6, mouth: 'smile', turn: -0.5, armL: [16, 30], armR: [16, 30], legL: [-4, 3], legR: [30, 40]};
 	const lz: KidProps = {...LZ, x: 840, y: GG - 30, crossed: true, tsun: true, brow: 0.7, mouth: 'pout', turn: 0.6, look: 1, lookY: -0.1, lid: 0.3, headTilt: -8 + drift(t, 41, 2)} as KidProps;
-	const goB: KidProps = {...GO(true), x: 430, y: GG - 4, look: 1, lookY: 0, lid: 0, brow: 0.4, mouth: 'smile', turn: 0.5, armL: [16, 30], armR: [16, 30]};
+	const goB: KidProps = {...GO(true), x: 430, y: GG - 4, look: 1, lookY: 0, lid: 0.1, brow: -0.3, mouth: 'smile', turn: 0.5, blush: 0.8, headTilt: 5, armL: [16, 30], armR: [16, 30]};
 	const cam = B ? 'translate(540 960) scale(1.55) translate(-640 -1290)' : 'translate(540 960) scale(1.3) translate(-560 -1190)';
 	return (
 		<AbsoluteFill style={{background: '#090705'}}>
