@@ -33,13 +33,15 @@ out = np.zeros(int(200*SR), np.float32); t = 0.3; segs = []
 for li, (v, text) in enumerate(LINES):
     t += EXTRA.get(li, 0)
     n = vmap[v]; words = src(text)
-    if n == 'L' and not HAS_L:
-        # placeholder: estimated read time, silence
+    if n == 'L':
+        # placeholder length: keeps Film3 timings valid
         W = []; tt = t + 0.2
         for w in words:
             d = 0.12 + 0.065 * len(w); W.append([w, round(tt, 3), round(tt + d, 3)]); tt += d + (0.5 if re.search(r'[.!?…]$', w) else 0.08)
-        segs.append({'who': WHO[n], 'start': round(t,3), 'end': round(tt,3), 'words': W, 'silent': True})
-        t = tt + 0.35; idx[n] += 1; continue
+        if not HAS_L:
+            segs.append({'who': WHO[n], 'start': round(t,3), 'end': round(tt,3), 'words': W, 'silent': True})
+            t = tt + 0.35; idx[n] += 1; continue
+        ph_end = t + [4.85, 3.4, 5.985][idx[n]]
     c0, c1, w0, w1 = CL[n][idx[n]]; idx[n] += 1
     clip = A[n][int(c0*SR):int(c1*SR)]
     fr = int(0.01*SR); e = np.sqrt(np.convolve(clip**2, np.ones(fr)/fr, 'same'))
@@ -66,6 +68,7 @@ for li, (v, text) in enumerate(LINES):
     out[int(t*SR):int(t*SR)+len(clip)] += clip
     segs.append({'who': WHO[n], 'start': round(t,3), 'end': round(t+len(clip)/SR,3), 'words': W})
     t += len(clip)/SR + 0.35
+    if n == 'L': t = max(t, ph_end + 0.35)
 total = t + 4.5
 out = out[:int(total*SR)]
 from scipy.io import wavfile
