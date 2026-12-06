@@ -139,6 +139,7 @@ export const Side: React.FC<SideProps> = ({
 }) => {
 	const fem = girl || female;
 	const hd = hairdo ?? (female ? 'long' : girl ? 'braids' : undefined);
+	const sw = -Math.sin(phase) * 8 * walk;
 	const sk = fem ? SKIN_F : SKIN;
 	const p = phase;
 	// legs: near leg = phase, far leg = phase + PI
@@ -243,20 +244,6 @@ export const Side: React.FC<SideProps> = ({
 				<rect x={-26} y={-720} width={52} height={60} fill={SKIN_SH} />
 				{/* head */}
 				<g transform={`rotate(${headTilt - crouch * 16 - tilt * 0.6 - Math.sin(p * 2) * 1.5 * walk} 0 -690) translate(0 -684) scale(${headS}) translate(0 684)`}>
-					{hd === 'long' && (
-						<g transform={`rotate(${Math.sin(p) * 2.5 * walk} -40 ${yT + 120})`}>
-							<path
-								d={`M 30 ${yT - 8} C -80 ${yT - 14} -156 ${yT + 60} -154 ${yT + 190} C -156 ${yT + 310} -150 ${yT + 430} -126 ${yT + 520} Q -96 ${yT + 548} -64 ${yT + 528} Q -50 ${yT + 500} -40 ${yT + 470} C -28 ${yT + 390} -16 ${yT + 320} -6 ${yT + 262} Z`}
-								fill={O.hair}
-								stroke={OL}
-								strokeWidth={LINE}
-								strokeLinejoin="round"
-							/>
-							{[-120, -96, -70].map((xx, k) => (
-								<path key={k} d={`M ${xx + 20} ${yT + 140} C ${xx - 10} ${yT + 260} ${xx - 4} ${yT + 380} ${xx + 4 + k * 6} ${yT + 490 - k * 30}`} fill="none" stroke={k === 1 ? O.hairHi : OL} strokeWidth={k === 1 ? 8 : 3} strokeLinecap="round" opacity={k === 1 ? 0.9 : 0.45} />
-							))}
-						</g>
-					)}
 					{hd === 'bun' && <circle cx={-118} cy={yT + 40} r={50} fill={O.hair} stroke={OL} strokeWidth={LINE} />}
 					{hd === 'braids' && (
 						<g>
@@ -297,14 +284,19 @@ export const Side: React.FC<SideProps> = ({
 					) : hd === 'long' || hd === 'bun' ? (
 						<g>
 							<path
-								d={`M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -154 ${yT + 80} -148 ${yT + 212} C -150 ${yT + 270} -140 ${yT + 320} -110 ${yT + 340} Q -50 ${yT + 330} -8 ${yT + 296} C -18 ${yT + 240} -16 ${yT + 170} -30 ${yT + 120} Q 10 ${yT + 76} 64 ${yT + 86} Q 98 ${yT + 80} 124 ${yT + 94} Z`}
+								d={hd === 'long'
+									? `M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -156 ${yT + 80} -154 ${yT + 200} C -152 ${yT + 300} ${-150 + sw} ${yT + 400} ${-132 + sw} ${yT + 480} Q ${-100 + sw} ${yT + 502} ${-72 + sw} ${yT + 486} Q ${-50 + sw * 0.6} ${yT + 472} -42 ${yT + 440} C -36 ${yT + 380} -48 ${yT + 330} -58 ${yT + 300} C -38 ${yT + 252} -16 ${yT + 204} -14 ${yT + 150} Q -12 ${yT + 112} 12 ${yT + 98} Q 64 ${yT + 80} 124 ${yT + 94} Z`
+									: `M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -154 ${yT + 80} -148 ${yT + 212} L -96 ${yT + 252} C -90 ${yT + 200} -84 ${yT + 160} -70 ${yT + 132} Q -10 ${yT + 70} 64 ${yT + 86} Q 98 ${yT + 80} 124 ${yT + 94} Z`}
 								fill={O.hair}
 								stroke={OL}
 								strokeWidth={LINE}
 								strokeLinejoin="round"
 							/>
 							<path d={`M -60 ${yT + 20} Q 20 ${yT - 4} 90 ${yT + 40}`} fill="none" stroke={O.hairHi} strokeWidth={10} strokeLinecap="round" />
-							{[-110, -70, -40].map((xx, k) => <path key={k} d={`M ${xx + 10} ${yT + 60 + k * 10} C ${xx - 6} ${yT + 160} ${xx - 2} ${yT + 240} ${xx + 8} ${yT + 310}`} fill="none" stroke={k === 1 ? O.hairHi : OL} strokeWidth={k === 1 ? 7 : 3} strokeLinecap="round" opacity={k === 1 ? 0.8 : 0.4} />)}
+							{hd === 'long' &&
+								[0, 1, 2, 3].map((k) => (
+									<path key={k} d={`M ${-24 - k * 30} ${yT + 40 + k * 6} C ${-60 - k * 26} ${yT + 160} ${-50 - k * 26 + sw * 0.3} ${yT + 300} ${-60 - k * 18 + sw * (0.4 + k * 0.15)} ${yT + 440 - Math.abs(k - 1.5) * 30}`} fill="none" stroke={k === 2 ? O.hairHi : OL} strokeWidth={k === 2 ? 7 : 3} strokeLinecap="round" opacity={k === 2 ? 0.75 : 0.35} />
+								))}
 							{young && (
 								<g>
 									<path d={`M 10 ${yT + 4} C 70 ${yT + 14} 118 ${yT + 60} 136 ${yT + 116} C 110 ${yT + 100} 84 ${yT + 92} 50 ${yT + 88} Z`} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
