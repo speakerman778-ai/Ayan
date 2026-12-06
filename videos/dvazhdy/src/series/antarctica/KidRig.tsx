@@ -168,6 +168,8 @@ export type KidProps = {
   spiky?: boolean;
   /** tsundere: strong blush with hatch lines */
   tsun?: boolean;
+  /** face flush 0..1 (below the eyes down to the mouth); tsun = 1 */
+  blush?: number;
   /** arms crossed on the chest (overrides armL/armR drawing) */
   crossed?: boolean;
 };
@@ -273,6 +275,7 @@ export const Kid: React.FC<KidProps> = ({
   messy = 0,
   spiky = false,
   tsun = false,
+  blush,
   crossed = false,
   squint = false,
 }) => {
@@ -1500,6 +1503,12 @@ export const Kid: React.FC<KidProps> = ({
                 opacity={tsun ? 0.95 : lz ? 0.55 : fem ? 0.85 : 0.45}
               />
             </g>
+            {(blush ?? (tsun ? 1 : 0)) > 0 && (
+              <g clipPath={`url(#kh${id})`} opacity={blush ?? 1}>
+                <ellipse cx={fx * 0.5} cy={yT + 222} rx={124} ry={52} fill="#ee6a78" opacity={0.55} filter={`url(#kbl${id})`} />
+                <ellipse cx={fx * 0.5} cy={yT + 210} rx={92} ry={30} fill="#e8505e" opacity={0.35} filter={`url(#kbl${id})`} />
+              </g>
+            )}
             {tsun &&
               [-1, 1].map((sd) =>
                 [0, 1, 2].map((k) => (
