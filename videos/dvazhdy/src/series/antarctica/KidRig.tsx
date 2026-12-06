@@ -40,7 +40,7 @@ export const kf = (t: number, keys: [number, number, Ease?][]) => {
 export const drift = (t: number, seed: number, amp = 2) =>
   Math.sin(t * 0.9 + seed * 2.1) * amp + Math.sin(t * 0.37 + seed) * amp * 0.5;
 
-export type Mouth = "X" | "s" | "A" | "O" | "smile" | "sad";
+export type Mouth = "X" | "s" | "A" | "O" | "smile" | "sad" | "pout";
 
 /** Swapped mouth shapes ~8/s while speaking [t0,t1]; returns null outside. */
 export const mouthAt = (
@@ -166,6 +166,10 @@ export type KidProps = {
   messy?: number;
   /** Gosha's spiky tufts without the dirt */
   spiky?: boolean;
+  /** tsundere: strong blush with hatch lines */
+  tsun?: boolean;
+  /** arms crossed on the chest (overrides armL/armR drawing) */
+  crossed?: boolean;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -268,6 +272,8 @@ export const Kid: React.FC<KidProps> = ({
   iris = '#b0643e',
   messy = 0,
   spiky = false,
+  tsun = false,
+  crossed = false,
   squint = false,
 }) => {
   const t = useCurrentFrame() / 30;
@@ -524,7 +530,7 @@ export const Kid: React.FC<KidProps> = ({
       <g
         transform={`translate(${sx} ${up - bTorso * 0.3}) rotate(${lean} 0 -360)`}
       >
-        {armRBehind && arm(arms[1])}
+        {!crossed && armRBehind && arm(arms[1])}
         {parka && (
           <g
             transform={`translate(0 ${-bHead * 0.3}) rotate(${headTilt} 0 -684)`}
@@ -1480,7 +1486,7 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill={yg ? "#f08a90" : "#e8907a"}
-                opacity={lz ? 0.55 : fem ? 0.85 : 0.45}
+                opacity={tsun ? 0.95 : lz ? 0.55 : fem ? 0.85 : 0.45}
               />
               <ellipse
                 cx={75}
@@ -1488,9 +1494,15 @@ export const Kid: React.FC<KidProps> = ({
                 rx={27}
                 ry={12}
                 fill={yg ? "#f08a90" : "#e8907a"}
-                opacity={lz ? 0.55 : fem ? 0.85 : 0.45}
+                opacity={tsun ? 0.95 : lz ? 0.55 : fem ? 0.85 : 0.45}
               />
             </g>
+            {tsun &&
+              [-1, 1].map((sd) =>
+                [0, 1, 2].map((k) => (
+                  <line key={sd + '' + k} x1={sd * 75 - 16 + k * 14} y1={yT + 204} x2={sd * 75 - 8 + k * 14} y2={yT + 190} stroke="#d0506a" strokeWidth={4} strokeLinecap="round" />
+                )),
+              )}
             {glasses && (
               <g fill="none" stroke={OL} strokeWidth={LINE * 0.8}>
                 <circle
@@ -1528,6 +1540,7 @@ export const Kid: React.FC<KidProps> = ({
               {mouth === "X" && (
                 <path d="M -22 -2 Q 0 -8 22 -2 Q 0 6 -22 -2 Z" />
               )}
+              {mouth === "pout" && <path d="M -16 2 Q -8 -6 0 0 Q 8 -6 16 2" fill="none" stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />}
               {mouth === "sad" && (
                 <path d="M -22 4 Q 0 -10 22 4 Q 0 -2 -22 4 Z" />
               )}
@@ -1551,8 +1564,24 @@ export const Kid: React.FC<KidProps> = ({
             </g>
           </g>
         </g>
-        {!armRBehind && arm(arms[1])}
-        {arm(arms[0])}
+        {!crossed && !armRBehind && arm(arms[1])}
+        {!crossed && arm(arms[0])}
+        {crossed && (
+          <g>
+            {[1, -1].map((sd) => {
+              const y0 = shoulderY;
+              const ex = sd * 104, ey = y0 + 120;
+              const wx = -sd * 70, wy = y0 + 112 + (sd > 0 ? -14 : 8);
+              return (
+                <g key={sd}>
+                  <Capsule d={`M ${sd * 92} ${y0} L ${ex} ${ey} L ${wx} ${wy}`} w={81} fill={sd > 0 ? O.topSh : O.top} />
+                  <ellipse cx={wx - sd * 6} cy={wy - 4} rx={24} ry={20} fill={sk} stroke={OL} strokeWidth={LINE2} />
+                </g>
+              );
+            })}
+          </g>
+        )}
+
         {hold && (
           <g
             transform={`translate(${arms[1].wx} ${arms[1].wy}) rotate(${holdRot})`}
