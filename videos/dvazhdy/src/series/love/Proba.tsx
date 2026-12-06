@@ -81,7 +81,7 @@ export const LoveProba: React.FC = () => {
 					<>
 						<Corridor />
 						<Kid {...VL} x={400} y={FL} look={0.7} lookY={-0.1} lid={0} brow={0.6} mouth="smile" blush={0.7} headTilt={-6} armL={[20, 40]} armR={[30, 70]} />
-						<Kid {...AN} x={690} y={FL} look={-0.6} lookY={0.1} lid={0.35} brow={-0.4} mouth="pout" crossed headTilt={6} turn={-0.3} />
+						<Kid {...AN} x={690} y={FL} look={-0.6} lookY={0.1} lid={0.35} brow={-0.4} mouth="pout" blush={0.6} tsun crossed headTilt={6} turn={-0.3} />
 					</>
 				) : (
 					<>
