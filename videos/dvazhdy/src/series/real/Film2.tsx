@@ -15,8 +15,8 @@ const TOTAL = tl.total;
 
 type Seg = {who: string; start: number; end: number; words: [string, number, number][]};
 const SEGS = tl.segs as unknown as Seg[];
-const ramp = (t: number, a: number, b: number) => kf(t, [[a, 0], [b, 1]]);
-const talk = (t: number, who: string): Mouth | null => {
+export const ramp = (t: number, a: number, b: number) => kf(t, [[a, 0], [b, 1]]);
+export const talk = (t: number, who: string): Mouth | null => {
 	for (const s of SEGS) {
 		if (s.who !== who || t < s.start - 0.05 || t > s.end + 0.05) continue;
 		for (let i = 0; i < s.words.length; i++) {
@@ -27,21 +27,21 @@ const talk = (t: number, who: string): Mouth | null => {
 	}
 	return null;
 };
-const nod = (t: number, at: number, len = 0.5, amp = 7) => (t >= at && t < at + len ? Math.sin(((t - at) / len) * Math.PI * 2) * amp : 0);
-const shake = (t: number, a: number, b: number, amp = 6) => (t >= a && t < b ? Math.sin((t - a) * 18) * amp : 0);
+export const nod = (t: number, at: number, len = 0.5, amp = 7) => (t >= at && t < at + len ? Math.sin(((t - at) / len) * Math.PI * 2) * amp : 0);
+export const shake = (t: number, a: number, b: number, amp = 6) => (t >= a && t < b ? Math.sin((t - a) * 18) * amp : 0);
 /** stagger after a landing / a hit: decaying sway */
-const wob = (t: number, at: number, amp = 8, len = 1.1) => (t >= at && t < at + len ? Math.sin((t - at) * 14) * amp * (1 - (t - at) / len) : 0);
+export const wob = (t: number, at: number, amp = 8, len = 1.1) => (t >= at && t < at + len ? Math.sin((t - at) * 14) * amp * (1 - (t - at) / len) : 0);
 
 /* ---- cast ---- */
-const GO = (fit = true, extra: Partial<KidProps> = {}): Omit<KidProps, 'x' | 'y'> => ({id: 'go', s: 0.42, headS: 1.15, outfit: fit ? GOSHA_FIT : GOSHA, seed: 5, spiky: true, ...extra});
-const TIM: Omit<KidProps, 'x' | 'y'> = {id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11};
-const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, hairdo: 'long', bigEyes: true, iris: '#7a4a2a', seed: 21};
-const PAL: Omit<KidProps, 'x' | 'y'> = {id: 'pal', s: 0.5, headS: 1.0, outfit: PALYCH, old: true, seed: 31};
-const LZ: Omit<KidProps, 'x' | 'y'> = {id: 'lz', s: 0.42, headS: 1.05, outfit: LIZA, female: true, hairdo: 'long', young: true, iris: '#6a8a3a', seed: 41};
-const SIS: Omit<KidProps, 'x' | 'y'> = {id: 'sis', s: 0.32, headS: 1.15, outfit: {...LIZA, top: '#e8a93a', topSh: '#c98e28', hair: '#5a4630', hairHi: '#7a6648', accent: '#fff'}, girl: true, hairdo: 'braids', seed: 51};
+export const GO = (fit = true, extra: Partial<KidProps> = {}): Omit<KidProps, 'x' | 'y'> => ({id: 'go', s: 0.42, headS: 1.15, outfit: fit ? GOSHA_FIT : GOSHA, seed: 5, spiky: true, ...extra});
+export const TIM: Omit<KidProps, 'x' | 'y'> = {id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11};
+export const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, hairdo: 'long', bigEyes: true, iris: '#7a4a2a', seed: 21};
+export const PAL: Omit<KidProps, 'x' | 'y'> = {id: 'pal', s: 0.5, headS: 1.0, outfit: PALYCH, old: true, seed: 31};
+export const LZ: Omit<KidProps, 'x' | 'y'> = {id: 'lz', s: 0.42, headS: 1.05, outfit: LIZA, female: true, hairdo: 'long', young: true, iris: '#6a8a3a', seed: 41};
+export const SIS: Omit<KidProps, 'x' | 'y'> = {id: 'sis', s: 0.32, headS: 1.15, outfit: {...LIZA, top: '#e8a93a', topSh: '#c98e28', hair: '#5a4630', hairHi: '#7a6648', accent: '#fff'}, girl: true, hairdo: 'braids', seed: 51};
 
 /* ---- props ---- */
-const HPhone: React.FC<{glow?: number}> = ({glow = 1}) => (
+export const HPhone: React.FC<{glow?: number}> = ({glow = 1}) => (
 	<g transform="translate(0 -30)">
 		<rect x={-32} y={-58} width={64} height={116} rx={12} fill="#222" stroke={OL} strokeWidth={6} />
 		<rect x={-25} y={-50} width={50} height={96} rx={6} fill="#9cc8f0" opacity={0.55 + 0.45 * glow} />
@@ -50,7 +50,7 @@ const HPhone: React.FC<{glow?: number}> = ({glow = 1}) => (
 		<ellipse cx={34} cy={28} rx={11} ry={14} fill={SKIN} stroke={OL} strokeWidth={4} />
 	</g>
 );
-const phoneUp = (P: KidProps, k = 1): Partial<KidProps> => {
+export const phoneUp = (P: KidProps, k = 1): Partial<KidProps> => {
 	const s = P.s ?? 1;
 	const ty = P.y - s * 640;
 	const r = reachArm(P, 1, P.x + 14 * s, ty);
@@ -59,7 +59,7 @@ const phoneUp = (P: KidProps, k = 1): Partial<KidProps> => {
 	return {armR: mix([16, 30], r), armL: mix([16, 30], l), handR: 'fist', handL: 'fist', hold: <HPhone />, holdRot: 0};
 };
 /** bucket held by the bail, in kid units, hanging from the hand; tip 0..1 pours */
-const Bucket: React.FC<{tip?: number}> = ({tip = 0}) => (
+export const Bucket: React.FC<{tip?: number}> = ({tip = 0}) => (
 	<g transform={`rotate(${-tip * 110})`}>
 		<path d="M -60 -40 Q 0 -120 60 -40" fill="none" stroke="#8a8a90" strokeWidth={8} />
 		<path d="M -70 -40 L 70 -40 L 56 110 L -56 110 Z" fill="#7a9ab0" stroke={OL} strokeWidth={7} strokeLinejoin="round" />
@@ -68,7 +68,7 @@ const Bucket: React.FC<{tip?: number}> = ({tip = 0}) => (
 		<path d="M -64 0 L 64 0 M -60 60 L 60 60" stroke="#5a7a90" strokeWidth={6} />
 	</g>
 );
-const Book: React.FC = () => (
+export const Book: React.FC = () => (
 	<g transform="translate(0 -40)">
 		<path d="M -70 -50 L 0 -40 L 70 -50 L 70 50 L 0 60 L -70 50 Z" fill="#f4ecd8" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
 		<line x1={0} y1={-40} x2={0} y2={60} stroke={OL} strokeWidth={4} />
@@ -81,7 +81,7 @@ const Book: React.FC = () => (
 		<path d="M -74 50 L 0 62 L 74 50 L 74 58 L 0 70 L -74 58 Z" fill="#b8586c" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
 	</g>
 );
-const Tyre: React.FC<{x: number; y: number; s?: number; rot?: number}> = ({x, y, s = 1, rot = 0}) => (
+export const Tyre: React.FC<{x: number; y: number; s?: number; rot?: number}> = ({x, y, s = 1, rot = 0}) => (
 	<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
 		<ellipse cx={0} cy={-70} rx={86} ry={72} fill="#26262a" stroke={OL} strokeWidth={6} />
 		{Array.from({length: 12}).map((_, k) => {
@@ -94,7 +94,7 @@ const Tyre: React.FC<{x: number; y: number; s?: number; rot?: number}> = ({x, y,
 	</g>
 );
 /** a stack of two tyres = one goalpost */
-const Post: React.FC<{x: number}> = ({x}) => (
+export const Post: React.FC<{x: number}> = ({x}) => (
 	<g>
 		<ellipse cx={x} cy={GG + 6} rx={100} ry={14} fill="#000" opacity={0.3} />
 		<Tyre x={x} y={GG} />
@@ -102,7 +102,7 @@ const Post: React.FC<{x: number}> = ({x}) => (
 		<Tyre x={x - 2} y={GG - 256} rot={-2} s={0.96} />
 	</g>
 );
-const Puddle: React.FC<{x: number; y: number; splash?: number}> = ({x, y, splash = 0}) => (
+export const Puddle: React.FC<{x: number; y: number; splash?: number}> = ({x, y, splash = 0}) => (
 	<g>
 		<ellipse cx={x} cy={y} rx={150} ry={22} fill="#4a5a6a" stroke={OL} strokeWidth={4} />
 		<ellipse cx={x - 30} cy={y - 4} rx={60} ry={6} fill="#8aa4b8" opacity={0.6} />
@@ -113,7 +113,7 @@ const Puddle: React.FC<{x: number; y: number; splash?: number}> = ({x, y, splash
 			))}
 	</g>
 );
-const Bench: React.FC<{x: number; y: number}> = ({x, y}) => (
+export const Bench: React.FC<{x: number; y: number}> = ({x, y}) => (
 	<g>
 		<rect x={x - 130} y={y - 130} width={260} height={28} rx={6} fill="#a86a3a" stroke={OL} strokeWidth={5} />
 		<rect x={x - 130} y={y - 120} width={260} height={8} fill="#8a5430" />
@@ -123,7 +123,7 @@ const Bench: React.FC<{x: number; y: number}> = ({x, y}) => (
 	</g>
 );
 /** small friendly dog, side view, facing right; run 0..1 animates the legs */
-const Dog: React.FC<{x: number; y: number; s?: number; t: number; run?: number; flip?: boolean; sit?: boolean}> = ({x, y, s = 1, t, run = 0, flip, sit}) => {
+export const Dog: React.FC<{x: number; y: number; s?: number; t: number; run?: number; flip?: boolean; sit?: boolean}> = ({x, y, s = 1, t, run = 0, flip, sit}) => {
 	const ph = t * 14;
 	const tail = Math.sin(t * 9) * 18;
 	return (
@@ -151,7 +151,7 @@ const Dog: React.FC<{x: number; y: number; s?: number; t: number; run?: number; 
 	);
 };
 /** alarm clock on the desk */
-const Clock: React.FC<{x: number; y: number; t: number; ring: number}> = ({x, y, t, ring}) => {
+export const Clock: React.FC<{x: number; y: number; t: number; ring: number}> = ({x, y, t, ring}) => {
 	const j = ring ? Math.sin(t * 60) * 4 : 0;
 	return (
 		<g transform={`translate(${x + j} ${y})`}>
@@ -187,12 +187,12 @@ type Shot = {
 	grade?: number;
 	noSubs?: boolean;
 };
-const days = (t: number) => (t < 51.3 ? 300 : t < 59.5 ? Math.round(kf(t, [[51.5, 300], [58.5, 280]])) : t < 95.9 ? 280 : 280);
-const plateDays = (t: number) => `ДО ПРОСМОТРА · ${days(t)} ДНЕЙ`;
+export const days = (t: number) => (t < 51.3 ? 300 : t < 59.5 ? Math.round(kf(t, [[51.5, 300], [58.5, 280]])) : t < 95.9 ? 280 : 280);
+export const plateDays = (t: number) => `ДО ПРОСМОТРА · ${days(t)} ДНЕЙ`;
 
 /* desk in the room */
-const DESK_X = 760;
-const Desk: React.FC = () => (
+export const DESK_X = 760;
+export const Desk: React.FC = () => (
 	<g>
 		<rect x={DESK_X - 230} y={RFY - 300} width={460} height={30} fill="#7a5034" stroke={OL} strokeWidth={5} />
 		<rect x={DESK_X - 214} y={RFY - 270} width={28} height={270} fill="#6a4430" stroke={OL} strokeWidth={4} />
