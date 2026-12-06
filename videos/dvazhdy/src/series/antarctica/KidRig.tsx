@@ -291,6 +291,7 @@ export const Kid: React.FC<KidProps> = ({
   const yg = pretty && (young || !!bigEyes);
   const ygHair = pretty && young;
   const lz = ygHair;
+  const lo = lz ? 26 : 0; // Liza: side locks off the face
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
@@ -983,7 +984,7 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={lz ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -132 ${yT + 112} -114 ${yT + 92} C -86 ${yT + 96} -48 ${yT + 86} -22 ${yT + 70} C 2 ${yT + 82} 30 ${yT + 72} 50 ${yT + 62} C 76 ${yT + 70} 104 ${yT + 62} 120 ${yT + 74} Q 136 ${yT + 110} 138 ${yT + 190} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104} -120 ${yT + 88} C -86 ${yT + 96} -48 ${yT + 86} -22 ${yT + 70} C 2 ${yT + 82} 30 ${yT + 72} 50 ${yT + 62} C 76 ${yT + 70} 104 ${yT + 62} 122 ${yT + 72} Q 144 ${yT + 104} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
@@ -1021,7 +1022,7 @@ export const Kid: React.FC<KidProps> = ({
               {[-1, 1].map((sd) => (
                 <path
                   key={sd}
-                  d={`M ${sd * 128} ${yT + 96} C ${sd * 142} ${yT + 190} ${sd * 122} ${yT + 250} ${sd * 126} ${yT + 312} Q ${sd * 112} ${yT + 270} ${sd * 112} ${yT + 200} Q ${sd * 110} ${yT + 140} ${sd * 100} ${yT + 100} Z`}
+                  d={`M ${sd * (128 + lo)} ${yT + 96} C ${sd * (142 + lo)} ${yT + 190} ${sd * (122 + lo)} ${yT + 250} ${sd * (126 + lo)} ${yT + 312} Q ${sd * (112 + lo)} ${yT + 270} ${sd * (112 + lo)} ${yT + 200} Q ${sd * (110 + lo)} ${yT + 140} ${sd * (100 + lo)} ${yT + 100} Z`}
                   fill={O.hair}
                   stroke={OL}
                   strokeWidth={LINE2}
