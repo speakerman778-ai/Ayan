@@ -96,6 +96,14 @@ export type SideProps = {
 	/** brows -1 sad .. 1 angry/determined */
 	brow?: number;
 	mustache?: string;
+	/** adult woman: lighter skin, lashes, small nose (like Kid female) */
+	female?: boolean;
+	/** hairstyle matching Kid: long (women), braids, bun */
+	hairdo?: 'long' | 'braids' | 'bun';
+	/** young woman (Liza): side-swept bangs + flower clip */
+	young?: boolean;
+	/** old man (Palych): bald top, white fringe at the back */
+	old?: boolean;
 };
 
 export const Side: React.FC<SideProps> = ({
@@ -124,8 +132,14 @@ export const Side: React.FC<SideProps> = ({
 	spiky,
 	brow = 0,
 	mustache,
+	female = false,
+	hairdo,
+	young = false,
+	old = false,
 }) => {
-	const sk = girl ? SKIN_F : SKIN;
+	const fem = girl || female;
+	const hd = hairdo ?? (female ? 'long' : girl ? 'braids' : undefined);
+	const sk = fem ? SKIN_F : SKIN;
 	const p = phase;
 	// legs: near leg = phase, far leg = phase + PI
 	const leg = (ph: number) => gaitLeg(ph, walk, crouch);
@@ -192,6 +206,19 @@ export const Side: React.FC<SideProps> = ({
 						<path d="M 52 -676 q 6 50 -2 92 M 66 -674 q 8 40 2 80" stroke={O.accent ?? '#eee'} strokeWidth={6} fill="none" strokeLinecap="round" />
 					</g>
 				)}
+				{O.kind === 'jersey' && (
+					<g>
+						<path d="M 40 -690 L 70 -640 L 92 -684" fill={O.accent ?? '#fff'} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
+						<rect x={-6} y={-680} width={18} height={330} fill={O.accent ?? '#fff'} />
+						<text x={-50} y={-470} textAnchor="middle" fontFamily="Roboto Condensed, sans-serif" fontWeight={700} fontSize={90} fill={O.accent ?? '#fff'} stroke={OL} strokeWidth={4} paintOrder="stroke">{O.num ?? '10'}</text>
+					</g>
+				)}
+				{O.kind === 'jacket' && (
+					<g>
+						<path d="M 40 -690 L 96 -690 L 96 -350 L 70 -350 Z" fill={O.accent ?? '#2a2a30'} stroke={OL} strokeWidth={LINE2} />
+						<rect x={-100} y={-392} width={200} height={40} fill={O.topSh} />
+					</g>
+				)}
 				{O.kind === 'pajama' &&
 					[
 						[-40, -620],
@@ -216,7 +243,22 @@ export const Side: React.FC<SideProps> = ({
 				<rect x={-26} y={-720} width={52} height={60} fill={SKIN_SH} />
 				{/* head */}
 				<g transform={`rotate(${headTilt - crouch * 16 - tilt * 0.6 - Math.sin(p * 2) * 1.5 * walk} 0 -690) translate(0 -684) scale(${headS}) translate(0 684)`}>
-					{girl && (
+					{hd === 'long' && (
+						<g transform={`rotate(${Math.sin(p) * 2.5 * walk} -40 ${yT + 120})`}>
+							<path
+								d={`M 30 ${yT - 8} C -80 ${yT - 14} -156 ${yT + 60} -154 ${yT + 190} C -156 ${yT + 310} -150 ${yT + 430} -126 ${yT + 520} Q -96 ${yT + 548} -64 ${yT + 528} Q -50 ${yT + 500} -40 ${yT + 470} C -28 ${yT + 390} -16 ${yT + 320} -6 ${yT + 262} Z`}
+								fill={O.hair}
+								stroke={OL}
+								strokeWidth={LINE}
+								strokeLinejoin="round"
+							/>
+							{[-120, -96, -70].map((xx, k) => (
+								<path key={k} d={`M ${xx + 20} ${yT + 140} C ${xx - 10} ${yT + 260} ${xx - 4} ${yT + 380} ${xx + 4 + k * 6} ${yT + 490 - k * 30}`} fill="none" stroke={k === 1 ? O.hairHi : OL} strokeWidth={k === 1 ? 8 : 3} strokeLinecap="round" opacity={k === 1 ? 0.9 : 0.45} />
+							))}
+						</g>
+					)}
+					{hd === 'bun' && <circle cx={-118} cy={yT + 40} r={50} fill={O.hair} stroke={OL} strokeWidth={LINE} />}
+					{hd === 'braids' && (
 						<g>
 							{[0, 1, 2, 3].map((k) => (
 								<ellipse key={k} cx={-96 - k * 4} cy={hy + 40 + k * 34} rx={22 - k * 1.5} ry={22} fill={k % 2 ? O.hairHi : O.hair} stroke={OL} strokeWidth={LINE2} />
@@ -236,25 +278,74 @@ export const Side: React.FC<SideProps> = ({
 					<path d={`M -30 ${hy + 4} C -70 ${hy - 6} -74 ${hy + 62} -30 ${hy + 58}`} fill={sk} stroke={OL} strokeWidth={LINE} />
 					<path d={`M -40 ${hy + 18} q -14 12 0 26`} fill="none" stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />
 					{/* hair */}
+					{old ? (
+						<g>
+							{[[-120, 150], [-104, 80], [-60, 30], [0, 14], [56, 34]].map(([cx, cy], k) => (
+								<circle key={k} cx={cx} cy={yT + cy} r={34} fill={O.hair} stroke={OL} strokeWidth={LINE} />
+							))}
+							<path d={`M 96 ${yT + 70} C 70 ${yT + 6} 0 ${yT - 12} -60 ${yT + 14} C -120 ${yT + 40} -142 ${yT + 120} -130 ${yT + 200} L -100 ${yT + 236} L -70 ${yT + 150} Q -46 ${yT + 128} -40 ${yT + 104} Q 20 ${yT + 116} 60 ${yT + 94} Z`} fill={O.hair} />
+							<path d={`M -40 ${yT + 104} Q 20 ${yT + 116} 60 ${yT + 94} L 96 ${yT + 70}`} fill="none" stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+							<path d={`M -70 ${yT + 150} L -100 ${yT + 236} L -130 ${yT + 200}`} fill="none" stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+							{[[-90, 90], [-40, 50], [20, 46]].map(([cx, cy], k) => (
+								<path key={k} d={`M ${cx - 14} ${yT + cy} q 14 -14 28 0`} fill="none" stroke={O.hairHi} strokeWidth={7} strokeLinecap="round" />
+							))}
+						</g>
+					) : hd === 'long' || hd === 'bun' ? (
+						<g>
+							<path
+								d={`M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -154 ${yT + 80} -148 ${yT + 212} L -96 ${yT + 252} C -90 ${yT + 200} -84 ${yT + 160} -70 ${yT + 132} Q -10 ${yT + 70} 64 ${yT + 86} Q 98 ${yT + 80} 124 ${yT + 94} Z`}
+								fill={O.hair}
+								stroke={OL}
+								strokeWidth={LINE}
+								strokeLinejoin="round"
+							/>
+							<path d={`M -60 ${yT + 20} Q 20 ${yT - 4} 90 ${yT + 40}`} fill="none" stroke={O.hairHi} strokeWidth={10} strokeLinecap="round" />
+							{young && (
+								<g>
+									<path d={`M 10 ${yT + 4} C 70 ${yT + 14} 118 ${yT + 60} 136 ${yT + 116} C 110 ${yT + 100} 84 ${yT + 92} 50 ${yT + 88} Z`} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+									<path d={`M 30 ${yT + 20} Q 90 ${yT + 44} 120 ${yT + 100}`} fill="none" stroke={O.hairHi} strokeWidth={6} strokeLinecap="round" />
+									<g transform={`translate(-34 ${yT + 58})`}>
+										{[0, 72, 144, 216, 288].map((a) => (
+											<circle key={a} cx={Math.cos((a * Math.PI) / 180) * 15} cy={Math.sin((a * Math.PI) / 180) * 15} r={13} fill="#f08aa8" stroke={OL} strokeWidth={LINE2} />
+										))}
+										<circle r={8} fill="#f6d36a" stroke={OL} strokeWidth={LINE2} />
+									</g>
+								</g>
+							)}
+						</g>
+					) : (
+						<g>
 					<path
-						d={`M 96 ${yT + 70} C 70 ${yT + 6} 0 ${yT - 12} -60 ${yT + 14} C -120 ${yT + 40} -142 ${yT + 120} -130 ${yT + 200} L -100 ${yT + 236} L -70 ${yT + 150} Q -46 ${yT + 128} -40 ${yT + 104} Q 20 ${yT + 120} 60 ${yT + 96} Z`}
-						fill={O.hair}
-						stroke={OL}
-						strokeWidth={LINE}
-						strokeLinejoin="round"
-					/>
+							d={`M 96 ${yT + 70} C 70 ${yT + 6} 0 ${yT - 12} -60 ${yT + 14} C -120 ${yT + 40} -142 ${yT + 120} -130 ${yT + 200} L -100 ${yT + 236} L -70 ${yT + 150} Q -46 ${yT + 128} -40 ${yT + 104} Q 20 ${yT + 120} 60 ${yT + 96} Z`}
+							fill={O.hair}
+							stroke={OL}
+							strokeWidth={LINE}
+							strokeLinejoin="round"
+						/>
+							{spiky === undefined && <path d={`M -60 ${yT + 30} Q 0 ${yT + 6} 60 ${yT + 30}`} fill="none" stroke={O.hairHi} strokeWidth={9} strokeLinecap="round" />}
+						</g>
+					)}
 					{spiky !== undefined && (
 						<g>
 							{[
-								[-118, 120, -170, 70],
-								[-96, 46, -130, -10],
-								[-52, 8, -62, -54],
-								[-4, 0, 14, -50],
-								[46, 20, 86, -20],
-								[-126, 186, -176, 176],
+								[-112, 150, -150, 124],
+								[-100, 74, -136, 40],
+								[-58, 26, -82, -18],
+								[-6, 10, -18, -36],
+								[46, 24, 50, -14],
+								[88, 62, 110, 36],
 							].map(([bx, by, tx, ty], i) => (
-								<path key={i} d={`M ${bx - 30} ${yT + by + 30} L ${tx + Math.sin(i * 7.1) * 8} ${yT + ty} L ${bx + 34} ${yT + by + 8} Z`} fill={i % 2 ? O.hairHi : O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
+								<path
+									key={i}
+									d={`M ${bx - 28} ${yT + by + 22} Q ${(bx + tx) / 2 - 12} ${yT + (by + ty) / 2} ${tx} ${yT + ty} Q ${(bx + tx) / 2 + 16} ${yT + (by + ty) / 2 + 8} ${bx + 28} ${yT + by + 20} Z`}
+									fill={O.hair}
+									stroke={OL}
+									strokeWidth={LINE}
+									strokeLinejoin="round"
+									transform={`rotate(${Math.sin(i * 1.7) * 2} ${bx} ${yT + by})`}
+								/>
 							))}
+							<path d={`M -70 ${yT + 40} Q -10 ${yT + 14} 50 ${yT + 30}`} fill="none" stroke={O.hairHi} strokeWidth={10} strokeLinecap="round" />
 							{spiky > 0.3 && <path d={`M 70 ${yT + 60} q 30 40 16 86`} stroke={O.hair} strokeWidth={14} fill="none" strokeLinecap="round" />}
 						</g>
 					)}
@@ -267,19 +358,19 @@ export const Side: React.FC<SideProps> = ({
 						{lid > 0.25 && <line x1={46} y1={hy - 32 + lidH} x2={106} y2={hy - 32 + lidH} stroke={OL} strokeWidth={LINE2} />}
 						<path d={`M 44 ${hy - 46 + brow * 6} Q 76 ${hy - 62 - brow * 2} 112 ${hy - 50 + brow * 12}`} fill="none" stroke={O.hair} strokeWidth={13} strokeLinecap="round" />
 						<path d={`M 44 ${hy - 46 + brow * 6} Q 76 ${hy - 62 - brow * 2} 112 ${hy - 50 + brow * 12}`} fill="none" stroke={OL} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
-						{girl &&
+						{fem &&
 							[0, 1].map((k) => <line key={k} x1={88 + k * 8} y1={hy - 20 + k * 4} x2={102 + k * 8} y2={hy - 32 + k * 4} stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />)}
 					</g>
 					{/* nose */}
-					{girl ? (
+					{fem ? (
 						<path d={`M 128 ${hy + 34} q 12 8 0 16`} fill={sk} stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />
 					) : (
 						<path d={`M 126 ${hy + 6} Q 160 ${hy + 34} 148 ${hy + 48} Q 138 ${hy + 58} 124 ${hy + 50}`} fill={sk} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
 					)}
 					{mustache && <path d={`M 140 ${hy + 66} Q 118 ${hy + 58} 92 ${hy + 66} Q 70 ${hy + 84} 74 ${hy + 104} Q 96 ${hy + 86} 140 ${hy + 84} Z`} fill={mustache} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />}
 					{/* cheek + mouth */}
-					<ellipse cx={58} cy={hy + 58} rx={22} ry={11} fill="#e8907a" opacity={girl ? 0.8 : 0.4} />
-					<g transform={`translate(104 ${hy + 96})`} fill={girl ? '#8a2f3a' : '#361907'} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round">
+					<ellipse cx={58} cy={hy + 58} rx={22} ry={11} fill="#e8907a" opacity={fem ? 0.8 : 0.4} />
+					<g transform={`translate(104 ${hy + 96})`} fill={fem ? '#8a2f3a' : '#361907'} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round">
 						{mouth === 'X' && <path d="M -14 0 Q 0 -4 14 -2 Q 0 4 -14 0 Z" />}
 						{mouth === 'smile' && <path d="M -16 -6 Q 4 14 18 -8 Q 2 2 -16 -6 Z" />}
 						{mouth === 'sad' && <path d="M -14 4 Q 0 -8 14 2 Q 0 -2 -14 4 Z" />}

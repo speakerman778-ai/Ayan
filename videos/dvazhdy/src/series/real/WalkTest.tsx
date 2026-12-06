@@ -1,27 +1,35 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {Side, sideWalkX} from '../okno/Side';
-import {GOSHA_FIT, PALYCH, Park} from './Sets';
+import {Side} from '../okno/Side';
+import {Kid} from '../antarctica/KidRig';
+import {GOSHA_FIT, LIZA, MOM, PALYCH, TIMUR} from './Sets';
 import {Grade} from '../antarctica/Dusk';
 
-/** Side-walk proba: Gosha and Palych walking in profile, feet locked to the ground. */
+/** Hair proba: every hero front view (top) and walking in profile (bottom) with the same hairstyle. */
 export const WalkTest: React.FC = () => {
 	const f = useCurrentFrame();
 	const t = f / 30;
-	const ph = t * Math.PI * 2 * 0.9; // ~0.55 s per step
-	const s = 0.5;
-	const gx = 160 + s * sideWalkX(ph);
-	const ph2 = t * Math.PI * 2 * 0.8 + 1;
-	const px = 560 + 0.52 * sideWalkX(ph2, 0.85);
+	const ph = t * Math.PI * 2 * 0.9;
+	const cast = [
+		{id: 'go', o: GOSHA_FIT, hs: 1.15, k: {spiky: true}, sd: {spiky: 0.2}},
+		{id: 'tim', o: TIMUR, hs: 1.08, k: {}, sd: {}},
+		{id: 'lz', o: LIZA, hs: 1.05, k: {female: true, hairdo: 'long' as const, young: true, iris: '#6a8a3a'}, sd: {female: true, young: true}},
+		{id: 'mom', o: MOM, hs: 1.0, k: {female: true, hairdo: 'long' as const, bigEyes: true, iris: '#7a4a2a'}, sd: {female: true}},
+		{id: 'pal', o: PALYCH, hs: 1.0, k: {old: true}, sd: {old: true}},
+	];
 	return (
-		<AbsoluteFill style={{background: '#000'}}>
+		<AbsoluteFill style={{background: 'linear-gradient(#5a3a2a, #2a1a12)'}}>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
-				<g transform="translate(540 960) scale(1.35) translate(-560 -1300)">
-					<Park t={t} scroll={0}>
-						<Side x={px} y={1640} s={0.52} outfit={PALYCH} phase={ph2} walk={0.85} look={0.6} lid={0.35} beard brow={0.6} mustache="#d8d4cc" mouth="X" headS={1.05} />
-						<Side x={gx} y={1650} s={s} outfit={GOSHA_FIT} phase={ph} walk={1} look={0.7} lid={0.15} mouth="smile" spiky={0.4} headS={1.15} />
-					</Park>
-				</g>
+				<rect x={0} y={880} width={1080} height={60} fill="#3a2618" />
+				<rect x={0} y={1760} width={1080} height={160} fill="#3a2618" />
+				{cast.map((c, i) => (
+					<Kid key={c.id} id={c.id + 'f'} x={115 + i * 212} y={890} s={0.36} headS={c.hs} outfit={c.o} {...c.k} look={0} lid={0.1} mouth="smile" turn={0.25} armL={[12, 20]} armR={[12, 20]} />
+				))}
+				{cast.map((c, i) => (
+					<Side key={c.id} x={100 + i * 212} y={1770} s={0.36} outfit={c.o} phase={ph + i} walk={1} look={0.7} lid={0.12} mouth="smile" headS={c.hs} {...c.sd} />
+				))}
+			</svg>
+			<svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
 				<Grade k={1} />
 			</svg>
 		</AbsoluteFill>

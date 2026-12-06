@@ -164,6 +164,8 @@ export type KidProps = {
   squint?: boolean;
   /** unwashed gamer: stains + crumbs on the top, greasy spiky hair, eye bags (0..1) */
   messy?: number;
+  /** Gosha's spiky tufts without the dirt */
+  spiky?: boolean;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -265,6 +267,7 @@ export const Kid: React.FC<KidProps> = ({
   bigEyes,
   iris = '#b0643e',
   messy = 0,
+  spiky = false,
   squint = false,
 }) => {
   const t = useCurrentFrame() / 30;
@@ -1040,7 +1043,7 @@ export const Kid: React.FC<KidProps> = ({
           )}
           {!hd && (
           <g transform={`translate(${fx * 0.3} 0)`}>
-            {messy > 0 &&
+            {(messy > 0 || spiky) &&
               [[-110, 70, -150, 20, -40], [-60, 0, -80, -60, -12], [0, -8, 20, -78, 8], [60, 0, 96, -54, 24], [108, 64, 158, 30, 40]].map(([bx, by, tx, ty, r], k) => (
                 <path
                   key={k}

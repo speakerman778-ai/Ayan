@@ -33,7 +33,7 @@ const shake = (t: number, a: number, b: number, amp = 6) => (t >= a && t < b ? M
 const wob = (t: number, at: number, amp = 8, len = 1.1) => (t >= at && t < at + len ? Math.sin((t - at) * 14) * amp * (1 - (t - at) / len) : 0);
 
 /* ---- cast ---- */
-const GO = (fit = true, extra: Partial<KidProps> = {}): Omit<KidProps, 'x' | 'y'> => ({id: 'go', s: 0.42, headS: 1.15, outfit: fit ? GOSHA_FIT : GOSHA, seed: 5, ...extra});
+const GO = (fit = true, extra: Partial<KidProps> = {}): Omit<KidProps, 'x' | 'y'> => ({id: 'go', s: 0.42, headS: 1.15, outfit: fit ? GOSHA_FIT : GOSHA, seed: 5, spiky: true, ...extra});
 const TIM: Omit<KidProps, 'x' | 'y'> = {id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11};
 const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, hairdo: 'long', bigEyes: true, iris: '#7a4a2a', seed: 21};
 const PAL: Omit<KidProps, 'x' | 'y'> = {id: 'pal', s: 0.5, headS: 1.0, outfit: PALYCH, old: true, seed: 31};
@@ -586,7 +586,7 @@ const SHOTS: Shot[] = [
 				<Garages t={t} dawn={1}>
 					<path d={`M ${gx - 30} ${GG - 250} Q ${gx - 110} ${GG - 110} ${gx - 190} ${GG - 60}`} fill="none" stroke="#c8a870" strokeWidth={9} />
 					<Tyre x={gx - 220} y={GG + 4} rot={-80} s={0.75} />
-					<Side x={gx} y={GG - 4} s={0.46} outfit={GOSHA_FIT} phase={ph} walk={0.9} tilt={8} look={0.8} lid={0.4} brow={0.6} mouth="sad" headS={1.15} armNear={[40, 80]} armFar={[30, 70]} />
+					<Side x={gx} y={GG - 4} s={0.46} outfit={GOSHA_FIT} spiky={0.2} phase={ph} walk={0.9} tilt={8} look={0.8} lid={0.4} brow={0.6} mouth="sad" headS={1.15} armNear={[40, 80]} armFar={[30, 70]} />
 					<Kid {...PAL} x={880} y={GG - 4} look={-0.9} lookY={0.2} lid={0.35} brow={0.7} mouth="sad" turn={-0.5} armL={[30, 120]} armR={[30, 120]} headTilt={drift(t, 31, 2)} />
 				</Garages>
 			);
@@ -671,7 +671,7 @@ const SHOTS: Shot[] = [
 					<Post x={620} />
 					<Post x={920} />
 					<Kid {...go} />
-					<Side x={lizaX} y={GG + 60} s={0.42} outfit={LIZA} girl phase={ph} walk={1} look={0.8} lid={0} mouth="smile" headS={1.05} tilt={6} />
+					<Side x={lizaX} y={GG + 60} s={0.42} outfit={LIZA} female young phase={ph} walk={1} look={0.8} lid={0} mouth="smile" headS={1.05} tilt={6} />
 					<Dog x={lizaX + 130} y={GG + 66} s={0.55} t={t} run={1} />
 					{fly > 0 && !hit && <Ball x={-100 + (gx - -100) * fly} y={GG - 30 - Math.sin(fly * Math.PI) * 140 + (GG - 4 - 0.42 * 880 - GG + 30) * fly} r={22} rot={fly * 600} />}
 					{hit && t < hitT + 0.7 && <Ball x={kf(t, [[hitT, gx], [hitT + 0.7, gx - 260]])} y={kf(t, [[hitT, GG - 380], [hitT + 0.7, GG - 30, 'in']])} r={22} rot={t * 500} />}
