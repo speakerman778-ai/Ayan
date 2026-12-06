@@ -6,8 +6,9 @@ import {Ball, GG, GOSHA_FIT, Garages, KID2, KID3, TIMUR} from './Sets';
 import {Dog, GO, LZ, Post, phoneUp} from './Film2';
 
 /** chain-link fence (the crowd stands behind it) */
-export const Fence: React.FC<{x0: number; x1: number; h?: number}> = ({x0, x1, h = 400}) => (
-	<g>
+export const Fence: React.FC<{x0: number; x1: number; h?: number; y?: number}> = ({x0, x1, h = 400, y = GG}) => (
+	<g transform={`translate(0 ${y - GG})`}>
+		<rect x={x0 - 400} y={GG - 4} width={x1 - x0 + 800} height={10} fill="#000" opacity={0.25} />
 		<g stroke="#9aa0a6" strokeWidth={3} opacity={0.55}>
 			{Array.from({length: Math.ceil((x1 - x0 + h) / 34)}).map((_, k) => (
 				<g key={k}>
@@ -36,7 +37,7 @@ const Crowd: React.FC<{t: number; xs: number[]}> = ({t, xs}) => (
 	<g>
 		{xs.map((x, i) => {
 			const o = [KID2, KID3, TIMUR, KID2][i % 4];
-			const P: KidProps = {id: 'c' + i, x, y: GG - 40, s: 0.34, headS: 1.1, outfit: i % 4 === 2 ? {...KID3, top: '#8a5a9a', topSh: '#6e4880'} : o, seed: 60 + i, look: 0, lookY: 0.2, mouth: i % 2 ? 'smile' : 'O', turn: (i % 3 - 1) * 0.2, headTilt: drift(t, 60 + i, 3)};
+			const P: KidProps = {id: 'c' + i, x, y: GG - 80, s: 0.34, headS: 1.1, outfit: i % 4 === 2 ? {...KID3, top: '#8a5a9a', topSh: '#6e4880'} : o, seed: 60 + i, look: 0, lookY: 0.2, mouth: i % 2 ? 'smile' : 'O', turn: (i % 3 - 1) * 0.2, headTilt: drift(t, 60 + i, 3)};
 			return <Kid key={i} {...P} {...(i % 2 === 0 ? phoneUp(P) : {armL: [30, 120], armR: [30, 120]})} />;
 		})}
 	</g>
@@ -50,7 +51,7 @@ export const Proba3: React.FC = () => {
 	const knees = Math.sin(t * 40) * 5;
 	const go: KidProps = {...GO(true), x: 530, y: GG - 4, look: 0.3, lookY: 0.2, lid: 0, brow: -0.6, mouth: 'O', turn: 0.15, legL: [-14 + knees, 18], legR: [14 - knees, 18], armL: [48, 40], armR: [48, 40], handL: 'open', handR: 'open', lean: 6, headTilt: drift(t, 5, 2)};
 	const tim: KidProps = {...({id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11} as KidProps), x: 890, y: GG + 230, look: -0.8, lookY: 0, lid: 0.35, brow: 0.6, mouth: 'smile', turn: -0.5, armL: [16, 30], armR: [16, 30], legL: [-4, 3], legR: [30, 40]};
-	const lz: KidProps = {...LZ, x: 840, y: GG - 30, crossed: true, tsun: true, brow: 0.7, mouth: 'pout', turn: 0.6, look: 1, lookY: -0.1, lid: 0.3, headTilt: -8 + drift(t, 41, 2)} as KidProps;
+	const lz: KidProps = {...LZ, x: 840, y: GG - 80, s: 0.4, crossed: true, tsun: true, brow: 0.7, mouth: 'pout', turn: 0.6, look: 1, lookY: -0.1, lid: 0.3, headTilt: -8 + drift(t, 41, 2)} as KidProps;
 	const goB: KidProps = {...GO(true), x: 430, y: GG - 4, look: 1, lookY: 0, lid: 0.1, brow: -0.3, mouth: 'smile', turn: 0.5, blush: 0.8, headTilt: 5, armL: [16, 30], armR: [16, 30]};
 	const cam = B ? 'translate(540 960) scale(1.55) translate(-640 -1290)' : 'translate(540 960) scale(1.3) translate(-560 -1190)';
 	return (
@@ -62,7 +63,7 @@ export const Proba3: React.FC = () => {
 						{!B ? (
 							<>
 								<Crowd t={t} xs={[150, 445, 660, 970]} />
-								<Fence x0={-300} x1={1500} h={360} />
+								<Fence x0={-300} x1={1500} h={250} y={GG - 60} />
 								<Post x={300} />
 								<Post x={760} />
 								<Kid {...go} />
@@ -71,9 +72,10 @@ export const Proba3: React.FC = () => {
 							</>
 						) : (
 							<>
+								<ellipse cx={840} cy={GG - 78} rx={70} ry={10} fill="#000" opacity={0.3} />
 								<Kid {...lz} />
-								<Dog x={690} y={GG - 20} s={0.55} t={t} sit />
-								<Fence x0={600} x1={1400} h={380} />
+								<Dog x={700} y={GG - 72} s={0.5} t={t} sit />
+								<Fence x0={600} x1={1400} h={250} y={GG - 60} />
 								<Post x={250} />
 								<Kid {...goB} />
 							</>
