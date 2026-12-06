@@ -883,7 +883,7 @@ const SHOTS: Shot[] = [
 	},
 ];
 
-const Choice: React.FC<{y: number; letter: string; title: string; sub: string; c: string; k: number}> = ({y, letter, title, sub, c, k}) => (
+export const Choice: React.FC<{y: number; letter: string; title: string; sub: string; c: string; k: number}> = ({y, letter, title, sub, c, k}) => (
 	<g transform={`translate(${540 + (1 - k) * 120} ${y})`} opacity={k}>
 		<rect x={-480} y={-96} width={960} height={192} rx={28} fill="rgba(22,15,12,0.94)" stroke={c} strokeWidth={5} />
 		<circle cx={-390} cy={0} r={64} fill={c} stroke={OL} strokeWidth={5} />
