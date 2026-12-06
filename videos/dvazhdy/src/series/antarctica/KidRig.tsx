@@ -920,10 +920,13 @@ export const Kid: React.FC<KidProps> = ({
               {/* soft neck, its base hidden by a round sweater collar */}
               <path d={`M -36 ${yT + 250} Q -40 ${yT + 310} -50 ${yT + 340} L 50 ${yT + 340} Q 40 ${yT + 310} 36 ${yT + 250} Z`} fill={sk} stroke={OL} strokeWidth={LINE2} />
               <path d={`M -38 ${yT + 286} Q 0 ${yT + 316} 38 ${yT + 286} L 38 ${yT + 270} L -38 ${yT + 270} Z`} fill="#e3a98a" opacity={0.45} />
+              {/* collar stays on the body: undo head tilt / scale / hair sway */}
+              <g transform={`rotate(${-Math.sin(t * 1.6 + seed) * 0.8} 0 ${yT}) translate(${-fx * 0.3} 0) translate(0 -684) scale(${1 / headS}) translate(0 684) rotate(${-headTilt} 0 -684) translate(0 ${bHead * 0.3})`}>
               <path d={`M -78 ${yT + 326} Q 0 ${yT + 368} 78 ${yT + 326} L 84 ${yT + 352} Q 0 ${yT + 396} -84 ${yT + 352} Z`} fill={O.topSh} stroke={OL} strokeWidth={LINE2} strokeLinejoin="round" />
               {[-48, -24, 0, 24, 48].map((xx) => (
                 <line key={xx} x1={xx} y1={yT + 340 + (1 - (xx / 80) ** 2) * 20} x2={xx * 1.05} y2={yT + 360 + (1 - (xx / 80) ** 2) * 22} stroke={OL} strokeWidth={2.5} opacity={0.35} />
               ))}
+              </g>
               {[-1, 1].map((sd) => (
                 <g key={sd} fill="none" strokeLinecap="round">
                   <path d={`M ${sd * 140} ${yT + 120} C ${sd * 156} ${yT + 220} ${sd * 150} ${yT + 300} ${sd * 168} ${yT + 380} Q ${sd * 176} ${yT + 440} ${sd * 156} ${yT + 486}`} stroke={O.hairHi} strokeWidth={9} opacity={0.75} />
