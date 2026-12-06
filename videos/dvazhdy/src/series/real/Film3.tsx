@@ -7,7 +7,7 @@ import {AdTag, AresCard} from '../okno/Ad';
 import {Finger, HoldBack, HoldHand, PhoneBig, SH} from '../okno/Phone';
 import {reachArm} from '../okno/rig';
 import tl from './timeline3.json';
-import {Ball, GG, Garages, GoshaRoom, KID2, KID3, MOM, RFY, TIMUR} from './Sets';
+import {Ball, GG, GOSHA_FIT, Garages, GoshaRoom, KID2, KID3, MOM, RFY, TIMUR} from './Sets';
 import {Choice, DESK_X, Desk, Dog, GO, HPhone, LZ, PAL, Post, phoneUp} from './Film2';
 import {Score} from './Proba3';
 
@@ -45,7 +45,10 @@ const Crowd: React.FC<{t: number; xs: number[]; cheer?: number}> = ({t, xs, chee
 		{xs.map((x, i) => {
 			const o = i % 4 === 2 ? {...KID3, top: '#8a5a9a', topSh: '#6e4880'} : [KID2, KID3, KID2, KID3][i % 4];
 			const jump = cheer > 0 ? Math.max(0, Math.sin(t * 9 + i * 1.3)) * 18 * cheer : 0;
-			const P: KidProps = {id: 'c' + i, x, y: GG - 24, s: 0.36, headS: 1.1, outfit: o, seed: 60 + i, look: (540 - x) / 500, lookY: 0.1, mouth: cheer > 0 ? 'O' : i % 2 ? 'smile' : 'X', turn: x < 540 ? 0.3 : -0.3, headTilt: drift(t, 60 + i, 3), rootY: jump};
+			const hairs = [['#c89a5a', '#e0b87a'], ['#2a1c14', '#4a3a2e'], ['#6a3e24', '#8a5a3a'], ['#1e1612', '#3a2e26'], ['#a85a2a', '#c87a4a']];
+			const [hc, hh] = hairs[i % hairs.length];
+			const extra: Partial<KidProps> = i % 5 === 1 ? {glasses: true} : i % 5 === 3 ? {headwear: 'pompom', hat: '#3a7ac8', hatSh: '#2a5a98'} : i % 5 === 4 ? {girl: true, hairdo: 'braids'} : {};
+			const P: KidProps = {id: 'c' + i, x, y: GG - 24, s: 0.33 + (i % 3) * 0.025, headS: 1.05 + (i % 2) * 0.1, outfit: {...o, hair: hc, hairHi: hh}, ...extra, seed: 60 + i, look: (540 - x) / 500, lookY: 0.1, mouth: cheer > 0 ? 'O' : i % 2 ? 'smile' : 'X', turn: x < 540 ? 0.3 : -0.3, headTilt: drift(t, 60 + i, 3), rootY: jump};
 			return <Kid key={i} {...P} {...(i % 2 === 0 ? phoneUp(P) : cheer > 0 ? {armL: [150, 20], armR: [150, 20], handL: 'open', handR: 'open'} : {armL: [30, 120], armR: [30, 120]})} />;
 		})}
 	</g>
@@ -56,24 +59,31 @@ type Pen = {kick: number; tx: number; ty: number; dive?: -1 | 0 | 1; diveT?: num
 const flyT = 0.5;
 const ballPos = (t: number, P: Pen) => {
 	const f = kf(t, [[P.kick, 0], [P.kick + flyT, 1, 'out']]);
-	const x0 = 600;
+	const x0 = 640;
 	const y0 = GG + 236;
 	return {f, x: x0 + (P.tx - x0) * f, y: y0 + (P.ty - y0) * f - Math.sin(f * Math.PI) * 60, r: 28 - 12 * f};
 };
 const PenScene: React.FC<{t: number; P: Pen; go: Partial<KidProps>; tim?: Partial<KidProps>; cheer?: number}> = ({t, P, go, tim = {}, cheer = 0}) => {
 	const run = kf(t, [[P.kick - 1.0, 0], [P.kick, 1]]);
-	const tx = 860 - 200 * run;
+	const back = kf(t, [[P.kick + 0.5, 0], [P.kick + 1.6, 1, 'io']]);
+	const tx = 940 - 220 * run + 160 * back;
 	const step = run > 0 && run < 1 ? Math.sin(run * Math.PI * 6) : 0;
 	const kickLeg = kf(t, [[P.kick - 0.2, -25], [P.kick, 55, 'out'], [P.kick + 0.35, 10]]);
-	const tb: KidProps = {...TIM, x: tx, y: GG + 250, s: 0.5, look: -0.6, lookY: -0.3, lid: 0.2, brow: 0.7, mouth: 'X', turn: -0.5, legL: [-6 - step * 20, 6], legR: [t > P.kick - 0.2 && t < P.kick + 0.5 ? kickLeg : step * 20, t > P.kick - 0.2 && t < P.kick + 0.5 ? 20 : 6], armL: [30 + step * 20, 20], armR: [30 - step * 20, 20], lean: run > 0 && run < 1 ? 8 : 0, headTilt: drift(t, 11, 2), ...tim};
+	const tb: KidProps = {...TIM, x: tx, y: GG + 250, s: 0.5, look: -0.6, lookY: -0.3, lid: 0.2, brow: 0.7, mouth: 'X', turn: -0.5, legL: [-6 - step * 20, 6], legR: [t > P.kick - 0.2 && t < P.kick + 0.5 ? kickLeg : step * 20, t > P.kick - 0.2 && t < P.kick + 0.5 ? 20 : 6], armL: [30 + step * 20, 20], armR: [30 - step * 20, 20], lean: run > 0 && run < 1 ? 8 : 0, headTilt: drift(t, 11, 2) + (back > 0 && back < 1 ? Math.sin(back * Math.PI * 4) * 3 : 0), ...tim};
+	if (back > 0 && back < 1) {
+		const st = Math.sin(back * Math.PI * 4);
+		tb.legL = [-6 - st * 16, 6];
+		tb.legR = [6 + st * 16, 6];
+	}
 	const b = ballPos(t, P);
 	const hit = t > P.kick + flyT;
 	// Gosha dive
 	const dv = P.dive ?? 0;
 	const dk = P.diveT !== undefined ? kf(t, [[P.diveT, 0], [P.diveT + 0.35, 1, 'out']]) : 0;
-	const gx = 540 + dv * 150 * dk;
-	const rot = dv * 72 * dk;
-	const lift = Math.sin(Math.min(1, dk) * Math.PI) * 60 - dk * 40;
+	const land = P.diveT !== undefined ? kf(t, [[P.diveT + 0.35, 0], [P.diveT + 0.6, 1, 'in']]) : 0;
+	const gx = 540 + dv * 120 * dk;
+	const rot = dv * (72 * dk + 18 * land);
+	const lift = Math.sin(Math.min(1, dk) * Math.PI) * 60 - dk * 20 - land * 95 - (land >= 1 ? wob(t, P.diveT! + 0.6, 6, 0.5) : 0);
 	const gb: KidProps = {...GO(true), x: gx, y: GG - 4, look: (b.x - gx) / 300, lookY: 0.2, lid: 0, brow: -0.4, mouth: 'O', turn: 0.15, armL: dk > 0 ? [150, 10] : [48, 40], armR: dk > 0 ? [150, 10] : [48, 40], handL: 'open', handR: 'open', legL: [-12, 14], legR: [12, 14], headTilt: drift(t, 5, 2), ...go} as KidProps;
 	const caught = P.save === 'catch' && hit;
 	const ballInGoal = !P.save && hit;
@@ -90,6 +100,25 @@ const PenScene: React.FC<{t: number; P: Pen; go: Partial<KidProps>; tim?: Partia
 			<Kid {...tb} />
 			{!hit && <Ball x={b.x} y={b.y} r={b.r} rot={b.f * 900} />}
 		</Garages>
+	);
+};
+
+/* back of Gosha's head (he faces the goal) */
+const BackHead: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => {
+	const r = 150 * 1.15 * s;
+	const cy = y - 857 * s;
+	return (
+		<g>
+			{[-1, 1].map((sd) => (
+				<ellipse key={sd} cx={x + sd * r * 0.98} cy={cy + r * 0.15} rx={r * 0.16} ry={r * 0.24} fill="#efbe96" stroke={OL} strokeWidth={5} />
+			))}
+			<ellipse cx={x} cy={cy} rx={r * 0.97} ry={r * 1.02} fill={GOSHA_FIT.hair} stroke={OL} strokeWidth={6} />
+			{[-0.7, -0.35, 0, 0.35, 0.7].map((k, i) => (
+				<path key={i} d={`M ${x + k * r - r * 0.2} ${cy - r * 0.8 + Math.abs(k) * r * 0.4} L ${x + k * r * 1.25} ${cy - r * 1.25 + Math.abs(k) * r * 0.5} L ${x + k * r + r * 0.2} ${cy - r * 0.8 + Math.abs(k) * r * 0.4} Z`} fill={GOSHA_FIT.hair} stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+			))}
+			<path d={`M ${x - r * 0.5} ${cy - r * 0.3} Q ${x} ${cy - r * 0.6} ${x + r * 0.5} ${cy - r * 0.3}`} stroke={GOSHA_FIT.hairHi} strokeWidth={8} fill="none" strokeLinecap="round" />
+			<path d={`M ${x - r * 0.6} ${cy + r * 0.75} Q ${x} ${cy + r * 1.0} ${x + r * 0.6} ${cy + r * 0.75}`} stroke={OL} strokeWidth={4} fill="none" opacity={0.5} />
+		</g>
 	);
 };
 
@@ -110,10 +139,7 @@ const MomWindow: React.FC<{t: number}> = ({t}) => {
 	const up = kf(t, [[21.9, 0], [22.4, 1, 'out']]);
 	const mb: KidProps = {...MAMA, s: 0.95, x: 540, y: 1960, noLegs: true, look: 0, lookY: 0, lid: 0, mouth: 'O', turn: 0, headTilt: drift(t, 21, 2)} as KidProps;
 	const eye: [number, number] = [540, 1960 - 0.95 * 830];
-	const r = reachArm(mb, 1, eye[0] + 40, eye[1] + 40);
-	const l = reachArm(mb, -1, eye[0] - 40, eye[1] + 40);
-	const mix = (a: [number, number], b: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * up, a[1] + (b[1] - a[1]) * up];
-	return (
+		return (
 		<g>
 			<rect x={-200} y={0} width={1500} height={2000} fill="#b8a890" />
 			{Array.from({length: 8}).map((_, k) => (
@@ -127,12 +153,23 @@ const MomWindow: React.FC<{t: number}> = ({t}) => {
 				</clipPath>
 			</defs>
 			<g clipPath="url(#momwin)">
-				<Kid {...mb} armR={mix([16, 30], r)} armL={mix([16, 30], l)} handR="fist" handL="fist" />
-				{up > 0.5 && (
-					<g transform={`translate(${eye[0]} ${eye[1] + 30}) scale(1.9)`}>
-						<Binos />
-					</g>
-				)}
+				<Kid {...mb} armR={[4, 0]} armL={[4, 0]} />
+				{[-1, 1].map((sd) => {
+					const hx = eye[0] + sd * 122;
+					const hy = eye[1] + 60 + (1 - up) * 300;
+					return (
+						<g key={sd}>
+							<path d={`M ${eye[0] + sd * 120} 1600 L ${eye[0] + sd * 140} 1420 L ${hx} ${hy}`} fill="none" stroke={OL} strokeWidth={78} strokeLinecap="round" strokeLinejoin="round" />
+							<path d={`M ${eye[0] + sd * 120} 1600 L ${eye[0] + sd * 140} 1420 L ${hx} ${hy}`} fill="none" stroke={MOM.top} strokeWidth={66} strokeLinecap="round" strokeLinejoin="round" />
+						</g>
+					);
+				})}
+				<g transform={`translate(${eye[0]} ${eye[1] + 30 + (1 - up) * 300}) scale(1.9)`}>
+					<Binos />
+				</g>
+				{[-1, 1].map((sd) => (
+					<ellipse key={sd} cx={eye[0] + sd * 116} cy={eye[1] + 50 + (1 - up) * 300} rx={26} ry={34} fill="#f2c8a6" stroke={OL} strokeWidth={5} />
+				))}
 			</g>
 			<line x1={540} y1={830} x2={540} y2={960} stroke="#e8e0d0" strokeWidth={18} />
 			<line x1={260} y1={960} x2={820} y2={960} stroke="#e8e0d0" strokeWidth={18} />
@@ -190,9 +227,9 @@ type Shot = {
 	noSubs?: boolean;
 	score?: boolean;
 };
-const PEN1: Pen = {kick: 26.05, tx: 690, ty: GG - 120, dive: -1, diveT: 25.75};
+const PEN1: Pen = {kick: 26.05, tx: 640, ty: GG - 110, dive: -1, diveT: 25.75};
 const PEN2: Pen = {kick: 36.2, tx: 540, ty: GG - 330, save: 'face'};
-const PEN3: Pen = {kick: 45.45, tx: 400, ty: GG - 260, dive: 1, diveT: 45.7};
+const PEN3: Pen = {kick: 45.45, tx: 640, ty: GG - 260, dive: -1, diveT: 45.6};
 const PEN4: Pen = {kick: 75.25, tx: 400, ty: GG - 160, dive: -1, diveT: 75.15, save: 'catch'};
 
 const SHOTS: Shot[] = [
@@ -205,7 +242,7 @@ const SHOTS: Shot[] = [
 			const knees = Math.sin(t * 40) * 5;
 			const ears = t > 3.8 && t < 5.3;
 			const go: KidProps = {...GO(true), x: 540, y: GG - 4, look: 0.3, lookY: 0.2, lid: 0, brow: -0.6, mouth: talk(t, 'narr') ?? 'O', turn: 0.15, legL: [-14 + knees, 18], legR: [14 - knees, 18], armL: [48, 40], armR: [48, 40], handL: 'open', handR: 'open', lean: 6, headTilt: drift(t, 5, 2) + (ears ? Math.sin(t * 50) * 3 : 0) + nod(t, 2.1, 0.5, 5)};
-			const tim: KidProps = {...TIM, x: 770, y: GG + 250, s: 0.5, look: -0.8, lookY: 0, lid: 0.35, brow: 0.6, mouth: 'smile', turn: -0.5, armL: [16, 30], armR: [16, 30], legL: [-4, 3], legR: [30, 40], headTilt: drift(t, 11, 2)};
+			const tim: KidProps = {...TIM, x: 900, y: GG + 250, s: 0.5, look: -0.8, lookY: 0, lid: 0.35, brow: 0.6, mouth: 'smile', turn: -0.5, armL: [16, 30], armR: [16, 30], legL: [-4, 3], legR: [30, 40], headTilt: drift(t, 11, 2)};
 			return (
 				<Garages t={t} dawn={1}>
 					<Crowd t={t} xs={[115, 215, 905, 1005]} />
@@ -213,16 +250,16 @@ const SHOTS: Shot[] = [
 					<Post x={760} />
 					<Kid {...go} />
 					<Kid {...tim} />
-					<Ball x={700} y={GG + 236} r={28} />
+					<Ball x={640} y={GG + 236} r={28} />
 				</Garages>
 			);
 		},
-		subY: 1640,
+		subY: 1780,
 	},
 	/* 2. Palych fixes the gloves: hands meet Gosha's hands; quiet advice */
 	{
 		t0: 6.6,
-		cam: [640, 1240, 2.0],
+		cam: [690, 1240, 1.75],
 		draw: (t) => {
 			const gb: KidProps = {...GO(true), x: 540, y: GG - 4, look: 0.8, lookY: 0.1, lid: 0, brow: -0.3, mouth: 'X', turn: 0.4, headTilt: drift(t, 5, 2) + nod(t, 10.9, 0.5, 6), legL: [-6, 3], legR: [6, 3]};
 			const hands: [number, number] = [640, GG - 4 - 0.42 * 330];
@@ -249,7 +286,7 @@ const SHOTS: Shot[] = [
 		cam: [640, 1290, 1.55],
 		draw: (t) => {
 			const lz: KidProps = {...LZ, x: 840, y: GG - 10, crossed: true, tsun: true, brow: 0.7, mouth: talk(t, 'liza') ?? 'pout', turn: kf(t, [[12, 0.6], [14.6, 0.6], [14.9, 0.2], [15.4, 0.6]]), look: kf(t, [[14.6, 1], [14.9, -0.8], [15.4, 1]]), lookY: -0.1, lid: 0.3, headTilt: -8 + drift(t, 41, 2) + shake(t, 13.2, 13.6, 4), legL: [-3 + Math.sin(t * 2.4) * 3, 3], legR: [3, 3]} as KidProps;
-			const go: KidProps = {...GO(true), x: 430, y: GG - 4, look: 1, lookY: 0, lid: 0.1, brow: -0.3, mouth: t > 15 ? 'smile' : 'O', turn: 0.5, blush: kf(t, [[12.3, 0], [13, 0.8]]), headTilt: 5 + drift(t, 5, 2), armL: [16, 30], armR: [kf(t, [[15.6, 16], [15.9, 120]]), kf(t, [[15.6, 30], [15.9, 150]])], handR: 'open'};
+			const go: KidProps = {...GO(true), x: 430, y: GG - 4, look: 1, lookY: 0, lid: 0.1, brow: -0.3, mouth: t > 15 ? 'smile' : 'O', turn: 0.5, blush: kf(t, [[12.3, 0], [13, 0.8]]), headTilt: 5 + drift(t, 5, 2), armL: [16, 30], armR: [kf(t, [[15.6, 16], [15.9, 140]]), kf(t, [[15.6, 30], [15.9, 40]]) + (t > 15.9 ? Math.sin((t - 15.9) * 12) * 15 : 0)], handR: 'open'};
 			return (
 				<Garages t={t} dawn={1}>
 					<ellipse cx={840} cy={GG - 8} rx={70} ry={10} fill="#000" opacity={0.3} />
@@ -260,19 +297,19 @@ const SHOTS: Shot[] = [
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 4. the whole district came — crowd cheers, dog asleep */
 	{
 		t0: 17.2,
-		cam: (lt) => [kf(lt, [[0, 420], [4, 640]]), 1250, 1.25],
+		cam: (lt) => [kf(lt, [[0, 400], [4.4, 800]]), 1250, 1.25],
 		draw: (t) => (
 			<Garages t={t} dawn={1}>
-				<Crowd t={t} xs={[80, 180, 280, 380, 820, 920, 1020, 1120]} cheer={kf(t, [[17.4, 0], [17.8, 1], [19.2, 1], [19.6, 0.3]])} />
+				<Crowd t={t} xs={[80, 180, 280, 380, 820]} cheer={kf(t, [[17.4, 0], [17.8, 1], [19.2, 1], [19.6, 0.3]])} />
 				<Post x={480} />
 				<Post x={700} />
-				<Kid {...LZ} x={1240} y={GG - 10} crossed tsun brow={0.6} mouth="pout" turn={-0.5} look={-1} lid={0.3} headTilt={drift(t, 41, 2)} />
-				<g transform={`translate(1100 ${GG - 4})`}>
+				<Kid {...LZ} x={960} y={GG - 10} crossed tsun brow={0.6} mouth="pout" turn={-0.5} look={-1} lid={0.3} headTilt={drift(t, 41, 2)} />
+				<g transform={`translate(1100 ${GG - 4}) scale(0.8)`}>
 					<ellipse cx={0} cy={0} rx={80} ry={14} fill="#000" opacity={0.3} />
 					<path d="M -70 0 Q -70 -60 0 -62 Q 70 -60 70 0 Z" fill="#c89a5a" stroke={OL} strokeWidth={6} />
 					<ellipse cx={58} cy={-30} rx={30} ry={24} fill="#c89a5a" stroke={OL} strokeWidth={6} />
@@ -285,7 +322,7 @@ const SHOTS: Shot[] = [
 				</g>
 			</Garages>
 		),
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 5. Mum in the window with binoculars */
 	{
@@ -303,8 +340,8 @@ const SHOTS: Shot[] = [
 			const down = t > PEN1.diveT! + 0.35;
 			return <PenScene t={t} P={PEN1} go={down ? {mouth: 'A', lid: 0.4, look: 1} : {}} tim={{mouth: talk(t, 'timur') ?? (t > G1 ? 'smile' : 'X'), turn: t > 27 ? -0.2 : -0.5, look: t > 27 ? 0 : -0.6}} />;
 		},
-		over: (t) => (t > G1 && t < G1 + 1.4 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={150} fill="#fa625b" stroke={OL} strokeWidth={6} opacity={1 - ramp(t, G1 + 1, G1 + 1.4)}>ГОЛ</text> : null),
-		subY: 1660,
+		over: (t) => (t > G1 && t < G1 + 1.4 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={150} fill="#fa625b" stroke={OL} strokeWidth={10} paintOrder="stroke" opacity={1 - ramp(t, G1 + 1, G1 + 1.4)}>ГОЛ</text> : null),
+		subY: 1780,
 	},
 	/* 7. Gosha gets up, sways; Palych shakes his head */
 	{
@@ -313,8 +350,8 @@ const SHOTS: Shot[] = [
 		score: true,
 		draw: (t) => {
 			const up = kf(t, [[31.0, 0], [31.8, 1, 'out']]);
-			const go: KidProps = {...GO(true), x: 470, y: GG - 4, look: 0.8, lookY: 0.3, lid: 0.45, brow: -0.6, mouth: talk(t, 'narr') ?? 'sad', turn: 0.3, rootY: -(1 - up) * 90, legL: [-14 - (1 - up) * 30 - wob(t, 31.8, 10), 30 * (1 - up) + 3], legR: [14 + (1 - up) * 30 + wob(t, 31.95, 10), 30 * (1 - up) + 3], lean: (1 - up) * 30 - wob(t, 31.8, 6), headTilt: drift(t, 5, 2) - 6, armL: [20, 30], armR: [kf(up, [[0, 60], [1, 16]]), 30]};
-			const pal: KidProps = {...PAL, x: 860, y: GG - 4, look: -0.9, lookY: 0.2, lid: 0.4, brow: 0.8, mouth: 'sad', turn: -0.5, headTilt: drift(t, 31, 2) + shake(t, 33.0, 34.2, 7), armL: [30, 120], armR: [30, 120]};
+			const go: KidProps = {...GO(true), x: 440, y: GG - 4, look: 0.8, lookY: 0.3, lid: 0.45, brow: -0.6, mouth: talk(t, 'narr') ?? 'sad', turn: 0.3, rootY: -(1 - up) * 90, legL: [-14 - (1 - up) * 30 - wob(t, 31.8, 10), 30 * (1 - up) + 3], legR: [14 + (1 - up) * 30 + wob(t, 31.95, 10), 30 * (1 - up) + 3], lean: (1 - up) * 30 - wob(t, 31.8, 6), headTilt: drift(t, 5, 2) - 6, armL: [20, 30], armR: [kf(up, [[0, 60], [1, 16]]), 30]};
+			const pal: KidProps = {...PAL, x: 770, y: GG - 4, look: -0.9, lookY: 0.2, lid: 0.4, brow: 0.8, mouth: 'sad', turn: -0.5, headTilt: drift(t, 31, 2) + shake(t, 33.0, 34.2, 7), armL: [30, 120], armR: [30, 120]};
 			return (
 				<Garages t={t} dawn={1}>
 					<Post x={320} />
@@ -323,7 +360,7 @@ const SHOTS: Shot[] = [
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 8. penalty 2 — ball in the face, he stays on his feet */
 	{
@@ -335,8 +372,8 @@ const SHOTS: Shot[] = [
 			const hit = t > hitT;
 			return <PenScene t={t} P={PEN2} go={hit ? {squint: t < hitT + 0.6, mouth: 'A', lid: 0.5, headTilt: -14 * (1 - ramp(t, hitT, hitT + 1)), lean: -wob(t, hitT, 10), legL: [-12 - wob(t, hitT, 14), 14], legR: [12 + wob(t, hitT + 0.15, 14), 14]} : {}} cheer={hit ? kf(t, [[hitT, 0], [hitT + 0.3, 1]]) : 0} />;
 		},
-		over: (t) => (t > PEN2.kick + flyT && t < PEN2.kick + flyT + 1.6 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={130} fill="#fbd75e" stroke={OL} strokeWidth={6}>СЕЙВ!</text> : null),
-		subY: 1660,
+		over: (t) => (t > PEN2.kick + flyT && t < PEN2.kick + flyT + 1.6 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={130} fill="#fbd75e" stroke={OL} strokeWidth={10} paintOrder="stroke">СЕЙВ!</text> : null),
+		subY: 1780,
 	},
 	/* 9. close-up: red ball mark on his face, dizzy, proud */
 	{
@@ -358,7 +395,7 @@ const SHOTS: Shot[] = [
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 10. penalty 3 — goal, 2:0; Gosha on his knees, Timur laughs */
 	{
@@ -366,26 +403,36 @@ const SHOTS: Shot[] = [
 		cam: [560, 1200, 1.15],
 		score: true,
 		draw: (t) => {
-			const knees = t > 47.0;
-			if (knees) {
-				const go: KidProps = {...GO(true), x: 560, y: GG + 70, noLegs: true, look: 0, lookY: 0.8, lid: 0.55, brow: -0.7, mouth: talk(t, 'narr') ?? 'sad', turn: 0, headTilt: drift(t, 5, 2) - 8, armL: [10, 10], armR: [10, 10], lean: 10};
-				const tim: KidProps = {...TIM, x: 860, y: GG + 200, s: 0.5, look: -0.8, lookY: 0.2, lid: 0.5, brow: 0.5, mouth: 'A', turn: -0.4, headTilt: Math.sin(t * 14) * 4 + 8, armL: [40, 120], armR: [40, 120], lean: -6};
-				return (
-					<Garages t={t} dawn={1}>
-						<Crowd t={t} xs={[115, 215, 905, 1005]} />
-						<Post x={320} />
-						<Post x={760} />
-						<Ball x={410} y={GG - 20} r={16} />
-						<Kid {...go} />
-						<ellipse cx={560} cy={GG + 70} rx={110} ry={14} fill="#000" opacity={0.3} />
-						<Kid {...tim} />
-					</Garages>
-				);
-			}
 			return <PenScene t={t} P={PEN3} go={t > PEN3.diveT! + 0.35 ? {mouth: 'A'} : {}} />;
 		},
-		over: (t) => (t > G3 && t < G3 + 1.3 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={150} fill="#fa625b" stroke={OL} strokeWidth={6}>ГОЛ</text> : null),
-		subY: 1660,
+		over: (t) => (t > G3 && t < G3 + 1.3 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={150} fill="#fa625b" stroke={OL} strokeWidth={10} paintOrder="stroke">ГОЛ</text> : null),
+		subY: 1780,
+	},
+	/* 10b. Gosha on his knees, Timur laughs */
+	{
+		t0: 47.0,
+		cam: [640, 1300, 1.45],
+		draw: (t) => {
+			const go: KidProps = {...GO(true), x: 520, y: GG + 140, noLegs: true, look: 0, lookY: 0.8, lid: 0.55, brow: -0.7, mouth: talk(t, 'narr') ?? 'sad', turn: 0, headTilt: drift(t, 5, 2) - 8 + wob(t, 47.0, 4, 0.6), armL: [10, 10], armR: [10, 10], lean: 10};
+			const tim: KidProps = {...TIM, x: 860, y: GG + 60, look: -0.8, lookY: 0.4, lid: 0.5, brow: 0.5, mouth: 'A', turn: -0.4, headTilt: Math.sin(t * 14) * 4 + 8, armL: [40, 120], armR: [40, 120], lean: -6, legL: [-4, 3], legR: [4, 3]};
+			return (
+				<Garages t={t} dawn={1}>
+					<Crowd t={t} xs={[115, 215, 1005]} />
+					<Post x={320} />
+					<Ball x={380} y={GG - 20} r={16} />
+					<ellipse cx={520} cy={GG + 8} rx={120} ry={16} fill="#000" opacity={0.3} />
+					{[-1, 1].map((sd) => (
+						<g key={sd}>
+							<ellipse cx={520 + sd * 44} cy={GG - 30} rx={42} ry={30} fill={GOSHA_FIT.pants} stroke={OL} strokeWidth={6} />
+							<path d={`M ${520 + sd * 30} ${GG - 2} L ${520 + sd * 110} ${GG + 4}`} stroke={GOSHA_FIT.pantsSh} strokeWidth={30} strokeLinecap="round" />
+						</g>
+					))}
+					<Kid {...go} />
+					<Kid {...tim} />
+				</Garages>
+			);
+		},
+		subY: 1780,
 	},
 	/* ---------------- FLASHBACK + AD ---------------- */
 	/* 11. Gosha in the goal closes his eyes */
@@ -402,17 +449,18 @@ const SHOTS: Shot[] = [
 			);
 		},
 		over: (t) => <rect x={0} y={0} width={1080} height={1920} fill="#fff" opacity={ramp(t, 52.3, 52.8) * 0.85} />,
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 12. the night: Gosha at the desk, the video won't load */
 	{
 		t0: 52.8,
+		score: false,
 		cam: [760, 1200, 1.5],
 		plate: 'НОЧЬ ПЕРЕД МАТЧЕМ · 2:14',
 		draw: (t) => {
 			const gb: KidProps = {...GO(false), x: DESK_X - 140, y: RFY - 4, look: 0.2, lookY: 0.3, lid: 0.3, brow: kf(t, [[56.6, 0], [57.2, 0.7]]), mouth: t > 57.5 ? 'sad' : 'X', turn: 0.3, headTilt: drift(t, 5, 2) + shake(t, 57.6, 58.2, 4)};
 			return (
-				<GoshaRoom t={t} night={1} clean={0.5}>
+				<GoshaRoom t={t} night={0.55} clean={0.5}>
 					<Kid {...gb} {...phoneUp(gb)} />
 					<Desk />
 				</GoshaRoom>
@@ -422,15 +470,18 @@ const SHOTS: Shot[] = [
 			const k = ramp(t, 53.3, 53.6);
 			return (
 				<g opacity={k}>
+					<path d="M 330 990 L 650 760 L 930 760 Z" fill="#fff" opacity={0.12} />
+					<circle cx={330} cy={990} r={34} fill="none" stroke="#fff" strokeWidth={4} opacity={0.7} />
 					<PhoneBig x={790} y={560} k={0.44} s={{k: 'vid', state: 'loading', noNet: kf(t, [[56.8, 0], [57.1, 1, 'out']])}} t={t} />
 				</g>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 13. POV: finger on the helmet */
 	{
 		t0: 58.2,
+		score: false,
 		cam: [540, 960, 1],
 		draw: () => <rect x={-100} y={-100} width={1300} height={2200} fill="#1e2028" />,
 		over: (t) => {
@@ -438,7 +489,7 @@ const SHOTS: Shot[] = [
 			const PY = 860;
 			const K = 0.95;
 			const hy = PY + (540 - SH / 2) * K;
-			const fin = kf(t, [[58.3, 0], [58.8, 1, 'io'], [59.4, 1], [59.75, 0]]);
+			const fin = kf(t, [[58.3, 0], [58.8, 1, 'io'], [59.3, 1], [59.55, 0]]);
 			const press = kf(t, [[58.8, 0], [58.9, 1], [59.1, 0]]);
 			const on = kf(t, [[58.9, 0], [59.3, 1, 'out']]);
 			return (
@@ -455,6 +506,7 @@ const SHOTS: Shot[] = [
 	/* 14. POV: the goalkeeper video plays */
 	{
 		t0: 59.9,
+		score: false,
 		cam: [540, 960, 1],
 		draw: () => <rect x={-100} y={-100} width={1300} height={2200} fill="#1e2028" />,
 		over: (t) => (
@@ -469,6 +521,7 @@ const SHOTS: Shot[] = [
 	/* 15. Ares card */
 	{
 		t0: 60.9,
+		score: false,
 		cam: [540, 960, 1],
 		draw: () => <rect x={-100} y={-100} width={1300} height={2200} fill="#070505" />,
 		html: (t, lt) => <AresCard lt={lt} />,
@@ -477,9 +530,10 @@ const SHOTS: Shot[] = [
 	},
 	/* 16. the lesson: look at the support foot */
 	{
-		t0: 63.0,
+		t0: 63.15,
 		cam: [540, 960, 1],
 		plate: 'НОЧЬ ПЕРЕД МАТЧЕМ · 2:31',
+		score: false,
 		draw: (t) => <FootClose t={t + 10.8} />,
 		over: (t) => {
 			const k = ramp(t, 64.5, 64.9);
@@ -491,8 +545,8 @@ const SHOTS: Shot[] = [
 						<text y={22} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={64} fill="#fff" textDecoration="line-through">СМОТРИ НА МЯЧ</text>
 					</g>
 					<g opacity={k2} transform="translate(540 680)">
-						<rect x={-390} y={-64} width={780} height={128} rx={20} fill="#fbd75e" stroke={OL} strokeWidth={5} />
-						<text y={24} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={68} fill="#2a1d16">СМОТРИ НА ОПОРНУЮ НОГУ</text>
+						<rect x={-440} y={-64} width={880} height={128} rx={20} fill="#fbd75e" stroke={OL} strokeWidth={5} />
+						<text y={22} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={58} fill="#2a1d16">СМОТРИ НА ОПОРНУЮ НОГУ</text>
 					</g>
 				</g>
 			);
@@ -514,7 +568,7 @@ const SHOTS: Shot[] = [
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 18. close-up: the support foot points left */
 	{
@@ -532,67 +586,65 @@ const SHOTS: Shot[] = [
 			const caught = t > PEN4.kick + flyT;
 			return <PenScene t={t} P={PEN4} go={caught ? {mouth: 'smile', brow: 0.6} : {mouth: 'X', brow: 0.8}} cheer={caught ? ramp(t, PEN4.kick + flyT, PEN4.kick + flyT + 0.3) : 0} tim={{mouth: caught ? 'O' : 'X'}} />;
 		},
-		over: (t) => (t > PEN4.kick + flyT && t < 77.5 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={130} fill="#fbd75e" stroke={OL} strokeWidth={6}>ПОЙМАЛ!</text> : null),
-		subY: 1660,
+		over: (t) => (t > PEN4.kick + flyT && t < 77.5 ? <text x={540} y={760} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={130} fill="#fbd75e" stroke={OL} strokeWidth={10} paintOrder="stroke">ПОЙМАЛ!</text> : null),
+		subY: 1780,
 	},
 	/* 20. Liza claps — catches herself — crosses arms: «Пф. Случайно поймал, дурак» */
 	{
 		t0: 77.4,
-		cam: [700, 1260, 1.7],
+		cam: [720, 1260, 1.6],
 		draw: (t) => {
 			const clapping = t < 78.6;
 			const clap = Math.abs(Math.sin(t * 14));
-			const lb: KidProps = {...LZ, x: 820, y: GG - 10, brow: clapping ? -0.2 : 0.7, mouth: clapping ? 'smile' : talk(t, 'liza') ?? 'pout', turn: clapping ? -0.3 : 0.6, look: clapping ? -0.8 : 1, lookY: 0, lid: clapping ? 0 : 0.3, tsun: !clapping, blush: clapping ? 0.3 : undefined, headTilt: drift(t, 41, 2) + (clapping ? 0 : -8), legL: [-3, 3], legR: [3, 3]} as KidProps;
-			const cx = 820;
+			const lb: KidProps = {...LZ, x: 800, y: GG - 10, brow: clapping ? -0.2 : 0.7, mouth: clapping ? 'smile' : talk(t, 'liza') ?? 'pout', turn: clapping ? -0.3 : 0.6, look: clapping ? -0.8 : 1, lookY: 0, lid: clapping ? 0 : 0.3, tsun: !clapping, blush: clapping ? 0.3 : undefined, headTilt: drift(t, 41, 2) + (clapping ? 0 : -8), legL: [-3, 3], legR: [3, 3]} as KidProps;
+			const cx = 800;
 			const cy = GG - 10 - 0.42 * 360;
 			const ar = reachArm(lb, 1, cx + 6 + clap * 30, cy);
 			const al = reachArm(lb, -1, cx - 6 - clap * 30, cy);
-			const pal: KidProps = {...PAL, x: 1100, y: GG - 4, look: -0.9, lookY: 0.2, lid: 0.35, brow: 0.2, mouth: 'smile', turn: -0.5, headTilt: drift(t, 31, 2) + nod(t, 79.2, 0.6, 8), armL: [30, 120], armR: [30, 120]};
+			const pal: KidProps = {...PAL, x: 990, y: GG - 4, look: -0.9, lookY: 0.2, lid: 0.35, brow: 0.2, mouth: 'smile', turn: -0.5, headTilt: drift(t, 31, 2) + nod(t, 79.2, 0.6, 8), armL: [30, 120], armR: [30, 120]};
 			return (
 				<Garages t={t} dawn={1}>
 					<Kid {...pal} />
 					<Kid {...lb} {...(clapping ? {armR: ar, armL: al, handR: 'open', handL: 'open'} : {crossed: true})} />
-					<Dog x={650} y={GG - 6} s={0.55} t={t} sit />
-					<Kid {...GO(true)} x={420} y={GG - 4} look={1} lookY={0} lid={0} brow={0.3} mouth={t > 80.5 ? 'smile' : 'O'} turn={0.5} blush={kf(t, [[79.5, 0], [80.2, 0.8]])} armL={[16, 30]} armR={[30, 90]} hold={<Ball x={0} y={-10} r={40} />} holdRot={0} headTilt={drift(t, 5, 2) + 4} />
+					<Dog x={640} y={GG - 6} s={0.55} t={t} sit />
+					<Kid {...GO(true)} x={480} y={GG - 4} look={1} lookY={0} lid={0} brow={0.3} mouth={t > 80.5 ? 'smile' : 'O'} turn={0.5} blush={kf(t, [[79.5, 0], [80.2, 0.8]])} armL={[16, 30]} armR={[30, 90]} hold={<Ball x={0} y={-10} r={40} />} holdRot={0} headTilt={drift(t, 5, 2) + 4} />
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 21. Timur, furious: «Последний бьёшь ты» — points at Gosha */
 	{
 		t0: 82.5,
-		cam: [700, 1240, 1.8],
+		cam: [680, 1240, 1.7],
 		score: true,
 		draw: (t) => {
-			const tim: KidProps = {...TIM, x: 820, y: GG - 4, look: -0.9, lookY: 0.1, lid: 0.2, brow: 1, mouth: talk(t, 'timur') ?? 'sad', turn: -0.5, headTilt: drift(t, 11, 2) + shake(t, 86.2, 87.0, 5), armL: [16, 30], armR: [kf(t, [[83.4, 16], [83.7, 75]]), kf(t, [[83.4, 30], [83.7, 5]])], handR: 'point', legL: [-4, 3], legR: [4 + kf(t, [[83.5, 0], [83.8, -18], [84.1, 0]]), 3]};
-			const go: KidProps = {...GO(true), x: 470, y: GG - 4, look: 0.9, lookY: 0, lid: 0, brow: -0.5, mouth: 'O', turn: 0.4, headTilt: drift(t, 5, 2), armL: [16, 30], armR: [30, 90], hold: <Ball x={0} y={-10} r={40} />, holdRot: 0, legL: [-4 - kf(t, [[83.8, 0], [84.1, 14]]), 3], legR: [4, 3]};
-			const pal: KidProps = {...PAL, x: 180, y: GG - 4, look: 0.9, lookY: 0.2, lid: 0.35, brow: 0.3, mouth: 'X', turn: 0.4, headTilt: drift(t, 31, 2) + nod(t, 87.3, 0.6, 8), armL: [30, 120], armR: [30, 120]};
+			const tim: KidProps = {...TIM, x: 840, y: GG - 4, look: -0.9, lookY: 0.1, lid: 0.35, brow: 1, mouth: talk(t, 'timur') ?? 'sad', turn: -0.5, headTilt: drift(t, 11, 2) - 6 + shake(t, 86.2, 87.0, 5), armR: [16, 30], armL: [kf(t, [[83.4, 16], [83.7, 80]]), kf(t, [[83.4, 30], [83.7, 5]])], handL: 'point', legL: [-4, 3], legR: [4 + kf(t, [[83.5, 0], [83.8, -18], [84.1, 0]]), 3]};
+			const go: KidProps = {...GO(true), x: 500, y: GG - 4, look: 0.9, lookY: 0, lid: 0, brow: -0.5, mouth: 'O', turn: 0.4, headTilt: drift(t, 5, 2), armL: [16, 30], armR: [30, 90], hold: <Ball x={0} y={-10} r={40} />, holdRot: 0, legL: [-4 - kf(t, [[83.8, 0], [84.1, 14]]), 3], legR: [4, 3]};
 			return (
 				<Garages t={t} dawn={1}>
-					<Post x={1100} />
-					<Kid {...pal} />
 					<Kid {...go} />
 					<Kid {...tim} />
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 22. Liza shouts, then blushes: «Я… я не переживаю, ясно?!» */
 	{
 		t0: 88.6,
-		cam: [820, 1170, 2.4],
+		cam: [820, 1150, 2.4],
 		draw: (t) => {
 			const shout = t < 91.0;
+			void 0;
 			const lb: KidProps = {...LZ, x: 820, y: GG - 10, brow: shout ? 1 : -0.3, mouth: talk(t, 'liza') ?? (shout ? 'A' : 'pout'), turn: shout ? -0.4 : 0.6, look: shout ? -0.9 : 1, lookY: shout ? 0 : 0.3, lid: shout ? 0 : 0.35, blush: shout ? 0.4 : 1, tsun: !shout, headTilt: drift(t, 41, 2) + (shout ? 6 : -10), legL: [-3, 3], legR: [3, 3]} as KidProps;
 			return (
 				<Garages t={t} dawn={1}>
-					<Kid {...lb} {...(shout ? {armL: [30, 110], armR: [60, 120], handL: 'fist', handR: 'fist'} : {crossed: true})} />
+					<Kid {...lb} {...(shout ? {armL: [14, 6], armR: [14, 6], handL: 'fist', handR: 'fist', lean: 6} : t < 91.2 ? {armL: [40, 100], armR: [40, 100], handL: 'fist', handR: 'fist'} : {crossed: true})} />
 				</Garages>
 			);
 		},
-		subY: 1660,
+		subY: 1780,
 	},
 	/* 23. Gosha at the spot with the ball; Timur in the goal */
 	{
@@ -609,6 +661,7 @@ const SHOTS: Shot[] = [
 					<Post x={760} />
 					<Kid {...tim} />
 					<Kid {...go} />
+					<BackHead x={800} y={GG + 250} s={0.5} />
 					<Ball x={700} y={GG + 236} r={30} />
 				</Garages>
 			);
@@ -626,7 +679,8 @@ const SHOTS: Shot[] = [
 				<Post x={320} />
 				<Post x={760} />
 				<Kid {...TIM} x={540} y={GG - 4} look={0} lookY={0.2} lid={0.2} brow={0.8} mouth="smile" armL={[60, 40]} armR={[60, 40]} handL="open" handR="open" legL={[-14, 14]} legR={[14, 14]} />
-				<Kid {...GO(true)} x={800} y={GG + 250} s={0.5} turn={-0.3} look={0} lookY={-0.2} lid={0.2} brow={-0.4} mouth={talk(t, 'narr') ?? 'X'} armL={[16, 30]} armR={[16, 30]} headTilt={drift(t, 5, 2)} />
+				<Kid {...GO(true)} x={800} y={GG + 250} s={0.5} turn={0} look={0} lookY={-0.2} lid={0.2} brow={-0.4} mouth={talk(t, 'narr') ?? 'X'} armL={[16, 30]} armR={[16, 30]} headTilt={drift(t, 5, 2)} />
+				<BackHead x={800} y={GG + 250} s={0.5} />
 				<Ball x={700} y={GG + 236} r={30} />
 			</Garages>
 		),
@@ -643,18 +697,18 @@ const SHOTS: Shot[] = [
 	/* 25. end card */
 	{
 		t0: 108.7,
-		cam: [600, 1300, 1.1],
+		cam: [600, 1240, 1.1],
 		draw: (t) => (
 			<Garages t={t} dawn={1}>
-				<Kid {...PAL} x={760} y={GG - 4} look={-0.6} lookY={0} lid={0.35} brow={0.4} mouth="X" turn={-0.3} armL={[30, 120]} armR={[30, 120]} />
-				<Kid {...GO(true)} x={430} y={GG - 4} look={0.8} lookY={0} lid={0.1} brow={-0.4} mouth="X" armL={[16, 30]} armR={[30, 90]} hold={<Ball x={0} y={-10} r={40} />} holdRot={0} blush={0.5} turn={0.4} />
-				<Kid {...LZ} x={1000} y={GG - 10} crossed tsun look={-1} lookY={0} lid={0.3} mouth="pout" turn={-0.5} headTilt={-6} />
+				<Kid {...PAL} x={760} y={GG - 4} look={-0.6} lookY={0} lid={0.35} brow={0.4} mouth="X" turn={-0.3} armL={[30, 120]} armR={[30, 120]} headTilt={drift(t, 31, 3) + nod(t, 112, 0.6, 6)} />
+				<Kid {...GO(true)} x={430} y={GG - 4} look={0.8} lookY={0} lid={0.1} brow={-0.4} mouth="X" armL={[16, 30]} armR={[30, 90]} hold={<Ball x={0} y={-10} r={40} />} holdRot={0} blush={0.5} turn={0.4} headTilt={drift(t, 5, 3)} legL={[-2 + Math.sin(t * 2) * 3, 3]} legR={[2, 3]} />
+				<Kid {...LZ} x={1000} y={GG - 10} crossed tsun look={-1} lookY={0} lid={0.3} mouth="pout" turn={kf(t, [[113, -0.5], [113.3, 0.4], [114.5, 0.4], [114.8, -0.5]])} headTilt={-6 + drift(t, 41, 3)} blush={kf(t, [[113.2, 0.6], [113.6, 1]])} />
 			</Garages>
 		),
 		html: (t, lt) => (
 			<>
 				<AresFrame lt={lt} />
-				<div style={{position: 'absolute', left: 70, right: 70, top: 880, padding: '34px 40px', borderRadius: 36, background: 'rgba(7,5,5,0.9)', border: '4px solid #ff2b1c', textAlign: 'center', fontFamily: MONT_F, fontWeight: 800, fontSize: 60, lineHeight: '74px', color: '#fff', opacity: kf(lt, [[0.3, 0], [0.7, 1]]), transform: `translateY(${(1 - kf(lt, [[0.3, 0], [0.7, 1, 'out']])) * 30}px)`}}>
+				<div style={{position: 'absolute', left: 70, right: 70, top: 560, padding: '34px 40px', borderRadius: 36, background: 'rgba(7,5,5,0.9)', border: '4px solid #ff2b1c', textAlign: 'center', fontFamily: MONT_F, fontWeight: 800, fontSize: 60, lineHeight: '74px', color: '#fff', opacity: kf(lt, [[0.3, 0], [0.7, 1]]), transform: `translateY(${(1 - kf(lt, [[0.3, 0], [0.7, 1, 'out']])) * 30}px)`}}>
 					Чтобы продолжение вышло быстрее — найди в Телеграме <span style={{color: '#ff2b1c'}}>ARES VPN БОТ</span> и запусти
 				</div>
 			</>
@@ -737,9 +791,9 @@ export const RealFilm3: React.FC = () => {
 	const [cx, cy, z0] = typeof shot.cam === 'function' ? shot.cam(lt) : shot.cam;
 	const push = 1 + 0.05 * kf(lt / dur, [[0, 0], [1, 1, 'io']]);
 	const z = z0 * push;
-	const ad = t >= 52.8 && t < 63.0;
+	const ad = t >= 52.8 && t < 63.15;
 	const plate = shot.plate === undefined ? 'СУББОТА · 5 ПЕНАЛЬТИ' : shot.plate;
-	const noPlate = t >= 58.2 && t < 63.0;
+	const noPlate = t >= 58.2 && t < 63.15;
 	return (
 		<AbsoluteFill style={{background: '#090705'}}>
 			<CondFont />
@@ -750,7 +804,7 @@ export const RealFilm3: React.FC = () => {
 				{shot.grade !== 0 && <Grade k={shot.grade ?? 1} />}
 				{shot.over?.(t, lt)}
 				{plate && !noPlate && t < 108.7 && <DayPlate text={plate} y={220} />}
-				{shot.score && <Score a={scoreA(t)} b={0} />}
+				{shot.score !== false && t < 108.7 && <Score a={scoreA(t)} b={0} />}
 				{!shot.noFlash && <CutFlash t={t} at={shot.t0} />}
 			</svg>
 			{shot.html?.(t, lt)}
