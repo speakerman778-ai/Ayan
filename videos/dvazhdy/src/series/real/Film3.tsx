@@ -108,8 +108,8 @@ const Binos: React.FC = () => (
 /* panel block wall with a window, mum inside */
 const MomWindow: React.FC<{t: number}> = ({t}) => {
 	const up = kf(t, [[21.9, 0], [22.4, 1, 'out']]);
-	const mb: KidProps = {...MAMA, x: 540, y: 1500, noLegs: true, look: 0, lookY: 0, lid: 0, mouth: 'O', turn: 0, headTilt: drift(t, 21, 2)} as KidProps;
-	const eye: [number, number] = [540, 1500 - 0.5 * 830];
+	const mb: KidProps = {...MAMA, s: 0.95, x: 540, y: 1960, noLegs: true, look: 0, lookY: 0, lid: 0, mouth: 'O', turn: 0, headTilt: drift(t, 21, 2)} as KidProps;
+	const eye: [number, number] = [540, 1960 - 0.95 * 830];
 	const r = reachArm(mb, 1, eye[0] + 40, eye[1] + 40);
 	const l = reachArm(mb, -1, eye[0] - 40, eye[1] + 40);
 	const mix = (a: [number, number], b: [number, number]): [number, number] => [a[0] + (b[0] - a[0]) * up, a[1] + (b[1] - a[1]) * up];
@@ -121,14 +121,21 @@ const MomWindow: React.FC<{t: number}> = ({t}) => {
 			))}
 			<rect x={250} y={820} width={580} height={760} fill="#3a4a5e" stroke={OL} strokeWidth={10} />
 			<rect x={270} y={840} width={540} height={720} fill="#c8a070" opacity={0.55} />
-			<Kid {...mb} armR={mix([16, 30], r)} armL={mix([16, 30], l)} handR="fist" handL="fist" />
-			{up > 0.5 && (
-				<g transform={`translate(${eye[0]} ${eye[1] + 20}) scale(1.1)`}>
-					<Binos />
-				</g>
-			)}
-			<line x1={540} y1={830} x2={540} y2={1570} stroke="#e8e0d0" strokeWidth={18} />
-			<line x1={260} y1={1150} x2={820} y2={1150} stroke="#e8e0d0" strokeWidth={18} />
+			<defs>
+				<clipPath id="momwin">
+					<rect x={260} y={830} width={560} height={740} />
+				</clipPath>
+			</defs>
+			<g clipPath="url(#momwin)">
+				<Kid {...mb} armR={mix([16, 30], r)} armL={mix([16, 30], l)} handR="fist" handL="fist" />
+				{up > 0.5 && (
+					<g transform={`translate(${eye[0]} ${eye[1] + 30}) scale(1.9)`}>
+						<Binos />
+					</g>
+				)}
+			</g>
+			<line x1={540} y1={830} x2={540} y2={960} stroke="#e8e0d0" strokeWidth={18} />
+			<line x1={260} y1={960} x2={820} y2={960} stroke="#e8e0d0" strokeWidth={18} />
 			<rect x={250} y={820} width={580} height={760} fill="none" stroke="#e8e0d0" strokeWidth={22} />
 			<rect x={220} y={1570} width={640} height={40} fill="#d8d0c0" stroke={OL} strokeWidth={6} />
 			<path d="M 270 840 L 420 840 L 270 1000 Z" fill="#fff" opacity={0.18} />
@@ -338,7 +345,7 @@ const SHOTS: Shot[] = [
 		score: true,
 		draw: (t) => {
 			const go: KidProps = {...GO(true), x: 540, y: GG - 4, look: Math.sin(t * 3) * 0.6, lookY: Math.cos(t * 3) * 0.4, lid: 0.25, brow: 0.3, mouth: talk(t, 'narr') ?? 'smile', turn: 0, headTilt: Math.sin(t * 2.5) * 6, armL: [16, 30], armR: [kf(t, [[40.8, 16], [41.1, 150]]), kf(t, [[40.8, 30], [41.1, 40]])], handR: 'fist'};
-			const fy = GG - 4 - 0.42 * 1.15 * 820;
+			const fy = GG - 4 - 0.42 * 1.15 * 700;
 			return (
 				<Garages t={t} dawn={1}>
 					<Kid {...go} />
@@ -590,10 +597,10 @@ const SHOTS: Shot[] = [
 	/* 23. Gosha at the spot with the ball; Timur in the goal */
 	{
 		t0: 95.3,
-		cam: (lt) => [560, 1180, 1.6 + lt * 0.05],
+		cam: (lt) => [670, 1180, 1.5 + lt * 0.04],
 		score: true,
 		draw: (t) => {
-			const go: KidProps = {...GO(true), x: 560, y: GG + 250, s: 0.5, look: 0, lookY: -0.2, lid: kf(t, [[98.4, 0.1], [98.7, 0.45]]), brow: -0.6, mouth: talk(t, 'narr') ?? 'X', turn: 0, blush: 0, headTilt: drift(t, 5, 2), armL: [16, 30], armR: [16, 30], legL: [-6 + Math.sin(t * 30) * 3, 4], legR: [6, 4]};
+			const go: KidProps = {...GO(true), x: 800, y: GG + 250, s: 0.5, look: -0.6, lookY: -0.2, lid: kf(t, [[98.4, 0.1], [98.7, 0.45]]), brow: -0.6, mouth: talk(t, 'narr') ?? 'X', turn: 0, blush: 0, headTilt: drift(t, 5, 2), armL: [16, 30], armR: [16, 30], legL: [-6 + Math.sin(t * 30) * 3, 4], legR: [6, 4]};
 			const tim: KidProps = {...TIM, x: 540, y: GG - 4, look: 0, lookY: 0.2, lid: 0.2, brow: 0.8, mouth: 'smile', turn: 0, armL: [60, 40], armR: [60, 40], handL: 'open', handR: 'open', legL: [-14, 14], legR: [14, 14], headTilt: drift(t, 11, 2)};
 			return (
 				<Garages t={t} dawn={1}>
@@ -602,7 +609,7 @@ const SHOTS: Shot[] = [
 					<Post x={760} />
 					<Kid {...tim} />
 					<Kid {...go} />
-					<Ball x={620} y={GG + 236} r={30} />
+					<Ball x={700} y={GG + 236} r={30} />
 				</Garages>
 			);
 		},
@@ -619,8 +626,8 @@ const SHOTS: Shot[] = [
 				<Post x={320} />
 				<Post x={760} />
 				<Kid {...TIM} x={540} y={GG - 4} look={0} lookY={0.2} lid={0.2} brow={0.8} mouth="smile" armL={[60, 40]} armR={[60, 40]} handL="open" handR="open" legL={[-14, 14]} legR={[14, 14]} />
-				<Kid {...GO(true)} x={560} y={GG + 250} s={0.5} look={0} lookY={-0.2} lid={0.2} brow={-0.4} mouth={talk(t, 'narr') ?? 'X'} armL={[16, 30]} armR={[16, 30]} headTilt={drift(t, 5, 2)} />
-				<Ball x={620} y={GG + 236} r={30} />
+				<Kid {...GO(true)} x={800} y={GG + 250} s={0.5} turn={-0.3} look={0} lookY={-0.2} lid={0.2} brow={-0.4} mouth={talk(t, 'narr') ?? 'X'} armL={[16, 30]} armR={[16, 30]} headTilt={drift(t, 5, 2)} />
+				<Ball x={700} y={GG + 236} r={30} />
 			</Garages>
 		),
 		over: (t) => (
