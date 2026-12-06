@@ -286,7 +286,7 @@ export const Side: React.FC<SideProps> = ({
 						<g>
 							<path
 								d={hd === 'long' && young
-									? `M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 22} -24 ${yT - 20} C -126 ${yT - 16} -184 ${yT + 66} -190 ${yT + 186} C -198 ${yT + 256} ${-214 + fl} ${yT + 326} ${-238 + fl * 1.4} ${yT + 392} Q ${-200 + fl} ${yT + 392} ${-186 + fl} ${yT + 410} Q ${-206 + fl * 1.3} ${yT + 466} ${-184 + fl * 1.3} ${yT + 506} Q ${-150 + fl} ${yT + 480} ${-128 + fl * 0.8} ${yT + 488} Q ${-118 + fl * 0.8} ${yT + 524} ${-86 + fl * 0.8} ${yT + 520} Q ${-56 + fl * 0.4} ${yT + 486} -46 ${yT + 444} C -40 ${yT + 380} -50 ${yT + 330} -58 ${yT + 300} C -38 ${yT + 252} -16 ${yT + 204} -14 ${yT + 150} Q -12 ${yT + 112} 12 ${yT + 98} Q 64 ${yT + 80} 124 ${yT + 94} Z`
+									? `M 124 ${yT + 94} C 126 ${yT + 6} 54 ${yT - 40} -30 ${yT - 36} C -134 ${yT - 30} -188 ${yT + 60} -190 ${yT + 186} C -198 ${yT + 256} ${-214 + fl} ${yT + 326} ${-238 + fl * 1.4} ${yT + 392} Q ${-200 + fl} ${yT + 392} ${-186 + fl} ${yT + 410} Q ${-206 + fl * 1.3} ${yT + 466} ${-184 + fl * 1.3} ${yT + 506} Q ${-150 + fl} ${yT + 480} ${-128 + fl * 0.8} ${yT + 488} Q ${-118 + fl * 0.8} ${yT + 524} ${-86 + fl * 0.8} ${yT + 520} Q ${-56 + fl * 0.4} ${yT + 486} -46 ${yT + 444} C -40 ${yT + 380} -50 ${yT + 330} -58 ${yT + 300} C -38 ${yT + 252} -16 ${yT + 204} -14 ${yT + 150} Q -12 ${yT + 112} 12 ${yT + 98} Q 64 ${yT + 80} 124 ${yT + 94} Z`
 									: hd === 'long'
 									? `M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -156 ${yT + 80} -154 ${yT + 200} C -152 ${yT + 300} ${-150 + sw} ${yT + 400} ${-132 + sw} ${yT + 480} Q ${-100 + sw} ${yT + 502} ${-72 + sw} ${yT + 486} Q ${-50 + sw * 0.6} ${yT + 472} -42 ${yT + 440} C -36 ${yT + 380} -48 ${yT + 330} -58 ${yT + 300} C -38 ${yT + 252} -16 ${yT + 204} -14 ${yT + 150} Q -12 ${yT + 112} 12 ${yT + 98} Q 64 ${yT + 80} 124 ${yT + 94} Z`
 									: `M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -154 ${yT + 80} -148 ${yT + 212} L -96 ${yT + 252} C -90 ${yT + 200} -84 ${yT + 160} -70 ${yT + 132} Q -10 ${yT + 70} 64 ${yT + 86} Q 98 ${yT + 80} 124 ${yT + 94} Z`}
@@ -306,8 +306,10 @@ export const Side: React.FC<SideProps> = ({
 								))}
 							{young && (
 								<g>
-									<path d={`M 10 ${yT + 4} C 70 ${yT + 14} 118 ${yT + 60} 136 ${yT + 116} C 110 ${yT + 100} 84 ${yT + 92} 50 ${yT + 88} Z`} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
-									<path d={`M 30 ${yT + 20} Q 90 ${yT + 44} 120 ${yT + 100}`} fill="none" stroke={O.hairHi} strokeWidth={6} strokeLinecap="round" />
+									<path d={`M -10 ${yT - 30} C 90 ${yT - 30} 132 ${yT + 30} 136 ${yT + 114} C 110 ${yT + 98} 80 ${yT + 92} 30 ${yT + 94} L 20 ${yT + 20} Z`} fill={O.hair} />
+									<path d={`M 20 ${yT - 33} C 98 ${yT - 26} 134 ${yT + 34} 136 ${yT + 114}`} fill="none" stroke={OL} strokeWidth={LINE} strokeLinecap="round" />
+									<path d={`M 136 ${yT + 114} C 110 ${yT + 98} 80 ${yT + 92} 30 ${yT + 94}`} fill="none" stroke={OL} strokeWidth={LINE} strokeLinecap="round" />
+									<path d={`M 20 ${yT + 26} Q 84 ${yT + 40} 118 ${yT + 92}`} fill="none" stroke={O.hairHi} strokeWidth={6} strokeLinecap="round" opacity={0.8} />
 									<g transform={`translate(-34 ${yT + 58})`}>
 										{[0, 72, 144, 216, 288].map((a) => (
 											<circle key={a} cx={Math.cos((a * Math.PI) / 180) * 15} cy={Math.sin((a * Math.PI) / 180) * 15} r={13} fill="#f08aa8" stroke={OL} strokeWidth={LINE2} />
