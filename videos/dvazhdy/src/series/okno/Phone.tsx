@@ -135,7 +135,7 @@ export type Screen =
 	| {k: 'profile'; toast?: number}
 	| {k: 'gallery'; scroll: number}
 	| {k: 'trap'; typed: number; sent: number; reply: number}
-	| {k: 'papa'; state: 'connecting' | 'delivered'; noNet?: number; deliv?: number}
+	| {k: 'papa'; state: 'connecting' | 'delivered'; noNet?: number; deliv?: number; title?: string; caption?: string; photo?: React.ReactNode}
 	| {k: 'ares'; on: number; press?: number}
 	| {k: 'voice'; prog: number}
 	| {k: 'lock'; notif: number}
@@ -314,7 +314,7 @@ export const ScreenView: React.FC<{s: Screen; t: number}> = ({s, t}) => {
 					П
 				</text>
 				<text x={118} y={108} fontFamily={COND} fontWeight={700} fontSize={34} fill="#2a1d16">
-					Папа
+					{s.title ?? 'Папа'}
 				</text>
 				{del ? (
 					<text x={118} y={142} fontFamily={COND} fontWeight={700} fontSize={24} fill="#4fa36a">
@@ -330,6 +330,16 @@ export const ScreenView: React.FC<{s: Screen; t: number}> = ({s, t}) => {
 						</text>
 					</g>
 				)}
+				{s.photo ? (
+					<g>
+						<rect x={SW - 380} y={300} width={356} height={480} rx={24} fill="#d8e6f0" stroke={OL} strokeWidth={3} />
+						<g transform={`translate(${SW - 368} 312)`}>{s.photo}</g>
+						<text x={SW - 360} y={756} fontFamily={COND} fontWeight={700} fontSize={26} fill="#2a1d16">
+							{s.caption}
+						</text>
+					</g>
+				) : (
+					<g>
 				{/* photo + geotag message */}
 				<rect x={SW - 380} y={220} width={356} height={560} rx={24} fill="#d8e6f0" stroke={OL} strokeWidth={3} />
 				<WindowPhoto x={SW - 368} y={232} w={332} h={360} t={t} />
@@ -345,6 +355,8 @@ export const ScreenView: React.FC<{s: Screen; t: number}> = ({s, t}) => {
 				<text x={SW - 360} y={756} fontFamily={COND} fontWeight={700} fontSize={26} fill="#2a1d16">
 					Папа, он смотрит из этого окна
 				</text>
+					</g>
+				)}
 				{del ? (
 					<g opacity={s.deliv ?? 1}>
 						<text x={SW - 190} y={826} fontFamily={COND} fontWeight={700} fontSize={26} fill="#4f6a8a">

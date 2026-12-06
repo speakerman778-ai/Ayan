@@ -26,6 +26,7 @@ import {TsunTest} from './series/real/TsunTest';
 import {Proba3} from './series/real/Proba3';
 import {Ava} from './series/real/Ava';
 import {LoveProba} from './series/love/Proba';
+import {LOVE1_SECONDS, LoveFilm1} from './series/love/Film';
 import {HairTest} from './series/real/HairTest';
 import {HairAB} from './series/real/HairAB';
 import {RealFilm2, REAL2_SECONDS} from './series/real/Film2';
@@ -55,6 +56,7 @@ export const Root: React.FC = () => (
 	<Composition id="Proba3" component={Proba3} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="Ava" component={Ava} width={1080} height={1080} fps={30} durationInFrames={1} />
 	<Composition id="LoveProba" component={LoveProba} width={1080} height={1920} fps={30} durationInFrames={2} />
+	<Composition id="LoveFilm1" component={LoveFilm1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(LOVE1_SECONDS * 30)} />
 	<Composition id="RealFilm2" component={RealFilm2} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL2_SECONDS * 30)} />
 	<Composition id="RealFilm3" component={RealFilm3} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL3_SECONDS * 30)} />
 	<Composition id="RealFilm" component={RealFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL_SECONDS * 30)} />

@@ -8,10 +8,10 @@ import {HPhone} from '../real/Film2';
 export const VLAD: Outfit = {kind: 'jacket', accent: '#f2f0ea', accent2: '#e8a93a', top: '#2e4a7a', topSh: '#22385e', pants: '#4a5a78', pantsSh: '#3a4862', shoe: '#f2f0ea', shoeSh: '#c8c4ba', hair: '#3a2a20', hairHi: '#5a4636'};
 export const ANYA: Outfit = {kind: 'dress', accent: '#ffffff', accent2: '#fbf2e2', top: '#f2a6b8', topSh: '#d8889c', pants: '#f4e8e0', pantsSh: '#d8c8c0', shoe: '#8a4a5a', shoeSh: '#6a3442', hair: '#3a2418', hairHi: '#7a5038'};
 export const ZINA: Outfit = {kind: 'shawl', shawl: '#b04a3a', accent: '#f2c230', top: '#7a5a8a', topSh: '#62486f', pants: '#4a3e50', pantsSh: '#3a3040', shoe: '#5a3a2a', shoeSh: '#40281c', hair: '#dcd6cc', hairHi: '#f4f0ea'};
-const VL = {id: 'vlad', s: 0.44, headS: 1.08, outfit: VLAD, seed: 61, glasses: false};
-const AN = {id: 'anya', s: 0.42, headS: 1.05, outfit: ANYA, female: true, hairdo: 'long' as const, young: true, bigEyes: true, armS: 0.86, iris: '#7a4a2a', seed: 71};
-const ZN = {id: 'zina', s: 0.4, headS: 1.0, outfit: ZINA, female: true, old: true, hairdo: 'bun' as const, headwear: 'kerchief' as const, hat: '#c0473a', hatSh: '#9a3428', seed: 81};
-const FL = 1520;
+export const VL = {id: 'vlad', s: 0.44, headS: 1.08, outfit: VLAD, seed: 61, glasses: false};
+export const AN = {id: 'anya', s: 0.42, headS: 1.05, outfit: ANYA, female: true, hairdo: 'long' as const, young: true, bigEyes: true, armS: 0.86, iris: '#7a4a2a', seed: 71};
+export const ZN = {id: 'zina', s: 0.4, headS: 1.0, outfit: ZINA, female: true, old: true, hairdo: 'bun' as const, headwear: 'kerchief' as const, hat: '#c0473a', hatSh: '#9a3428', seed: 81};
+export const FL = 1520;
 
 const Plate: React.FC<{x: number; y: number; name: string; sub: string; c: string}> = ({x, y, name, sub, c}) => (
 	<div style={{position: 'absolute', left: x, top: y, transform: 'rotate(-3deg)', fontFamily: COND, fontWeight: 700}}>
@@ -20,7 +20,7 @@ const Plate: React.FC<{x: number; y: number; name: string; sub: string; c: strin
 	</div>
 );
 
-const Corridor: React.FC = () => (
+export const Corridor: React.FC = () => (
 	<g>
 		<rect width={1080} height={1920} fill="#e9dcc0" />
 		<rect y={980} width={1080} height={FL - 980} fill="#5f8a6a" />
@@ -47,7 +47,7 @@ const Corridor: React.FC = () => (
 	</g>
 );
 
-const Flat: React.FC = () => (
+export const Flat: React.FC = () => (
 	<g>
 		<rect width={1080} height={1920} fill="#d9b48a" />
 		{Array.from({length: 12}).map((_, i) => Array.from({length: 14}).map((__, k) => (
