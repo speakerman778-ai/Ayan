@@ -6,10 +6,10 @@ import {HPhone} from '../real/Film2';
 
 // «Фальшивый парень»: пробные кадры. Кадр 0: коридор школы, знакомство. Кадр 1: у бабушки, неловкое фото.
 export const VLAD: Outfit = {kind: 'hoodie', accent: '#f2f0ea', top: '#3c6fb0', topSh: '#2e5890', pants: '#2c303a', pantsSh: '#20232b', shoe: '#f2f0ea', shoeSh: '#c8c4ba', hair: '#3a2a20', hairHi: '#5a4636'};
-export const ANYA: Outfit = {kind: 'cardigan', accent: '#fbf2e2', accent2: '#f6a8b8', top: '#e8dcc8', topSh: '#cfc0a8', pants: '#3a3550', pantsSh: '#2c2840', shoe: '#5a3a40', shoeSh: '#40282e', hair: '#2e1e18', hairHi: '#5a3e30'};
+export const ANYA: Outfit = {kind: 'cardigan', accent: '#fbf2e2', accent2: '#ffffff', top: '#f2a6b8', topSh: '#d8889c', pants: '#4a4a6e', pantsSh: '#383858', shoe: '#f6f0e6', shoeSh: '#d0c8bc', hair: '#3a2418', hairHi: '#7a5038'};
 export const ZINA: Outfit = {kind: 'shawl', shawl: '#b04a3a', accent: '#f2c230', top: '#7a5a8a', topSh: '#62486f', pants: '#4a3e50', pantsSh: '#3a3040', shoe: '#5a3a2a', shoeSh: '#40281c', hair: '#dcd6cc', hairHi: '#f4f0ea'};
 const VL = {id: 'vlad', s: 0.44, headS: 1.08, outfit: VLAD, seed: 61, glasses: false};
-const AN = {id: 'anya', s: 0.42, headS: 1.05, outfit: ANYA, female: true, hairdo: 'long' as const, young: true, iris: '#5a3a24', seed: 71};
+const AN = {id: 'anya', s: 0.42, headS: 1.05, outfit: ANYA, female: true, hairdo: 'long' as const, young: true, bigEyes: true, armS: 0.82, armW: 0.82, iris: '#7a4a2a', seed: 71};
 const ZN = {id: 'zina', s: 0.4, headS: 1.0, outfit: ZINA, female: true, old: true, hairdo: 'bun' as const, seed: 81};
 const FL = 1520;
 

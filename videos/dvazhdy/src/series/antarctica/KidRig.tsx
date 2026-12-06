@@ -143,6 +143,8 @@ export type KidProps = {
   hatSh?: string;
   glasses?: boolean;
   waist?: boolean; // hourglass torso for women and girls
+  armS?: number; // arm length scale
+  armW?: number; // arm thickness scale
   headS?: number;
   noLegs?: boolean;
   old?: boolean;
@@ -263,6 +265,8 @@ export const Kid: React.FC<KidProps> = ({
   hatSh = "#b55e22",
   glasses = false,
   waist = false,
+  armS = 1,
+  armW = 1,
   headS = 1,
   noLegs = false,
   old = false,
@@ -318,8 +322,8 @@ export const Kid: React.FC<KidProps> = ({
     { sd: 1, a: armR, hand: handR },
   ].map(({ sd, a, hand }) => {
     const px = sd * 92;
-    const [ex, ey] = seg(px, shoulderY, sd * a[0], 132);
-    const [wx, wy] = seg(ex, ey, sd * (a[0] - a[1]), 120);
+    const [ex, ey] = seg(px, shoulderY, sd * a[0], 132 * armS);
+    const [wx, wy] = seg(ex, ey, sd * (a[0] - a[1]), 120 * armS);
     return {
       sd,
       px,
@@ -341,7 +345,7 @@ export const Kid: React.FC<KidProps> = ({
   const parka = O.kind === "parka";
 
   const arm = (A: (typeof arms)[number]) => {
-    const w = parka ? 92 : 81;
+    const w = (parka ? 92 : 81) * armW;
     return (
       <g key={A.sd}>
         <Capsule
