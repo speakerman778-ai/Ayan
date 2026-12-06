@@ -274,9 +274,13 @@ export const Side: React.FC<SideProps> = ({
 						strokeWidth={LINE}
 					/>
 					{beard && <path d={`M 128 ${yT + 196} Q 60 ${yT + 214} -40 ${yT + 230} Q -60 ${yT + 290} 10 ${yT + 296} C 90 ${yT + 296} 124 ${yT + 250} 128 ${yT + 196} Z`} fill={SKIN_SH} opacity={0.85} />}
-					{/* ear */}
+					{/* ear (hidden under long hair) */}
+					{hd !== 'long' && (
+						<>
 					<path d={`M -30 ${hy + 4} C -70 ${hy - 6} -74 ${hy + 62} -30 ${hy + 58}`} fill={sk} stroke={OL} strokeWidth={LINE} />
 					<path d={`M -40 ${hy + 18} q -14 12 0 26`} fill="none" stroke={OL} strokeWidth={LINE2} strokeLinecap="round" />
+						</>
+					)}
 					{/* hair */}
 					{old ? (
 						<g>
@@ -293,13 +297,14 @@ export const Side: React.FC<SideProps> = ({
 					) : hd === 'long' || hd === 'bun' ? (
 						<g>
 							<path
-								d={`M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -154 ${yT + 80} -148 ${yT + 212} L -96 ${yT + 252} C -90 ${yT + 200} -84 ${yT + 160} -70 ${yT + 132} Q -10 ${yT + 70} 64 ${yT + 86} Q 98 ${yT + 80} 124 ${yT + 94} Z`}
+								d={`M 124 ${yT + 94} C 118 ${yT + 18} 50 ${yT - 18} -20 ${yT - 14} C -112 ${yT - 8} -154 ${yT + 80} -148 ${yT + 212} C -150 ${yT + 270} -140 ${yT + 320} -110 ${yT + 340} Q -50 ${yT + 330} -8 ${yT + 296} C -18 ${yT + 240} -16 ${yT + 170} -30 ${yT + 120} Q 10 ${yT + 76} 64 ${yT + 86} Q 98 ${yT + 80} 124 ${yT + 94} Z`}
 								fill={O.hair}
 								stroke={OL}
 								strokeWidth={LINE}
 								strokeLinejoin="round"
 							/>
 							<path d={`M -60 ${yT + 20} Q 20 ${yT - 4} 90 ${yT + 40}`} fill="none" stroke={O.hairHi} strokeWidth={10} strokeLinecap="round" />
+							{[-110, -70, -40].map((xx, k) => <path key={k} d={`M ${xx + 10} ${yT + 60 + k * 10} C ${xx - 6} ${yT + 160} ${xx - 2} ${yT + 240} ${xx + 8} ${yT + 310}`} fill="none" stroke={k === 1 ? O.hairHi : OL} strokeWidth={k === 1 ? 7 : 3} strokeLinecap="round" opacity={k === 1 ? 0.8 : 0.4} />)}
 							{young && (
 								<g>
 									<path d={`M 10 ${yT + 4} C 70 ${yT + 14} 118 ${yT + 60} 136 ${yT + 116} C 110 ${yT + 100} 84 ${yT + 92} 50 ${yT + 88} Z`} fill={O.hair} stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
