@@ -1453,7 +1453,7 @@ export const Kid: React.FC<KidProps> = ({
                       />
                     </g>
                   )}
-                  {brow !== 0 && !girl && (
+                  {brow !== 0 && !fem && (
                     <rect
                       x={sd * 49.5 - 33}
                       y={top - 30}
@@ -1512,7 +1512,10 @@ export const Kid: React.FC<KidProps> = ({
             {tsun &&
               [-1, 1].map((sd) =>
                 [0, 1, 2].map((k) => (
-                  <line key={sd + '' + k} x1={sd * 75 - 16 + k * 14} y1={yT + 204} x2={sd * 75 - 8 + k * 14} y2={yT + 190} stroke="#d0506a" strokeWidth={4} strokeLinecap="round" />
+                  <g key={sd + '' + k}>
+                    <line x1={sd * 76 - 22 + k * 18} y1={yT + 214} x2={sd * 76 - 10 + k * 18} y2={yT + 190} stroke="#b8344c" strokeWidth={5} strokeLinecap="round" />
+                    {k === 1 && <circle cx={sd * 76 + 18 * sd} cy={yT + 188} r={4} fill="#fff" opacity={0.8} />}
+                  </g>
                 )),
               )}
             {glasses && (
