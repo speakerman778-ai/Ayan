@@ -31,8 +31,8 @@ const talk = (t: number, who: string): Mouth | null => {
 const nod = (t: number, at: number, len = 0.5, amp = 7) => (t >= at && t < at + len ? Math.sin(((t - at) / len) * Math.PI * 2) * amp : 0);
 const shake = (t: number, a: number, b: number, amp = 6) => (t >= a && t < b ? Math.sin((t - a) * 18) * amp : 0);
 const wob = (t: number, at: number, amp = 8, len = 1.1) => (t >= at && t < at + len ? Math.sin((t - at) * 14) * amp * (1 - (t - at) / len) : 0);
-const TIM: Omit<KidProps, 'x' | 'y'> = {id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11};
-const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, hairdo: 'long', bigEyes: true, iris: '#7a4a2a', seed: 21};
+export const TIM: Omit<KidProps, 'x' | 'y'> = {id: 'tim', s: 0.45, headS: 1.08, outfit: TIMUR, seed: 11};
+export const MAMA: Omit<KidProps, 'x' | 'y'> = {id: 'mom', s: 0.5, headS: 1.0, outfit: MOM, female: true, hairdo: 'long', bigEyes: true, iris: '#7a4a2a', seed: 21};
 
 /* goals (score) over time */
 const G1 = 26.55;
@@ -40,7 +40,7 @@ const G3 = 45.95;
 const scoreA = (t: number) => (t >= G3 ? 2 : t >= G1 ? 1 : 0);
 
 /* ---- crowd at the sides of the goal ---- */
-const Crowd: React.FC<{t: number; xs: number[]; cheer?: number}> = ({t, xs, cheer = 0}) => (
+export const Crowd: React.FC<{t: number; xs: number[]; cheer?: number}> = ({t, xs, cheer = 0}) => (
 	<g>
 		{xs.map((x, i) => {
 			const o = i % 4 === 2 ? {...KID3, top: '#8a5a9a', topSh: '#6e4880'} : [KID2, KID3, KID2, KID3][i % 4];
@@ -104,7 +104,7 @@ const PenScene: React.FC<{t: number; P: Pen; go: Partial<KidProps>; tim?: Partia
 };
 
 /* back of Gosha's head (he faces the goal) */
-const BackHead: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => {
+export const BackHead: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => {
 	const r = 150 * 1.15 * s;
 	const cy = y - 857 * s;
 	return (

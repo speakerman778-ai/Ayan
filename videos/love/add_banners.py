@@ -1,7 +1,9 @@
 import subprocess
 FPS=30; BD=5.48
 # content segments (original times), banner after each listed segment
-segs=[(0,21.8,True),(21.8,76.5,True),(76.5,80.1,False),(90.3,141.2,True),(141.2,142.57,False)]
+import sys
+SRC,OUTF=sys.argv[1],sys.argv[2]
+segs=eval(sys.argv[3])
 f=[]; parts=[]; nb=sum(b for *_,b in segs)
 f.append(f"[1:v]colorkey=0x00ff00:0.32:0.08,scale=1000:-2,split={nb}"+''.join(f'[bk{i}]' for i in range(nb)))
 f.append(f"[1:a]atrim=0:{BD},asetpts=PTS-STARTPTS,aresample=48000,asplit={nb}"+''.join(f'[ba{i}]' for i in range(nb)))
@@ -16,5 +18,5 @@ for i,(a,b,ban) in enumerate(segs):
         f.append(f"[fz{k}][bk{k}]overlay=40:(H-h)/2:eof_action=pass,trim=0:{BD},setpts=PTS-STARTPTS[bv{k}]")
         parts.append((f'[bv{k}]',f'[ba{k}]')); k+=1
 f.append(''.join(v+a for v,a in parts)+f"concat=n={len(parts)}:v=1:a=1[v][a]")
-subprocess.run(['ffmpeg','-v','error','-y','-i','fake-boyfriend-1.mp4','-i','../ads/ares_banner.mp4','-filter_complex',';'.join(f),
- '-map','[v]','-map','[a]','-c:v','libx264','-crf','20','-preset','fast','-c:a','aac','-b:a','192k','fake-boyfriend-1-banner.mp4'],check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-i',SRC,'-i',__import__('os').path.join(__import__('os').path.dirname(__file__),'../ads/ares_banner.mp4'),'-filter_complex',';'.join(f),
+ '-map','[v]','-map','[a]','-c:v','libx264','-crf','20','-preset','fast','-c:a','aac','-b:a','192k',OUTF],check=True)
