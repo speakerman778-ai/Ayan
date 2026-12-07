@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {COND, CondFont, CutFlash, DayPlate, Grade, SoftSubs} from '../antarctica/Dusk';
 import {Kid, KidProps, Mouth, OL, drift, kf, mouthAt} from '../antarctica/KidRig';
-import {AresFrame, MontFont, MONT as MONT_F} from '../zamelo/AresFrame';
+import {MontFont} from '../zamelo/AresFrame';
 import {reachArm} from '../okno/rig';
 import tl from './timeline4.json';
 import {Ball, GG, GOSHA_FIT, Garages, TIMUR} from './Sets';
@@ -412,15 +412,6 @@ const SHOTS: Shot[] = [
 				<Dog x={380} y={GG - 6} s={0.55} t={t} sit />
 			</Garages>
 		),
-		html: (t, lt) => (
-			<>
-				<AresFrame lt={lt} />
-				<div style={{position: 'absolute', left: 70, right: 70, top: 560, padding: '34px 40px', borderRadius: 36, background: 'rgba(7,5,5,0.9)', border: '4px solid #ff2b1c', textAlign: 'center', fontFamily: MONT_F, fontWeight: 800, fontSize: 60, lineHeight: '74px', color: '#fff', opacity: kf(lt, [[0.3, 0], [0.7, 1]]), transform: `translateY(${(1 - kf(lt, [[0.3, 0], [0.7, 1, 'out']])) * 30}px)`}}>
-					Чтобы продолжение вышло быстрее — найди в Телеграме <span style={{color: '#ff2b1c'}}>ARES VPN БОТ</span> и запусти
-				</div>
-			</>
-		),
-		noSubs: true,
 		noFlash: true,
 	},
 ];

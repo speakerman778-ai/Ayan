@@ -16,11 +16,13 @@ RNG = {}
 for li,(n,text) in enumerate(LINES):
     k=len(src(text)); RNG[li]=(n,pos[n],pos[n]+k); pos[n]+=k
 NEW = {}
+TRIM = {11: 7}  # без концовки «чтобы продолжение вышло быстрее…»
+for li, k in TRIM.items(): NEW[li] = [(LINES[li][0], RNG[li][1], RNG[li][1] + k)]
 EXTRA = json.load(open('extra.json')) if __import__('os').path.exists('extra.json') else {}
 out = np.zeros(int(240*SR), np.float32); t = 0.4; segs = []
 for li, (n, text) in enumerate(LINES):
     t += EXTRA.get(str(li), 0)
-    words = src(text)
+    words = src(text)[:TRIM.get(li, 10**6)]
     chunks = NEW.get(li, [(n, RNG[li][1], RNG[li][2])])
     assert sum(e-b for _,b,e in chunks) == len(words), (li, words)
     W = []; t0 = t; wi = 0
