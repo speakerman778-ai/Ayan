@@ -1,11 +1,11 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {COND, CondFont, CutFlash, DayPlate, Grade, SoftSubs} from '../antarctica/Dusk';
-import {Kid, KidProps, Mouth, OL, Outfit, drift, kf, mouthAt} from '../antarctica/KidRig';
+import {Kid as KidBase, KidProps, Mouth, OL, Outfit, drift, kf, mouthAt} from '../antarctica/KidRig';
 import {kidHand, reachArm} from '../okno/rig';
 import tl from './timeline5.json';
-import {Ball, GG, Garages, KID2, KID3, TIMUR} from './Sets';
-import {Choice, GO, LZ, PAL, Post, phoneUp} from './Film2';
+import {Ball, GG, Garages as GaragesBase, KID2, KID3, TIMUR} from './Sets';
+import {Choice, GO, LZ, PAL, Tyre, phoneUp} from './Film2';
 
 /* 365 дней до Реала — серия 5 «Пять на пять» */
 export const REAL5_SECONDS = tl.total;
@@ -38,6 +38,150 @@ const idle = (t: number, seed: number): Partial<KidProps> => ({headTilt: drift(t
 const phones = (P: KidProps, k: number) => (k > 0.02 ? phoneUp(P, k) : {});
 const hand = (P: KidProps, side: -1 | 1) => kidHand(P, side);
 
+
+/* ================= physics / life ================= */
+/** impacts: time, strength, world x (for local reactions) */
+const IMPACTS: [number, number, number][] = [
+	[1.25, 0.15, 200], [2.6, 0.15, 200],
+	[25.0, 0.35, 900], [25.55, 0.35, 900], [26.1, 0.35, 900], [26.65, 0.4, 900],
+	[36.6, 0.2, 900], [37.2, 0.2, 860], [37.8, 0.2, 800],
+	[38.25, 1.0, 700], [40.35, 0.6, 600], [40.9, 0.7, 90],
+	[61.9, 0.5, 900], [62.35, 0.6, 300], [63.7, 0.4, 330],
+	[65.3, 0.3, 1200], [66.8, 0.6, 1330], [67.25, 1.0, 1560], [67.6, 0.4, 1200], [68.3, 0.4, 1200],
+	[70.0, 0.6, 480], [70.75, 0.5, 560],
+	[72.3, 0.3, 900], [73.05, 1.0, 680], [76.2, 0.9, 950],
+	[80.15, 0.5, 1000], [80.45, 0.55, 940], [80.75, 0.6, 880], [81.05, 0.7, 820], [81.35, 0.8, 760],
+];
+const damp = (t: number, t0: number, f = 26, d = 7) => (t < t0 ? 0 : Math.exp(-(t - t0) * d) * Math.sin((t - t0) * f));
+const quake = (t: number) => IMPACTS.reduce((a, [t0, k]) => a + k * damp(t, t0, 55, 9), 0);
+/** local hit near x: how hard an object at x shakes */
+const hitAt = (t: number, x: number, r = 260) => IMPACTS.reduce((a, [t0, k, ix]) => a + (Math.abs(ix - x) < r ? k * damp(t, t0, 22, 5) : 0), 0);
+const CLOCK = {t: 0};
+/** every character breathes, sways, keeps the arms alive and flinches on impacts */
+const Kid: React.FC<KidProps> = (p) => {
+	const t = CLOCK.t;
+	const sd = (p.seed ?? 1) * 1.7;
+	const fl = hitAt(t, p.x, 420);
+	const live = (a: [number, number] | undefined, ph: number): [number, number] | undefined => {
+		const v = a ?? [6, 14];
+		if (v[0] > 40 || v[1] > 60) return a;
+		return [v[0] + 5 + Math.sin(t * 1.9 + sd + ph) * 6, v[1] + 10 + Math.sin(t * 1.4 + sd + ph) * 10];
+	};
+	return (
+		<KidBase
+			{...p}
+			lean={(p.lean ?? 0) + Math.sin(t * 1.25 + sd) * 1.6 + fl * 3}
+			headTilt={(p.headTilt ?? 0) + fl * 4}
+			rootY={(p.rootY ?? 0) + Math.abs(fl) * 4}
+			armL={live(p.armL, 0)}
+			armR={live(p.armR, 1.3)}
+		/>
+	);
+};
+/** tyre post that wobbles when hit */
+const Post: React.FC<{x: number}> = ({x}) => {
+	const w = hitAt(CLOCK.t, x, 220) * 6 + Math.sin(CLOCK.t * 0.9 + x) * 0.6;
+	return (
+		<g>
+			<ellipse cx={x} cy={GG + 6} rx={100} ry={14} fill="#000" opacity={0.3} />
+			<Tyre x={x} y={GG} />
+			<g transform={`rotate(${w} ${x} ${GG - 128})`}>
+				<Tyre x={x + 4} y={GG - 128} rot={3} />
+				<g transform={`rotate(${w * 0.8} ${x} ${GG - 256})`}>
+					<Tyre x={x - 2} y={GG - 256} rot={-2} s={0.96} />
+				</g>
+			</g>
+		</g>
+	);
+};
+/** dust puffs at feet/impacts */
+const PUFFS: [number, number, number, number][] = [
+	...IMPACTS.filter(([, k]) => k >= 0.3).map(([t0, k, x]) => [t0, x, k, 0] as [number, number, number, number]),
+	...[36.4, 36.7, 37.0, 37.3, 37.6, 37.9, 38.6, 38.9, 39.2, 39.5, 39.8, 40.1].map((t0, i) => [t0, kf(t0, [[36.3, 1000], [38.6, 760], [40.3, 600]]) + 30, 0.25, i] as [number, number, number, number]),
+	...[64.6, 64.9, 65.6, 65.9, 66.2, 66.5].map((t0, i) => [t0, kf(t0, [[64.4, 1020], [65.3, 1150], [66.7, 1300]]) - 30, 0.25, i] as [number, number, number, number]),
+	...[80.15, 80.45, 80.75, 81.05, 81.35].map((t0, i) => [t0, 1060 - ramp(t0 - 80, 0, 1.6) * 380 + 40, 0.35, i] as [number, number, number, number]),
+];
+const Dust: React.FC<{t: number}> = ({t}) => (
+	<g>
+		{PUFFS.map(([t0, x, k, i], j) => {
+			const a = t - t0;
+			if (a < 0 || a > 0.9) return null;
+			const p = a / 0.9;
+			return (
+				<g key={j} opacity={(1 - p) * 0.7}>
+					{[-1, 0, 1].map((d) => (
+						<circle key={d} cx={x + d * (30 + p * 70 * (1 + k))} cy={GG - 10 - p * 30 - (d === 0 ? p * 20 : 0)} r={(14 + p * 36) * (0.6 + k)} fill="#a89a88" />
+					))}
+				</g>
+			);
+		})}
+	</g>
+);
+/** pigeons on the garage roofs; they flutter up on loud impacts */
+const Pigeon: React.FC<{x: number; t: number; seed: number}> = ({x, t, seed}) => {
+	const scare = Math.max(0, ...IMPACTS.map(([t0, k]) => (k >= 0.6 && t > t0 && t < t0 + 1.2 ? Math.sin(((t - t0) / 1.2) * Math.PI) : 0)));
+	const peck = Math.max(0, Math.sin(t * 2.2 + seed * 3)) ** 8;
+	const y = GG - 722 - scare * 60;
+	const wing = scare > 0.05 ? Math.sin(t * 40) * 18 : 0;
+	return (
+		<g transform={`translate(${x + Math.sin(t * 0.4 + seed) * 8} ${y})`}>
+			<ellipse cx={0} cy={-16} rx={22} ry={14} fill="#8a8a96" stroke={OL} strokeWidth={3} />
+			<path d={`M -6 -22 Q -22 ${-34 - wing} -30 ${-14 - wing * 0.5}`} fill="#6e6e7a" stroke={OL} strokeWidth={3} />
+			<g transform={`rotate(${peck * 40} 18 -24)`}>
+				<circle cx={20} cy={-28} r={8} fill="#7a7a86" stroke={OL} strokeWidth={3} />
+				<path d="M 27 -28 L 33 -26 L 27 -24 Z" fill="#e8a93a" />
+				<circle cx={22} cy={-30} r={1.6} fill="#111" />
+			</g>
+			<path d="M -22 -12 L -34 -6 L -22 -6 Z" fill="#6e6e7a" stroke={OL} strokeWidth={2} />
+			{scare < 0.05 && <path d="M -4 -2 L -4 4 M 4 -2 L 4 4" stroke="#c87a3a" strokeWidth={3} />}
+		</g>
+	);
+};
+/** grass tufts and litter along the front of the ground, swaying in the wind */
+const TUFTS = Array.from({length: 26}, (_, i) => [-380 + i * 92 + ((i * 37) % 40), GG + 8 + ((i * 53) % 30)]);
+const Front: React.FC<{t: number}> = ({t}) => (
+	<g>
+		{TUFTS.map(([x, y], i) => {
+			const bend = Math.sin(t * 1.6 + i * 0.8) * 7 + hitAt(t, x, 200) * 14;
+			return (
+				<g key={i} transform={`rotate(${bend} ${x} ${y})`}>
+					{[-14, -4, 6, 14].map((d, k) => (
+						<path key={k} d={`M ${x + d * 0.5} ${y} Q ${x + d} ${y - 22 - k * 4} ${x + d * 1.6} ${y - 34 - (k % 2) * 10}`} stroke={i % 3 ? '#5a7a3e' : '#6e8a46'} strokeWidth={5} fill="none" strokeLinecap="round" />
+					))}
+				</g>
+			);
+		})}
+		{[[260, 1640, '#c8b48a'], [880, 1660, '#8a9ab0'], [1480, 1630, '#c8b48a']].map(([x, y, c], i) => (
+			<g key={i} transform={`translate(${x as number} ${(y as number) - Math.abs(hitAt(t, x as number, 300)) * 10}) rotate(${Math.sin(t * 0.7 + i) * 4 + hitAt(t, x as number, 300) * 20})`}>
+				<path d="M -22 0 L 20 -4 L 24 8 L -18 10 Z" fill={c as string} stroke={OL} strokeWidth={3} />
+			</g>
+		))}
+	</g>
+);
+/** screen-space: falling leaves and floating dust, so the frame is never empty */
+const LEAVES = Array.from({length: 9}, (_, i) => ({x0: ((i * 241) % 1080), sp: 60 + (i * 17) % 50, ph: i * 1.7, c: ['#c8783a', '#a85a2a', '#d8a048'][i % 3], sz: 10 + (i % 3) * 4}));
+const Air: React.FC<{t: number}> = ({t}) => (
+	<g>
+		{LEAVES.map((l, i) => {
+			const y = ((t * l.sp + i * 260) % 2100) - 100;
+			const x = l.x0 + Math.sin(t * 1.1 + l.ph) * 70 + t * 14;
+			const r = Math.sin(t * 2 + l.ph) * 60;
+			return <ellipse key={i} cx={((x % 1180) + 1180) % 1180 - 50} cy={y} rx={l.sz} ry={l.sz * 0.45} fill={l.c} opacity={0.75} transform={`rotate(${r} ${((x % 1180) + 1180) % 1180 - 50} ${y})`} />;
+		})}
+		{Array.from({length: 18}, (_, i) => {
+			const x = ((i * 157 + t * (8 + (i % 4) * 3)) % 1080);
+			const y = (i * 311) % 1700 + 100 + Math.sin(t * 0.8 + i) * 30;
+			return <circle key={'m' + i} cx={x} cy={y} r={2 + (i % 3)} fill="#ffe8c0" opacity={0.25 + 0.2 * Math.sin(t * 1.5 + i)} />;
+		})}
+	</g>
+);
+
+const Garages: React.FC<{t: number; dawn?: number; children?: React.ReactNode; front?: React.ReactNode}> = ({t, dawn, children, front}) => (
+	<GaragesBase t={t} dawn={dawn} front={<g>{front}<Dust t={t} /><Front t={t} /></g>}>
+		{[150, 640, 700, 1240].map((x, i) => <Pigeon key={i} x={x} t={t} seed={i} />)}
+		{children}
+	</GaragesBase>
+);
 /* ---------------- cast ---------------- */
 const RED_O: Outfit = {...KID2, hair: '#c89a5a', hairHi: '#e0b87a'};
 const BLUE_O: Outfit = {...KID3, hair: '#2a1c14', hairHi: '#4a3a2e'};
@@ -102,7 +246,7 @@ const Poster: React.FC = () => (
 	</g>
 );
 const Bench: React.FC<{x: number; y: number}> = ({x, y}) => (
-	<g transform={`translate(${x} ${y})`}>
+	<g transform={`translate(${x} ${y}) scale(1 ${1 - Math.abs(hitAt(CLOCK.t, x, 200)) * 0.05}) rotate(${hitAt(CLOCK.t, x, 200) * 1.5})`}>
 		{[-150, 150].map((l) => (
 			<rect key={l} x={l - 10} y={-80} width={20} height={80} fill="#4a3424" stroke={OL} strokeWidth={5} />
 		))}
@@ -322,7 +466,7 @@ const SHOTS: Shot[] = [
 				<Garages t={t} dawn={DAWN}>
 					<Bench x={480} y={GG - 4} />
 					<Kid {...posterHands(lz, py)} />
-					<g transform={`translate(470 ${py + 20}) scale(0.7)`}>
+					<g transform={`translate(470 ${py + 20}) rotate(${Math.sin(t * 2.3) * 2}) scale(0.7)`}>
 						<Poster />
 					</g>
 				</Garages>
@@ -442,7 +586,7 @@ const SHOTS: Shot[] = [
 				<Garages t={t} dawn={DAWN}>
 					<Bench x={300} y={GG - 4} />
 					<Kid {...gs} />
-					{placed ? <Bottle x={BX} y={BY} s={0.9} /> : <Bottle x={hx} y={hy + 30} s={0.9} />}
+					{placed ? <Bottle x={BX} y={BY} s={0.9} rot={damp(t, 58.3, 18, 4) * 14} /> : <Bottle x={hx} y={hy + 30} s={0.9} />}
 					<Kid {...L1} />
 				</Garages>
 			);
@@ -547,7 +691,7 @@ const SHOTS: Shot[] = [
 					<Bench x={480} y={GG - 4} />
 					<Kid {...P2} />
 					{lt < 0.1 ? (
-						<g transform={`translate(470 ${py + 20}) scale(0.7)`}>
+						<g transform={`translate(470 ${py + 20}) rotate(${Math.sin(t * 2.3) * 2}) scale(0.7)`}>
 							<Poster />
 						</g>
 					) : (
@@ -716,7 +860,9 @@ const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {
 export const RealFilm5: React.FC = () => {
 	const frame = useCurrentFrame();
 	const t = frame / 30;
+	CLOCK.t = t;
 	const {s: shot, lt, dur} = shotAt(t);
+	const q = quake(t);
 	const [cx, cy, z0] = typeof shot.cam === 'function' ? shot.cam(lt) : shot.cam;
 	const z = z0 * (1 + 0.05 * kf(lt / dur, [[0, 0], [1, 1, 'io']]));
 	const plate = shot.plate === undefined ? PL1 : shot.plate;
@@ -725,7 +871,8 @@ export const RealFilm5: React.FC = () => {
 			<CondFont />
 			<Audio src={staticFile('real/soundtrack5.wav')} />
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
-				<g transform={`translate(540 960) scale(${z}) translate(${-cx} ${-cy})`}>{shot.draw(t, lt)}</g>
+				<g transform={`translate(${540 + q * 14} ${960 + q * 10}) rotate(${q * 0.6}) scale(${z}) translate(${-cx} ${-cy})`}>{shot.draw(t, lt)}</g>
+				<Air t={t} />
 				{shot.grade !== 0 && <Grade k={shot.grade ?? 1} />}
 				{shot.over?.(t, lt)}
 				{plate && <DayPlate text={plate} y={220} />}
