@@ -59,8 +59,8 @@ const CHALK = [
 	{text: 'УХОДИТ', y: GG - 300, a: 1.35, b: 1.95},
 	{text: 'НАВСЕГДА', y: GG - 230, a: 2.0, b: 2.7},
 ];
-const CX0 = 25;
-const chalkW = (s: string) => s.length * 31;
+const CX0 = 18;
+const chalkW = (s: string) => s.length * 33;
 const Chalk: React.FC<{lt: number}> = ({lt}) => (
 	<g>
 		{CHALK.map((c, i) => {
@@ -71,7 +71,7 @@ const Chalk: React.FC<{lt: number}> = ({lt}) => (
 					<clipPath id={'chk' + i}>
 						<rect x={CX0 - 10} y={c.y - 70} width={chalkW(c.text) * p + 10} height={90} />
 					</clipPath>
-					<text x={CX0} y={c.y} fontFamily={COND} fontWeight={700} fontSize={60} fill="#eeeade" opacity={0.85} clipPath={`url(#chk${i})`} letterSpacing={1}>
+					<text x={CX0} y={c.y} fontFamily={COND} fontWeight={700} fontSize={52} fill="#eeeade" opacity={0.85} clipPath={`url(#chk${i})`} letterSpacing={1}>
 						{c.text}
 					</text>
 				</g>
@@ -202,15 +202,15 @@ const SHOTS: Shot[] = [
 	{
 		t0: 0,
 		plate: PL1,
-		cam: (lt) => (lt < 2.95 ? [250, 1260, kf(lt, [[0, 1.5], [2.95, 1.6]])] : [470, 1300, 1.3]),
+		cam: (lt) => (lt < 2.95 ? [250, 1260, kf(lt, [[0, 1.5], [2.95, 1.6]])] : [375, 1300, 1.3]),
 		draw: (t, lt) => {
 			const [cx, cy] = chalkCursor(Math.min(lt, 2.9));
 			const writing = lt < 2.95;
-			const tx = writing ? cx + 170 : kf(lt, [[2.95, 410], [3.8, 470, 'out']]);
+			const tx = writing ? cx + 170 : kf(lt, [[2.95, 410], [3.8, 505, 'out']]);
 			const T0: KidProps = {...TIM, x: tx, y: GG - 4, look: writing ? -0.9 : 0.8, lookY: writing ? -0.4 : 0, lid: 0.2, brow: 0.5, mouth: writing ? 'X' : 'smile', turn: writing ? -0.5 : 0.35, headTilt: drift(t, 11, 2), armR: writing ? [16, 30] : [30, 120], ...(writing ? steps(t, 0.3, 2.9, 7, 6) : steps(t, 2.95, 3.8, 9, 10))};
 			const tim: KidProps = writing ? {...T0, armL: reachArm(T0, -1, cx, cy), handL: 'fist'} : {...T0, armL: [30, 120]};
 			const [hx, hy] = hand(tim, -1);
-			const gx = 760;
+			const gx = 690;
 			return (
 				<Garages t={t} dawn={DAWN} front={<g />}>
 					<Chalk lt={lt} />
