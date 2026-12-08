@@ -61,7 +61,7 @@ const Kid: React.FC<KidProps> = (p) => {
 	return <KidBase {...p} lean={(p.lean ?? 0) + Math.sin(t * 1.25 + sd) * 1.6 + fl * 3} headTilt={(p.headTilt ?? 0) + fl * 4} rootY={(p.rootY ?? 0) + Math.abs(fl) * 4} armL={live(p.armL, 0)} armR={live(p.armR, 1.3)} />;
 };
 type Puff = [number, number, number, number]; // t0, x, y, k
-const Dust: React.FC<{t: number; puffs: Puff[]; c?: string}> = ({t, puffs, c = '#a89a88'}) => (
+export const Dust: React.FC<{t: number; puffs: Puff[]; c?: string}> = ({t, puffs, c = '#a89a88'}) => (
 	<g>
 		{puffs.map(([t0, x, y, k], j) => {
 			const a = t - t0;
@@ -78,7 +78,7 @@ const Dust: React.FC<{t: number; puffs: Puff[]; c?: string}> = ({t, puffs, c = '
 	</g>
 );
 /** screen-space floating motes; warm in rooms, leaves outside */
-const Air: React.FC<{t: number; leaves?: boolean; tint?: string}> = ({t, leaves, tint = '#ffe8c0'}) => (
+export const Air: React.FC<{t: number; leaves?: boolean; tint?: string}> = ({t, leaves, tint = '#ffe8c0'}) => (
 	<g>
 		{leaves &&
 			Array.from({length: 8}, (_, i) => {
