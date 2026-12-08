@@ -34,6 +34,8 @@ import {RealFilm3, REAL3_SECONDS} from './series/real/Film3';
 import {RealFilm4, REAL4_SECONDS} from './series/real/Film4';
 import {Motiv, MOTIV_SECONDS} from './series/motiv/Motiv';
 import {Proba5} from './series/real/Proba5';
+import {GamerProbe} from './series/gamer/Probe';
+import {Gamer1, GAMER1_SECONDS} from './series/gamer/Gamer1';
 import {RealFilm5, REAL5_SECONDS} from './series/real/Film5';
 import timeline from '../public/timeline.json';
 
@@ -65,6 +67,8 @@ export const Root: React.FC = () => (
 	<Composition id="RealFilm3" component={RealFilm3} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL3_SECONDS * 30)} />
 	<Composition id="RealFilm4" component={RealFilm4} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL4_SECONDS * 30)} />
 			<Composition id="Motiv" component={Motiv} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTIV_SECONDS * 30)} />
+			<Composition id="Gamer1" component={Gamer1} width={1080} height={1920} fps={30} durationInFrames={Math.round(GAMER1_SECONDS * 30)} />
+			<Composition id="GamerProbe" component={GamerProbe} width={1080} height={1920} fps={30} durationInFrames={1} />
 			<Composition id="Proba5" component={Proba5} width={1080} height={1920} fps={30} durationInFrames={2} />
 			<Composition id="RealFilm5" component={RealFilm5} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL5_SECONDS * 30)} />
 	<Composition id="RealFilm" component={RealFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL_SECONDS * 30)} />
