@@ -36,30 +36,36 @@ def pluck(f, at, g, dur=0.9, buf=None):
     n = int(dur * SR); t = np.arange(n) / SR
     x = sum(np.sin(2 * np.pi * f * h * t) * np.exp(-t * (3 + h * 2)) / h for h in range(1, 6))
     place(music if buf is None else buf, (x * fade(n, 0.003, 0.1)).astype(np.float32), at, g)
-# hook: comic
-for ch, a in [([57, 60, 64], 0), ([53, 57, 60], 3.4), ([55, 59, 62], 6.8), ([57, 60, 64], 10.2)]: pad([note(m) for m in ch], a, a + 3.6, 0.1, 1200)
-t0, i = 0.2, 0
-while t0 < 13.4: pluck(note([69, 72, 76, 72][i % 4]), t0, 0.05); t0 += 0.5; i += 1
-# Ronaldo / Messi / Six: hype
-for ch, a in [([60, 64, 67], 13.6), ([62, 65, 69], 16.0), ([64, 67, 71], 18.4)]: pad([note(m) for m in ch], a, a + 2.6, 0.12, 2000, 0.1, 0.6)
-t0, i = 13.6, 0
-while t0 < 21.4: pluck(note([72, 76, 79, 76][i % 4]), t0, 0.06); t0 += 0.25; i += 1
-# lineup: heroic
-for ch, a in [([60, 64, 67, 72], 21.6), ([65, 69, 72, 77], 25.6), ([67, 71, 74, 79], 29.4)]: pad([note(m) for m in ch], a, a + 4.2, 0.12, 2200, 0.4, 0.8)
+# hook: tense
+pad([note(40), note(47)], 0, 10.2, 0.13, 500, 0.4, 0.6)
+pad([note(52), note(55)], 3.0, 10.2, 0.05, 1400, 1.5, 0.6)
+# boys: light comic
+for ch, a in [([57, 60, 64], 10.0), ([53, 57, 60], 13.2), ([55, 59, 62], 16.4), ([57, 60, 64], 20.4)]: pad([note(m) for m in ch], a, a + 4.2, 0.1, 1200)
+t0, i = 10.1, 0
+while t0 < 24.4: pluck(note([69, 72, 76, 72][i % 4]), t0, 0.045); t0 += 0.5; i += 1
+# Bugai: threat
+pad([note(33), note(40)], 24.6, 30.2, 0.16, 300, 0.3, 0.6)
 # Liza: tender
-for ch, a in [([65, 69, 72, 76], 33.5), ([64, 67, 71, 74], 36.0)]: pad([note(m) for m in ch], a, a + 2.8, 0.1, 2200, 0.6, 0.6)
-t0 = 33.6
-while t0 < 38.4: pluck(note(81 + [0, 4, 7, 4][int(t0 * 2) % 4]), t0, 0.04, 1.2); t0 += 0.5
-# Palych + dog
-pad([note(45), note(52)], 38.5, 44.3, 0.1, 700, 0.6, 0.6)
-for ch, a in [([57, 60, 64], 44.3), ([53, 57, 60], 46.4)]: pad([note(m) for m in ch], a, a + 2.3, 0.1, 1200)
-# Timur: tense
-pad([note(40), note(46)], 48.6, 55.2, 0.13, 500, 0.4, 0.6)
-# match: drone + heartbeat
-pad([note(28)], 55.3, 61.0, 0.15, 160, 0.4, 0.3)
-pad([note(52), note(53)], 57.5, 61.0, 0.05, 1600, 1.5, 0.2)
-# choice + end
-for ch, a in [([53, 57, 60, 65], 61.0), ([55, 59, 62, 67], 64.0), ([60, 64, 67, 72], 67.0)]: pad([note(m) for m in ch], a, a + 3.2, 0.12, 1700, 0.6, 0.9)
+for ch, a in [([65, 69, 72, 76], 30.2), ([64, 67, 71, 74], 32.9)]: pad([note(m) for m in ch], a, a + 2.8, 0.1, 2200, 0.6, 0.6)
+t0 = 30.3
+while t0 < 35.4: pluck(note(81 + [0, 4, 7, 4][int(t0 * 2) % 4]), t0, 0.04, 1.2); t0 += 0.5
+# first half: drive
+pad([note(28)], 35.6, 41.0, 0.15, 160, 0.3, 0.3)
+pad([note(52), note(55), note(59)], 35.8, 41.0, 0.06, 1800, 0.5, 0.2)
+# sad after goal
+for ch, a in [([45, 48, 52], 41.2), ([41, 45, 48], 45.0)]: pad([note(m) for m in ch], a, a + 4.2, 0.1, 900, 0.6, 0.8)
+# half-time: Palych, hope rising
+for ch, a in [([45, 52], 49.3), ([48, 55, 60], 52.0), ([53, 57, 60, 65], 54.4)]: pad([note(m) for m in ch], a, a + 2.8, 0.1, 1200, 0.6, 0.6)
+for ch, a in [([65, 69, 72, 76], 56.8), ([64, 67, 71, 74], 59.0)]: pad([note(m) for m in ch], a, a + 2.6, 0.09, 2200, 0.6, 0.6)
+# second half: heroic
+for ch, a in [([60, 64, 67, 72], 61.5), ([65, 69, 72, 77], 64.4), ([67, 71, 74, 79], 66.8), ([72, 76, 79, 84], 67.4)]: pad([note(m) for m in ch], a, a + 2.8, 0.12, 2400, 0.2, 0.8)
+t0 = 64.4
+while t0 < 67.3: pluck(note([72, 76, 79, 84][int(t0 * 4) % 4]), t0, 0.05); t0 += 0.25
+# last minute: drone + heartbeat
+pad([note(28)], 72.0, 81.6, 0.15, 160, 0.4, 0.3)
+pad([note(52), note(53)], 77.3, 81.6, 0.06, 1600, 1.5, 0.2)
+# choice
+for ch, a in [([53, 57, 60, 65], 81.6), ([55, 59, 62, 67], 84.6), ([57, 60, 64, 69], 87.6)]: pad([note(m) for m in ch], a, a + 3.4, 0.12, 1700, 0.6, 0.9)
 # sfx
 sfx = np.zeros(N, np.float32)
 _n = int(0.25 * SR); _t = np.arange(_n) / SR
@@ -85,17 +91,32 @@ def tap(at, g=0.25):
 def heart(a, b, g, bpm=110):
     t0 = a
     while t0 < b: thud(t0, g); thud(t0 + 0.18, g * 0.6); t0 += 60 / bpm
-KICK = 59.8
-place(sfx, whistle, 55.5, 0.12)                                # kick-off whistle
-for a in np.arange(56.0, 59.6, 0.3): thud(a, 0.14)             # running
-heart(56.5, 59.6, 0.22, 110)
-place(sfx, thump, KICK, 0.6)                                   # shot
-noise(60.3, 0.7, [800, 6000], 0.25, 'up')                      # dive whoosh
-noise(21.9, 0.6, [2000, 8000], 0.1, 'up')                      # lineup whoosh
-for a in (22.3, 23.6, 24.8, 26.0, 27.2, 28.6): thud(a, 0.15)    # cards
-for a in (45.1, 45.4): thud(a, 0.2)                            # dog sits
-for a in np.arange(49.0, 50.6, 0.45): thud(a, 0.18)            # Timur team steps
-tap(6.4, 0.15); tap(6.6, 0.12)                                 # phones hidden
+def scratch(a, b):
+    t0 = a
+    while t0 < b: noise(t0, 0.14, [2500, 9000], 0.12, 'dec'); t0 += 0.17
+scratch(0.3, 2.8)                                              # chalk
+for a in np.arange(24.8, 26.8, 0.4): thud(a, 0.2)              # team steps
+for a in np.arange(25.0, 26.8, 0.55): thud(a, 0.35)            # Bugai steps
+place(sfx, whistle, 35.8, 0.12)                                # kick-off
+for a in np.arange(36.3, 40.3, 0.29): thud(a, 0.16)            # Bugai runs
+thud(38.25, 0.5); noise(38.2, 0.4, [300, 3000], 0.3)           # Red knocked down
+place(sfx, thump, 40.35, 0.6)                                  # shot
+noise(40.9, 0.5, [200, 2000], 0.2)                             # ball in the tyres
+scratch(49.8, 51.4)                                            # stick on the ground
+tap(58.3, 0.25)                                                # bottle on the bench
+place(sfx, whistle, 61.5, 0.12)
+place(sfx, thump, 61.9, 0.5); thud(62.35, 0.4)                 # shot, catch
+noise(63.5, 0.4, [800, 6000], 0.25, 'up'); place(sfx, thump, 63.7, 0.3)
+noise(64.4, 0.9, [600, 4000], 0.12, 'dec')                     # ball flying
+thud(65.3, 0.3); place(sfx, thump, 66.8, 0.6); noise(67.25, 0.5, [200, 2000], 0.25)
+noise(67.4, 1.6, [400, 3000], 0.18)                            # cheering noise
+thud(70.0, 0.2); tap(70.75, 0.3)                               # Liza jumps, poster
+thud(73.05, 0.55); noise(73.0, 0.4, [300, 3000], 0.3)          # foul
+for a in np.arange(73.4, 74.4, 0.25): thud(a, 0.14)
+thud(76.2, 0.45)                                               # shove
+for a in np.arange(80.0, 81.6, 0.29): thud(a, 0.2)
+heart(80.0, 81.6, 0.25, 120)
+noise(81.2, 0.4, [800, 6000], 0.25, 'up')
 mix = voice + (music * 0.9) * duck + sfx * 0.7
 st = np.stack([mix, mix], 1); st /= np.abs(st).max() / 0.9
 tmp = D / 'mix_raw.wav'; wavfile.write(tmp, SR, (st * 32767).astype(np.int16))

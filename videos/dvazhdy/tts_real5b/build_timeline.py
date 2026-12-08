@@ -8,10 +8,10 @@ def load(n):
     raw = subprocess.run(['ffmpeg','-v','error','-i',n+'.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw, np.float32)
 src = lambda t: [w for w in re.sub(r'\[[^\]]*\]', ' ', t).split() if re.search(r'\w', w)]
-WHO = {'K':'gosha','T':'timur','P':'palych','L':'liza','A':'ron','B':'messi','S':'six'}
-A = {n: load(n) for n in 'KTPLABS'}
-WS = {n: json.load(open(f'words_{n}.json'))[n] for n in 'KTPLABS'}
-pos = {n: 0 for n in 'KTPLABS'}
+WHO = {'K':'gosha','T':'timur','P':'palych','L':'liza','A':'red','B':'blue'}
+A = {n: load(n) for n in 'KTPLAB'}
+WS = {n: json.load(open(f'words_{n}.json'))[n] for n in 'KTPLAB'}
+pos = {n: 0 for n in 'KTPLAB'}
 RNG = {}
 for li,(n,text) in enumerate(LINES):
     k=len(src(text)); RNG[li]=(n,pos[n],pos[n]+k); pos[n]+=k
