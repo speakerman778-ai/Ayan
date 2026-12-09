@@ -5,6 +5,39 @@ import {Sheet} from './cartoon/Sheet';
 import {DvazhdyCartoon} from './cartoon/Cartoon';
 import {SubsDemo} from './subs/Karaoke';
 import {KeeperPreview} from './series/Keeper';
+import {OdinFilm, FILM_SECONDS} from './series/OdinFilm';
+import {OdinSheetMatvey, OdinSheetVlad, OdinTrialCorridor, OdinTrialRing} from './series/Odin';
+import {FutTrialField, FutTrialBench} from './series/Futbol';
+import {Fut2TrialYard, Fut2TrialPenalty} from './series/Futbol2';
+import {Fut2Film, FUT2_SECONDS} from './series/Fut2Film';
+import {NamesFilm, NAMES_SECONDS} from './series/Names';
+import {Ovo9Film, OVO9_SECONDS} from './series/ovo/Ovo9';
+import {AntTrialOutside, AntTrialRoom} from './series/antarctica/Sets';
+import {AntDuskOutside, AntDuskRoom} from './series/antarctica/Dusk';
+import {AntMotion, MOTION_SECONDS} from './series/antarctica/Motion';
+import {ZAMELO_SECONDS, ZameloFilm} from './series/zamelo/Film';
+import {SideSheet} from './series/antarctica/KidSide';
+import {FutFilm, FUT_SECONDS} from './series/FutFilm';
+import {OknoTrialBinocular, OknoTrialHook} from './series/okno/Trial';
+import {OKNO_SECONDS, OknoFilm} from './series/okno/Film';
+import {REAL_SECONDS, RealFilm} from './series/real/Film';
+import {WalkTest} from './series/real/WalkTest';
+import {TsunTest} from './series/real/TsunTest';
+import {Proba3} from './series/real/Proba3';
+import {Ava} from './series/real/Ava';
+import {LoveProba} from './series/love/Proba';
+import {LOVE1_SECONDS, LoveFilm1} from './series/love/Film';
+import {HairTest} from './series/real/HairTest';
+import {HairAB} from './series/real/HairAB';
+import {RealFilm2, REAL2_SECONDS} from './series/real/Film2';
+import {RealFilm3, REAL3_SECONDS} from './series/real/Film3';
+import {RealFilm4, REAL4_SECONDS} from './series/real/Film4';
+import {Motiv, MOTIV_SECONDS} from './series/motiv/Motiv';
+import {Proba5} from './series/real/Proba5';
+import {GamerProbe} from './series/gamer/Probe';
+import {Gamer1, GAMER1_SECONDS} from './series/gamer/Gamer1';
+import {Tyap1, TYAP1_SECONDS} from './series/tyap/Tyap1';
+import {RealFilm5, REAL5_SECONDS} from './series/real/Film5';
 import timeline from '../public/timeline.json';
 
 export const Root: React.FC = () => (
@@ -12,6 +45,47 @@ export const Root: React.FC = () => (
 	<Composition id="DvazhdyCartoon" component={DvazhdyCartoon} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(timeline.total * 30)} />
 	<Composition id="SubsDemo" component={SubsDemo} width={1080} height={1920} fps={30} durationInFrames={180} />
 	<Composition id="KeeperPreview" component={KeeperPreview} width={1080} height={1920} fps={30} durationInFrames={72} />
+	<Composition id="FutFilm" component={FutFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(FUT_SECONDS * 30)} />
+	<Composition id="FutTrialField" component={FutTrialField} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AntTrialOutside" component={AntTrialOutside} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AntTrialRoom" component={AntTrialRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AntDuskOutside" component={AntDuskOutside} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="AntDuskRoom" component={AntDuskRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="SideSheet" component={SideSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
+	<Composition id="ZameloFilm" component={ZameloFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(ZAMELO_SECONDS * 30)} />
+	<Composition id="OknoTrialHook" component={OknoTrialHook} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OknoTrialBinocular" component={OknoTrialBinocular} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OknoFilm" component={OknoFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(OKNO_SECONDS * 30)} />
+	<Composition id="HairAB" component={HairAB} width={1080} height={1920} fps={30} durationInFrames={30} />
+	<Composition id="HairTest" component={HairTest} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="WalkTest" component={WalkTest} width={1080} height={1920} fps={30} durationInFrames={120} />
+	<Composition id="TsunTest" component={TsunTest} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="Proba3" component={Proba3} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="Ava" component={Ava} width={1080} height={1080} fps={30} durationInFrames={1} />
+	<Composition id="LoveProba" component={LoveProba} width={1080} height={1920} fps={30} durationInFrames={2} />
+	<Composition id="LoveFilm1" component={LoveFilm1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(LOVE1_SECONDS * 30)} />
+	<Composition id="RealFilm2" component={RealFilm2} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL2_SECONDS * 30)} />
+	<Composition id="RealFilm3" component={RealFilm3} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL3_SECONDS * 30)} />
+	<Composition id="RealFilm4" component={RealFilm4} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL4_SECONDS * 30)} />
+			<Composition id="Motiv" component={Motiv} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTIV_SECONDS * 30)} />
+			<Composition id="Tyap1" component={Tyap1} width={1080} height={1920} fps={30} durationInFrames={Math.round(TYAP1_SECONDS * 30)} />
+			<Composition id="Gamer1" component={Gamer1} width={1080} height={1920} fps={30} durationInFrames={Math.round(GAMER1_SECONDS * 30)} />
+			<Composition id="GamerProbe" component={GamerProbe} width={1080} height={1920} fps={30} durationInFrames={1} />
+			<Composition id="Proba5" component={Proba5} width={1080} height={1920} fps={30} durationInFrames={2} />
+			<Composition id="RealFilm5" component={RealFilm5} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL5_SECONDS * 30)} />
+	<Composition id="RealFilm" component={RealFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL_SECONDS * 30)} />
+	<Composition id="AntMotion" component={AntMotion} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTION_SECONDS * 30)} />
+	<Composition id="Ovo9Film" component={Ovo9Film} width={1080} height={1920} fps={30} durationInFrames={Math.round(OVO9_SECONDS * 30)} />
+	<Composition id="NamesFilm" component={NamesFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(NAMES_SECONDS * 30)} />
+	<Composition id="Fut2Film" component={Fut2Film} width={1080} height={1920} fps={30} durationInFrames={Math.round(FUT2_SECONDS * 30)} />
+	<Composition id="Fut2TrialYard" component={Fut2TrialYard} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="Fut2TrialPenalty" component={Fut2TrialPenalty} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="FutTrialBench" component={FutTrialBench} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OdinFilm" component={OdinFilm} width={1080} height={1920} fps={30} durationInFrames={Math.round(FILM_SECONDS * 30)} />
+	<Composition id="OdinSheetMatvey" component={OdinSheetMatvey} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OdinSheetVlad" component={OdinSheetVlad} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OdinTrialCorridor" component={OdinTrialCorridor} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="OdinTrialRing" component={OdinTrialRing} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="Sheet" component={Sheet} width={1080} height={1920} fps={30} durationInFrames={30} />
 	<Composition
 		id="Dvazhdy"

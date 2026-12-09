@@ -12,3 +12,9 @@ out/sheet-*.png
 out/sheet-*.jpg
 out/
 tts_pavel/*.mp3
+tts_odin/*.wav
+tts_fut/*.wav
+tts_fut2/*.wav
+tts_names/*.wav
+tts_ovo9/*.wav
+tts_zamelo/*.wav
