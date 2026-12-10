@@ -38,6 +38,10 @@ import {GamerProbe} from './series/gamer/Probe';
 import {Gamer1, GAMER1_SECONDS} from './series/gamer/Gamer1';
 import {Tyap1, TYAP1_SECONDS} from './series/tyap/Tyap1';
 import {School1, SCHOOL1_SECONDS} from './series/school/School1';
+import {Roul1, ROUL1_SECONDS} from './series/roul/Roul1';
+import {ProbeA} from './series/roul/ProbeA';
+import {ProbeB} from './series/roul/ProbeB';
+import {ProbeC} from './series/roul/ProbeC';
 import {RealFilm5, REAL5_SECONDS} from './series/real/Film5';
 import timeline from '../public/timeline.json';
 
@@ -69,6 +73,10 @@ export const Root: React.FC = () => (
 	<Composition id="RealFilm3" component={RealFilm3} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL3_SECONDS * 30)} />
 	<Composition id="RealFilm4" component={RealFilm4} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL4_SECONDS * 30)} />
 			<Composition id="Motiv" component={Motiv} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTIV_SECONDS * 30)} />
+			<Composition id="ProbeA" component={ProbeA} width={1080} height={1920} fps={30} durationInFrames={300} />
+			<Composition id="ProbeB" component={ProbeB} width={1080} height={1920} fps={30} durationInFrames={300} />
+			<Composition id="ProbeC" component={ProbeC} width={1080} height={1920} fps={30} durationInFrames={300} />
+			<Composition id="Roul1" component={Roul1} width={1080} height={1920} fps={30} durationInFrames={Math.round(ROUL1_SECONDS * 30)} />
 			<Composition id="School1" component={School1} width={1080} height={1920} fps={30} durationInFrames={Math.round(SCHOOL1_SECONDS * 30)} />
 			<Composition id="Tyap1" component={Tyap1} width={1080} height={1920} fps={30} durationInFrames={Math.round(TYAP1_SECONDS * 30)} />
 			<Composition id="Gamer1" component={Gamer1} width={1080} height={1920} fps={30} durationInFrames={Math.round(GAMER1_SECONDS * 30)} />
