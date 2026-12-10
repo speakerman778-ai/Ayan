@@ -26,9 +26,9 @@ type Dims = {
 	pHalf: number; split: number; floor: number; cuff: number; shoeH: number; shoeW: number;
 };
 // boy: measured on the reference boy (k = 6.7 head units per reference px)
-const BOY: Dims = {neckEnd: 600, top: 570, half: 330, waist: 330, hem: 1930, sh: 418, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 345, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
+const BOY: Dims = {neckEnd: 600, top: 570, half: 330, waist: 330, hem: 1930, sh: 378, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 345, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
 // girl: measured on the reference girl (k = 8), slight waist
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 272, waist: 258, hem: 1800, sh: 330, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 305, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 272, waist: 272, hem: 1800, sh: 300, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 305, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
@@ -42,14 +42,14 @@ const rad = (a: number) => (a * Math.PI) / 180;
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
 	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-}> = ({who, x, y, s, o, t = 0, expr, armL = [9, 6], armR = [9, 6], look = 0, tilt = 0, mouth, hairLen, dims}) => {
+}> = ({who, x, y, s, o, t = 0, expr, armL = [8, 3], armR = [8, 3], look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	hairLen = hairLen ?? D.hem + 400;
 	const breathe = Math.sin(t * 2.3) * 6;
-	const shY = D.top + 70;
+	const shY = D.top + D.slW / 2 + 16;
 
 	// arm: shoulder at (sd*D.sh, shY); angles measured from straight down, positive = away from the body
-	const arm = (sd: number, A: Arm) => {
+	const arm = (sd: number, A: Arm, pass: 'ink' | 'body') => {
 		const a1 = rad(A[0]) * sd;
 		const ex = sd * D.sh + Math.sin(a1) * D.up;
 		const ey = shY + Math.cos(a1) * D.up;
@@ -62,20 +62,21 @@ export const AnimeFig: React.FC<{
 		const fx = wx + Math.sin(a2) * D.fist * 0.75;
 		const fy = wy + Math.cos(a2) * D.fist * 0.75;
 		const deg = (-a2 * 180) / Math.PI;
-		const r0 = D.slW * 0.26;
+		const r0 = D.slW * 0.2;
 		const eDeg = (-(a1 + a2) / 2) * 180 / Math.PI;
+		if (pass === 'ink') return <path key={sd} d={p} stroke={INK} strokeWidth={D.slW + 2 * LW} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
 		return (
 			<g key={sd}>
-				{tube(p, D.slW, o.top)}
-				{/* shade strip on the back side of the sleeve */}
-				<path d={p} transform={`translate(${-sd * D.slW * 0.28} 0)`} stroke={o.topSh} strokeWidth={D.slW * 0.22} fill="none" strokeLinejoin="round" strokeLinecap="round" opacity={0.55} />
+				<path d={p} stroke={o.top} strokeWidth={D.slW} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+				{/* sleeve seam where it meets the shoulder */}
+				<path d={`M ${sd * (D.sh - D.slW * 0.5)} ${shY - D.slW * 0.25} Q ${sd * (D.sh - D.slW * 0.42)} ${shY + D.slW * 0.5} ${sd * (D.sh - D.slW * 0.5)} ${shY + D.slW * 1.1}`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.55} />
 				{/* cuff */}
 				<path d={`M ${cx0} ${cy0} L ${wx} ${wy}`} stroke={o.topSh} strokeWidth={D.slW} strokeLinecap="butt" />
 				<g transform={`translate(${cx0} ${cy0}) rotate(${deg})`}>
 					<line x1={-D.slW / 2} y1={0} x2={D.slW / 2} y2={0} stroke={INK} strokeWidth={LW * 0.7} />
 				</g>
 				{/* elbow: half-circle crease */}
-				<path transform={`translate(${ex} ${ey}) rotate(${eDeg})`} d={`M ${-r0} ${-r0 * 0.3} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.3}`} fill="none" stroke={INK} strokeWidth={LW * 0.75} strokeLinecap="round" />
+				<path transform={`translate(${ex} ${ey}) rotate(${eDeg})`} d={`M ${-r0} ${-r0 * 0.3} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.3}`} fill="none" stroke={INK} strokeWidth={LW * 0.55} strokeLinecap="round" opacity={0.8} />
 				{/* fist + thumb */}
 				<g transform={`translate(${fx} ${fy}) rotate(${deg})`}>
 					<circle r={D.fist} fill={SKIN} stroke={INK} strokeWidth={LW} />
@@ -99,8 +100,16 @@ export const AnimeFig: React.FC<{
 		? <GirlBust x={0} y={0} expr={expr as GirlExpr} t={t} headOnly neckEnd={D.neckEnd} part="front" lockLen={820} look={look} tilt={tilt} mouth={mouth} />
 		: <BoyBust x={0} y={0} expr={expr as BoyExpr} t={t} headOnly neckEnd={D.neckEnd} look={look} tilt={tilt} mouth={mouth} />;
 
+	const cid = `af${who}${Math.round(x)}`;
 	return (
 		<g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-D.floor - D.shoeH})`}>
+			<defs>
+				{[-1, 1].map((sd) => (
+					<clipPath key={sd} id={`${cid}${sd}`}>
+						<circle cx={sd * D.sh} cy={shY} r={D.slW * 0.9} />
+					</clipPath>
+				))}
+			</defs>
 			<ellipse cx={0} cy={D.floor + D.shoeH} rx={D.pHalf + 160} ry={70} fill="#000" opacity={0.16} />
 			{who === 'girl' && <GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" />}
 			{/* legs */}
@@ -152,8 +161,16 @@ export const AnimeFig: React.FC<{
 						<path d={`M -200 ${T + 330} q 60 30 140 10 M 90 ${T + 280} q 50 30 120 0`} stroke={INK} strokeWidth={LW * 0.45} fill="none" strokeLinecap="round" opacity={0.6} />
 					</>
 				)}
-				{arm(-1, armL)}
-				{arm(1, armR)}
+				{arm(-1, armL, 'ink')}
+				{arm(1, armR, 'ink')}
+				{/* torso fill again around the shoulders: sleeve and shirt read as one piece */}
+				{[-1, 1].map((sd) => (
+					<g key={sd} clipPath={`url(#${cid}${sd})`}>
+						<path d={torso} fill={o.top} />
+					</g>
+				))}
+				{arm(-1, armL, 'body')}
+				{arm(1, armR, 'body')}
 			</g>
 		</g>
 	);
