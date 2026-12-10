@@ -314,7 +314,7 @@ export const Kid: React.FC<KidProps> = ({
   armS = 1,
   armW = 1,
   headS = 1,
-  headShape = 'egg',
+  headShape: headShapeIn,
   noLegs = false,
   old = false,
   girl = false,
@@ -341,6 +341,8 @@ export const Kid: React.FC<KidProps> = ({
     ? 5.6 * Math.sin((2 * Math.PI * (t - 0.15)) / 2.7 + seed)
     : 0;
   const fem = female || girl;
+  // утверждено автором 2026-12-10: мягкий острый подбородок по умолчанию; Лиза (young) остаётся с овалом
+  const headShape: HeadShape = headShapeIn ?? (young ? 'egg' : female && !girl ? 'chinGirl' : 'chin');
   const pretty = female && !girl;
   const yg = pretty && (young || !!bigEyes);
   const ygHair = pretty && young;
