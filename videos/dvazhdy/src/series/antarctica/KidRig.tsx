@@ -178,6 +178,8 @@ export type KidProps = {
   blush?: number;
   /** arms crossed on the chest (overrides armL/armR drawing) */
   crossed?: boolean;
+  /** replace the whole drawn head (and hair) with this node; origin = head pivot (0,-684) */
+  customHead?: React.ReactNode;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -332,6 +334,7 @@ export const Kid: React.FC<KidProps> = ({
   blush,
   crossed = false,
   squint = false,
+  customHead,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -947,6 +950,7 @@ export const Kid: React.FC<KidProps> = ({
           </g>
         )}
         {/* head */}
+        {customHead ? <g transform={`translate(0 ${-bHead * 0.3}) rotate(${headTilt} 0 -684) translate(0 -684) scale(${headS}) translate(0 684)`}><g transform="translate(0 -684)">{customHead}</g></g> : (
         <g
           transform={`translate(0 ${-bHead * 0.3}) rotate(${headTilt} 0 -684) translate(0 -684) scale(${headS}) translate(0 684)`}
         >
@@ -1657,7 +1661,7 @@ export const Kid: React.FC<KidProps> = ({
               {mouth === "O" && <ellipse cx={0} cy={2} rx={10} ry={13} />}
             </g>
           </g>
-        </g>
+        </g>)}
         {!crossed && !armRBehind && arm(arms[1])}
         {!crossed && arm(arms[0])}
         {crossed && (

@@ -7,7 +7,7 @@ import React from 'react';
    hair silhouette 20, face 20, chin 18, neck 10, lid bar 20 with 30-tall clubs, eye contour 7 (12 at the bottom), iris ring 8,
    nose 10, mouth 10, hair strands 10 in a darker hair colour (not ink), shine strokes 20. */
 export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type BoyProps = {x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type BoyProps = { headOnly?: boolean; hairLen?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#1f1410';
 const SKIN = '#fadccb';
@@ -205,7 +205,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d="M -30 200 L 30 200" stroke={INK} strokeWidth={14} strokeLinecap="round" />;
 };
 
-export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0}) => {
+export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, hairLen = 1500}) => {
 	const id = React.useMemo(() => `bb${uid++}`, []);
 	const ph = (t + 2.2) % 3.7;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -247,14 +247,14 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 					<stop offset="1" stopColor="#f2607a" stopOpacity={0} />
 				</radialGradient>
 			</defs>
-			{/* body: own outfit — blue hoodie with drawstrings */}
+			{!headOnly && (<>{/* body: own outfit — blue hoodie with drawstrings */}
 			<g transform={`translate(0 ${80 + breathe})`}>
 				<path d="M -470 1300 Q -460 560 -200 470 L 200 470 Q 460 560 470 1300 Z" fill="#3c5f96" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 				<path d="M -190 476 Q -230 400 -110 392 L 110 392 Q 230 400 190 476 Q 0 540 -190 476 Z" fill="#2c4a78" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 				<path d="M -60 520 L -70 700 M 60 520 L 70 700" stroke="#e8eef6" strokeWidth={10} strokeLinecap="round" />
 				<circle cx={-70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
 				<circle cx={70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
-			</g>
+			</g></>)}
 			{/* back hair: curly scalloped silhouette */}
 			<g transform={`translate(${hb} 0)`}>
 				<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />

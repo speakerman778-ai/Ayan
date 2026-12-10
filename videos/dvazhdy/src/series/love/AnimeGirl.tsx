@@ -4,7 +4,7 @@ import React from 'react';
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
 export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type GirlProps = {x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type GirlProps = { headOnly?: boolean; hairLen?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
@@ -162,7 +162,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
 };
 
-export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0}) => {
+export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, hairLen = 1500, part = "all"}) => {
 	const id = React.useMemo(() => `gb${uid++}`, []);
 	const ph = (t + 1.1) % 3.3;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -213,9 +213,10 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 					<stop offset="1" stopColor="#f2546c" stopOpacity={0} />
 				</radialGradient>
 			</defs>
-			{/* back hair: tall dome, long straight sides */}
-			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} 1500 L ${-412 + sway} 1500 L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />
-			{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
+			{part !== "front" && <>{/* back hair: tall dome, long straight sides */}
+			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen} L ${-412 + sway} ${hairLen} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} /></>}
+			{part !== "back" && <>
+			{!headOnly && (<>{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
 			<g transform={`translate(0 ${breathe})`}>
 				<path d="M -330 1500 Q -330 560 -150 500 L 150 500 Q 330 560 330 1500 Z" fill="#b8a4d8" stroke={INK} strokeWidth={LW} />
 				<path d="M -150 500 L -60 1500 L 60 1500 L 150 500 Z" fill="#fbf4ea" stroke={INK} strokeWidth={LW} />
@@ -225,7 +226,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				{[720, 840, 960].map((yy) => (
 					<circle key={yy} cx={0} cy={yy} r={11} fill="#e8dccc" stroke={INK} strokeWidth={5} />
 				))}
-			</g>
+			</g></>)}
 			{/* very thin neck */}
 			<path d="M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z" fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -55 300 Q 0 380 55 300 L 55 280 L -55 280 Z" fill={SKIN_SH} />
@@ -294,6 +295,6 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			)}
 			{/* own accessory: gold star clip (reference has a triangle — we don't copy it) */}
 			<path d="M 150 -690 l 15 32 l 35 4 l -26 23 l 8 35 l -32 -19 l -32 19 l 8 -35 l -26 -23 l 35 -4 Z" fill="#f4c94c" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-		</g>
+		</>}</g>
 	);
 };
