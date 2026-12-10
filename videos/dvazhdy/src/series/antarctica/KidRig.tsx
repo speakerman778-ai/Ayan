@@ -146,6 +146,8 @@ export type KidProps = {
   armS?: number; // arm length scale
   armW?: number; // arm thickness scale
   headS?: number;
+  /** форма лица, по умолчанию прежний овал 'egg' */
+  headShape?: HeadShape;
   noLegs?: boolean;
   old?: boolean;
   girl?: boolean;
@@ -214,6 +216,48 @@ const egg = (yT: number, k = 1) => {
   return `M 0 ${yT - (k - 1) * 150} C ${w * 0.6} ${yT - (k - 1) * 150} ${w} ${yT + 60} ${w} ${yT + 150} C ${w} ${yT + 235} ${w * 0.62} ${yT + 300} 0 ${yT + 300} C ${-w * 0.62} ${yT + 300} ${-w} ${yT + 235} ${-w} ${yT + 150} C ${-w} ${yT + 60} ${-w * 0.6} ${yT - (k - 1) * 150} 0 ${yT - (k - 1) * 150} Z`;
 };
 
+/** Форма лица (не просто овал): характер героя. Высота ~300 от yT, ширина ±~128. */
+export type HeadShape = 'egg' | 'cheeky' | 'jaw' | 'chin' | 'wide' | 'heart';
+const HALF: Record<Exclude<HeadShape, 'egg'>, string> = {
+  // пухлые щёки внизу, лоб чуть уже (дети, добряки)
+  cheeky: 'C 72 0 116 50 118 128 C 120 170 134 212 120 248 C 102 290 54 302 0 302',
+  // прямые скулы, широкий подбородок с углами (папа, качок, охранник)
+  jaw: 'C 78 0 128 54 128 140 C 128 196 126 232 112 260 Q 98 290 56 297 L 0 299',
+  // вытянутое, острый подбородок (худой, хитрый, нервный)
+  chin: 'C 76 0 122 56 122 138 C 122 204 92 258 50 288 Q 22 306 0 306',
+  // широкие скулы, лицо-«картошка» (деревенский дядька, повар)
+  wide: 'C 70 4 114 46 132 118 C 144 170 136 228 106 268 C 80 300 42 302 0 302',
+  // сердечко: широкие щёки-скулы, маленький круглый подбородок (девушки)
+  heart: 'C 80 0 126 50 126 124 C 126 190 92 240 52 278 Q 26 300 0 300',
+};
+const mirror = (half: string) => {
+  // reverse a chain of C/Q/L segments starting at (0,0) and mirror x
+  const toks = half.match(/[CQL]|-?\d+(?:\.\d+)?/g)!;
+  const segs: { cmd: string; pts: number[][] }[] = [];
+  let i = 0;
+  while (i < toks.length) {
+    const cmd = toks[i++];
+    const n = cmd === 'C' ? 3 : cmd === 'Q' ? 2 : 1;
+    const pts: number[][] = [];
+    for (let k = 0; k < n; k++) pts.push([+toks[i++], +toks[i++]]);
+    segs.push({ cmd, pts });
+  }
+  let prev = [0, 0];
+  const starts = segs.map((sg) => { const st = prev; prev = sg.pts[sg.pts.length - 1]; return st; });
+  return segs
+    .map((sg, j) => ({ cmd: sg.cmd, pts: [...sg.pts.slice(0, -1).reverse(), starts[j]] }))
+    .reverse()
+    .map((sg) => `${sg.cmd} ${sg.pts.map(([x, y]) => `${-x} ${y}`).join(' ')}`)
+    .join(' ');
+};
+const shiftY = (d: string, yT: number) =>
+  d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, a, b) => `${a} ${+b + yT}`);
+export const headPath = (yT: number, shape: HeadShape = 'egg') => {
+  if (shape === 'egg') return egg(yT);
+  const h = HALF[shape];
+  return shiftY(`M 0 0 ${h} ${mirror(h)} Z`, yT);
+};
+
 /** long women's hair: one soft silhouette from the crown, wavy sides, curled tips; inner edge hugs the jaw */
 const longHair = (yT: number) => {
   const side = (k: number) =>
@@ -268,6 +312,7 @@ export const Kid: React.FC<KidProps> = ({
   armS = 1,
   armW = 1,
   headS = 1,
+  headShape = 'egg',
   noLegs = false,
   old = false,
   girl = false,
@@ -447,7 +492,7 @@ export const Kid: React.FC<KidProps> = ({
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <defs>
         <clipPath id={`kh${id}`}>
-          <path d={egg(yT)} />
+          <path d={headPath(yT, headShape)} />
         </clipPath>
         <clipPath id={`kt${id}`}>
           {waist ? <path d={WAIST} /> : <rect x={-100.5} y={-675} width={201} height={315} rx={24} />}
@@ -977,7 +1022,7 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           ))}
-          <path d={egg(yT)} fill={sk} />
+          <path d={headPath(yT, headShape)} fill={sk} />
           <g clipPath={`url(#kh${id})`} opacity={fem || !(old || adult) ? 0 : 1}>
             <path
               d={`M -150 ${yT + 189} Q ${fx * 0.4} ${yT + 213} 150 ${yT + 189} L 150 ${yT + 330} L -150 ${yT + 330} Z`}
@@ -990,7 +1035,7 @@ export const Kid: React.FC<KidProps> = ({
               strokeWidth={7}
             />
           </g>
-          <path d={egg(yT)} fill="none" stroke={OL} strokeWidth={LINE} />
+          <path d={headPath(yT, headShape)} fill="none" stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
           {/* hair */}
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
