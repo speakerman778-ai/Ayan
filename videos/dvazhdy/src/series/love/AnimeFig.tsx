@@ -72,6 +72,37 @@ const rad = (a: number) => (a * Math.PI) / 180;
 const HEART = 'M 0 10 C -26 -10 -22 -30 -10 -30 C -4 -30 0 -24 0 -20 C 0 -24 4 -30 10 -30 C 22 -30 26 -10 0 10 Z';
 const STAR = 'M 0 -26 L 7 -8 L 26 -8 L 11 4 L 17 23 L 0 12 L -17 23 L -11 4 L -26 -8 L -7 -8 Z';
 
+/* small relaxed hand with fingers; local frame: wrist at 0,0, fingers point to +y; sd = side (thumb faces the body) */
+const Hand: React.FC<{sd: number; f: number; c: string; pass: 'ink' | 'body'}> = ({sd, f, c, pass}) => {
+	const w = f * 1.3, h = f * 0.9, L = f * 1.05, fw = f * 0.32, lw = LW * 0.7;
+	const fx = [0.16, 0.39, 0.62, 0.84].map((k) => -w / 2 + w * k);
+	const fl = [0.78, 0.95, 0.88, 0.66].map((k) => k * L);
+	const fingers = fx.map((x0, i) => `M ${x0} ${h * 0.6} Q ${x0 * 1.05} ${h + fl[i] * 0.6} ${x0 * 1.18 - sd * fw * 0.2} ${h + fl[i]}`);
+	const thumb = `M ${-sd * w * 0.3} ${h * 0.3} Q ${-sd * w * 0.62} ${h * 0.55} ${-sd * w * 0.64} ${h * 0.98}`;
+	const palm = `M ${-w / 2} ${h * 0.1} Q ${-w / 2} -6 0 -8 Q ${w / 2} -6 ${w / 2} ${h * 0.1} L ${w / 2 + 2} ${h * 0.75} Q 0 ${h + 10} ${-w / 2 - 2} ${h * 0.75} Z`;
+	return (
+		<g>
+			<g>
+				{pass === 'ink' ? <>
+				<path d={palm} fill={INK} stroke={INK} strokeWidth={lw * 2} strokeLinejoin="round" />
+				{fingers.map((d, i) => <path key={i} d={d} stroke={INK} strokeWidth={fw + lw * 2} fill="none" strokeLinecap="round" />)}
+				<path d={thumb} stroke={INK} strokeWidth={fw * 1.1 + lw * 2} fill="none" strokeLinecap="round" />
+				</> : <>
+				<path d={palm} fill={c} />
+				{fingers.map((d, i) => <path key={i} d={d} stroke={c} strokeWidth={fw} fill="none" strokeLinecap="round" />)}
+				<path d={thumb} stroke={c} strokeWidth={fw * 1.1} fill="none" strokeLinecap="round" />
+				{/* gaps between the fingers */}
+				{[0, 1, 2].map((i) => {
+					const xm = (fx[i] + fx[i + 1]) / 2;
+					return <path key={i} d={`M ${xm} ${h * 0.82} L ${xm - sd * 2} ${h + Math.min(fl[i], fl[i + 1]) * 0.75}`} stroke={INK} strokeWidth={lw * 0.5} strokeLinecap="round" />;
+				})}
+				<path d={`M ${-sd * w * 0.18} ${h * 0.45} q ${-sd * 10} ${h * 0.2} ${-sd * 4} ${h * 0.4}`} stroke={INK} strokeWidth={lw * 0.4} fill="none" opacity={0.5} strokeLinecap="round" />
+				</>}
+			</g>
+		</g>
+	);
+};
+
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
 	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
@@ -87,7 +118,7 @@ export const AnimeFig: React.FC<{
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + D.slW / 2 + 16;
 	const cid = `af${who}${Math.round(x)}${Math.round(y)}`;
-	const armSkinW = D0.slW * 0.6;
+	const armSkinW = D0.slW * 0.8;
 
 	const pat = (w: number, h: number, x0: number, y0: number, key: string) => {
 		if (!o.pattern) return null;
@@ -114,14 +145,14 @@ export const AnimeFig: React.FC<{
 		const stub = `M ${sd * D.sh} ${shY} L ${sx1} ${sy1}`;
 		const cx0 = ex + Math.sin(a2) * (D.fore - 70);
 		const cy0 = ey + Math.cos(a2) * (D.fore - 70);
-		const fx = wx + Math.sin(a2) * D.fist * 0.75;
-		const fy = wy + Math.cos(a2) * D.fist * 0.75;
 		const deg = (-a2 * 180) / Math.PI;
 		const r0 = D0.slW * 0.2;
 		const eDeg = (-(a1 + a2) / 2) * 180 / Math.PI;
 		const ink = (d: string, w: number, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={INK} strokeWidth={w + 2 * LW} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
 		const fill = (d: string, w: number, c: string, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
-		if (pass === 'ink') return <g key={sd}>{shortSl ? <>{ink(p, armSkinW)}{ink(stub, D.slW)}</> : ink(p, D.slW)}</g>;
+		const hOff = shortSl ? 6 : D.slW * 0.32;
+		const handAt = `translate(${wx + Math.sin(a2) * hOff} ${wy + Math.cos(a2) * hOff}) rotate(${deg})`;
+		if (pass === 'ink') return <g key={sd}>{shortSl ? <>{ink(p, armSkinW)}{ink(stub, D.slW)}</> : ink(p, D.slW)}{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist} c={SKIN} pass="ink" /></g>}</g>;
 		const fistC = o.mitt ?? SKIN;
 		return (
 			<g key={sd}>
@@ -135,6 +166,7 @@ export const AnimeFig: React.FC<{
 					</>
 				) : (
 					<>
+						{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist} c={SKIN} pass="body" /></g>}
 						{fill(p, D.slW, o.top)}
 						{puffer && [0.3, 0.62].map((f) => {
 							const qx = sd * D.sh + Math.sin(a1) * D.up * f * 1.6;
@@ -144,8 +176,10 @@ export const AnimeFig: React.FC<{
 						{o.pattern && <g opacity={0.9}>{[0.25, 0.6].map((f) => <path key={f} d={o.pattern === 'hearts' ? HEART : STAR} transform={`translate(${sd * D.sh + Math.sin(a1) * D.up * f * 1.5} ${shY + Math.cos(a1) * D.up * f * 1.5}) scale(1.1)`} fill={o.accent} />)}</g>}
 						{/* cuff */}
 						<path d={`M ${cx0} ${cy0} L ${wx} ${wy}`} stroke={K === 'shirt' ? o.top : o.topSh} strokeWidth={D.slW} strokeLinecap="butt" />
+						<circle cx={wx} cy={wy} r={D.slW / 2} fill={K === 'shirt' ? o.top : o.topSh} />
 						<g transform={`translate(${cx0} ${cy0}) rotate(${deg})`}>
 							<line x1={-D.slW / 2} y1={0} x2={D.slW / 2} y2={0} stroke={INK} strokeWidth={LW * 0.7} />
+							<path d={`M ${-D.slW / 2} 70 A ${D.slW / 2} ${D.slW / 2} 0 0 0 ${D.slW / 2} 70`} stroke={INK} strokeWidth={LW} fill="none" />
 							{K === 'shirt' && <circle cx={sd * D.slW * 0.2} cy={36} r={9} fill="#d8d0c4" stroke={INK} strokeWidth={4} />}
 						</g>
 						{/* sleeve seam where it meets the shoulder */}
@@ -154,12 +188,15 @@ export const AnimeFig: React.FC<{
 				)}
 				{/* elbow: half-circle crease */}
 				<path transform={`translate(${ex} ${ey}) rotate(${eDeg})`} d={`M ${-r0} ${-r0 * 0.3} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.3}`} fill="none" stroke={INK} strokeWidth={LW * 0.55} strokeLinecap="round" opacity={0.8} />
-				{/* fist + thumb (mitten: no knuckle line) */}
-				<g transform={`translate(${fx} ${fy}) rotate(${deg})`}>
-					<circle r={D.fist * (o.mitt ? 1.12 : 1)} fill={fistC} stroke={INK} strokeWidth={LW} />
-					<circle cx={-sd * D.fist * 0.8} cy={-D.fist * 0.35} r={D.fist * 0.44} fill={fistC} stroke={INK} strokeWidth={LW * 0.8} />
-					{!o.mitt && <path d={`M ${sd * D.fist * 0.2} ${D.fist * 0.15} q ${sd * 22} 8 ${sd * 38} -6`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" />}
-					{o.mitt && <path d={`M ${-D.fist * 0.9} ${-D.fist * 0.95} L ${D.fist * 0.9} ${-D.fist * 0.95}`} stroke={INK} strokeWidth={LW * 0.6} />}
+				{/* hand: fingers, or a mitten */}
+				<g transform={`translate(${wx + Math.sin(a2) * 6} ${wy + Math.cos(a2) * 6}) rotate(${deg})`}>
+					{o.mitt ? (
+						<g transform={`translate(0 ${D.fist * 0.75})`}>
+							<circle r={D.fist * 1.12} fill={fistC} stroke={INK} strokeWidth={LW} />
+							<circle cx={-sd * D.fist * 0.8} cy={-D.fist * 0.35} r={D.fist * 0.44} fill={fistC} stroke={INK} strokeWidth={LW * 0.8} />
+							<path d={`M ${-D.fist * 0.9} ${-D.fist * 0.95} L ${D.fist * 0.9} ${-D.fist * 0.95}`} stroke={INK} strokeWidth={LW * 0.6} />
+						</g>
+					) : shortSl ? <Hand sd={sd} f={D.fist} c={SKIN} pass="body" /> : null}
 				</g>
 			</g>
 		);
