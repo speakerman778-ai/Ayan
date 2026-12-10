@@ -346,7 +346,8 @@ export const Kid: React.FC<KidProps> = ({
   const ygHair = pretty && young;
   const lz = ygHair;
   const bd = headShape === 'chinGirl' ? 12 : 0; // bangs lower: smaller forehead
-  const lo = lz ? 26 : 0; // Liza: side locks off the face
+  const hime = lz && headShape === 'chinGirl'; // thick bangs to the brows + side locks over the cheeks
+  const lo = hime ? -8 : lz ? 26 : 0; // Liza: side locks off the face
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
@@ -1043,13 +1044,29 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104 + bd} -120 ${yT + 88 + bd} C -86 ${yT + 96 + bd} -48 ${yT + 86 + bd} -22 ${yT + 70 + bd} C 2 ${yT + 82 + bd} 30 ${yT + 72 + bd} 50 ${yT + 62 + bd} C 76 ${yT + 70 + bd} 104 ${yT + 62 + bd} 122 ${yT + 72 + bd} Q 144 ${yT + 104 + bd} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={hime ? `M 150 ${yT + 190} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 190} Q -146 ${yT + 132} -128 ${yT + 110} L -112 ${yT + 124} L -98 ${yT + 100} L -78 ${yT + 118} L -60 ${yT + 98} L -40 ${yT + 116} L -20 ${yT + 96} L 0 ${yT + 114} L 20 ${yT + 96} L 40 ${yT + 116} L 60 ${yT + 98} L 78 ${yT + 118} L 98 ${yT + 100} L 112 ${yT + 124} L 128 ${yT + 110} Q 146 ${yT + 132} 150 ${yT + 190} Z` : lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104 + bd} -120 ${yT + 88 + bd} C -86 ${yT + 96 + bd} -48 ${yT + 86 + bd} -22 ${yT + 70 + bd} C 2 ${yT + 82 + bd} 30 ${yT + 72 + bd} 50 ${yT + 62 + bd} C 76 ${yT + 70 + bd} 104 ${yT + 62 + bd} 122 ${yT + 72 + bd} Q 144 ${yT + 104 + bd} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
                 strokeLinejoin="round"
               />
-              {lz ? (
+              {hime ? (
+                <>
+                  {[-98, -60, -20, 20, 60, 98].map((tx, k) => (
+                    <path key={k} d={`M ${tx * 0.45} ${yT + 10} Q ${tx * 0.8} ${yT + 50} ${tx} ${yT + 92}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.32} strokeLinecap="round" />
+                  ))}
+                  {[-70, -34, 34, 70].map((tx, k) => (
+                    <path key={k} d={`M ${tx - 6} ${yT + 34} L ${tx + 6} ${yT + 30}`} fill="none" stroke={O.hairHi} strokeWidth={11} strokeLinecap="round" opacity={0.9} />
+                  ))}
+                  <path d={`M -14 ${yT + 30} L 10 ${yT + 26}`} fill="none" stroke={O.hairHi} strokeWidth={11} strokeLinecap="round" opacity={0.9} />
+                  <g transform={`translate(104 ${yT + 66})`}>
+                    {[0, 72, 144, 216, 288].map((a) => (
+                      <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 11} cy={Math.sin((a * Math.PI) / 180) * 11} r={9} fill="#f6a8b8" stroke={OL} strokeWidth={LINE2 * 0.7} />
+                    ))}
+                    <circle r={6} fill="#f6d36a" stroke={OL} strokeWidth={LINE2 * 0.6} />
+                  </g>
+                </>
+              ) : lz ? (
                 <>
                   {[[-40, -90], [0, -40], [44, 20], [86, 70]].map(([a, b], k) => (
                     <path key={k} d={`M ${a + 30} ${yT + 4} Q ${a + 6} ${yT + 40} ${b} ${yT + 70 + (k < 2 ? 14 : 0)}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.3} strokeLinecap="round" />
@@ -1081,7 +1098,7 @@ export const Kid: React.FC<KidProps> = ({
               {[-1, 1].map((sd) => (
                 <path
                   key={sd}
-                  d={`M ${sd * (128 + lo)} ${yT + 96} C ${sd * (142 + lo)} ${yT + 190} ${sd * (122 + lo)} ${yT + 250} ${sd * (126 + lo)} ${yT + 312} Q ${sd * (112 + lo)} ${yT + 270} ${sd * (112 + lo)} ${yT + 200} Q ${sd * (110 + lo)} ${yT + 140} ${sd * (100 + lo)} ${yT + 100} Z`}
+                  d={hime ? `M ${sd * 146} ${yT + 110} C ${sd * 154} ${yT + 200} ${sd * 146} ${yT + 270} ${sd * 140} ${yT + 340} L ${sd * 126} ${yT + 318} L ${sd * 116} ${yT + 342} C ${sd * 108} ${yT + 280} ${sd * 98} ${yT + 220} ${sd * 104} ${yT + 150} Q ${sd * 108} ${yT + 124} ${sd * 120} ${yT + 112} Z` : `M ${sd * (128 + lo)} ${yT + 96} C ${sd * (142 + lo)} ${yT + 190} ${sd * (122 + lo)} ${yT + 250} ${sd * (126 + lo)} ${yT + 312} Q ${sd * (112 + lo)} ${yT + 270} ${sd * (112 + lo)} ${yT + 200} Q ${sd * (110 + lo)} ${yT + 140} ${sd * (100 + lo)} ${yT + 100} Z`}
                   fill={O.hair}
                   stroke={OL}
                   strokeWidth={LINE2}
