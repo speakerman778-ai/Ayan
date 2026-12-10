@@ -19,7 +19,7 @@ export type FigOutfit = {
 	inner?: string; // shirt under an open cardigan / jacket / coat
 	bottom?: 'pants' | 'jeans' | 'skirt' | 'shorts'; pants: string; pantsSh: string; tights?: string;
 	shoeKind?: 'sneaker' | 'boot' | 'slipper' | 'flat'; shoe: string; shoeSh: string;
-	scarf?: string; hat?: string; mitt?: string; tie?: string; accent?: string; pattern?: 'hearts' | 'stars' | 'dots';
+	scarf?: string; hat?: string; mitt?: string; tie?: string; accent?: string; pattern?: 'hearts' | 'stars' | 'dots' | 'dino';
 };
 export const DASHA_FIG: FigOutfit = {kind: 'cardigan', top: '#d8ccf0', topSh: '#bcaedc', inner: '#fffaf2', pants: '#a99cc6', pantsSh: '#9286b2', shoe: '#f4f0ea', shoeSh: '#cfc8bc'};
 export const TIM_FIG: FigOutfit = {kind: 'hoodie', top: '#a9c6ea', topSh: '#8fb0da', bottom: 'jeans', pants: '#9ea6b6', pantsSh: '#8890a2', shoe: '#e8e8e8', shoeSh: '#bcbcbc'};
@@ -70,6 +70,8 @@ const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round
 const rad = (a: number) => (a * Math.PI) / 180;
 
 const HEART = 'M 0 10 C -26 -10 -22 -30 -10 -30 C -4 -30 0 -24 0 -20 C 0 -24 4 -30 10 -30 C 22 -30 26 -10 0 10 Z';
+const DINO = 'M -28 14 Q -30 -6 -12 -8 L -6 -22 Q 4 -34 14 -24 L 12 -16 L 4 -14 Q 14 -4 26 -2 L 30 6 L 18 6 L 18 14 L 10 14 L 8 6 L -8 6 L -10 14 L -18 14 Q -22 8 -28 14 Z';
+const PAT = (p?: string) => (p === 'hearts' ? HEART : p === 'dino' ? DINO : STAR);
 const STAR = 'M 0 -26 L 7 -8 L 26 -8 L 11 4 L 17 23 L 0 12 L -17 23 L -11 4 L -26 -8 L -7 -8 Z';
 
 /* small relaxed hand with fingers; local frame: wrist at 0,0, fingers point to +y; sd = side (thumb faces the body) */
@@ -152,7 +154,7 @@ export const AnimeFig: React.FC<{
 			for (let xx = x0 + (((yy - y0) / 170) % 2) * 85; xx < x0 + w; xx += 170)
 				out.push(o.pattern === 'dots'
 					? <circle key={`${key}${xx}_${yy}`} cx={xx} cy={yy} r={16} fill={o.accent} />
-					: <path key={`${key}${xx}_${yy}`} d={o.pattern === 'hearts' ? HEART : STAR} transform={`translate(${xx} ${yy}) scale(1.3)`} fill={o.accent} />);
+					: <path key={`${key}${xx}_${yy}`} d={PAT(o.pattern)} transform={`translate(${xx} ${yy}) scale(1.3)`} fill={o.accent} />);
 		return out;
 	};
 
@@ -199,7 +201,7 @@ export const AnimeFig: React.FC<{
 							const qy = shY + Math.cos(a1) * U * f * 1.6;
 							return <path key={f} transform={`translate(${qx} ${qy}) rotate(${(-a1 * 180) / Math.PI})`} d={`M ${-D.slW / 2} 0 Q 0 26 ${D.slW / 2} 0`} stroke={INK} strokeWidth={LW * 0.55} fill="none" opacity={0.7} />;
 						})}
-						{o.pattern && <g opacity={0.9}>{[0.25, 0.6].map((f) => <path key={f} d={o.pattern === 'hearts' ? HEART : STAR} transform={`translate(${sd * D.sh + Math.sin(a1) * U * f * 1.5} ${shY + Math.cos(a1) * U * f * 1.5}) scale(1.1)`} fill={o.accent} />)}</g>}
+						{o.pattern && <g opacity={0.9}>{[0.25, 0.6].map((f) => <path key={f} d={PAT(o.pattern)} transform={`translate(${sd * D.sh + Math.sin(a1) * U * f * 1.5} ${shY + Math.cos(a1) * U * f * 1.5}) scale(1.1)`} fill={o.accent} />)}</g>}
 						{/* cuff */}
 						<path d={`M ${cx0} ${cy0} L ${wx} ${wy}`} stroke={K === 'shirt' ? o.top : o.topSh} strokeWidth={D.slW} strokeLinecap="butt" />
 						<circle cx={wx} cy={wy} r={D.slW / 2} fill={K === 'shirt' ? o.top : o.topSh} />

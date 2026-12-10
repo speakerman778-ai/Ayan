@@ -1,0 +1,1066 @@
+import React from 'react';
+import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
+import {COND, CondFont, CutFlash} from '../antarctica/Dusk';
+import {kf} from '../antarctica/KidRig';
+import {AnimeFig, DASHA_FIG, DASHA_WEAR, FigOutfit, TIM_FIG, TIM_WEAR} from './AnimeFig';
+import {FlatLanding, FlatRoom} from './AnimeFlat';
+import data from './zont_words.json';
+import {
+	Bag, BusBack, BusSeats, Bubble, Canteen, CanteenTable, ChatTop, Choco, Cocoa, Corridor, Desk, GY, HEART, Note, OL, Orange, PhoneFrame, Porch, Project, Puddle, R, Rain, Splash, STAR, Stop, Street, Tray, Tx, Umbrella, Yard,
+} from './ZontSets';
+
+/* «Один зонт», серия 1. Рассказчик — Kup, Даша — свой голос. Свои персонажи. */
+export const ZONT1_SECONDS = data.total;
+const TOTAL = data.total;
+type Wd = [string, number, number, string];
+const WORDS = data.words as unknown as Wd[];
+const T = (i: number) => WORDS[i][1];
+const E = (i: number) => WORDS[i][2];
+const ramp = (t: number, a: number, b: number) => kf(t, [[a, 0], [b, 1, 'io']]);
+const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+/* lines spoken by Tim (in the narrator's voice) */
+const TIM_LINES: [number, number][] = [[84, 85], [114, 116], [117, 119]];
+const talking = (t: number, who: 'd' | 't') => {
+	for (let i = 0; i < WORDS.length; i++) {
+		const w = WORDS[i];
+		if (t < w[1] - 0.02 || t > w[2] + 0.04) continue;
+		if (who === 'd' && w[3] === 'd') return true;
+		if (who === 't' && TIM_LINES.some(([a, b]) => i >= a && i <= b)) return true;
+	}
+	return false;
+};
+const mouthAt = (t: number, who: 'd' | 't') => (talking(t, who) ? 0.25 + 0.75 * Math.abs(Math.sin(t * 17 + (who === 'd' ? 0 : 1))) : undefined);
+
+/* ---------- physics ---------- */
+const IMPACTS: [number, number][] = [[2.15, 1.0], [T(59), 0.7], [T(152) + 0.1, 1.1], [T(281), 0.9], [T(336) + 0.3, 0.3]];
+const damp = (t: number, t0: number, f = 26, d = 7) => (t < t0 ? 0 : Math.exp(-(t - t0) * d) * Math.sin((t - t0) * f));
+const quake = (t: number) => IMPACTS.reduce((a, [t0, k]) => a + k * damp(t, t0, 55, 9), 0);
+
+/* ---------- characters ---------- */
+type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
+	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number};
+const FB = 3880, FG = 3910;
+const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean = 0, seed = 0, ...p}) => {
+	const sway = Math.sin(t * 1.3 + seed) * 1.2;
+	const m = mouth ?? mouthAt(t, who === 'girl' ? 'd' : 't');
+	const ex = (m !== undefined && expr === 'calm' ? 'talk' : expr) as 'calm';
+	return (
+		<g transform={`rotate(${lean + sway} ${x} ${y})`}>
+			<AnimeFig who={who} x={x} y={y} s={s} o={o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG)} t={t + seed} expr={ex} look={look} tilt={tilt + Math.sin(t * 0.9 + seed) * 1.5} mouth={m} handS={who === 'girl' ? 1.6 : 1.5} {...p} />
+		</g>
+	);
+};
+const Dasha: React.FC<FP> = (p) => <Fig who="girl" {...p} seed={p.seed ?? 0.3} />;
+const Tim: React.FC<FP> = (p) => <Fig who="boy" {...p} seed={p.seed ?? 2.1} />;
+/* figure units -> screen */
+const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: number): [number, number] => [x + u * s, y + (v - (who === 'girl' ? FG : FB)) * s];
+const CROSS = {reachL: [170, 1250] as [number, number], elbowL: [-330, 1360] as [number, number], reachR: [-170, 1200] as [number, number], elbowR: [330, 1310] as [number, number]};
+const CHEEKS = {reachL: [-250, 260] as [number, number], elbowL: [-420, 1000] as [number, number], reachR: [250, 260] as [number, number], elbowR: [420, 1000] as [number, number]};
+
+/* ---------- overlays ---------- */
+const Cap: React.FC<{t: number; at: number; text: string; until?: number; y?: number; c?: string}> = ({t, at: a, text, until = 1e9, y = 230, c = '#fffaf2'}) => {
+	if (t < a || t > until) return null;
+	const k = kf(t, [[a, 0], [a + 0.25, 1, 'out']]);
+	const w = text.length * 34 + 90;
+	return (
+		<g transform={`translate(540 ${y}) scale(${0.8 + 0.2 * k})`} opacity={k}>
+			<rect x={-w / 2} y={-52} width={w} height={84} rx={42} fill="#2a1c28" opacity={0.78} />
+			<text x={0} y={10} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={56} fill={c}>{text}</text>
+		</g>
+	);
+};
+const Plate: React.FC<{t: number; at: number; name: string; sub: string; x: number; y: number; c: string; until?: number}> = ({t, at: a, name, sub, x, y, c, until = 1e9}) => {
+	if (t < a || t > until) return null;
+	const k = kf(t, [[a, 0], [a + 0.3, 1, 'out']]);
+	return (
+		<g transform={`translate(${x - (1 - k) * 200} ${y})`} opacity={k}>
+			<rect x={0} y={-70} width={520} height={150} rx={24} fill={c} stroke={OL} strokeWidth={6} />
+			<text x={30} y={0} fontFamily={COND} fontWeight={700} fontSize={70} fill="#fffaf2" stroke={OL} strokeWidth={8} paintOrder="stroke">{name}</text>
+			<text x={32} y={56} fontFamily={COND} fontWeight={700} fontSize={36} fill={OL}>{sub}</text>
+		</g>
+	);
+};
+const Anger: React.FC<{x: number; y: number; t: number; at: number; until?: number; s?: number}> = ({x, y, t, at: a, until = 1e9, s = 1}) => {
+	if (t < a || t > until) return null;
+	const p = 1 + 0.12 * Math.abs(Math.sin((t - a) * 9));
+	return (
+		<g transform={`translate(${x} ${y}) scale(${s * p * kf(t, [[a, 0], [a + 0.15, 1, 'out']])})`}>
+			{[0, 90, 180, 270].map((r) => <path key={r} transform={`rotate(${r})`} d="M 14 -14 Q 40 -40 14 -60 M 14 -14 Q 40 -40 60 -14" stroke="#e84a5a" strokeWidth={14} fill="none" strokeLinecap="round" />)}
+		</g>
+	);
+};
+const Hearts: React.FC<{x: number; y: number; t: number; at: number; until?: number; n?: number}> = ({x, y, t, at: a, until = 1e9, n = 5}) => {
+	if (t < a || t > until) return null;
+	return (
+		<g>
+			{Array.from({length: n}).map((_, i) => {
+				const ph = ((t - a) * 0.6 + i / n) % 1;
+				return <path key={i} d={HEART} transform={`translate(${x + Math.sin(i * 2.3 + ph * 6) * 90} ${y - ph * 320}) scale(${1.4 + (i % 2) * 0.5})`} fill="#f08aa8" stroke={OL} strokeWidth={3} opacity={1 - ph} />;
+			})}
+		</g>
+	);
+};
+const Bang: React.FC<{x: number; y: number; t: number; at: number; until?: number; c?: string; text?: string}> = ({x, y, t, at: a, until = 1e9, c = '#fff2a8', text = '!'}) => {
+	if (t < a || t > until) return null;
+	const k = kf(t, [[a, 0.4], [a + 0.18, 1.15, 'out'], [a + 0.3, 1]]);
+	return (
+		<g transform={`translate(${x} ${y}) scale(${k})`}>
+			<path d="M 0 -110 L 30 -40 L 100 -60 L 55 0 L 110 50 L 35 45 L 20 115 L -15 50 L -90 80 L -50 15 L -110 -30 L -35 -40 Z" fill={c} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+			<text x={0} y={30} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={90} fill={OL}>{text}</text>
+		</g>
+	);
+};
+const Drop: React.FC<{x: number; y: number; t: number; at: number; until?: number}> = ({x, y, t, at: a, until = 1e9}) => {
+	if (t < a || t > until) return null;
+	const yy = y + ((t - a) * 60) % 50;
+	return <path d={`M ${x} ${yy - 40} Q ${x + 26} ${yy} ${x} ${yy + 14} Q ${x - 26} ${yy} ${x} ${yy - 40} Z`} fill="#9ad0f4" stroke={OL} strokeWidth={4} />;
+};
+const Blush: React.FC<{x: number; y: number; w?: number; op?: number}> = ({x, y, w = 120, op = 1}) => (
+	<g opacity={op}>
+		{[-1, 1].map((sd) => <ellipse key={sd} cx={x + sd * w} cy={y} rx={46} ry={22} fill="#f07a9a" opacity={0.55} />)}
+	</g>
+);
+const Vig: React.FC<{c?: string; k?: number}> = ({c = '#3a2238', k = 0.3}) => (
+	<g>
+		<defs>
+			<radialGradient id="zvig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.55" stopColor={c} stopOpacity={0} /><stop offset="1" stopColor={c} stopOpacity={k} /></radialGradient>
+		</defs>
+		<rect width={1080} height={1920} fill="url(#zvig)" />
+	</g>
+);
+const Thunder: React.FC<{t: number; at: number}> = ({t, at: a}) => {
+	const d = t - a;
+	if (d < 0 || d > 0.5) return null;
+	return <rect width={1080} height={1920} fill="#fffef0" opacity={(d < 0.08 || (d > 0.16 && d < 0.24) ? 0.75 : 0.15) * (1 - d * 1.6)} />;
+};
+
+/* ---------- shots ---------- */
+type Cam = [number, number, number];
+type Shot = {t0: number; cam: Cam | ((lt: number) => Cam); draw: (t: number, lt: number) => React.ReactNode; over?: (t: number, lt: number) => React.ReactNode; screen?: boolean};
+const RAIN_TIM = TIM_FIG;
+const sitDy = 400; // sitting in the puddle: hips at the water line
+
+const SHOTS: Shot[] = [
+	/* 0. rain, umbrella flips, she backs into him, both fall into the puddle */
+	{
+		t0: 0,
+		cam: (lt) => (lt < 2.1 ? [540, 1100, 1.0] : [540, 1250, 1.2]),
+		draw: (t) => {
+			const fall = ramp(t, 2.1, 2.4);
+			const dx = kf(t, [[1.2, 700], [2.1, 470, 'in']]);
+			const back = t > 1.2 && t < 2.1;
+			return (
+				<g>
+					<Porch t={t} />
+					<Puddle x={430} y={GY + 140} w={330} t={t} />
+					<Tim x={300} y={GY + 110 + fall * sitDy} t={t} expr={t > 2.1 ? 'shock' : 'calm'} lean={fall * -6} reachR={t < 2.1 ? [250, 1000] : [700, 600]} look={t > 1.6 ? 1 : 0.3} />
+					{t < 2.1 && (() => {
+						const [hx, hy] = at('boy', 300, GY + 110, 0.25, 250, 1000);
+						return <g transform={`translate(${hx} ${hy})`}><rect x={-24} y={-90} width={48} height={90} rx={8} fill="#3a3440" stroke={OL} strokeWidth={4} /><rect x={-18} y={-82} width={36} height={70} rx={4} fill="#c9e2f4" /></g>;
+					})()}
+					<Dasha x={dx} y={GY + 120 + fall * sitDy} t={t} expr={t < 0.7 ? 'calm' : 'shock'} lean={back ? 6 : fall * 8} reachR={[250, -200]} look={-0.2} />
+					{(() => {
+						const [hx, hy] = at('girl', dx, GY + 120 + fall * sitDy, 0.25, 250, -200);
+						if (fall > 0.5) return null;
+						return <g transform={`translate(${hx} ${hy}) rotate(${back ? 20 : 8}) scale(0.62)`}><Umbrella c="#c9b6ea" c2="#b09ad6" broken={ramp(t, 0.6, 1.0)} /></g>;
+					})()}
+					{fall > 0 && <ellipse cx={430} cy={GY + 150} rx={420} ry={70} fill="#9cb4d0" stroke={OL} strokeWidth={5} />}
+					{fall > 0 && <rect x={0} y={GY + 150} width={1080} height={400} fill="#7c8496" />}
+					{fall > 0 && <path d={`M 0 ${GY + 150} Q 270 ${GY + 120} 540 ${GY + 150} Q 810 ${GY + 180} 1080 ${GY + 150}`} stroke={OL} strokeWidth={5} fill="none" />}
+					<Splash x={430} y={GY + 140} t={t} at={2.15} s={1.4} />
+					{fall > 0.5 && (() => { const [hx, hy] = [800, GY + 140]; return <g transform={`translate(${hx} ${hy}) rotate(-70) scale(0.5)`}><Umbrella c="#c9b6ea" c2="#b09ad6" broken={1} /></g>; })()}
+					<Rain t={t} />
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={0.1} text="СЕГОДНЯ" until={2.0} /><Bang x={540} y={700} t={t} at={2.15} until={3.1} text="ПЛЮХ!" c="#c8e0f8" /></g>,
+	},
+	/* 1. sitting in the puddle; she turns */
+	{
+		t0: T(5) - 0.1,
+		cam: (lt) => [kf(lt, [[0, 470], [2.5, 520]]), 1210, kf(lt, [[0, 1.45], [4.2, 1.7]])],
+		draw: (t) => (
+			<g>
+				<Porch t={t} />
+				<Tim x={300} y={GY + 110 + sitDy} t={t} expr="shock" lean={-6} look={0.8} reachR={[700, 600]} />
+				<Dasha x={560} y={GY + 120 + sitDy} t={t} expr={t > T(9) - 0.2 ? 'angry' : 'shock'} lean={8} look={t > T(8) ? -1 : 0.5} tilt={t > T(8) ? -8 : 0} reachL={[-500, 1500]} reachR={[500, 1500]} />
+				<ellipse cx={430} cy={GY + 150} rx={460} ry={70} fill="#9cb4d0" stroke={OL} strokeWidth={5} />
+				<rect x={0} y={GY + 150} width={1080} height={400} fill="#7c8496" />
+				<Puddle x={430} y={GY + 160} w={300} t={t} />
+				<Rain t={t} />
+			</g>
+		),
+		over: (t) => <g><Anger x={720} y={640} t={t} at={T(9)} until={T(11) - 0.1} /><Drop x={330} y={700} t={t} at={T(9) + 0.2} until={T(11) - 0.1} /></g>,
+	},
+	/* 2. introductions */
+	{
+		t0: T(11) - 0.1,
+		cam: (lt) => [540, 900, kf(lt, [[0, 1.5], [1.1, 1.6]])],
+		draw: (t) => (
+			<g>
+				<Porch t={t} />
+				<Dasha x={540} y={GY + 100} t={t} expr="angry" {...CROSS} look={-0.4} />
+				<Rain t={t} k={0.6} />
+			</g>
+		),
+		over: (t) => <Plate t={t} at={T(11)} name="ДАША" sub="9 «Б» · всегда права" x={60} y={1580} c="#c9b6ea" />,
+	},
+	{
+		t0: T(13) - 0.05,
+		cam: (lt) => [540, 900, kf(lt, [[0, 1.5], [1.8, 1.6]])],
+		draw: (t) => (
+			<g>
+				<Porch t={t} />
+				<Tim x={540} y={GY + 100} t={t} expr="happy" reachR={[620 + Math.sin(t * 12) * 80, -250]} look={0.2} />
+				<Rain t={t} k={0.6} />
+			</g>
+		),
+		over: (t) => <Plate t={t} at={T(13)} name="ТИМ" sub="9 «А» · новенький" x={60} y={1580} c="#9ac0e8" />,
+	},
+	{
+		t0: T(17) - 0.05,
+		cam: (lt) => [540, 1150, kf(lt, [[0, 1.0], [1.8, 1.08]])],
+		draw: (t) => (
+			<g>
+				<Porch t={t} />
+				<Tim x={300} y={GY + 100} t={t} expr="blush" look={1} />
+				<Dasha x={760} y={GY + 110} t={t} expr="angry" {...CROSS} look={-1} tilt={-4} />
+				<Rain t={t} k={0.6} />
+			</g>
+		),
+		over: (t) => <g><Anger x={900} y={560} t={t} at={T(18)} s={1.3} /><Tx x={540} y={1100} s={110} c="#e84a5a" op={kf(t, [[T(20), 0], [T(20) + 0.2, 1]])}>НЕНАВИДИТ</Tx></g>,
+	},
+	/* 3. a week ago: canteen */
+	{
+		t0: T(21) - 0.1,
+		cam: (lt) => [540, kf(lt, [[0, 1100], [3, 1150]]), kf(lt, [[0, 1.0], [3.2, 1.12]])],
+		draw: (t) => {
+			const trip = ramp(t, T(26) - 0.1, T(26) + 0.35);
+			const tx = kf(t, [[T(21), 180], [T(26), 420]]);
+			const [hx, hy] = at('boy', tx, GY + 110, 0.25, 420, 1500);
+			return (
+				<g>
+					<Canteen />
+					<CanteenTable x={880} />
+					<Dasha x={kf(t, [[T(21), 900], [T(26), 720]])} y={GY + 120} t={t} expr={t > T(29) ? 'shock' : 'calm'} reachL={[-380, 1300]} reachR={[380, 1300]} look={t > T(26) ? -1 : -0.3} />
+					{(() => {
+						const dx = kf(t, [[T(21), 900], [T(26), 720]]);
+						const [px, py] = at('girl', dx, GY + 120, 0.25, 0, 1300);
+						return <g transform={`translate(${px} ${py + 40}) scale(0.45)`}><Project wet={ramp(t, T(30), T(30) + 0.3)} /></g>;
+					})()}
+					<g transform={`rotate(${trip * 18} ${tx} ${GY + 110})`}>
+						<Tim x={tx} y={GY + 110 + trip * 60} t={t} expr={trip > 0.1 ? 'shock' : 'calm'} reachL={[-420, 1500]} reachR={[420, 1500]} look={0.5} />
+					</g>
+					{t < T(26) + 0.2 && <g transform={`translate(${hx - 50} ${hy}) scale(0.5)`}><Tray /></g>}
+					{t >= T(26) + 0.2 && t < T(30) + 0.2 && (() => {
+						const k = clamp((t - T(26) - 0.2) / (T(30) - T(26)));
+						return <g transform={`translate(${kf(k, [[0, 420], [1, 690]])} ${kf(k, [[0, 1150], [0.5, 800], [1, 1180]])}) rotate(${k * 300}) scale(0.5)`}><Tray /></g>;
+					})()}
+					{t > T(30) && <ellipse cx={600} cy={GY + 60} rx={120} ry={20} fill="#c84a7a" opacity={0.6} />}
+					<Splash x={690} y={1200} t={t} at={T(30)} s={0.8} />
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={T(21)} text="НЕДЕЛЮ НАЗАД" /><Bang x={760} y={720} t={t} at={T(30)} until={T(34)} text="ПЛЯСЬ!" c="#f6c6d8" /></g>,
+	},
+	/* 4. the cover */
+	{
+		t0: T(34) - 0.1,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<g>
+				<rect width={1080} height={1920} fill="#f6ead8" />
+				<g transform={`translate(540 900) scale(${kf(t, [[T(34), 1.9], [T(37), 2.05]])}) rotate(-4)`}><Project wet={1} /></g>
+				<Drop x={300} y={1400} t={t} at={T(34)} />
+				<Drop x={800} y={1450} t={t} at={T(35)} />
+			</g>
+		),
+	},
+	/* 5. the video in the school chat */
+	{
+		t0: T(37) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => {
+			const views = Math.round(kf(t, [[T(37), 12], [T(43), 312], [T(44), 314]]));
+			return (
+				<PhoneFrame bg="#dce6f6">
+					<ChatTop name="9 классы 💬" sub="участников: 87" c="#9ac0e8" />
+					<rect x={0} y={180} width={708} height={1268} fill="#f4f0ea" />
+					<Bubble y={220} text={['смотрите что в столовой 😂']} time="13:02" />
+					<g transform="translate(30 340)">
+						<R x={0} y={0} w={520} h={560} f="#f6ead8" r={24} sw={4} />
+						<g transform="translate(150 380) scale(0.5)"><Canteen /></g>
+						<rect x={0} y={0} width={520} height={560} rx={24} fill="#f6ead8" />
+						<g transform="translate(260 300) scale(0.6) rotate(-4)"><Project wet={1} /></g>
+						<circle cx={260} cy={280} r={70} fill="#2a1c28" opacity={0.6} />
+						<path d="M 238 240 L 296 280 L 238 320 Z" fill="#fff" />
+						<rect x={0} y={500} width={520} height={60} fill="#2a1c28" opacity={0.6} />
+						<Tx x={30} y={542} s={34} c="#fff" a="start">▶ 0:07   👁 {views}</Tx>
+					</g>
+					{[[920, '😂'], [1020, '😂😂'], [1120, 'ахахах компот']].map(([y, s], i) => (
+						<Bubble key={i} y={y as number} text={[s as string]} time="13:0" op={kf(t, [[T(39) + i * 0.4, 0], [T(39) + i * 0.4 + 0.2, 1]])} />
+					))}
+				</PhoneFrame>
+			);
+		},
+	},
+	/* 6. back in the puddle */
+	{
+		t0: T(44) - 0.1,
+		cam: (lt) => [480, 1240, kf(lt, [[0, 1.3], [2.3, 1.4]])],
+		draw: (t) => (
+			<g>
+				<Porch t={t} />
+				<Tim x={300} y={GY + 110 + sitDy} t={t} expr="blush" lean={-6} look={1} reachR={[700, 600]} />
+				<Dasha x={560} y={GY + 120 + sitDy} t={t} expr="angry" lean={6} look={-1} tilt={-6} {...CROSS} />
+				<ellipse cx={430} cy={GY + 150} rx={460} ry={70} fill="#9cb4d0" stroke={OL} strokeWidth={5} />
+				<rect x={0} y={GY + 150} width={1080} height={400} fill="#7c8496" />
+				<Puddle x={430} y={GY + 160} w={300} t={t} />
+				<Rain t={t} />
+			</g>
+		),
+		over: (t) => <Anger x={690} y={760} t={t} at={T(44)} />,
+	},
+	/* 7. he opens the umbrella over her; "Сама дойду"; thunder; "…На Садовую" */
+	{
+		t0: T(51) - 0.1,
+		cam: (lt) => [540, 1050, kf(lt, [[0, 1.05], [5, 1.15]])],
+		draw: (t) => {
+			const open = ramp(t, T(52), T(56) + 0.2);
+			const up = ramp(t, T(56), T(57));
+			const [hx, hy] = at('boy', 330, GY + 110, 0.25, 330, 250);
+			return (
+				<g>
+					<Porch t={t} />
+					<Puddle x={600} y={GY + 160} w={260} t={t} />
+					<Tim x={330} y={GY + 110} t={t} expr="calm" mouth={0} look={1} reachR={[330, 250]} />
+					<Dasha x={720} y={GY + 120 + (1 - up) * sitDy} t={t} expr={t > T(60) - 0.1 ? 'blush' : 'angry'} look={t > T(60) - 0.1 ? 1 : -0.8} tilt={t > T(59) && t < T(60) ? 6 : 0} lean={t > T(59) && t < T(59) + 0.4 ? -6 : 0} {...(t > T(57) - 0.2 ? CROSS : {})} />
+					<g transform={`translate(${hx} ${hy}) rotate(${-8 - open * 10}) scale(0.82)`}><Umbrella open={open} /></g>
+					{up < 1 && <g><ellipse cx={720} cy={GY + 150} rx={300} ry={60} fill="#9cb4d0" stroke={OL} strokeWidth={5} /><rect x={420} y={GY + 150} width={700} height={400} fill="#7c8496" /></g>}
+					<Rain t={t} />
+				</g>
+			);
+		},
+		over: (t) => <g><Thunder t={t} at={T(59)} /><Bang x={300} y={500} t={t} at={T(59)} until={T(60)} text="БАХ!" c="#fff2a8" /><Blush x={760} y={760} w={40} op={t > T(60) ? 0.6 : 0} /></g>,
+	},
+	/* 8. walking under one umbrella (waist up), he gets wet */
+	{
+		t0: T(62) - 0.1,
+		cam: (lt) => [560, 880, kf(lt, [[0, 1.45], [5.4, 1.55]])],
+		draw: (t) => {
+			const bob = Math.abs(Math.sin(t * 5.6)) * 10;
+			const [hx, hy] = at('boy', 450, GY + 110 - bob, 0.25, 280, 300);
+			return (
+				<g>
+					<Street t={t} scroll={t * 160} />
+					<Tim x={450} y={GY + 110 - bob} t={t} expr="calm" mouth={0} look={1} reachR={[280, 300]} />
+					<Dasha x={680} y={GY + 120 - Math.abs(Math.sin(t * 5.6 + 1.5)) * 10} t={t} expr={t > T(67) ? 'blush' : 'angry'} look={t > T(67) ? -1 : 1} tilt={t > T(67) ? -5 : 4} {...(t < T(67) ? CROSS : {})} />
+					<g transform={`translate(${hx} ${hy}) rotate(-17) scale(0.85)`}><Umbrella /></g>
+					<Rain t={t} />
+					{/* drops on his shoulder */}
+					{[0, 1, 2].map((i) => <ellipse key={i} cx={350 + i * 16} cy={1000 + ((t * 120 + i * 30) % 60)} rx={6} ry={10} fill="#d8ecfc" stroke={OL} strokeWidth={2} />)}
+					<path d="M 300 990 Q 340 980 380 1000 L 380 1080 Q 340 1070 300 1080 Z" fill="#6a86b8" opacity={0.6} />
+				</g>
+			);
+		},
+	},
+	{
+		t0: T(75) - 0.1,
+		cam: (lt) => [380, 960, kf(lt, [[0, 2.2], [1.4, 2.4]])],
+		draw: (t) => {
+			const [hx, hy] = at('boy', 450, GY + 110, 0.25, 280, 300);
+			return (
+				<g>
+					<Street t={t} scroll={t * 160} />
+					<Tim x={450} y={GY + 110} t={t} expr="happy" mouth={0} look={1} reachR={[280, 300]} />
+					<g transform={`translate(${hx} ${hy}) rotate(-17) scale(0.85)`}><Umbrella /></g>
+					<Rain t={t} n={140} />
+					<path d="M 300 990 Q 340 980 380 1000 L 380 1100 Q 340 1090 300 1100 Z" fill="#4a6aa0" opacity={0.6} />
+					{[0, 1, 2, 3].map((i) => <ellipse key={i} cx={320 + i * 18} cy={990 + ((t * 150 + i * 40) % 90)} rx={6} ry={10} fill="#d8ecfc" stroke={OL} strokeWidth={2} />)}
+				</g>
+			);
+		},
+	},
+	/* 9. the yard: next entrance; "Завтра вернёшь"; he runs into the rain */
+	{
+		t0: T(78) - 0.1,
+		cam: (lt) => [540, 1100, kf(lt, [[0, 1.0], [5.4, 1.1]])],
+		draw: (t) => {
+			const give = t > T(84);
+			const run = ramp(t, T(86), T(89) + 0.5);
+			const tx = 520 + run * 700;
+			const [dhx, dhy] = at('girl', 300, GY + 120, 0.25, 280, 300);
+			const [thx, thy] = at('boy', tx, GY + 110, 0.25, give ? -350 : 280, 300);
+			return (
+				<g>
+					<Yard />
+					<Dasha x={300} y={GY + 120} t={t} expr={give ? 'shock' : 'calm'} look={1} reachR={give ? [280, 300] : undefined} />
+					<Tim x={tx} y={GY + 110 - (run > 0 ? Math.abs(Math.sin(t * 9)) * 30 : 0)} t={t} expr="happy" look={-1} reachL={give && run === 0 ? [-350, 300] : undefined} reachR={give ? undefined : [280, 300]} lean={run > 0 ? 10 : 0} />
+					{!give && <g transform={`translate(${thx} ${thy}) rotate(-10) scale(0.85)`}><Umbrella /></g>}
+					{give && <g transform={`translate(${dhx} ${dhy}) rotate(${run > 0 ? 0 : 10}) scale(0.85)`}><Umbrella /></g>}
+					<Rain t={t} />
+				</g>
+			);
+		},
+		over: (t) => <Cap t={t} at={T(78)} text="ОН ЖИВЁТ В СОСЕДНЕМ ПОДЪЕЗДЕ" until={T(84)} y={260} />,
+	},
+	/* 10. her room: writing the note */
+	{
+		t0: T(90) - 0.1,
+		cam: (lt) => [300, 1150, kf(lt, [[0, 1.5], [2.3, 1.6]])],
+		draw: (t) => (
+			<g>
+				<FlatRoom night />
+				<g transform="translate(160 1500) rotate(-80) scale(0.55)"><Umbrella /></g>
+				{[[120, 1178], [210, 1175], [380, 1178]].map(([x, y], i) => t > T(91) + i * 0.4 && <circle key={i} cx={x} cy={y - 18} r={22} fill="#fffaf2" stroke={OL} strokeWidth={4} />)}
+				<Dasha x={330} y={GY + 120} s={0.24} t={t} expr="angry" o={DASHA_WEAR.sweater} look={-0.5} reachL={[-150 + Math.sin(t * 14) * 40, 1700]} reachR={[300, 1650]} tilt={10} />
+				<R x={20} y={1180} w={460} h={34} f="#e8c8a0" r={6} />
+			</g>
+		),
+	},
+	{
+		t0: T(94) - 0.1,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<g>
+				<rect width={1080} height={1920} fill="#e8c8a0" />
+				{Array.from({length: 6}).map((_, i) => <line key={i} x1={0} y1={300 + i * 260} x2={1080} y2={300 + i * 260} stroke="#d4b08a" strokeWidth={4} />)}
+				<g transform={`translate(540 860) scale(${kf(t, [[T(94), 1.0], [T(103), 1.08]])})`}><Note lines={['Не думай, что я тебе', 'благодарна.', 'Спасибо. Д.']} w={820} /></g>
+				<g transform="translate(700 1340)"><Choco /></g>
+			</g>
+		),
+	},
+	/* 11. morning bus stop: he is already there */
+	{
+		t0: T(103) - 0.1,
+		cam: (lt) => [540, 1120, kf(lt, [[0, 1.05], [9.4, 1.15]])],
+		draw: (t) => {
+			const dx = kf(t, [[T(103), 1150], [T(107) + 0.5, 700, 'out']]);
+			const giving = t > T(117) - 0.2 && t < T(122);
+			const looksAway = t > T(122) - 0.1;
+			const [hx, hy] = at('girl', dx, GY + 120, 0.25, -260, 1350);
+			return (
+				<g>
+					<Stop t={t} />
+					<Tim x={360} y={GY + 110} t={t} expr={t > T(120) ? 'shock' : t > T(114) ? 'happy' : 'calm'} look={looksAway ? -1 : 1} tilt={looksAway ? 6 : 0} reachR={t > T(117) && t < T(120) ? [120, -200] : undefined} />
+					<Dasha x={dx} y={GY + 120} t={t} expr={looksAway ? 'happy' : t > T(120) ? 'angry' : 'smug'} look={-1} reachL={giving ? [-560, 1300] : t > T(120) && t < T(122) ? [-500, 300] : [-260, 1350]} reachR={t > T(108) && t < T(114) ? [180, 1250] : undefined} elbowR={t > T(108) && t < T(114) ? [330, 1310] : undefined} />
+					{!giving && t < T(122) && <g transform={`translate(${hx} ${hy}) rotate(160) scale(0.5)`}><Umbrella open={0} /></g>}
+					{t >= T(122) && <g transform="translate(470 1290) rotate(160) scale(0.5)"><Umbrella open={0} /></g>}
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={T(103)} text="УТРО" until={T(107) + 0.5} /><Hearts x={740} y={760} t={t} at={T(123)} n={3} /></g>,
+	},
+	/* 12. next day: two cocoas */
+	{
+		t0: T(128) - 0.1,
+		cam: (lt) => [540, 1100, kf(lt, [[0, 1.2], [5.4, 1.3]])],
+		draw: (t) => {
+			const handed = t > T(134);
+			const drink = ramp(t, T(139), T(140) + 0.5);
+			const [lx, ly] = at('boy', 380, GY + 110, 0.25, -380, 1400);
+			const [rx, ry] = at('boy', 380, GY + 110, 0.25, handed ? 560 : 380, handed ? 1250 : 1400);
+			const [cx, cy] = at('girl', 700, GY + 120, 0.25, drink > 0 ? 80 : -300, drink > 0 ? 300 : 1350);
+			return (
+				<g>
+					<Stop t={t} />
+					<Tim x={380} y={GY + 110} t={t} expr="happy" look={1} reachL={[-380, 1400]} reachR={handed && t < T(135) ? [560, 1250] : [380, 1400]} />
+					<g transform={`translate(${lx} ${ly + 20}) scale(0.55)`}><Cocoa t={t} /></g>
+					{!handed || t < T(135) ? <g transform={`translate(${rx} ${ry + 20}) scale(0.55)`}><Cocoa t={t} /></g> : null}
+					<Dasha x={700} y={GY + 120} t={t} expr={drink > 0 ? 'happy' : 'smug'} look={t > T(135) && t < T(139) ? 1 : -1} tilt={drink * -14} {...(t < T(135) ? CROSS : {reachL: (drink > 0 ? [80, 300] : [-300, 1350]) as [number, number]})} />
+					{t > T(135) && <g transform={`translate(${cx} ${cy + 20}) rotate(${drink * 120}) scale(0.55)`}><Cocoa t={t} steam={1 - drink} /></g>}
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={T(128)} text="НА СЛЕДУЮЩИЙ ДЕНЬ" until={T(134)} /><Bang x={820} y={560} t={t} at={T(140)} until={T(141)} text="БУЛЬК" c="#f2c8a0" /></g>,
+	},
+	/* 13. on the bus: one earphone each, then the brake */
+	{
+		t0: T(141) - 0.1,
+		cam: (lt) => [540, 1150, kf(lt, [[0, 1.2], [4.6, 1.3]])],
+		draw: (t) => {
+			const brake = ramp(t, T(152) + 0.05, T(152) + 0.35);
+			const dx = 650 - brake * 190;
+			const stain = t > T(152) + 0.3;
+			return (
+				<g>
+					<BusBack t={t} move={t > T(152) ? 0 : 1} />
+					<Tim x={400} y={GY + 160} t={t} expr={t > T(152) + 0.1 ? 'shock' : 'happy'} look={t > T(147) ? 1 : 0} reachR={[260, 1350]} />
+					<Dasha x={dx} y={GY + 170 + brake * 40} t={t} expr={t > T(152) + 0.1 ? 'shock' : t > T(147) ? 'blush' : 'calm'} lean={-brake * 24} look={t > T(147) ? -1 : 0.6} reachL={[-200, 1300]} />
+					{/* earphone wire */}
+					{t < T(152) && <path d={`M 470 ${GY - 900} Q 540 ${GY - 600} ${dx - 70} ${GY - 890}`} stroke="#fffaf2" strokeWidth={8} fill="none" />}
+					{t < T(152) && [0, 1, 2].map((i) => <Tx key={i} x={520 + i * 50} y={GY - 1000 - ((t * 60 + i * 40) % 160)} s={50} c="#7a5aa8" op={0.7}>♪</Tx>)}
+					{!stain && (() => { const [cx, cy] = at('girl', dx, GY + 170, 0.25, -200, 1300); return <g transform={`translate(${cx} ${cy + 10}) rotate(${-brake * 80}) scale(0.5)`}><Cocoa t={t} /></g>; })()}
+					{stain && <g><path d="M 340 1250 Q 400 1180 460 1240 Q 480 1320 430 1360 Q 380 1400 340 1340 Z" fill="#8a5a42" opacity={0.8} /><circle cx={480} cy={1200} r={14} fill="#8a5a42" opacity={0.8} /></g>}
+					<Splash x={420} y={1250} t={t} at={T(152) + 0.3} s={0.5} />
+					<BusSeats />
+				</g>
+			);
+		},
+		over: (t) => <g><Bang x={760} y={560} t={t} at={T(152) + 0.1} until={T(157)} text="ВЖУХ!" /><Hearts x={540} y={700} t={t} at={T(147)} until={T(152)} n={3} /></g>,
+	},
+	/* 14. faces in a centimetre */
+	{
+		t0: T(160) - 0.1,
+		cam: (lt) => [540, 820, kf(lt, [[0, 1.7], [1.9, 1.82]])],
+		draw: (t) => (
+			<g>
+				<BusBack t={t} move={0} />
+				<Tim x={400} y={GY + 160} t={t} expr="blush" look={1} />
+				<Dasha x={660} y={GY + 190} t={t} expr="blush" lean={-5} look={-1} />
+			</g>
+		),
+		over: (t) => <Hearts x={480} y={560} t={t} at={T(161)} n={4} />,
+	},
+	/* 15. she jumps away and rubs his hoodie with her scarf; the whole bus looks */
+	{
+		t0: T(164) - 0.1,
+		cam: (lt) => [540, 1150, kf(lt, [[0, 1.25], [2.7, 1.32]])],
+		draw: (t) => {
+			const rub = Math.sin(t * 16) * 50;
+			return (
+				<g>
+					<BusBack t={t} move={0.6} />
+					<Tim x={380} y={GY + 160} t={t} expr="blush" look={1} />
+					<path d="M 340 1250 Q 400 1180 460 1240 Q 480 1320 430 1360 Q 380 1400 340 1340 Z" fill="#8a5a42" opacity={0.8} />
+					<Dasha x={680} y={GY + 170} t={t} expr="blush" look={-1} reachL={[-1000 + rub, 1300]} elbowL={[-500, 1250]} reachR={[-700 + rub, 1350]} elbowR={[200, 1350]} />
+					<path d={`M ${420 + rub * 0.25} 1240 q 60 -30 120 0 q 60 30 160 -10`} stroke="#c9b6ea" strokeWidth={34} fill="none" strokeLinecap="round" />
+					<BusSeats />
+				</g>
+			);
+		},
+		over: (t) => <g><Blush x={700} y={720} w={36} op={0.8} /></g>,
+	},
+	{
+		t0: T(171) - 0.1,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<g>
+				<BusBack t={t} move={0.6} />
+				{[[160, 1320, '#5a3a2a'], [400, 1280, '#d8a050'], [660, 1330, '#2a2a3a'], [900, 1290, '#a85a3a'], [280, 1620, '#7a5a8a'], [780, 1640, '#3a3a2a']].map(([x, y, c], i) => {
+					const turn = ramp(t, T(171) + i * 0.12, T(171) + i * 0.12 + 0.25);
+					return (
+						<g key={i}>
+							<ellipse cx={x as number} cy={(y as number) + 220} rx={150} ry={120} fill={['#9ac0e8', '#f6c6d8', '#bfe8cc', '#fff2a8', '#c9b6ea', '#e8c8a0'][i]} stroke={OL} strokeWidth={6} />
+							<circle cx={x as number} cy={y as number} r={110} fill="#f9dcca" stroke={OL} strokeWidth={6} />
+							<path d={`M ${(x as number) - 115} ${(y as number) - 10} Q ${(x as number) - 110} ${(y as number) - 140} ${x} ${(y as number) - 125} Q ${(x as number) + 110} ${(y as number) - 140} ${(x as number) + 115} ${(y as number) - 10} Q ${(x as number) + 40 * (1 - turn)} ${(y as number) - 70} ${(x as number) - 115} ${(y as number) - 10} Z`} fill={c as string} stroke={OL} strokeWidth={6} />
+							{turn > 0.5 && [-1, 1].map((sd) => <g key={sd}><ellipse cx={(x as number) + sd * 40} cy={(y as number) + 10} rx={14} ry={22} fill="#fffaf2" stroke={OL} strokeWidth={4} /><circle cx={(x as number) + sd * 40 + 6} cy={(y as number) + 14} r={8} fill={OL} /></g>)}
+							{turn > 0.5 && <ellipse cx={x as number} cy={(y as number) + 60} rx={12} ry={10} fill={OL} />}
+						</g>
+					);
+				})}
+			</g>
+		),
+	},
+	/* 16. the drawing on the fogged window */
+	{
+		t0: T(175) - 0.1,
+		cam: [540, 960, 1],
+		draw: (t) => {
+			const draw = ramp(t, T(176), T(180));
+			const len = 1600;
+			return (
+				<g>
+					<rect width={1080} height={1920} fill="#bcd4ec" />
+					<g opacity={0.9}>{[[0, 700, 360, '#e8c8b4'], [380, 640, 300, '#d4e0ec'], [720, 720, 360, '#f0dcc0']].map(([x, y, w, c], i) => <rect key={i} x={x as number} y={y as number} width={w as number} height={1300} fill={c as string} />)}</g>
+					<rect width={1080} height={1920} fill="#eef2f6" opacity={0.78} />
+					{Array.from({length: 40}).map((_, i) => <circle key={i} cx={(i * 137) % 1080} cy={(i * 251) % 1920} r={4 + (i % 4) * 3} fill="#fff" opacity={0.5} />)}
+					<path d="M 380 640 C 300 640 280 760 300 860 C 310 960 380 1040 470 1060 C 560 1080 660 1020 690 920 C 720 820 700 700 620 650 C 560 610 460 620 420 660 M 360 700 C 330 600 450 540 560 560 C 660 580 720 660 700 760 M 470 840 l 0 30 M 580 840 l 0 30 M 500 950 q 30 24 60 0 M 520 1060 L 520 1180 M 620 1040 L 660 1170"
+						fill="none" stroke="#fffef8" strokeWidth={34} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={len} strokeDashoffset={len * (1 - draw)} />
+					{t < T(180) && <g transform={`translate(${kf(draw, [[0, 380], [0.5, 690], [1, 640]])} ${kf(draw, [[0, 640], [0.5, 920], [1, 1170]])})`}><ellipse rx={60} ry={80} fill="#f9dcca" stroke={OL} strokeWidth={8} /><ellipse cx={0} cy={140} rx={70} ry={120} fill="#f9dcca" stroke={OL} strokeWidth={8} /></g>}
+					{t > T(183) && <rect width={1080} height={1920} fill="#fff" opacity={kf(t, [[T(186), 0], [T(186) + 0.05, 0.9], [T(186) + 0.4, 0]])} />}
+					{t > T(183) && <g><R x={120} y={120} w={840} h={1680} f="none" r={40} sw={8} s="#fffaf2" /><circle cx={540} cy={1700} r={60} fill="none" stroke="#fffaf2" strokeWidth={10} /><Tx x={540} y={230} s={44} c="#fffaf2">ФОТО</Tx></g>}
+				</g>
+			);
+		},
+		over: (t) => <Tx x={540} y={300} s={100} c="#c84a7a" op={kf(t, [[T(180), 0], [T(180) + 0.2, 1], [T(183), 0]])}>КАРТОШКА?</Tx>,
+	},
+	/* 17. evening: alarm 6:40, "я его всё ещё ненавижу… просто меньше" */
+	{
+		t0: T(188) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => {
+			const m = Math.round(kf(t, [[T(190), 0], [T(195), 20]]));
+			const hh = m === 0 ? '7:00' : `6:${String(60 - m).padStart(2, '0')}`;
+			return (
+				<PhoneFrame bg="#3a3460">
+					<rect width={708} height={1448} fill="#2a2440" />
+					<Tx x={354} y={200} s={44} c="#c9b6ea">Будильник</Tx>
+					<Tx x={354} y={560} s={230} c="#fffaf2">{hh}</Tx>
+					<Tx x={354} y={680} s={40} c="#c9b6ea">пн вт ср чт пт</Tx>
+					<R x={260} y={760} w={188} h={100} f="#8ad0a8" r={50} sw={0} />
+					<circle cx={398} cy={810} r={42} fill="#fffaf2" />
+					{[0, 1, 2].map((i) => <Tx key={i} x={354} y={1000 + i * 120} s={70} c="#5a5480">{`${6 + i}:${i === 0 ? '30' : '00'}`}</Tx>)}
+				</PhoneFrame>
+			);
+		},
+	},
+	{
+		t0: T(196) - 0.1,
+		cam: (lt) => [540, 860, kf(lt, [[0, 1.55], [3.4, 1.7]])],
+		draw: (t) => (
+			<g>
+				<FlatRoom night />
+				<Dasha x={540} y={GY + 120} t={t} o={DASHA_WEAR.pajama} expr={t > T(201) - 0.1 ? 'blush' : 'angry'} look={t > T(201) ? 0.8 : -0.6} tilt={t > T(201) ? 8 : -3} {...(t < T(201) ? CROSS : CHEEKS)} />
+			</g>
+		),
+		over: (t) => <g><Anger x={760} y={560} t={t} at={T(196)} until={T(201)} /><Hearts x={700} y={700} t={t} at={T(201) + 0.3} n={3} /></g>,
+	},
+	/* 18. morning: no Tim; the bus comes and goes */
+	{
+		t0: T(203) - 0.1,
+		cam: (lt) => [540, 1100, kf(lt, [[0, 1.05], [5, 1.12]])],
+		draw: (t) => (
+			<g>
+				<Stop t={t} bus={t > T(209) ? clamp((t - T(209)) / 4) : -1} />
+				<Dasha x={620} y={GY + 120} t={t} expr={t > T(212) ? 'sad' : 'calm'} mouth={0} look={t > T(209) && t < T(212) ? 1 : -1} reachL={[-260, 1350]} {...(t > T(206) && t < T(209) ? {reachR: [80, 600] as [number, number]} : {})} />
+				{(() => { const [hx, hy] = at('girl', 620, GY + 120, 0.25, -260, 1350); return <g transform={`translate(${hx} ${hy}) scale(0.55)`}><Cocoa t={t} /></g>; })()}
+				{t > T(206) && t < T(209) && (() => { const [hx, hy] = at('girl', 620, GY + 120, 0.25, 80, 600); return <g transform={`translate(${hx} ${hy})`}><rect x={-22} y={-80} width={44} height={80} rx={8} fill="#3a3440" stroke={OL} strokeWidth={4} /><rect x={-16} y={-72} width={32} height={60} rx={4} fill="#c9e2f4" /></g>; })()}
+				<ellipse cx={360} cy={GY + 40} rx={110} ry={20} fill="#000" opacity={0.08} />
+			</g>
+		),
+		over: (t) => <g><Cap t={t} at={T(203)} text="УТРО" until={T(206)} /><Tx x={360} y={1330} s={70} c="#8a7aa0" op={kf(t, [[T(207), 0], [T(207) + 0.3, 0.8]])}>?</Tx></g>,
+	},
+	/* 19. school: his desk is empty */
+	{
+		t0: T(214) - 0.1,
+		cam: (lt) => [540, 1100, kf(lt, [[0, 1.0], [4.6, 1.1]])],
+		draw: (t) => (
+			<g>
+				<Corridor sign="9 «А»" />
+				<Dasha x={330} y={GY + 120} t={t} expr={t > T(220) ? 'shock' : 'calm'} mouth={0} look={1} lean={t < T(219) ? 6 : 0} />
+			</g>
+		),
+		over: (t) => (
+			<g opacity={kf(t, [[T(219), 0], [T(219) + 0.2, 1]])}>
+				<R x={480} y={1180} w={560} h={220} f="#fffaf2" r={50} />
+				<path d="M 600 1395 L 560 1470 L 660 1398 Z" fill="#fffaf2" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+				<Tx x={760} y={1270} s={52}>Тим? Заболел.</Tx>
+				<Tx x={760} y={1340} s={40} c="#5a4a6a">Промок под дождём</Tx>
+			</g>
+		),
+	},
+	{
+		t0: T(225) - 0.1,
+		cam: (lt) => [540, 760, kf(lt, [[0, 2.0], [1.4, 2.15]])],
+		draw: (t) => (
+			<g>
+				<Corridor sign="9 «А»" />
+				<Dasha x={540} y={GY + 120} t={t} expr="sad" mouth={0} look={-0.6} tilt={-5} />
+			</g>
+		),
+		over: (t) => (
+			<g opacity={kf(t, [[T(225), 0], [T(225) + 0.25, 1]])}>
+				<circle cx={820} cy={420} r={170} fill="#c8d4e8" stroke={OL} strokeWidth={8} />
+				<g transform="translate(820 420) scale(0.42) translate(-340 -1000)"><Street t={t} /><path d="M 300 990 Q 340 980 380 1000 L 380 1100 Q 340 1090 300 1100 Z" fill="#4a6aa0" /></g>
+				<circle cx={820} cy={420} r={170} fill="none" stroke={OL} strokeWidth={8} />
+			</g>
+		),
+	},
+	/* 20. classroom: the friend asks; "он меня вообще бесит"; potatoes on the margins */
+	{
+		t0: T(228) - 0.1,
+		cam: (lt) => [540, 1040, kf(lt, [[0, 1.3], [4.2, 1.4]])],
+		draw: (t) => (
+			<g>
+				<Corridor sign="9 «Б»" />
+				<Dasha x={640} y={GY + 120} t={t} expr={t > T(232) ? 'blush' : 'sad'} look={-1} tilt={t > T(233) ? -6 : 0} {...(t > T(233) ? CROSS : {})} />
+				{/* the friend, from behind */}
+				<g transform="translate(300 1280)">
+					<ellipse cx={0} cy={420} rx={220} ry={260} fill="#bfe8cc" stroke={OL} strokeWidth={8} />
+					<circle cx={0} cy={0} r={190} fill="#7a4a3a" stroke={OL} strokeWidth={8} />
+					<path d="M -60 150 Q 0 260 60 150" fill="#7a4a3a" stroke={OL} strokeWidth={8} />
+					<circle cx={-120} cy={-130} r={50} fill="#f6c6d8" stroke={OL} strokeWidth={6} />
+				</g>
+				<Desk x={540} y={1760} />
+			</g>
+		),
+	},
+	{
+		t0: T(237) - 0.1,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<g>
+				<rect width={1080} height={1920} fill="#e8c8a0" />
+				<g transform="rotate(-3 540 960)">
+					<R x={120} y={260} w={840} h={1400} f="#fffaf2" r={8} />
+					{Array.from({length: 26}).map((_, r) => <line key={r} x1={120} y1={300 + r * 52} x2={960} y2={300 + r * 52} stroke="#bcd4ec" strokeWidth={2} />)}
+					{Array.from({length: 16}).map((_, c) => <line key={c} x1={120 + c * 52} y1={260} x2={120 + c * 52} y2={1660} stroke="#bcd4ec" strokeWidth={2} />)}
+					<line x1={860} y1={260} x2={860} y2={1660} stroke="#f0a0a0" strokeWidth={4} />
+					{['x² + 5x − 6 = 0', 'D = 25 + 24 = 49', 'x₁ = 1, x₂ = −6'].map((l, i) => <text key={i} x={180} y={420 + i * 110} fontFamily="'Comic Sans MS', cursive" fontSize={54} fill="#3a4a8a">{l}</text>)}
+					{[[910, 420], [910, 640], [910, 860], [910, 1080], [910, 1300], [600, 1250]].map(([x, y], i) => t > T(240) + i * 0.25 && (
+						<g key={i} transform={`translate(${x} ${y}) rotate(${(i % 2 ? 1 : -1) * 10})`}>
+							<path d="M -30 -40 C -60 -40 -60 10 -40 30 C -20 50 30 50 40 20 C 50 -10 30 -44 -30 -40 Z" fill="#f2d8a8" stroke="#3a4a8a" strokeWidth={5} />
+							<circle cx={-12} cy={-4} r={4} fill="#3a4a8a" /><circle cx={12} cy={-4} r={4} fill="#3a4a8a" />
+							<path d="M -8 14 q 8 6 16 0" stroke="#3a4a8a" strokeWidth={4} fill="none" />
+						</g>
+					))}
+				</g>
+			</g>
+		),
+	},
+	/* 21. at his door with oranges */
+	{
+		t0: T(244) - 0.1,
+		cam: (lt) => [720, 1100, kf(lt, [[0, 1.2], [5.8, 1.3]])],
+		draw: (t) => {
+			const open = ramp(t, T(257), T(258) + 0.2);
+			return (
+				<g>
+					<FlatLanding />
+					{open > 0 && (
+						<g>
+							<rect x={672} y={702} width={286} height={898} fill="#3a2e3a" />
+							<rect x={672} y={702} width={286} height={898} fill="#f6e0c0" opacity={0.25} />
+							<path d={`M 958 702 L ${958 + open * 90} 680 L ${958 + open * 90} 1620 L 958 1600 Z`} fill="#c99c78" stroke={OL} strokeWidth={6} />
+							{/* mom: only her arm and apron edge in the doorway */}
+							<path d="M 958 1000 Q 930 1060 920 1200 L 958 1200 Z" fill="#f2b8c8" stroke={OL} strokeWidth={6} />
+							<path d="M 900 1040 q 30 -20 58 0 L 958 1100 q -30 10 -58 0 Z" fill="#f9dcca" stroke={OL} strokeWidth={5} />
+						</g>
+					)}
+					<Dasha x={470} y={GY + 120} t={t} expr={t > T(261) ? 'shock' : 'blush'} look={1} reachL={[-200, 1400]} reachR={[260, 1400]} />
+					<Bag x={at('girl', 470, GY + 120, 0.25, 260, 1400)[0] + 20} y={at('girl', 470, GY + 120, 0.25, 260, 1400)[1] + 120} s={0.42} />
+				</g>
+			);
+		},
+		over: (t) => (
+			<g>
+				<Drop x={600} y={620} t={t} at={T(253)} until={T(257)} />
+				<g opacity={kf(t, [[T(261), 0], [T(261) + 0.2, 1]])}>
+					<R x={560} y={200} w={500} h={190} f="#fffaf2" r={50} />
+					<path d="M 900 385 L 960 460 L 850 388 Z" fill="#fffaf2" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+					<Tx x={810} y={280} s={48}>Ой! Ты та самая</Tx>
+					<Tx x={810} y={345} s={48}>Даша?</Tx>
+				</g>
+			</g>
+		),
+	},
+	{
+		t0: T(266) - 0.1,
+		cam: (lt) => [540, 760, kf(lt, [[0, 2.0], [1, 2.1]])],
+		draw: (t) => (
+			<g>
+				<FlatLanding />
+				<Dasha x={540} y={GY + 120} t={t} expr="shock" look={0.3} />
+			</g>
+		),
+		over: (t) => <Bang x={820} y={420} t={t} at={T(266)} text="?!" c="#f6c6d8" />,
+	},
+	/* 22. Tim in dinosaur pyjamas behind mom; tries to hide; the coat rack falls */
+	{
+		t0: T(268) - 0.1,
+		cam: (lt) => [540, 1100, kf(lt, [[0, 1.1], [6.2, 1.18]])],
+		draw: (t) => {
+			const hide = ramp(t, T(278), T(279) + 0.2);
+			const fall = ramp(t, T(281) - 0.1, T(281) + 0.25);
+			return (
+				<g>
+					<rect width={1080} height={1920} fill="#f4e4d0" />
+					<R x={-10} y={1000} w={1100} h={600} f="#e8d0b8" sw={0} />
+					<g transform="translate(180 300)"><R x={0} y={0} w={200} h={260} f="#c9e2f4" r={4} /><path d="M 100 60 l 30 60 l -60 0 z" fill="#8ac0a0" /></g>
+					<R x={-10} y={GY} w={1100} h={400} f="#d4a884" />
+					<Tim x={540 + hide * 260} y={GY + 110} t={t} o={{...TIM_WEAR.pajama, pattern: 'dino', accent: '#7fc49a'}} expr="shock" mouth={0} look={-0.4} lean={hide * 8} reachR={t < T(278) ? [200, 180] : [600, 1200]} />
+					{t < T(279) && (() => { const [hx, hy] = at('boy', 540, GY + 110, 0.25, 0, 230); return <rect x={hx - 4} y={hy - 4} width={70} height={12} rx={6} fill="#e8f4fc" stroke={OL} strokeWidth={4} transform={`rotate(10 ${hx} ${hy})`} />; })()}
+					{/* coat rack */}
+					<g transform={`rotate(${fall * 70} 900 ${GY})`}>
+						<R x={890} y={700} w={20} h={GY - 700} f="#8a6a52" sw={4} />
+						<path d="M 900 720 l -60 -30 M 900 720 l 60 -30 M 900 760 l -70 10 M 900 760 l 70 10" stroke={OL} strokeWidth={8} />
+						<path d="M 840 690 Q 800 760 820 900 L 880 900 Q 870 780 860 700 Z" fill="#9ac0e8" stroke={OL} strokeWidth={5} />
+						<path d="M 960 690 Q 1000 780 980 880 L 930 880 Q 950 760 940 700 Z" fill="#f2b8c8" stroke={OL} strokeWidth={5} />
+						<circle cx={840} cy={680} r={34} fill="#e8b04a" stroke={OL} strokeWidth={5} />
+					</g>
+					{/* mom: apron and arm at the left edge, too tall for the frame */}
+					<path d="M -20 700 L 220 700 L 260 1600 L -20 1600 Z" fill="#f2b8c8" stroke={OL} strokeWidth={6} />
+					<path d="M 40 900 L 200 900 L 220 1400 L 30 1400 Z" fill="#fffaf2" stroke={OL} strokeWidth={5} />
+					<path d="M 200 720 Q 280 900 260 1000 L 220 1000 Q 230 900 180 760 Z" fill="#f2b8c8" stroke={OL} strokeWidth={5} />
+				</g>
+			);
+		},
+		over: (t) => <g><Bang x={900} y={600} t={t} at={T(281)} until={T(283)} text="БДЫЩ!" c="#fff2a8" /><Drop x={680} y={640} t={t} at={T(277)} until={T(281)} /></g>,
+	},
+	/* 23. "Апельсины. Домашка. Выздоравливай. Всё." */
+	{
+		t0: T(283) - 0.1,
+		cam: (lt) => [600, 1050, kf(lt, [[0, 1.3], [2.8, 1.4]])],
+		draw: (t) => {
+			const push = ramp(t, T(283), T(283) + 0.3);
+			const run = ramp(t, T(286) + 0.2, T(287) + 0.1);
+			const dx = 470 - run * 700;
+			const [hx, hy] = at('girl', dx, GY + 120, 0.25, push > 0.5 && run === 0 ? 700 : 260, 1300);
+			return (
+				<g>
+					<FlatLanding />
+					<rect x={672} y={702} width={286} height={898} fill="#3a2e3a" />
+					<path d="M 958 702 L 1048 680 L 1048 1620 L 958 1600 Z" fill="#c99c78" stroke={OL} strokeWidth={6} />
+					<Dasha x={dx} y={GY + 120} t={t} expr="blush" look={1} tilt={-8} lean={run * -10} reachR={push > 0.5 && run === 0 ? [700, 1300] : [260, 1300]} />
+					{run === 0 ? <Bag x={hx + 20} y={hy + 120} s={0.42} /> : <Bag x={760} y={GY + 20} s={0.42} />}
+				</g>
+			);
+		},
+		over: (t) => <Blush x={540} y={760} w={40} op={0.5} />,
+	},
+	/* 24. on the stairs: palms on hot cheeks, "Та самая." */
+	{
+		t0: T(287) - 0.1,
+		cam: (lt) => [540, kf(lt, [[0, 1100], [3.4, 820]]), kf(lt, [[0, 1.1], [3.4, 1.7]])],
+		draw: (t) => (
+			<g>
+				<FlatLanding />
+				<Dasha x={300} y={GY + 120} t={t} expr={t > T(295) - 0.2 ? 'happy' : 'blush'} look={0.4} tilt={t > T(295) ? 8 : 0} {...(t > T(291) ? CHEEKS : {})} />
+			</g>
+		),
+		over: (t) => <g><Hearts x={420} y={760} t={t} at={T(295)} n={6} /></g>,
+	},
+	/* 25. his room: the note in the bag */
+	{
+		t0: T(297) - 0.1,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<g>
+				<rect width={1080} height={1920} fill="#c8d8f0" />
+				{Array.from({length: 20}).map((_, i) => <path key={i} d={STAR} transform={`translate(${(i * 197) % 1080} ${(i * 331) % 1920}) scale(1.2)`} fill="#fff" opacity={0.5} />)}
+				<g transform="translate(540 940)"><Note lines={['Не болей.', 'Мне без тебя скучно', 'ездить. Не придумывай', 'ничего. Д.']} w={860} rot={3} /></g>
+				<Orange x={200} y={1600} /><Orange x={300} y={1660} /><Orange x={860} y={1620} />
+			</g>
+		),
+	},
+	{
+		t0: T(309) - 0.1,
+		cam: (lt) => [540, 1150, kf(lt, [[0, 1.1], [2, 1.2]])],
+		draw: (t) => {
+			const flop = ramp(t, T(311), T(312) + 0.3);
+			return (
+				<g>
+					<FlatRoom night />
+					<rect width={1080} height={1920} fill="#6a8ad0" opacity={0.18} />
+					<g transform={`rotate(${flop * -70} 760 ${GY})`}>
+						<Tim x={760} y={GY + 110} t={t} o={{...TIM_WEAR.pajama, pattern: 'dino', accent: '#7fc49a'}} expr="blush" look={0.3} {...CHEEKS} reachL={[-120, 1100]} reachR={[120, 1100]} elbowL={[-420, 1250]} elbowR={[420, 1250]} />
+						{(() => { const [hx, hy] = at('boy', 760, GY + 110, 0.25, 0, 1060); return <g transform={`translate(${hx} ${hy}) scale(0.18)`}><Note lines={['Не болей.', 'Д.']} w={600} /></g>; })()}
+					</g>
+				</g>
+			);
+		},
+		over: (t) => <Hearts x={700} y={900} t={t} at={T(310)} n={7} />,
+	},
+	/* 26. night: her gallery, then the chat */
+	{
+		t0: T(313) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => {
+			const sel = t > T(317);
+			return (
+				<PhoneFrame bg="#3a3460">
+					<rect width={708} height={1448} fill="#1e1a2a" />
+					<Tx x={354} y={110} s={40} c="#fffaf2">Фото</Tx>
+					{Array.from({length: 24}).map((_, i) => {
+						const x = 14 + (i % 3) * 230, y = 160 + Math.floor(i / 3) * 230 - kf(t, [[T(313), 0], [T(317), 300]]);
+						const isP = i === 7;
+						return (
+							<g key={i}>
+								<rect x={x} y={y} width={220} height={220} fill={['#c9b6ea', '#f6c6d8', '#bfe8cc', '#fff2a8', '#9ac0e8', '#e8c8a0'][i % 6]} />
+								{isP && <g><rect x={x} y={y} width={220} height={220} fill="#e4eaf0" /><path d={`M ${x + 80} ${y + 50} C ${x + 50} ${y + 60} ${x + 50} ${y + 140} ${x + 100} ${y + 160} C ${x + 160} ${y + 170} ${x + 170} ${y + 90} ${x + 140} ${y + 60} C ${x + 120} ${y + 40} ${x + 90} ${y + 44} ${x + 80} ${y + 50}`} stroke="#fff" strokeWidth={10} fill="none" />{sel && <rect x={x} y={y} width={220} height={220} fill="none" stroke="#f08aa8" strokeWidth={10} />}</g>}
+							</g>
+						);
+					})}
+				</PhoneFrame>
+			);
+		},
+	},
+	{
+		t0: T(321) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => {
+			const reveal = t > T(337);
+			const sent = t > T(336);
+			const n = Math.round(kf(t, [[T(324), 0], [T(334) + 0.4, 62]]));
+			const txt = 'он сегодня в пижаме с динозаврами 😭 и он опять меня рисовал'.slice(0, n);
+			const lines = [txt.slice(0, 22), txt.slice(22, 44), txt.slice(44)].filter((l) => l.length);
+			return (
+				<PhoneFrame bg="#3a3460" tilt={reveal ? Math.sin(t * 30) * 0.6 : 0}>
+					<rect width={708} height={1448} fill="#f4f0ea" />
+					<g transform={reveal ? `translate(${354 * (1 - 1.25)} 0) scale(1.25)` : undefined}>
+						<ChatTop name="Тим" sub={t > T(352) - 0.1 ? 'печатает…' : 'в сети'} c="#9ac0e8" />
+					</g>
+					<Bubble y={260} text={['спасибо за апельсины 🍊']} time="18:12" />
+					<Bubble y={400} text={['пожалуйста. это просто', 'домашка']} me time="18:15" read />
+					{sent && <Bubble y={620} text={['он сегодня в пижаме с', 'динозаврами 😭 и он опять', 'меня рисовал']} me read={t > T(346)} time="21:47" />}
+					{!sent && (
+						<g>
+							<R x={20} y={1250} w={560} h={170} f="#fff" r={40} sw={3} />
+							{lines.map((l, i) => <Tx key={i} x={50} y={1300 + i * 44} s={34} a="start">{l}</Tx>)}
+							<circle cx={640} cy={1335} r={50} fill="#9a7ad8" stroke={OL} strokeWidth={4} />
+							<path d="M 620 1310 L 670 1335 L 620 1360 L 630 1335 Z" fill="#fff" />
+						</g>
+					)}
+					{reveal && <rect x={0} y={0} width={708} height={180} fill="#e84a5a" opacity={0.25 + 0.15 * Math.sin(t * 12)} />}
+				</PhoneFrame>
+			);
+		},
+		over: (t) => <g><Bang x={900} y={300} t={t} at={T(338)} until={T(342)} text="!!" c="#f6c6d8" /></g>,
+	},
+	/* 27. panic, "Прочитано", hiding under the blanket */
+	{
+		t0: T(342) - 0.1,
+		cam: (lt) => [540, 900, kf(lt, [[0, 1.6], [2, 1.7]])],
+		draw: (t) => (
+			<g>
+				<FlatRoom night />
+				<Dasha x={540} y={GY + 120} t={t} o={DASHA_WEAR.pajama} expr="shock" mouth={0.8} look={0} reachL={[-200, 400]} reachR={[200, 400]} elbowL={[-420, 1100]} elbowR={[420, 1100]} tilt={Math.sin(t * 20) * 3} />
+			</g>
+		),
+		over: (t) => <g><Drop x={720} y={600} t={t} at={T(342)} /><Drop x={380} y={640} t={t} at={T(343)} /></g>,
+	},
+	{
+		t0: T(346) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<PhoneFrame bg="#3a3460">
+				<rect width={708} height={1448} fill="#f4f0ea" />
+				<ChatTop name="Тим" sub="в сети" c="#9ac0e8" />
+				<g transform={`translate(354 900) scale(${kf(t, [[T(346), 1.6], [T(346) + 0.3, 1.25]])}) translate(-354 -900)`}>
+					<Bubble y={760} text={['он сегодня в пижаме с', 'динозаврами 😭 и он опять', 'меня рисовал']} me read time="21:47" />
+				</g>
+				<Tx x={354} y={1200} s={60} c="#5a8ad0">Прочитано ✓✓</Tx>
+			</PhoneFrame>
+		),
+	},
+	{
+		t0: T(347) - 0.1,
+		cam: (lt) => [700, 1300, kf(lt, [[0, 1.35], [2.4, 1.45]])],
+		draw: (t) => {
+			const sq = 1 + Math.sin(t * 9) * 0.02;
+			return (
+				<g>
+					<FlatRoom night />
+					<g transform={`translate(860 1320) scale(1 ${sq})`}>
+						<path d="M -280 160 Q -300 -40 -140 -120 Q 0 -180 140 -110 Q 300 -30 280 160 Z" fill="#f6c6d8" stroke={OL} strokeWidth={8} />
+						{[[-150, 0], [0, -60], [140, 20], [-40, 90], [180, 110]].map(([x, y], i) => <path key={i} d={HEART} transform={`translate(${x} ${y}) scale(1.1)`} fill="#f08aa8" />)}
+					</g>
+				</g>
+			);
+		},
+	},
+	/* 28. "Тим печатает…" + her eye from under the blanket */
+	{
+		t0: T(352) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<PhoneFrame bg="#3a3460">
+				<rect width={708} height={1448} fill="#f4f0ea" />
+				<ChatTop name="Тим" sub="печатает…" c="#9ac0e8" />
+				<Bubble y={420} text={['он сегодня в пижаме с', 'динозаврами 😭 и он опять', 'меня рисовал']} me read time="21:47" />
+				<R x={30} y={800} w={200} h={100} f="#fff" r={40} sw={3} />
+				{[0, 1, 2].map((i) => <circle key={i} cx={80 + i * 50} cy={850 - Math.max(0, Math.sin(t * 8 - i * 0.8)) * 16} r={14} fill="#8a7aa0" />)}
+			</PhoneFrame>
+		),
+		over: (t) => (t > T(354) && t < T(355) ? (
+			<g>
+				<rect width={1080} height={1920} fill="#2a2440" />
+				<path d="M -100 1920 L -100 900 Q 540 700 1180 900 L 1180 1920 Z" fill="#f6c6d8" stroke={OL} strokeWidth={10} />
+				<ellipse cx={540} cy={860} rx={150} ry={110} fill="#fffaf2" stroke={OL} strokeWidth={8} />
+				<circle cx={560 + Math.sin(t * 3) * 20} cy={870} r={60} fill="#8a5ab8" stroke={OL} strokeWidth={6} />
+				<circle cx={580} cy={850} r={18} fill="#fff" />
+				<path d="M 380 900 Q 540 760 700 900" fill="none" stroke={OL} strokeWidth={12} />
+			</g>
+		) : null),
+	},
+	/* 29. ЧАСТЬ 2? and the bot card */
+	{
+		t0: T(356) - 0.1,
+		screen: true,
+		cam: [540, 960, 1],
+		draw: (t) => (
+			<g>
+				<rect width={1080} height={1920} fill="#2a1c28" />
+				{Array.from({length: 16}).map((_, i) => <path key={i} d={HEART} transform={`translate(${(i * 233) % 1080} ${(i * 397 + t * 40) % 1920}) scale(1.4)`} fill="#f08aa8" opacity={0.25} />)}
+				<Tx x={540} y={900} s={180} c="#f6a8c8" op={kf(t, [[T(356), 0], [T(356) + 0.3, 1]])}>ЧАСТЬ 2?</Tx>
+				{t > T(362) - 0.1 && (
+					<g opacity={kf(t, [[T(362) - 0.1, 0], [T(362) + 0.2, 1]])}>
+						<R x={140} y={1080} w={800} h={300} f="#fffaf2" r={40} />
+						<circle cx={270} cy={1230} r={90} fill="#2aa0d8" stroke={OL} strokeWidth={6} />
+						<path d="M 220 1230 L 320 1185 L 300 1290 L 270 1250 Z" fill="#fff" />
+						<Tx x={390} y={1210} s={60} a="start">Ares VPN бот</Tx>
+						<Tx x={390} y={1280} s={44} a="start" c="#2a80c0">@Aress_vpn_bot</Tx>
+					</g>
+				)}
+			</g>
+		),
+	},
+];
+
+const shotAt = (t: number) => {
+	let i = 0;
+	for (let k = 0; k < SHOTS.length; k++) if (t >= SHOTS[k].t0) i = k;
+	const s = SHOTS[i];
+	return {s, lt: t - s.t0, dur: (SHOTS[i + 1]?.t0 ?? TOTAL) - s.t0};
+};
+
+/* subtitles: narrator white, Dasha pink, Tim's lines light blue */
+type SW = {text: string; start: number; end: number; c: string};
+const PHRASES: SW[][] = (() => {
+	const out: SW[][] = [];
+	let cur: SW[] = [];
+	WORDS.forEach(([w, a, b, spk], i) => {
+		const c = spk === 'd' ? '#ffb8d2' : TIM_LINES.some(([x, y]) => i >= x && i <= y) ? '#a8d4ff' : '#fffbee';
+		const prev = WORDS[i - 1];
+		if (cur.length && prev && prev[3] !== spk) {
+			out.push(cur);
+			cur = [];
+		}
+		cur.push({text: w.replace(/[«»]/g, ''), start: a, end: b, c});
+		if (i === WORDS.length - 1 || /[.?!:…»]$/.test(w) || cur.length >= 4) {
+			out.push(cur);
+			cur = [];
+		}
+	});
+	return out;
+})();
+const HOT: Record<string, string> = {ненавидит: '#ff6a7a', компот: '#ffb070', лужу: '#9ad0ff', зонт: '#9ad0ff', какао: '#e8b48a', картошку: '#ffd27a', картошке: '#ffd27a', динозаврами: '#8ee0a8', прочитано: '#ff6a7a', самая: '#ffb8d2'};
+const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {
+	let idx = -1;
+	for (let i = 0; i < PHRASES.length; i++) if (t >= PHRASES[i][0].start - 0.1) idx = i;
+	if (idx < 0) return null;
+	const ph = PHRASES[idx];
+	if (t > ph[ph.length - 1].end + 0.5) return null;
+	return (
+		<div style={{position: 'absolute', left: 60, right: 60, top: y - 46, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 16px', fontFamily: COND, fontWeight: 700, fontSize: 76, lineHeight: 1.12}}>
+			{ph.map((w, i) => {
+				const key = w.text.replace(/[^А-Яа-яЁё]/g, '').toLowerCase();
+				return (
+					<span key={i} style={{color: w.c === '#fffbee' ? HOT[key] ?? w.c : w.c, opacity: t >= w.start ? 1 : 0.6, WebkitTextStroke: '10px #2a1424', paintOrder: 'stroke fill'}}>
+						{w.text.toUpperCase()}
+					</span>
+				);
+			})}
+		</div>
+	);
+};
+
+export const Zont1: React.FC = () => {
+	const frame = useCurrentFrame();
+	const t = frame / 30;
+	const {s: shot, lt, dur} = shotAt(t);
+	const [cx, cy, z0] = typeof shot.cam === 'function' ? shot.cam(lt) : shot.cam;
+	const z = shot.screen ? 1 : z0 * (1 + 0.04 * kf(lt / dur, [[0, 0], [1, 1, 'io']]));
+	const q = quake(t);
+	return (
+		<AbsoluteFill style={{background: '#2a1c28'}}>
+			<CondFont />
+			<Audio src={staticFile('love/zont1.wav')} />
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<g transform={`translate(${540 + q * 16} ${960 + q * 10}) rotate(${q * 0.6}) scale(${z}) translate(${-cx} ${-cy})`}>{shot.draw(t, lt)}</g>
+				{!shot.screen && <Vig />}
+				{shot.over?.(t, lt)}
+				<CutFlash t={t} at={shot.t0} />
+			</svg>
+			<Subs t={t} y={shot.screen ? 1740 : 1500} />
+		</AbsoluteFill>
+	);
+};
