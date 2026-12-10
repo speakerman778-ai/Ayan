@@ -44,6 +44,8 @@ import {School1, SCHOOL1_SECONDS} from './series/school/School1';
 import {Roul1, ROUL1_SECONDS} from './series/roul/Roul1';
 import {ProbeA} from './series/roul/ProbeA';
 import {AnimeProba} from './series/love/AnimeFace';
+import {AProbeG} from './series/love/AProbeG';
+import {AProbeB} from './series/love/AProbeB';
 import {ProbeB} from './series/roul/ProbeB';
 import {ProbeC} from './series/roul/ProbeC';
 import {RealFilm5, REAL5_SECONDS} from './series/real/Film5';
@@ -80,6 +82,8 @@ export const Root: React.FC = () => (
 	<Composition id="RealFilm3" component={RealFilm3} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL3_SECONDS * 30)} />
 	<Composition id="RealFilm4" component={RealFilm4} width={1080} height={1920} fps={30} durationInFrames={Math.round(REAL4_SECONDS * 30)} />
 			<Composition id="Motiv" component={Motiv} width={1080} height={1920} fps={30} durationInFrames={Math.round(MOTIV_SECONDS * 30)} />
+			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
+			<Composition id="AProbeB" component={AProbeB} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AnimeProba" component={AnimeProba} width={1080} height={1920} fps={30} durationInFrames={120} />
 			<Composition id="ProbeA" component={ProbeA} width={1080} height={1920} fps={30} durationInFrames={300} />
 			<Composition id="ProbeB" component={ProbeB} width={1080} height={1920} fps={30} durationInFrames={300} />
