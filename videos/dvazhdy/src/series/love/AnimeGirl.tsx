@@ -169,7 +169,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		happy: {open: 0, round: false, slant: 0, brow: -210, bt: -0.15, bw: 15, m: 'grin', look: 0},
 		blush: {open: 0.5, round: false, slant: -0.2, brow: -190, bt: -0.4, bw: 15, m: 'o', look: 0.8},
 		talk: {open: 0.92, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'o', look: 0},
-		angry: {open: 0.62, round: false, slant: 1, brow: -190, bt: 0.75, bw: 19, m: 'frown', look: 0},
+		angry: {open: 0.45, round: false, slant: 1, brow: -190, bt: 0.75, bw: 19, m: 'frown', look: 0},
 		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink);
@@ -180,8 +180,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 
 	// traced face: straight cheeks, then a long taper to a soft V chin
 	const face = 'M -262 -230 L -250 40 Q -244 120 -204 176 Q -146 252 -64 300 Q -26 318 0 318 Q 26 318 64 300 Q 146 252 204 176 Q 244 120 250 40 L 262 -230 Z';
-	const lockL = `M -396 -330 C -400 60 -470 400 ${-520 + sway * 1.5} 1500 L ${-236 + sway * 1.5} 1500 Q -268 300 -312 -330 Z`;
-	const lockR = `M 396 -330 C 400 60 470 400 ${520 + sway * 1.5} 1500 L ${236 + sway * 1.5} 1500 Q 268 300 312 -330 Z`;
+	const lockL = `M -396 -330 C -410 -60 -540 300 ${-600 + sway * 1.5} 1500 L ${-236 + sway * 1.5} 1500 Q -268 300 -312 -330 Z`;
+	const lockR = `M 396 -330 C 410 -60 540 300 ${600 + sway * 1.5} 1500 L ${236 + sway * 1.5} 1500 Q 268 300 312 -330 Z`;
 	const zig: [number, number][] = [
 		[-300, -190], [-265, -110], [-215, -180], [-160, -104], [-110, -176], [-55, -100], [0, -172], [55, -100], [110, -176], [160, -104], [215, -180], [265, -110], [300, -190],
 	];
@@ -204,7 +204,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				</radialGradient>
 			</defs>
 			{/* back hair: tall dome, long straight sides */}
-			<path d={`M -396 -330 C -396 -620 -230 -790 0 -790 C 230 -790 396 -620 396 -330 C 400 60 470 400 ${522 + sway} 1500 L ${-522 + sway} 1500 C -470 400 -400 60 -396 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />
+			<path d={`M -396 -330 C -396 -620 -230 -790 0 -790 C 230 -790 396 -620 396 -330 C 410 -60 540 300 ${602 + sway} 1500 L ${-602 + sway} 1500 C -540 300 -410 -60 -396 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />
 			{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
 			<g transform={`translate(0 ${breathe})`}>
 				<path d="M -330 1500 Q -330 560 -150 500 L 150 500 Q 330 560 330 1500 Z" fill="#b8a4d8" stroke={INK} strokeWidth={LW} />
@@ -240,8 +240,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			<path d={lockL} fill={`url(#${id}hair)`} />
 			<path d={lockR} fill={`url(#${id}hair)`} />
 			{/* only the long edges are inked: no seam where the locks meet the crown */}
-			<path d={`M -396 -330 C -400 60 -470 400 ${-520 + sway * 1.5} 1500 M ${-236 + sway * 1.5} 1500 Q -268 300 -312 -330`} stroke={INK} strokeWidth={LW} fill="none" />
-			<path d={`M 396 -330 C 400 60 470 400 ${520 + sway * 1.5} 1500 M ${236 + sway * 1.5} 1500 Q 268 300 312 -330`} stroke={INK} strokeWidth={LW} fill="none" />
+			<path d={`M -396 -330 C -410 -60 -540 300 ${-600 + sway * 1.5} 1500 M ${-236 + sway * 1.5} 1500 Q -268 300 -312 -330`} stroke={INK} strokeWidth={LW} fill="none" />
+			<path d={`M 396 -330 C 410 -60 540 300 ${600 + sway * 1.5} 1500 M ${236 + sway * 1.5} 1500 Q 268 300 312 -330`} stroke={INK} strokeWidth={LW} fill="none" />
 			{[-1, 1].map((d) => (
 				<g key={'sl' + d} stroke={HAIR_LINE} strokeWidth={5} fill="none" strokeLinecap="round">
 					<path d={`M ${d * 360} 200 L ${d * 366 + sway} 520`} />
