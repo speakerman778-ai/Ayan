@@ -493,7 +493,7 @@ export const AnimeShyProbe: React.FC = () => {
 	return (
 		<AbsoluteFill style={{background: '#f6dce6'}}>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
-				<AnimeFig who="girl" x={300} y={1800} s={0.24} o={DASHA_WEAR.tee} t={t} expr="blush" reachL={[-150, 300]} reachR={[150, 300]} elbowL={[-250, 1050]} elbowR={[250, 1050]} handS={2.6} />
+				<AnimeFig who="girl" x={300} y={1800} s={0.24} o={DASHA_WEAR.tee} t={t} expr="blush" reachL={[-130, 330]} reachR={[130, 330]} elbowL={[-250, 1050]} elbowR={[250, 1050]} handS={1.6} />
 				<AnimeFig who="boy" x={790} y={1800} s={0.25} o={TIM_WEAR.hoodie} t={t} expr="blush" reachR={[330, -420]} handS={1.6} armL={[8, 3]} />
 			</svg>
 		</AbsoluteFill>
