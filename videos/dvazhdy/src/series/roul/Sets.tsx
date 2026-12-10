@@ -364,7 +364,7 @@ export const Exterior: React.FC<{t: number; door: number; children?: React.React
 			<g>
 				{Array.from({length: 24}).map((_, i) => {
 					const x = -560 + i * 100;
-					if (x > 780 && x < 1000) return null;
+					if (x > 330 && x < 760) return null;
 					return (
 						<g key={i}>
 							<line x1={x} y1={1360} x2={x + (i % 5 === 3 ? 10 : 0)} y2={1620} stroke="#1a1c22" strokeWidth={10} />
@@ -372,20 +372,20 @@ export const Exterior: React.FC<{t: number; door: number; children?: React.React
 						</g>
 					);
 				})}
-				<line x1={-600} y1={1400} x2={780} y2={1400} stroke="#1a1c22" strokeWidth={8} />
-				<line x1={-600} y1={1560} x2={780} y2={1560} stroke="#1a1c22" strokeWidth={8} />
-				<line x1={1000} y1={1400} x2={1800} y2={1400} stroke="#1a1c22" strokeWidth={8} />
-				<line x1={1000} y1={1560} x2={1800} y2={1560} stroke="#1a1c22" strokeWidth={8} />
+				<line x1={-600} y1={1400} x2={330} y2={1400} stroke="#1a1c22" strokeWidth={8} />
+				<line x1={-600} y1={1560} x2={330} y2={1560} stroke="#1a1c22" strokeWidth={8} />
+				<line x1={760} y1={1400} x2={1800} y2={1400} stroke="#1a1c22" strokeWidth={8} />
+				<line x1={760} y1={1560} x2={1800} y2={1560} stroke="#1a1c22" strokeWidth={8} />
 				{/* gate leaf hanging open */}
-				<g transform="translate(1000 1620) skewY(-14)">
+				<g transform="translate(760 1620) skewY(-14)">
 					<rect x={0} y={-260} width={160} height={250} fill="none" stroke="#1a1c22" strokeWidth={10} />
 					{[30, 60, 90, 120].map((x) => (
 						<line key={x} x1={x} y1={-260} x2={x} y2={-10} stroke="#1a1c22" strokeWidth={7} />
 					))}
 					<path d="M 0 -10 L 160 -260" stroke="#1a1c22" strokeWidth={7} />
 				</g>
-				<rect x={770} y={1330} width={22} height={290} fill="#22242a" stroke={OL} strokeWidth={3} />
-				<rect x={990} y={1330} width={22} height={290} fill="#22242a" stroke={OL} strokeWidth={3} />
+				<rect x={312} y={1330} width={22} height={290} fill="#22242a" stroke={OL} strokeWidth={3} />
+				<rect x={750} y={1330} width={22} height={290} fill="#22242a" stroke={OL} strokeWidth={3} />
 			</g>
 			{/* street lamp */}
 			<g>
@@ -533,23 +533,21 @@ export const Corridor: React.FC<{t: number; far?: React.ReactNode; children?: Re
 					})}
 				</g>
 			))}
-			{/* posters, extinguisher, radiator — on near walls */}
-			<g transform="skewY(-34)">
-				<g transform="translate(0 700)">
-					<Poster x={-180} y={700} r={-3} s={0.95} title="РЕЖИМ ДНЯ" />
-					<Poster x={-20} y={720} r={4} s={0.7} title="ГРИПП!" c="#c8d0b4" />
-				</g>
+			{/* posters, extinguisher, radiator — on visible wall gaps, skewed to the vanishing point */}
+			<g transform="translate(182 860) skewY(32) scale(0.42)">
+				<Poster x={0} y={0} r={-3} title="РЕЖИМ ДНЯ" />
 			</g>
-			<g transform="skewY(34)">
-				<g transform="translate(0 -730)">
-					<Extinguisher x={1240} y={1180} s={1.0} />
-					<Poster x={1090} y={1160} r={3} s={0.8} title="ТИШИНА" c="#d0c8b0" />
-				</g>
+			<g transform="translate(40 700) skewY(32) scale(0.55)">
+				<Poster x={0} y={0} r={4} title="ГРИПП!" c="#c8d0b4" />
 			</g>
-			<g transform="skewY(-34)">
-				<g transform="translate(0 760)">
-					<Radiator x={-280} y={1120} s={0.9} />
-				</g>
+			<g transform="translate(150 1290) skewY(32) scale(0.32)">
+				<Radiator x={0} y={0} />
+			</g>
+			<g transform="translate(897 975) skewY(-32) scale(0.5)">
+				<Extinguisher x={0} y={0} />
+			</g>
+			<g transform="translate(1040 760) skewY(-32) scale(0.55)">
+				<Poster x={0} y={0} r={3} title="ТИШИНА" c="#d0c8b0" />
 			</g>
 			{/* floor: dirty checker */}
 			<path d={`M -400 2200 L ${vx - 140} ${vy + 110} L ${vx + 140} ${vy + 110} L 1480 2200 Z`} fill="url(#coFloor)" />
@@ -845,7 +843,7 @@ export const Hall: React.FC<{t: number; children?: React.ReactNode; dark?: numbe
 			{/* plaster texture: peel patches, stains */}
 			<Peel x={-200} y={300} s={0.8} seed={4} brick="#5a3a2e" />
 			<Peel x={1260} y={640} s={0.9} seed={14} brick="#5a3a2e" />
-			<Peel x={560} y={180} s={0.6} seed={24} brick="#5a3a2e" />
+			<Peel x={330} y={440} s={0.5} seed={24} brick="#5a3a2e" />
 			{[[-60, 380, 120, 420], [700, 120, 80, 300], [1080, 250, 140, 500], [380, 600, 70, 250]].map(([x, y, w, h], i) => (
 				<Stain key={i} x={x} y={y} w={w} h={h} c="#10141a" o={0.45} />
 			))}
@@ -932,7 +930,7 @@ export const Hall: React.FC<{t: number; children?: React.ReactNode; dark?: numbe
 				)}
 			</g>
 			{/* furniture: TV on stand, overturned table, chairs */}
-			<g transform="translate(1180 1600)">
+			<g transform="translate(640 1600) scale(0.85)">
 				<ellipse cx={0} cy={0} rx={120} ry={14} fill="#000" opacity={0.35} />
 				<rect x={-80} y={-200} width={160} height={20} fill="#4a3a2c" stroke={OL} strokeWidth={3} />
 				{[-70, 60].map((d) => (
@@ -949,7 +947,7 @@ export const Hall: React.FC<{t: number; children?: React.ReactNode; dark?: numbe
 				<path d="M -20 -360 L -60 -420 M 20 -360 L 50 -430" stroke="#5a5e64" strokeWidth={4} />
 			</g>
 			{/* overturned table */}
-			<g transform="translate(-200 1600)">
+			<g transform="translate(30 1600) scale(0.8)">
 				<ellipse cx={20} cy={0} rx={190} ry={16} fill="#000" opacity={0.35} />
 				<rect x={-160} y={-120} width={40} height={120} fill="#5a4030" stroke={OL} strokeWidth={4} transform="rotate(-8 -140 0)" />
 				<path d="M -150 -20 L 180 -60 L 186 -20 L -146 18 Z" fill="#6a4a34" stroke={OL} strokeWidth={4} />
@@ -958,7 +956,7 @@ export const Hall: React.FC<{t: number; children?: React.ReactNode; dark?: numbe
 				))}
 			</g>
 			{/* chairs */}
-			{[[300, 1600, 1, 0], [960, 1600, -1, 14]].map(([x, y, f, r], i) => (
+			{[[330, 1600, 1, 0], [790, 1600, -1, 14]].map(([x, y, f, r], i) => (
 				<g key={i} transform={`translate(${x} ${y}) scale(${f as number} 1) rotate(${r})`}>
 					<ellipse cx={0} cy={0} rx={60} ry={8} fill="#000" opacity={0.3} />
 					<rect x={-40} y={-110} width={90} height={14} fill="#5a4636" stroke={OL} strokeWidth={3} />
@@ -972,7 +970,7 @@ export const Hall: React.FC<{t: number; children?: React.ReactNode; dark?: numbe
 			{/* chains with hooks */}
 			{[160, 420, 680, 940].map((x, i) => {
 				const sw = Math.sin(t * 1.8 + i) * 10;
-				const len = 10 + (i % 2) * 3;
+				const len = [6, 5, 5, 6][i];
 				return (
 					<g key={x} transform={`rotate(${sw} ${x} 0)`}>
 						{Array.from({length: len}).map((_, k) => (

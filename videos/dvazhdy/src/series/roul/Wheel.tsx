@@ -327,7 +327,7 @@ const Wheel: React.FC<{W: WheelSpec; ang: number; speed: number; t: number; stop
 	const blur = clamp(Math.abs(speed) / 900);
 	const tickPh = (((ang / (360 / NSEG)) % 1) + 1) % 1;
 	const flap = speed > 4 ? -kf(tickPh, [[0, 0], [0.18, 26, 'out'], [0.5, 0]]) * clamp(speed / 120) : 0;
-	const segs = (a: number, op: number) => (
+	const segs = (a: number, op: number, labels = true) => (
 		<g transform={`rotate(${a})`} opacity={op}>
 			{Array.from({length: NSEG}).map((_, i) => {
 				const fill = W.red ? (i % 4 === 3 ? W.cols[2] : i % 2 ? W.cols[1] : W.cols[0]) : i % 4 === 3 ? W.cols[2] : i % 2 ? W.cols[1] : W.cols[0];
@@ -337,12 +337,12 @@ const Wheel: React.FC<{W: WheelSpec; ang: number; speed: number; t: number; stop
 					<g key={i}>
 						<path d={segPath(i, r * 0.2, r)} fill={fill} stroke={OL} strokeWidth={4} />
 						<path d={segPath(i, r * 0.86, r * 0.98)} fill="#fff" opacity={0.07} />
-						<g transform={`translate(${lx} ${ly}) rotate(${i * (360 / NSEG)})`}>
+						{labels && <g transform={`translate(${lx} ${ly}) rotate(${i * (360 / NSEG)})`}>
 							<text y={16} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={r * 0.17} fill="#fff6e0" stroke={OL} strokeWidth={3} paintOrder="stroke">
 								{mystery ? '?' : W.nums[i]}
 							</text>
-						</g>
-						<g transform={`translate(${ix} ${iy}) rotate(${i * (360 / NSEG)})`}>{W.red ? <Skull s={r / 260} c={i % 4 === 3 ? '#fa625b' : '#f2e6d0'} /> : <Shield s={r / 260} c={i % 4 === 3 ? '#fbd75e' : '#e6ecff'} />}</g>
+						</g>}
+						{labels && <g transform={`translate(${ix} ${iy}) rotate(${i * (360 / NSEG)})`}>{W.red ? <Skull s={r / 260} c={i % 4 === 3 ? '#fa625b' : '#f2e6d0'} /> : <Shield s={r / 260} c={i % 4 === 3 ? '#fbd75e' : '#e6ecff'} />}</g>}
 					</g>
 				);
 			})}
@@ -374,16 +374,16 @@ const Wheel: React.FC<{W: WheelSpec; ang: number; speed: number; t: number; stop
 			</defs>
 			<circle r={r * 1.45} fill={`url(#${W.id}glow)`} opacity={0.6 + stopped * 0.4 + Math.sin(t * 3) * 0.1} />
 			{/* stand */}
-			<path d={`M ${-r * 0.5} ${r + 70} L ${-r * 0.12} ${r * 0.2} L ${r * 0.12} ${r * 0.2} L ${r * 0.5} ${r + 70} Z`} fill="#2a2630" stroke={OL} strokeWidth={6} />
-			<rect x={-r * 0.62} y={r + 58} width={r * 1.24} height={26} rx={8} fill="#3a3440" stroke={OL} strokeWidth={5} />
+			<path d={`M ${-r * 0.5} ${r + 56} L ${-r * 0.12} ${r * 0.2} L ${r * 0.12} ${r * 0.2} L ${r * 0.5} ${r + 56} Z`} fill="#2a2630" stroke={OL} strokeWidth={6} />
+			<rect x={-r * 0.62} y={r + 46} width={r * 1.24} height={22} rx={8} fill="#3a3440" stroke={OL} strokeWidth={5} />
 			<ellipse cx={8} cy={14} rx={r + 40} ry={r + 40} fill="#000" opacity={0.35} />
 			{/* rim */}
 			<circle r={r + 36} fill={`url(#${W.id}rim)`} stroke={OL} strokeWidth={7} />
 			<circle r={r + 6} fill="#2a1c10" stroke={OL} strokeWidth={4} />
 			{/* blur ghosts */}
-			{blur > 0.05 && segs(ang - speed * 0.03, 0.35 * blur)}
+			{blur > 0.05 && segs(ang - speed * 0.03, 0.35 * blur, false)}
 			{segs(ang, 1)}
-			{blur > 0.05 && segs(ang - speed * 0.015, 0.4 * blur)}
+			{blur > 0.05 && segs(ang - speed * 0.015, 0.3 * blur, false)}
 			<circle r={r} fill={`url(#${W.id}shade)`} />
 			{blur > 0.2 && <circle r={r * 0.97} fill="none" stroke="#fff" strokeOpacity={0.12 * blur} strokeWidth={r * 0.5} strokeDasharray="6 30" />}
 			{/* pegs */}
@@ -482,12 +482,12 @@ const Title: React.FC<{x: number; y: number; text: string; c: string; sub: strin
 		<text x={0} y={0} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={96} fill="#fff6e0" stroke={c} strokeWidth={5} paintOrder="stroke">
 			{text}
 		</text>
-		<text x={0} y={42} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={32} fill={c} letterSpacing={6}>
+		<text x={0} y={38} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={32} fill={c} letterSpacing={6}>
 			{sub}
 		</text>
 	</g>
 );
-const BLUE: WheelSpec = {id: 'wb', cx: 540, cy: 480, r: 290, cols: ['#2456d8', '#12318a', '#d8a83a'], nums: BLUE_NUM, red: false};
+const BLUE: WheelSpec = {id: 'wb', cx: 540, cy: 505, r: 268, cols: ['#2456d8', '#12318a', '#d8a83a'], nums: BLUE_NUM, red: false};
 const REDW: WheelSpec = {id: 'wr', cx: 540, cy: 1352, r: 238, cols: ['#c42420', '#6a0c0c', '#1a1216'], nums: RED_NUM, red: true};
 /** angle + speed (deg/s) for an ease-out spin that stops exactly on segment 0 */
 const spinAt = (lt: number, stop: number, turns: number) => {
@@ -512,7 +512,7 @@ export const Wheels: React.FC<{t: number; lt: number; outro?: boolean}> = ({t, l
 		<g transform={`translate(${540 + shake} 960) scale(${punch}) translate(-540 -960)`}>
 			<HalfBg y0={0} c1="#2a52c8" c2="#070c2a" t={t} id="hb" dir={1} />
 			<HalfBg y0={960} c1="#b01c18" c2="#200404" t={t} id="hr" dir={-1} />
-			<Title x={540} y={112} text="СПАСИТЕЛИ" c="#4a8aff" sub="КОЛЕСО №1" t={t} />
+			<Title x={540} y={96} text="СПАСИТЕЛИ" c="#4a8aff" sub="КОЛЕСО №1" t={t} />
 			<Title x={540} y={1876} text="КОШМАРЫ" c="#ff4a3a" sub="" t={t + 1} />
 			<Wheel W={BLUE} ang={B.ang} speed={B.speed} t={t} stopped={!outro && lt > 2.2 ? 1 : 0} mystery={outro} />
 			<Wheel W={REDW} ang={Rr.ang} speed={Rr.speed} t={t} stopped={!outro && lt > 3.0 ? 1 : 0} mystery={outro} />
@@ -525,6 +525,7 @@ export const Wheels: React.FC<{t: number; lt: number; outro?: boolean}> = ({t, l
 			{!outro &&
 				SAVE.map((h) => {
 					const f = fly(2.25);
+					if (lt < 2.25) return null;
 					return (
 						<Card
 							key={h.name}
@@ -750,9 +751,11 @@ export const Phone: React.FC<{t: number; lt: number}> = ({t, lt}) => {
 					<path d="M -320 400 Q -300 410 -290 396" stroke="#c48e6a" strokeWidth={4} fill="none" />
 				</g>
 				{[0, 115, 225, 330].map((yy, i) => (
-					<g key={yy} transform={`translate(300 ${yy - 30})`}>
+					<g key={yy} transform={`translate(296 ${yy - 30}) scale(${i === 3 ? 0.78 : 0.86})`}>
 						<path d={`M 40 -44 Q -22 -46 -26 0 Q -22 46 40 44 Z`} fill="#efbe96" stroke={OL} strokeWidth={7} />
 						<path d="M -14 -16 Q -20 0 -14 16" stroke="#d9a681" strokeWidth={4} fill="none" />
+						<path d="M 40 -44 Q 14 -40 10 0 Q 14 40 40 44" fill="#d9a681" opacity={0.45} />
+						<path d="M -18 -26 Q -24 0 -18 26 Q -8 18 -8 0 Q -8 -18 -18 -26 Z" fill="#f6d2b4" stroke={OL} strokeWidth={2.5} opacity={0.9} />
 						<path d="M 6 -30 Q 2 -36 -6 -30" stroke="#c48e6a" strokeWidth={3} fill="none" opacity={i === 3 ? 0 : 1} />
 					</g>
 				))}

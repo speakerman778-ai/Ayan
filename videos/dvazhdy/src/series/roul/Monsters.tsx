@@ -207,6 +207,10 @@ export const Orlok: React.FC<{x: number; y: number; s?: number; t: number; wave?
 	const aR2 = (kf(claws, [[0, 6], [1, 168]]) * (1 - wave) + wave * (165 + wv)) + Math.sin(t * 1.4 + 1) * 3;
 	const spread = Math.max(claws, wave * 0.8);
 	const SIT_LEGS = (
+		<g>
+			<path d="M -96 -40 Q -100 -6 -70 2 L 70 2 Q 100 -6 96 -40 Z" fill={O.coat} stroke={OL} strokeWidth={5} />
+			<path d="M 20 -36 Q 60 -30 92 -36 Q 96 -10 70 2 L 30 2 Z" fill={O.coatSh} />
+			<path d="M -84 -30 q 40 10 80 4 M 10 -24 q 40 6 74 -2" stroke={O.coatHi} strokeWidth={3} fill="none" opacity={0.7} />
 				<g>
 					{[-34, 34].map((d, i) => {
 						const sw = i ? Math.sin(t * 2) * 3 : 4;
@@ -221,9 +225,10 @@ export const Orlok: React.FC<{x: number; y: number; s?: number; t: number; wave?
 					})}
 					{/* knees under the coat */}
 					{[-34, 34].map((d) => (
-						<ellipse key={'k' + d} cx={d} cy={-14} rx={34} ry={22} fill={O.coat} stroke={OL} strokeWidth={4} />
+						<g key={'k' + d}><ellipse cx={d} cy={-14} rx={34} ry={22} fill={O.coat} stroke={OL} strokeWidth={4} /><ellipse cx={d - 8} cy={-22} rx={14} ry={7} fill={O.coatHi} opacity={0.8} /></g>
 					))}
 				</g>
+		</g>
 	);
 	const headRot = 14 + Math.sin(t * 0.9) * 3 + (wave ? Math.sin(t * 3.5) * 3 : 0);
 	return (
@@ -321,8 +326,8 @@ const Knob: React.FC<{x: number; y: number; r: number}> = ({x, y, r}) => (
 	</g>
 );
 /** long bony hand; rot = direction of the fingers (deg, 0 = down) */
-const S096Hand: React.FC<{x: number; y: number; rot: number; spread: number; t: number; seed: number}> = ({x, y, rot, spread, t, seed}) => (
-	<g transform={`translate(${x} ${y}) rotate(${rot})`}>
+const S096Hand: React.FC<{x: number; y: number; rot: number; spread: number; t: number; seed: number; k?: number}> = ({x, y, rot, spread, t, seed, k: hs = 1}) => (
+	<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${hs})`}>
 		<path d="M -22 -6 Q -28 24 -20 44 L 20 44 Q 28 24 22 -6 Z" fill={S.skin} stroke={OL} strokeWidth={4} />
 		<path d="M -10 4 L -12 40 M 0 4 L 0 42 M 10 4 L 12 40" stroke={S.sh} strokeWidth={2.5} />
 		{[-1.5, -0.5, 0.5, 1.5].map((k, i) => {
@@ -379,10 +384,10 @@ export const S096: React.FC<{x: number; y: number; s?: number; t: number; rage?:
 		<g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
 			<ellipse cx={0} cy={4} rx={130} ry={18} fill="#000" opacity={0.35} />
 			{/* legs: thin, knobby knees, long feet */}
-			<Bone a={[-34, -340]} b={kneeL} w={34} w2={22} />
-			<Bone a={kneeL} b={[-52, -10]} w={22} w2={16} />
-			<Bone a={[34, -340]} b={kneeR} w={34} w2={22} />
-			<Bone a={kneeR} b={[52, -10]} w={22} w2={16} />
+			<Bone a={[-34, -340]} b={kneeL} w={40} w2={24} />
+			<Bone a={kneeL} b={[-52, -10]} w={26} w2={16} />
+			<Bone a={[34, -340]} b={kneeR} w={40} w2={24} />
+			<Bone a={kneeR} b={[52, -10]} w={26} w2={16} />
 			<Knob x={kneeL[0]} y={kneeL[1]} r={11} />
 			<Knob x={kneeR[0]} y={kneeR[1]} r={11} />
 			{[-1, 1].map((d) => (
@@ -394,7 +399,9 @@ export const S096: React.FC<{x: number; y: number; s?: number; t: number; rage?:
 				</g>
 			))}
 			{/* pelvis + hip bones, loincloth-like grime */}
-			<path d="M -56 -370 Q -62 -330 -36 -312 L 36 -312 Q 62 -330 56 -370 Z" fill={S.skin} stroke={OL} strokeWidth={5} />
+			<path d="M -50 -372 Q -56 -340 -40 -318 Q 0 -300 40 -318 Q 56 -340 50 -372 Z" fill={S.skin} />
+			<path d="M -50 -372 Q -56 -340 -44 -322 M 50 -372 Q 56 -340 44 -322" stroke={OL} strokeWidth={5} fill="none" />
+			<path d="M -30 -330 Q 0 -310 30 -330" stroke={S.dk} strokeWidth={3} fill="none" />
 			<path d="M -48 -364 q 10 22 30 30 M 48 -364 q -10 22 -30 30" stroke={S.dk} strokeWidth={3} fill="none" />
 			{/* emaciated torso */}
 			<g transform={`translate(${sh * 0.4} ${sob * 0.3})`}>
@@ -454,14 +461,14 @@ export const S096: React.FC<{x: number; y: number; s?: number; t: number; rage?:
 			<Bone a={shR} b={elR} w={26} w2={18} />
 			<Bone a={elR} b={haR} w={18} w2={14} />
 			<path d={`M ${elL[0] - 8} ${elL[1] - 4} q 8 6 16 0 M ${elR[0] - 8} ${elR[1] - 4} q 8 6 16 0`} stroke={S.dk} strokeWidth={2.5} fill="none" />
-			<S096Hand x={haL[0]} y={haL[1]} rot={rotL} spread={cover > 0.5 ? 0.9 : 0.6 + rage * 0.4} t={t} seed={1} />
-			<S096Hand x={haR[0]} y={haR[1]} rot={rotR} spread={cover > 0.5 ? 0.9 : 0.6 + rage * 0.4} t={t} seed={3} />
+			<S096Hand x={haL[0]} y={haL[1]} rot={rotL} spread={cover > 0.5 ? 0.9 : 0.6 + rage * 0.4} t={t} seed={1} k={cover > 0.5 ? 1.25 : 1.1} />
+			<S096Hand x={haR[0]} y={haR[1]} rot={rotR} spread={cover > 0.5 ? 0.9 : 0.6 + rage * 0.4} t={t} seed={3} k={cover > 0.5 ? 1.25 : 1.1} />
 		</g>
 	);
 };
 
 /* ============================== VIY ============================== */
-const V = {soil: '#4a3a2c', soilSh: '#33281e', soilHi: '#6a5644', moss: '#4f5c2c', mossHi: '#6c7a3a', root: '#5c4530', rootSh: '#3b2b1c', iron: '#6c6c74', ironSh: '#4a4a52', ironHi: '#9a9aa4', rust: '#7a4a2a', lid: '#8a6a56', lidSh: '#6a4e3e', worm: '#c88a86'};
+const V = {soil: '#4a3a2c', soilSh: '#33281e', soilHi: '#6a5644', moss: '#4f5c2c', mossHi: '#6c7a3a', root: '#5c4530', rootSh: '#3b2b1c', iron: '#6c6c74', ironSh: '#4a4a52', ironHi: '#9a9aa4', rust: '#7a4a2a', lid: '#a8806a', lidSh: '#7e5c4a', worm: '#c88a86'};
 const rnd = (i: number) => {
 	const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
 	return x - Math.floor(x);
@@ -626,6 +633,9 @@ export const Viy: React.FC<{x: number; y: number; s?: number; t: number; lids?: 
 								})}
 							{/* soil stuck to the hem of the lids */}
 							{lidLen > 0.5 && <path d={`M ${d - 26 + sway} ${bot - 24} q 26 30 52 0 q -26 46 -52 0 Z`} fill={V.soilSh} opacity={0.9} />}
+							{[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((k) => (
+								<path key={'la' + k} d={`M ${d + sway + k * 5} ${bot + 6 - Math.abs(k) * 2} l ${k * 2} ${lidLen > 0.5 ? 16 : 10}`} stroke="#1a1210" strokeWidth={3} strokeLinecap="round" />
+							))}
 							{lidLen < 0.5 && <path d={`M ${d - 40} ${bot - 2} q 40 18 80 0`} stroke="#2a1e16" strokeWidth={5} fill="none" />}
 						</g>
 					);
