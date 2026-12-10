@@ -7,13 +7,14 @@ export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | '
 export type BoyBustProps = {x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#22160f';
-const LW = 5; // thin, even outline
+const LW = 10.5; // measured on the reference: face ~8 units, hair silhouette ~10, chin ~11
+const LW_HAIR = 8.6;
 const SKIN = '#f8dfcb';
 const SKIN_SH = '#ecc6ad';
-const HAIR = '#d8a85a';
-const HAIR_DK = '#a87a36';
-const HAIR_LN = '#8a5c22';
-const HAIR_HI = '#f6deaa';
+const HAIR = '#a67a38'; // sandy, brightness matched to the reference (lum≈118 top → 76 bottom)
+const HAIR_DK = '#644420';
+const HAIR_LN = '#4e3014';
+const HAIR_HI = '#deb27a';
 const IRIS_TOP = '#23466e';
 const IRIS_MID = '#4a7cae';
 const IRIS_LOW = '#9cc6e6';
@@ -52,12 +53,12 @@ const Eye: React.FC<{side: -1 | 1; expr: BoyExpr; look: number; lookY: number; b
 	const shock = expr === 'shock';
 	const flat = expr === 'smug' || expr === 'blush' || expr === 'angry' || expr === 'sad';
 	// sclera: tall rounded oval (open) — smug uses the same oval cut by a flat lid bar
-	const rx = shock ? 46 : 43;
-	const ry = shock ? 52 : 47;
-	const ey = 4;
+	const rx = shock ? 52 : flat ? 54 : 57;
+	const ry = shock ? 46 : flat ? 33 : 41;
+	const ey = flat ? 4 : -10;
 	const white = `M ${cx} ${ey - ry} C ${cx + rx * 1.1} ${ey - ry} ${cx + rx * 1.05} ${ey + ry} ${cx} ${ey + ry} C ${cx - rx * 1.05} ${ey + ry} ${cx - rx * 1.1} ${ey - ry} ${cx} ${ey - ry} Z`;
 	let lidY = ey - ry - 4;
-	if (expr === 'smug') lidY = -22;
+	if (expr === 'smug') lidY = -19;
 	if (expr === 'blush') lidY = -18;
 	if (expr === 'sad') lidY = -16;
 	if (expr === 'angry') lidY = -14;
@@ -65,10 +66,10 @@ const Eye: React.FC<{side: -1 | 1; expr: BoyExpr; look: number; lookY: number; b
 	const slant = expr === 'angry' ? 12 : expr === 'sad' ? -10 : 0; // + = inner end lower
 	const yIn = lidY + slant;
 	const yOut = lidY - slant * 0.5;
-	const irx = shock ? 21 : 34;
-	const iry = shock ? 26 : 42;
-	const ix = cx + look * 9 + (shock ? 0 : -inner * 1);
-	const iy = ey + 4 + lookY * 7;
+	const irx = shock ? 20 : 31;
+	const iry = shock ? 24 : 39;
+	const ix = cx + look * 19 + (shock ? 0 : -inner * 1);
+	const iy = (flat ? ey - 11 : ey + 2) + lookY * 7;
 	const xIn = cx + inner * 50;
 	const xOut = cx + side * 54;
 	return (
@@ -95,17 +96,17 @@ const Eye: React.FC<{side: -1 | 1; expr: BoyExpr; look: number; lookY: number; b
 				<path d={`M ${cx - 80} ${side > 0 ? yIn : yOut} L ${cx + 80} ${side > 0 ? yOut : yIn} l 0 10 L ${cx - 80} ${(side > 0 ? yIn : yOut) + 10} Z`} fill="#000" opacity={0.1} />
 			</g>
 			{/* thick rim along the lower half of the eye */}
-			<path d={`M ${cx - rx * 0.95} ${ey + 8} C ${cx - rx * 0.9} ${ey + ry + 2} ${cx + rx * 0.9} ${ey + ry + 2} ${cx + rx * 0.95} ${ey + 8}`} stroke={INK} strokeWidth={4.5} fill="none" strokeLinecap="round" />
+			<path d={`M ${cx - rx * 0.95} ${ey + 8} C ${cx - rx * 0.9} ${ey + ry + 2} ${cx + rx * 0.9} ${ey + ry + 2} ${cx + rx * 0.95} ${ey + 8}`} stroke={INK} strokeWidth={flat ? 7 : 5} fill="none" strokeLinecap="round" />
 			{flat ? (
 				<g>
 					{/* flat thick lid bar (bored / smug look) */}
-					<path d={`M ${xIn} ${yIn} L ${xOut} ${yOut}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />
+					<path d={`M ${xIn} ${yIn} L ${xOut} ${yOut}`} stroke={INK} strokeWidth={12.5} strokeLinecap="round" />
 					<Lashes x={xOut - side * 2} y={yOut} side={side} />
 				</g>
 			) : (
 				<g>
 					{/* arched thick lid over the oval */}
-					<path d={`M ${cx + inner * (rx + 2)} ${ey - 4} C ${cx + inner * rx} ${lidY - 6} ${cx + side * rx * 0.6} ${lidY - 8} ${xOut} ${ey - ry * 0.5}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
+					<path d={`M ${cx + inner * (rx + 2)} ${ey - 4} C ${cx + inner * rx} ${lidY - 6} ${cx + side * rx * 0.6} ${lidY - 8} ${xOut} ${ey - ry * 0.5}`} stroke={INK} strokeWidth={19} fill="none" strokeLinecap="round" />
 					<Lashes x={xOut - side * 2} y={ey - ry * 0.5} side={side} />
 				</g>
 			)}
@@ -117,9 +118,9 @@ const Brow: React.FC<{side: -1 | 1; expr: BoyExpr}> = ({side, expr}) => {
 	if (expr === 'smug') return null; // hidden under the bangs in the reference
 	const cx = side * 72;
 	const inner = -side;
-	let y = -80;
+	let y = -66;
 	let tiltIn = 0;
-	if (expr === 'shock') y = -96;
+	if (expr === 'shock') y = -84;
 	if (expr === 'angry') tiltIn = 16;
 	if (expr === 'sad' || expr === 'blush') tiltIn = -12;
 	return <path d={`M ${cx + inner * 30} ${y + tiltIn} Q ${cx} ${y - 12} ${cx + side * 34} ${y + 2}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />;
@@ -133,7 +134,7 @@ const Mouth: React.FC<{expr: BoyExpr; t: number; mouth?: number}> = ({expr, t, m
 		const h = expr === 'shock' ? 46 : expr === 'happy' ? 40 : 10 + m * 30;
 		return (
 			<g transform={`translate(0 ${Y})`}>
-				<path d={`M ${-w} -6 Q 0 2 ${w} -6 Q ${w * 0.85} ${h} 0 ${h + 2} Q ${-w * 0.85} ${h} ${-w} -6 Z`} fill="#7c1c22" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d={`M ${-w} -6 Q 0 2 ${w} -6 Q ${w * 0.85} ${h} 0 ${h + 2} Q ${-w * 0.85} ${h} ${-w} -6 Z`} fill="#7c1c22" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
 				<path d={`M ${-w + 5} -4 Q 0 3 ${w - 5} -4 L ${w - 9} ${Math.min(9, h * 0.3)} Q 0 ${Math.min(13, h * 0.35)} ${-w + 9} ${Math.min(9, h * 0.3)} Z`} fill="#fff" />
 				{h > 18 && <path d={`M ${-w * 0.52} ${h - 3} Q 0 ${h - 3 - h * 0.38} ${w * 0.52} ${h - 3} Q 0 ${h + 2} ${-w * 0.52} ${h - 3} Z`} fill="#ea8a92" />}
 			</g>
@@ -151,13 +152,13 @@ const Mouth: React.FC<{expr: BoyExpr; t: number; mouth?: number}> = ({expr, t, m
 			</g>
 		);
 	if (expr === 'sad') return <path d={`M -20 ${Y + 8} Q 0 ${Y - 6} 20 ${Y + 8}`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" />;
-	return <path d={`M -40 ${Y - 6} Q 0 ${Y + 16} 40 ${Y - 10}`} stroke={INK} strokeWidth={6.5} fill="none" strokeLinecap="round" />;
+	return <path d={`M -40 ${Y - 6} Q 0 ${Y + 16} 40 ${Y - 10}`} stroke={INK} strokeWidth={7.5} fill="none" strokeLinecap="round" />;
 };
 
 /* hair outline (outer side) — big lumpy mop; points walked clockwise from the left lock tip */
 const OUTER: [number, number][] = [
-	[-188, 66], [-212, 18], [-246, -50], [-238, -128], [-252, -200], [-218, -276], [-166, -330], [-92, -356], [0, -364],
-	[92, -356], [166, -330], [220, -278], [254, -200], [246, -128], [258, -52], [222, 14], [186, 60],
+	[-188, 66], [-212, 18], [-246, -50], [-238, -128], [-252, -200], [-218, -276], [-168, -342], [-94, -376], [0, -388],
+	[94, -376], [168, -342], [220, -278], [254, -200], [246, -128], [258, -52], [222, 14], [186, 60],
 ];
 const lumpy = (pts: [number, number][]) => {
 	let d = `M ${pts[0][0]} ${pts[0][1]}`;
@@ -209,7 +210,7 @@ export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look 
 	const bob = Math.sin(t * 1.4) * 3;
 	const hb = Math.sin(t * 1.4 - 0.6) * 3; // hair lags behind the head
 	const headRot = tilt + Math.sin(t * 0.9) * 1.2;
-	const face = 'M -160 -150 L -160 26 Q -152 108 -92 150 Q -44 178 0 180 Q 44 178 92 150 Q 152 108 160 26 L 160 -150 Q 150 -268 0 -276 Q -150 -268 -160 -150 Z';
+	const face = 'M -160 -150 L -160 10 Q -156 98 -104 148 Q -56 178 0 176 Q 56 178 104 148 Q 156 98 160 10 L 160 -150 Q 150 -268 0 -276 Q -150 -268 -160 -150 Z';
 	const hairD = lumpy(OUTER) + bangsPath() + ' Z';
 	return (
 		<g transform={`translate(${x} ${y + bob}) scale(${s})`}>
@@ -226,10 +227,12 @@ export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look 
 			<path d="M -34 420 L -40 520 M 34 420 L 40 520" stroke="#e8e8e8" strokeWidth={5} strokeLinecap="round" />
 			<g transform={`rotate(${headRot} 0 380)`}>
 				{/* neck */}
-				<path d="M -40 150 L -42 394 Q 0 406 42 394 L 40 150 Z" fill={SKIN} stroke={INK} strokeWidth={LW} />
-				<path d="M -40 162 Q 0 210 40 162 L 40 150 L -40 150 Z" fill={SKIN_SH} />
+				<path d="M -44 146 L -46 394 Q 0 406 46 394 L 44 146 Z" fill={SKIN} stroke={INK} strokeWidth={5.5} />
+				<path d="M -44 160 Q 0 208 44 160 L 44 146 L -44 146 Z" fill={SKIN_SH} />
 				{/* face */}
 				<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW} />
+				{/* the chin line is heavier in the reference (~10) */}
+				<path d="M -112 140 Q -56 178 0 176 Q 56 178 112 140" stroke={INK} strokeWidth={11} fill="none" strokeLinecap="round" />
 				{/* blush with hatching */}
 				{[-1, 1].map((d) => (
 					<g key={d}>
@@ -247,7 +250,7 @@ export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look 
 				<Mouth expr={expr} t={t} mouth={mouth} />
 				{/* hair: one mop with lumpy outline and pointed bangs */}
 				<g transform={`translate(0 ${hb})`}>
-					<path d={hairD} fill="url(#boyHairG)" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={hairD} fill="url(#boyHairG)" stroke={INK} strokeWidth={LW_HAIR} strokeLinejoin="round" />
 					{STRANDS.map((d, i) => (
 						<path key={i} d={d} stroke={HAIR_LN} strokeWidth={5} fill="none" strokeLinecap="round" />
 					))}

@@ -18,7 +18,7 @@ export const AProbeB: React.FC = () => {
 					{Array.from({length: 40}).map((_, i) => (
 						<circle key={i} cx={(i * 137) % 1080} cy={(i * 89) % 900} r={6} fill="#d9c6a8" />
 					))}
-					<BoyBust x={540} y={500} s={1.45} expr="smug" t={t} look={0.5} />
+					{useCurrentFrame() >= 100 ? <BoyBust x={540} y={600} s={1.45} expr="calm" t={t} mouth={0.7} /> : <BoyBust x={540} y={600} s={1.45} expr="smug" t={t} look={0.5} />}
 				</g>
 				{EX.map((e, i) => {
 					const ox = (i % 4) * 270;
