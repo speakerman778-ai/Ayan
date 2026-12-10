@@ -1,279 +1,313 @@
 import React from 'react';
 
-/* Тим — boy bust in the «big-eye webcomic» manner (style only, own character).
-   Units: origin = between the eyes, eye centres at x ±72, face ±160, chin y≈180,
-   hair top y≈-362, neck to y≈400. Proportions measured on the reference by onion-skin. */
+/* Тим — bust in the big-eye webcomic manner (style study of the author's reference, own character: sandy hair, blue eyes, hoodie).
+   Same construction and unit system as AnimeGirl (Даша): origin = midpoint between the eyes, eye centres ±123,
+   1 unit = ½ px of the 576-wide reference. Every outline, position and stroke was measured on the boy close-up with a PIL scan
+   and traced with a 50 % onion overlay:
+   hair silhouette 20, face 20, chin 18, neck 10, lid bar 20 with 30-tall clubs, eye contour 7 (12 at the bottom), iris ring 8,
+   nose 10, mouth 10, hair strands 10 in a darker hair colour (not ink), shine strokes 20. */
 export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type BoyBustProps = {x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type BoyProps = {x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
-const INK = '#22160f';
-const LW = 10.5; // measured on the reference: face ~8 units, hair silhouette ~10, chin ~11
-const LW_HAIR = 8.6;
-const SKIN = '#f8dfcb';
-const SKIN_SH = '#ecc6ad';
-const HAIR = '#a67a38'; // sandy, brightness matched to the reference (lum≈118 top → 76 bottom)
-const HAIR_DK = '#644420';
-const HAIR_LN = '#4e3014';
-const HAIR_HI = '#deb27a';
-const IRIS_TOP = '#23466e';
-const IRIS_MID = '#4a7cae';
-const IRIS_LOW = '#9cc6e6';
-const HOOD = '#3c5f96';
-const HOOD_SH = '#2c4a78';
+const INK = '#1f1410';
+const SKIN = '#fadccb';
+const SKIN_SH = '#efc6b2';
+// sandy / light-golden hair, own hue; lightness steps follow the reference (crown light → lower locks dark)
+const HAIR_TOP = '#bb8d4a';
+const HAIR = '#a97a3a';
+const HAIR_DK = '#8a5e26';
+const HAIR_BOT = '#6c4618';
+const HAIR_LINE = '#5e3c12';
+const HAIR_HI = '#ecc994';
+const IRIS_DK = '#173a6a';
+const IRIS = '#3c76b6';
+const IRIS_LT = '#93c8ee';
+const PUPIL = '#0c1d36';
+const LW = 20;
 
-const blinkAt = (t: number, seed: number) => {
-	const period = 3.1 + (seed % 3) * 0.4;
-	const p = (t + seed * 0.7) % period;
-	return p < 0.12 ? Math.sin((p / 0.12) * Math.PI) : 0;
+let uid = 0;
+
+/* ---------- hair silhouette: centre line of the outline, ray-traced on the reference every 2° (lock tip → crown → lock tip) ---------- */
+type Pt = [number, number];
+const SIL: Pt[] = [
+	[-312, 136], [-324, 125], [-332, 115], [-340, 105], [-347, 95], [-353, 85], [-359, 75], [-364, 65], [-369, 55], [-374, 45], [-378, 35], [-382, 25], [-386, 15], [-390, 0], [-393, -40], [-393, -83],
+	[-388, -100], [-394, -114], [-403, -127], [-411, -140], [-417, -154], [-421, -168], [-425, -183], [-425, -198], [-424, -213], [-422, -228], [-416, -243], [-410, -257], [-401, -271],
+	[-390, -285], [-392, -298], [-396, -313], [-399, -328], [-401, -343], [-401, -358], [-400, -372], [-398, -387], [-394, -401], [-388, -415], [-382, -428], [-374, -441], [-366, -453], [-355, -463], [-345, -474], [-333, -483], [-321, -492],
+	[-317, -507], [-314, -523], [-309, -538], [-302, -552], [-293, -564], [-283, -576], [-272, -586], [-259, -594], [-246, -602], [-232, -608], [-218, -613], [-204, -617], [-188, -619],
+	[-176, -627], [-165, -638], [-153, -648], [-140, -656], [-127, -664], [-112, -669], [-98, -674], [-83, -677], [-68, -679], [-53, -680], [-38, -679], [-22, -676], [-7, -672], [7, -667],
+	[22, -671], [37, -679], [53, -685], [70, -689], [85, -690], [102, -692], [118, -690], [134, -688], [150, -684], [165, -679], [180, -673], [193, -664], [205, -652], [216, -640],
+	[232, -636], [249, -634], [267, -631], [284, -627], [300, -620], [315, -612], [329, -603], [342, -592], [354, -580], [364, -566], [372, -551], [379, -536], [385, -519],
+	[398, -508], [410, -496], [419, -482], [428, -468], [435, -453], [440, -435], [441, -416], [437, -398], [431, -380], [427, -364], [420, -348],
+	[413, -332], [418, -315], [425, -302], [432, -288], [438, -273], [443, -258], [445, -242], [445, -227], [444, -211], [440, -196], [435, -181], [428, -167], [418, -153], [406, -141],
+	[400, -126], [407, -110], [413, -92], [415, -74], [415, -56], [413, -39], [408, 0], [398, 40], [382, 72], [360, 100], [336, 124], [318, 136],
+];
+/** Catmull-Rom through the points → cubic Béziers */
+const smooth = (p: Pt[]) => {
+	let d = `M ${p[0][0]} ${p[0][1]}`;
+	for (let i = 0; i < p.length - 1; i++) {
+		const a = p[Math.max(0, i - 1)];
+		const b = p[i];
+		const c = p[i + 1];
+		const e = p[Math.min(p.length - 1, i + 2)];
+		d += ` C ${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`;
+	}
+	return d;
 };
+const silhouette = smooth(SIL) + ' L 292 40 L -292 40 Z';
+// curl hooks at the scallop indents (ink), traced: [indent point, curl direction]
+const HOOKS: [Pt, -1 | 1][] = [
+	[[-390, -285], -1],
+	[[-388, -100], -1],
+	[[420, -348], 1],
+	[[400, -126], 1],
+];
 
-/** lash prongs at the outer end of the lid bar */
-const Lashes: React.FC<{x: number; y: number; side: number; n?: number}> = ({x, y, side, n = 2}) => (
-	<g>
-		{Array.from({length: n}).map((_, i) => (
-			<path key={i} d={`M ${x - side * i * 9} ${y + i * 2} q ${side * 8} -2 ${side * (12 + i * 2)} ${-8 - i * 5}`} stroke={INK} strokeWidth={6 - i} fill="none" strokeLinecap="round" />
-		))}
-	</g>
-);
+/* ---------- fringe: zig-zag edge traced from the skin boundary (ink centre line) ---------- */
+const ZIG: Pt[] = [
+	[-318, 134], [-310, 100], [-300, 50], [-290, -30], [-279, -100], [-266, -176], [-252, -74],
+	[-200, -114], [-140, -180], [-114, -86], [-42, -170], [6, 42], [76, -174],
+	[110, -80], [198, -172], [202, -8], [214, -32], [282, -70], [304, 0], [312, 60], [320, 134],
+];
+const fringeFill = `M ${ZIG.map(([a, b]) => `${a} ${b}`).join(' L ')} L 330 -260 L 0 -560 L -330 -260 Z`;
+const fringeEdge = `M ${ZIG.map(([a, b]) => `${a} ${b}`).join(' L ')}`;
 
-const Eye: React.FC<{side: -1 | 1; expr: BoyExpr; look: number; lookY: number; blink: number}> = ({side, expr, look, lookY, blink}) => {
-	const cx = side * 72;
-	const inner = -side;
-	const id = `boyEye${side}`;
-	const gid = `boyIris${side}`;
-	if (expr === 'happy' || blink > 0.75) {
-		const up = expr === 'happy';
+// strands in a darker hair colour, traced
+const STRANDS = [
+	'M -197 -542 Q -204 -490 -207 -467 Q -244 -400 -247 -367 Q -254 -300 -252 -247 Q -256 -214 -267 -197',
+	'M -287 -397 Q -318 -330 -327 -267 Q -334 -210 -332 -167',
+	'M -57 -577 Q -66 -460 -72 -367 Q -84 -320 -82 -307 Q -82 -270 -67 -247 Q -54 -222 -37 -197',
+	'M 43 -627 Q 42 -500 38 -367',
+	'M 123 -587 Q 150 -530 158 -467 Q 166 -390 168 -317 Q 174 -250 188 -197',
+	'M 263 -527 Q 288 -470 293 -407 Q 304 -320 308 -247 Q 310 -200 303 -167',
+];
+// peach-light shine strokes on the crown
+const SHINE = ['M -234 -466 Q -170 -512 -92 -534', 'M -40 -564 Q 30 -580 96 -568', 'M 150 -546 Q 214 -520 256 -466'];
+
+/* ---------- eye (traced from the open close-up; smug lid from the half-lid close-up) ---------- */
+type EyeP = {side: -1 | 1; open: number; slant: number; look: number; lookY: number; shock: boolean; happy?: boolean; id: string};
+const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id}) => {
+	const cx = side * 122;
+	const rx = 74;
+	const arched = open > 0.85;
+	const ry = arched ? 91 : 82;
+	const cy = arched ? -14 : -18;
+	const bot = cy + ry;
+	if (open < 0.08) {
+		// closed: the lid bar falls to the bottom of the eye, curved like a smile line
 		return (
 			<g>
-				<path d={up ? `M ${cx - 44} 12 Q ${cx} -30 ${cx + 44} 12` : `M ${cx - 46} 4 Q ${cx} 22 ${cx + 46} 4`} stroke={INK} strokeWidth={11} fill="none" strokeLinecap="round" />
-				<Lashes x={cx + side * 44} y={up ? 10 : 4} side={side} />
+				<path d={happy ? `M ${cx - 84} 0 Q ${cx} -84 ${cx + 84} 0` : `M ${cx - 86} 6 Q ${cx} 52 ${cx + 86} 6`} stroke={INK} strokeWidth={20} fill="none" strokeLinecap="round" />
 			</g>
 		);
 	}
-	const shock = expr === 'shock';
-	const flat = expr === 'smug' || expr === 'blush' || expr === 'angry' || expr === 'sad';
-	// sclera: tall rounded oval (open) — smug uses the same oval cut by a flat lid bar
-	const rx = shock ? 52 : flat ? 54 : 57;
-	const ry = shock ? 46 : flat ? 33 : 41;
-	const ey = flat ? 4 : -10;
-	const white = `M ${cx} ${ey - ry} C ${cx + rx * 1.1} ${ey - ry} ${cx + rx * 1.05} ${ey + ry} ${cx} ${ey + ry} C ${cx - rx * 1.05} ${ey + ry} ${cx - rx * 1.1} ${ey - ry} ${cx} ${ey - ry} Z`;
-	let lidY = ey - ry - 4;
-	if (expr === 'smug') lidY = -19;
-	if (expr === 'blush') lidY = -18;
-	if (expr === 'sad') lidY = -16;
-	if (expr === 'angry') lidY = -14;
-	lidY = lidY + (ey + ry - lidY) * blink;
-	const slant = expr === 'angry' ? 12 : expr === 'sad' ? -10 : 0; // + = inner end lower
-	const yIn = lidY + slant;
-	const yOut = lidY - slant * 0.5;
-	const irx = shock ? 20 : 31;
-	const iry = shock ? 24 : 39;
-	const ix = cx + look * 19 + (shock ? 0 : -inner * 1);
-	const iy = (flat ? ey - 11 : ey + 2) + lookY * 7;
-	const xIn = cx + inner * 50;
-	const xOut = cx + side * 54;
+	const irx = shock ? 40 : 47;
+	const iry = shock ? 52 : 66;
+	const ix = cx + 2 + look * 24;
+	const iy = (arched ? 9 : cy + ry - iry - 4) + lookY * 10;
+	const prx = shock ? 15 : 25;
+	const pry = shock ? 22 : 36;
+	const oval = `M ${cx - rx} ${cy} C ${cx - rx} ${cy - ry * 0.56} ${cx - rx * 0.56} ${cy - ry} ${cx} ${cy - ry} C ${cx + rx * 0.56} ${cy - ry} ${cx + rx} ${cy - ry * 0.56} ${cx + rx} ${cy} C ${cx + rx} ${cy + ry * 0.56} ${cx + rx * 0.56} ${cy + ry} ${cx} ${cy + ry} C ${cx - rx * 0.56} ${cy + ry} ${cx - rx} ${cy + ry * 0.56} ${cx - rx} ${cy} Z`;
+	// lid: arched cap with clubs when open; a straight thick bar when lowered (slant: + = inner end lower)
+	const lidMid = -108 + (1 - open) * 120;
+	const xo = cx + side * 92;
+	const xi = cx - side * 88;
+	const yo = lidMid - slant * 22;
+	const yi = lidMid + slant * 22;
+	const below = arched
+		? `M ${cx - 120} -300 L ${cx + 120} -300 L ${cx + 120} 200 L ${cx - 120} 200 Z`
+		: `M ${xo + side * 40} ${yo - 4} L ${xi - side * 40} ${yi - 4} L ${xi - side * 40} 200 L ${xo + side * 40} 200 Z`;
+	const hl = (
+		<g fill="#fff">
+			<circle cx={ix - 25} cy={iy - 36} r={shock ? 15 : 22} />
+			<circle cx={ix + 27} cy={iy - 43} r={6} />
+			<circle cx={ix + 17} cy={iy + 39} r={11} opacity={0.85} />
+		</g>
+	);
 	return (
 		<g>
 			<defs>
-				<clipPath id={id}>
-					<path d={white} />
-				</clipPath>
-				<linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0" stopColor={IRIS_TOP} />
-					<stop offset="0.5" stopColor={IRIS_MID} />
-					<stop offset="1" stopColor={IRIS_LOW} />
+				<linearGradient id={`${id}ig`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor={IRIS_DK} />
+					<stop offset="0.4" stopColor={IRIS} />
+					<stop offset="1" stopColor={IRIS_LT} />
 				</linearGradient>
+				<clipPath id={`${id}o`}>
+					<path d={oval} />
+				</clipPath>
+				<clipPath id={`${id}l`}>
+					<path d={below} />
+				</clipPath>
 			</defs>
-			<path d={white} fill="#fffdf9" />
-			<g clipPath={`url(#${id})`}>
-				<ellipse cx={ix} cy={iy} rx={irx} ry={iry} fill={`url(#${gid})`} stroke={INK} strokeWidth={4} />
-				<ellipse cx={ix} cy={iy - iry * 0.12} rx={irx * 0.46} ry={iry * 0.56} fill="#0e1a2a" />
-				<circle cx={ix - irx * 0.42} cy={iy - iry * 0.42} r={irx * 0.36} fill="#fff" />
-				<circle cx={ix + irx * 0.45} cy={iy - iry * 0.5} r={irx * 0.13} fill="#fff" />
-				<circle cx={ix + irx * 0.3} cy={iy + iry * 0.5} r={irx * 0.18} fill="#fff" opacity={0.9} />
-				{/* skin above the lid */}
-				<path d={`M ${cx - 80} -120 L ${cx + 80} -120 L ${cx + 80} ${side > 0 ? yOut : yIn} L ${cx - 80} ${side > 0 ? yIn : yOut} Z`} fill={SKIN} />
-				<path d={`M ${cx - 80} ${side > 0 ? yIn : yOut} L ${cx + 80} ${side > 0 ? yOut : yIn} l 0 10 L ${cx - 80} ${(side > 0 ? yIn : yOut) + 10} Z`} fill="#000" opacity={0.1} />
+			<g clipPath={`url(#${id}l)`}>
+				<path d={oval} fill="#fff" />
+				<g clipPath={`url(#${id}o)`}>
+					{/* lavender shade under the lid */}
+					<path d={`M ${cx - 90} ${arched ? -112 : Math.min(yo, yi)} L ${cx + 90} ${arched ? -112 : Math.min(yo, yi)} L ${cx + 90} ${(arched ? -76 : Math.max(yo, yi) + 22)} L ${cx - 90} ${(arched ? -76 : Math.max(yo, yi) + 22)} Z`} fill="#d9d6ee" />
+					<ellipse cx={ix} cy={iy} rx={irx} ry={iry} fill={`url(#${id}ig)`} stroke={PUPIL} strokeWidth={8} />
+					<ellipse cx={ix} cy={iy - iry * 0.55} rx={irx * 0.8} ry={iry * 0.3} fill={IRIS_DK} opacity={0.55} />
+					<ellipse cx={cx + look * 24} cy={iy - 4} rx={prx} ry={pry} fill={PUPIL} />
+					{hl}
+				</g>
+				{/* eye contour: thin sides, heavier bottom and a dark outer-lower crescent */}
+				<path d={oval} fill="none" stroke={INK} strokeWidth={7} />
+				<path d={`M ${cx - rx * 0.62} ${bot - ry * 0.21} Q ${cx} ${bot + 8} ${cx + rx * 0.62} ${bot - ry * 0.21}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
+				<path d={`M ${cx + side * rx} ${cy + 40} Q ${cx + side * rx} ${bot - 20} ${cx + side * rx * 0.62} ${bot - ry * 0.21}`} stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />
 			</g>
-			{/* thick rim along the lower half of the eye */}
-			<path d={`M ${cx - rx * 0.95} ${ey + 8} C ${cx - rx * 0.9} ${ey + ry + 2} ${cx + rx * 0.9} ${ey + ry + 2} ${cx + rx * 0.95} ${ey + 8}`} stroke={INK} strokeWidth={flat ? 7 : 5} fill="none" strokeLinecap="round" />
-			{flat ? (
-				<g>
-					{/* flat thick lid bar (bored / smug look) */}
-					<path d={`M ${xIn} ${yIn} L ${xOut} ${yOut}`} stroke={INK} strokeWidth={12.5} strokeLinecap="round" />
-					<Lashes x={xOut - side * 2} y={yOut} side={side} />
+			{arched ? (
+				<g fill={INK}>
+					<path d={`M ${cx - 84} -50 C ${cx - 84} -131 ${cx + 84} -131 ${cx + 84} -50`} stroke={INK} strokeWidth={20} fill="none" strokeLinecap="round" />
+					<ellipse cx={cx - 85} cy={-46} rx={11} ry={17} />
+					<ellipse cx={cx + 85} cy={-46} rx={11} ry={17} />
 				</g>
 			) : (
-				<g>
-					{/* arched thick lid over the oval */}
-					<path d={`M ${cx + inner * (rx + 2)} ${ey - 4} C ${cx + inner * rx} ${lidY - 6} ${cx + side * rx * 0.6} ${lidY - 8} ${xOut} ${ey - ry * 0.5}`} stroke={INK} strokeWidth={19} fill="none" strokeLinecap="round" />
-					<Lashes x={xOut - side * 2} y={ey - ry * 0.5} side={side} />
-				</g>
+				<path d={`M ${xi} ${yi} L ${xo} ${yo}`} stroke={INK} strokeWidth={22} strokeLinecap="round" />
 			)}
 		</g>
 	);
 };
 
-const Brow: React.FC<{side: -1 | 1; expr: BoyExpr}> = ({side, expr}) => {
-	if (expr === 'smug') return null; // hidden under the bangs in the reference
-	const cx = side * 72;
-	const inner = -side;
-	let y = -66;
-	let tiltIn = 0;
-	if (expr === 'shock') y = -84;
-	if (expr === 'angry') tiltIn = 16;
-	if (expr === 'sad' || expr === 'blush') tiltIn = -12;
-	return <path d={`M ${cx + inner * 30} ${y + tiltIn} Q ${cx} ${y - 12} ${cx + side * 34} ${y + 2}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />;
-};
+const Brow: React.FC<{side: -1 | 1; y: number; tilt: number}> = ({side, y, tilt}) => (
+	<path d={`M ${side * 40} ${y + tilt * 26} L ${side * 200} ${y - tilt * 18}`} stroke={INK} strokeWidth={24} fill="none" strokeLinecap="round" />
+);
 
-const Mouth: React.FC<{expr: BoyExpr; t: number; mouth?: number}> = ({expr, t, mouth}) => {
-	const m = mouth ?? (expr === 'talk' ? 0.35 + 0.35 * Math.abs(Math.sin(t * 8)) * (0.6 + 0.4 * Math.sin(t * 3.1)) : 0);
-	const Y = 112;
-	if (expr === 'happy' || expr === 'shock' || m > 0.05) {
-		const w = expr === 'shock' ? 30 : expr === 'happy' ? 40 : 22 + m * 14;
-		const h = expr === 'shock' ? 46 : expr === 'happy' ? 40 : 10 + m * 30;
+type MK = 'grin' | 'smile' | 'smirk' | 'o' | 'flat' | 'frown' | 'teeth' | 'wave';
+const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
+	if (kind === 'grin') {
+		const h = 36 + open * 14;
 		return (
-			<g transform={`translate(0 ${Y})`}>
-				<path d={`M ${-w} -6 Q 0 2 ${w} -6 Q ${w * 0.85} ${h} 0 ${h + 2} Q ${-w * 0.85} ${h} ${-w} -6 Z`} fill="#7c1c22" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-				<path d={`M ${-w + 5} -4 Q 0 3 ${w - 5} -4 L ${w - 9} ${Math.min(9, h * 0.3)} Q 0 ${Math.min(13, h * 0.35)} ${-w + 9} ${Math.min(9, h * 0.3)} Z`} fill="#fff" />
-				{h > 18 && <path d={`M ${-w * 0.52} ${h - 3} Q 0 ${h - 3 - h * 0.38} ${w * 0.52} ${h - 3} Q 0 ${h + 2} ${-w * 0.52} ${h - 3} Z`} fill="#ea8a92" />}
+			<g transform="translate(0 5)">
+				<path d={`M -56 188 Q 0 196 56 184 Q 50 ${188 + h} 0 ${192 + h} Q -50 ${188 + h} -56 188 Z`} fill="#7c1e26" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+				<path d="M -48 192 Q 0 199 48 189 L 45 206 Q 0 213 -45 207 Z" fill="#fff" />
+				<path d={`M -30 ${184 + h} Q 0 ${160 + h} 30 ${184 + h} Q 0 ${192 + h} -30 ${184 + h} Z`} fill="#ef8496" />
 			</g>
 		);
 	}
-	if (expr === 'blush') return <path d={`M -28 ${Y} q 7 -9 14 0 q 7 9 14 0 q 7 -9 14 0 q 7 9 14 0`} stroke={INK} strokeWidth={LW} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
-	if (expr === 'angry')
+	if (kind === 'teeth')
 		return (
-			<g transform={`translate(0 ${Y})`}>
-				<path d="M -28 -4 L 28 -4 L 24 16 L -24 16 Z" fill="#fff" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-				<line x1={-26} y1={6} x2={26} y2={6} stroke={INK} strokeWidth={2.5} />
-				{[-12, 0, 12].map((x) => (
-					<line key={x} x1={x} y1={-4} x2={x} y2={16} stroke={INK} strokeWidth={2.5} />
-				))}
+			<g>
+				<path d="M -50 190 Q 0 182 50 190 L 46 226 Q 0 234 -46 226 Z" fill="#fff" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+				<path d="M -48 208 L 48 208" stroke={INK} strokeWidth={5} />
 			</g>
 		);
-	if (expr === 'sad') return <path d={`M -20 ${Y + 8} Q 0 ${Y - 6} 20 ${Y + 8}`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" />;
-	return <path d={`M -40 ${Y - 6} Q 0 ${Y + 16} 40 ${Y - 10}`} stroke={INK} strokeWidth={7.5} fill="none" strokeLinecap="round" />;
+	if (kind === 'o') {
+		const r = 16 + open * 14;
+		return (
+			<g>
+				<ellipse cx={0} cy={205} rx={r} ry={r * 1.15} fill="#7c1e26" stroke={INK} strokeWidth={10} />
+				<ellipse cx={0} cy={205 + r * 0.5} rx={r * 0.6} ry={r * 0.36} fill="#ef8496" />
+			</g>
+		);
+	}
+	if (kind === 'smirk') return <path d="M -76 178 Q 0 214 70 182 Q 84 174 90 164" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />;
+	if (kind === 'smile') return <path d="M -60 184 Q 0 218 60 184" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />;
+	if (kind === 'wave') return <path d="M -46 200 q 11 -13 23 0 q 11 13 23 0 q 11 -13 23 0 q 11 13 23 0" stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />;
+	if (kind === 'frown') return <path d="M -46 214 Q 0 180 46 214" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />;
+	return <path d="M -30 200 L 30 200" stroke={INK} strokeWidth={14} strokeLinecap="round" />;
 };
 
-/* hair outline (outer side) — big lumpy mop; points walked clockwise from the left lock tip */
-const OUTER: [number, number][] = [
-	[-188, 66], [-212, 18], [-246, -50], [-238, -128], [-252, -200], [-218, -276], [-168, -342], [-94, -376], [0, -388],
-	[94, -376], [168, -342], [220, -278], [254, -200], [246, -128], [258, -52], [222, 14], [186, 60],
-];
-const lumpy = (pts: [number, number][]) => {
-	let d = `M ${pts[0][0]} ${pts[0][1]}`;
-	for (let i = 1; i < pts.length; i++) {
-		const [x1, y1] = pts[i - 1];
-		const [x2, y2] = pts[i];
-		const mx = (x1 + x2) / 2;
-		const my = (y1 + y2) / 2;
-		const L = Math.hypot(x2 - x1, y2 - y1) || 1;
-		const nx = -(y2 - y1) / L; // outward for a clockwise walk around the top
-		const ny = (x2 - x1) / L;
-		const b = 26 + ((i * 13) % 10);
-		d += ` Q ${mx - nx * b} ${my - ny * b} ${x2} ${y2}`;
-	}
-	return d;
-};
-/* bangs bottom edge, right → left: pointed strands, one long tip between the eyes */
-const BANGS: [number, number][] = [
-	[186, 60], [162, -40], [154, -122], [128, -46], [96, -128], [44, -42], [20, -130], [-2, 14], [-26, -130], [-84, -40],
-	[-104, -128], [-130, -50], [-152, -122], [-162, -40], [-188, 66],
-];
-const bangsPath = () => {
-	let d = '';
-	for (let i = 1; i < BANGS.length; i++) {
-		const [x1, y1] = BANGS[i - 1];
-		const [x2, y2] = BANGS[i];
-		const down = y2 > y1;
-		const bend = (x1 + x2) / 2 > 0 ? 1 : -1;
-		d += ` Q ${(x1 + x2) / 2 + bend * (down ? 8 : -6)} ${(y1 + y2) / 2 + (down ? -10 : 8)} ${x2} ${y2}`;
-	}
-	return d;
-};
-const STRANDS = [
-	'M -112 -318 Q -150 -230 -140 -150 Q -134 -110 -146 -96',
-	'M -40 -346 Q -58 -260 -38 -190 Q -26 -150 -40 -124',
-	'M 22 -352 Q 30 -280 18 -200',
-	'M 74 -344 Q 90 -260 86 -190 Q 84 -150 100 -122',
-	'M 150 -306 Q 168 -230 164 -160 Q 162 -120 158 -110',
-	'M -196 -214 Q -214 -150 -200 -74',
-	'M 206 -210 Q 222 -140 210 -70',
-];
-// small inward curl hooks that grow out of the outline (left side +1 = curls toward the face)
-const CURLS: [number, number, number][] = [
-	[-246, -50, 1], [-252, -200, 1], [258, -52, -1], [254, -200, -1],
-];
+export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0}) => {
+	const id = React.useMemo(() => `bb${uid++}`, []);
+	const ph = (t + 2.2) % 3.7;
+	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
+	const sway = Math.sin(t * 1.4) * 3;
+	const breathe = Math.sin(t * 2.2) * 5;
+	const hb = Math.sin(t * 1.4 - 0.6) * 2;
 
-export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0}) => {
-	const bl = expr === 'happy' ? 0 : blinkAt(t, 5);
-	const bob = Math.sin(t * 1.4) * 3;
-	const hb = Math.sin(t * 1.4 - 0.6) * 3; // hair lags behind the head
-	const headRot = tilt + Math.sin(t * 0.9) * 1.2;
-	const face = 'M -160 -150 L -160 10 Q -156 98 -104 148 Q -56 178 0 176 Q 56 178 104 148 Q 156 98 160 10 L 160 -150 Q 150 -268 0 -276 Q -150 -268 -160 -150 Z';
-	const hairD = lumpy(OUTER) + bangsPath() + ' Z';
+	const cfg = {
+		calm: {open: 1, slant: 0, brow: null as number | null, bt: 0, m: 'smile', look: 0},
+		talk: {open: 1, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
+		smug: {open: 0.4, slant: 0, brow: null, bt: 0, m: 'smirk', look: 0},
+		shock: {open: 1, slant: 0, brow: -215, bt: 0.4, m: 'o', look: 0},
+		happy: {open: 0, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
+		blush: {open: 0.55, slant: -0.25, brow: null, bt: 0, m: 'wave', look: 0.7},
+		angry: {open: 0.62, slant: 1, brow: -160, bt: 0.8, m: 'teeth', look: 0},
+		sad: {open: 0.6, slant: -0.9, brow: -175, bt: -0.8, m: 'frown', look: 0},
+	}[expr];
+	const open = cfg.open * (1 - blink);
+	const lk = look + cfg.look;
+	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : 0.6);
+	let mKind = cfg.m as MK;
+	if (expr === 'calm' && mouth !== undefined && mouth > 0.3) mKind = 'grin';
+	if (expr === 'talk' && mo < 0.25) mKind = 'smile';
+	const blushK = expr === 'blush' ? 1 : expr === 'shock' || expr === 'happy' ? 0.7 : 0.45;
+
+	const jaw = 'M -292 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 292 20';
+	const face = 'M -304 -250 L -304 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 304 20 L 304 -250 Z';
 	return (
-		<g transform={`translate(${x} ${y + bob}) scale(${s})`}>
+		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s}) rotate(${tilt + sway * 0.15})`}>
 			<defs>
-				<linearGradient id="boyHairG" x1="0" y1="-370" x2="0" y2="70" gradientUnits="userSpaceOnUse">
-					<stop offset="0" stopColor={HAIR} />
-					<stop offset="0.55" stopColor={HAIR} />
-					<stop offset="1" stopColor={HAIR_DK} />
+				<linearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1="0" y1="-690" x2="0" y2="140">
+					<stop offset="0" stopColor={HAIR_TOP} />
+					<stop offset="0.35" stopColor={HAIR} />
+					<stop offset="0.7" stopColor={HAIR_DK} />
+					<stop offset="1" stopColor={HAIR_BOT} />
 				</linearGradient>
+				<radialGradient id={`${id}b`}>
+					<stop offset="0" stopColor="#f2607a" stopOpacity={0.7} />
+					<stop offset="1" stopColor="#f2607a" stopOpacity={0} />
+				</radialGradient>
 			</defs>
-			{/* hoodie + steep shoulders */}
-			<path d="M -300 700 Q -290 470 -150 410 Q -90 390 -44 386 L 44 386 Q 90 390 150 410 Q 290 470 300 700 Z" fill={HOOD} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-			<path d="M -124 406 Q -154 342 -90 332 L 90 332 Q 154 342 124 406 Q 0 440 -124 406 Z" fill={HOOD_SH} stroke={INK} strokeWidth={LW} />
-			<path d="M -34 420 L -40 520 M 34 420 L 40 520" stroke="#e8e8e8" strokeWidth={5} strokeLinecap="round" />
-			<g transform={`rotate(${headRot} 0 380)`}>
-				{/* neck */}
-				<path d="M -44 146 L -46 394 Q 0 406 46 394 L 44 146 Z" fill={SKIN} stroke={INK} strokeWidth={5.5} />
-				<path d="M -44 160 Q 0 208 44 160 L 44 146 L -44 146 Z" fill={SKIN_SH} />
-				{/* face */}
-				<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW} />
-				{/* the chin line is heavier in the reference (~10) */}
-				<path d="M -112 140 Q -56 178 0 176 Q 56 178 112 140" stroke={INK} strokeWidth={11} fill="none" strokeLinecap="round" />
-				{/* blush with hatching */}
-				{[-1, 1].map((d) => (
-					<g key={d}>
-						<ellipse cx={d * 118} cy={66} rx={expr === 'blush' ? 44 : 34} ry={expr === 'blush' ? 22 : 15} fill="#f2858e" opacity={expr === 'blush' ? 0.55 : 0.25} />
-						{(expr === 'blush' || expr === 'shock') &&
-							[0, 1, 2].map((k) => <line key={k} x1={d * (98 + k * 16)} y1={56} x2={d * (90 + k * 16)} y2={74} stroke="#c8606a" strokeWidth={3} strokeLinecap="round" />)}
-					</g>
-				))}
-				<Brow side={-1} expr={expr} />
-				<Brow side={1} expr={expr} />
-				<Eye side={-1} expr={expr} look={look} lookY={lookY} blink={bl} />
-				<Eye side={1} expr={expr} look={look} lookY={lookY} blink={bl} />
-				{/* nose hook */}
-				<path d="M 0 20 Q -9 38 -4 50 Q 0 60 6 60" stroke={INK} strokeWidth={4.5} fill="none" strokeLinecap="round" />
-				<Mouth expr={expr} t={t} mouth={mouth} />
-				{/* hair: one mop with lumpy outline and pointed bangs */}
-				<g transform={`translate(0 ${hb})`}>
-					<path d={hairD} fill="url(#boyHairG)" stroke={INK} strokeWidth={LW_HAIR} strokeLinejoin="round" />
-					{STRANDS.map((d, i) => (
-						<path key={i} d={d} stroke={HAIR_LN} strokeWidth={5} fill="none" strokeLinecap="round" />
-					))}
-					{CURLS.map(([a, b, d], i) => (
-						<path key={'c' + i} d={`M ${a} ${b} q ${d * 4} -16 ${d * 18} -10 q ${d * 8} 6 ${d * 2} 14`} stroke={INK} strokeWidth={LW} fill="none" strokeLinecap="round" />
-					))}
-					{[
-						[-142, -280, -56, -318],
-						[-28, -332, 46, -340],
-						[80, -330, 150, -284],
-					].map(([a, b, c, e], i) => (
-						<path key={'g' + i} d={`M ${a} ${b} Q ${(a + c) / 2} ${Math.min(b, e) - 14} ${c} ${e}`} stroke={HAIR_HI} strokeWidth={13} fill="none" strokeLinecap="butt" />
+			{/* body: own outfit — blue hoodie with drawstrings */}
+			<g transform={`translate(0 ${80 + breathe})`}>
+				<path d="M -470 1300 Q -460 560 -200 470 L 200 470 Q 460 560 470 1300 Z" fill="#3c5f96" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d="M -190 476 Q -230 400 -110 392 L 110 392 Q 230 400 190 476 Q 0 540 -190 476 Z" fill="#2c4a78" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d="M -60 520 L -70 700 M 60 520 L 70 700" stroke="#e8eef6" strokeWidth={10} strokeLinecap="round" />
+				<circle cx={-70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
+				<circle cx={70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
+			</g>
+			{/* back hair: curly scalloped silhouette */}
+			<g transform={`translate(${hb} 0)`}>
+				<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+			</g>
+			{/* thin neck */}
+			<path d="M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z" fill={SKIN} stroke={INK} strokeWidth={10} />
+			<path d="M -72 300 Q 0 380 72 300 L 72 290 L -72 290 Z" fill={SKIN_SH} />
+			{/* face */}
+			<path d={face} fill={SKIN} />
+			{/* only the jaw is inked: the cheek sides run under the locks, as in the reference */}
+			<path d={jaw} fill="none" stroke={INK} strokeWidth={LW} strokeLinecap="round" />
+			{/* blush with hatch strokes */}
+			{[-1, 1].map((d) => (
+				<g key={d}>
+					<ellipse cx={d * 200} cy={104} rx={expr === 'blush' ? 84 : 60} ry={expr === 'blush' ? 46 : 32} fill={`url(#${id}b)`} opacity={blushK} />
+					{[0, 1].map((k) => (
+						<line key={k} x1={d * (226 - k * 40)} y1={124} x2={d * (212 - k * 40)} y2={98} stroke="#b45466" strokeWidth={8} strokeLinecap="round" opacity={expr === 'blush' || expr === 'shock' ? 0.9 : 0.6} />
 					))}
 				</g>
-				{(expr === 'sad' || expr === 'blush') && (
-					<path d="M 196 -150 q 18 30 0 46 q -18 -16 0 -46 Z" fill="#9fd4f4" stroke={INK} strokeWidth={4} transform={`translate(0 ${Math.sin(t * 2) * 4})`} />
-				)}
-				{expr === 'angry' && (
-					<g transform="translate(176 -230)" stroke="#d23a3a" strokeWidth={8} strokeLinecap="round" fill="none">
-						<path d="M -20 -6 q 10 6 4 16 M 20 -6 q -10 6 -4 16 M -6 -22 q 6 10 16 4 M -6 22 q 6 -10 16 -4" />
-					</g>
-				)}
+			))}
+			{/* nose: small hook */}
+			<path d="M 10 50 Q -6 82 -2 100 Q 2 113 16 112" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
+			<Mouth kind={mKind} open={mo} />
+			{expr === 'sad' && <path d="M -236 40 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
+			{/* fringe over the face, with the traced zig-zag edge */}
+			<g transform={`translate(${hb * 0.6} 0)`}>
+				<path d={fringeFill} fill={`url(#${id}h)`} />
+				<path d={fringeEdge} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+				{STRANDS.map((d) => (
+					<path key={d} d={d} stroke={HAIR_LINE} strokeWidth={10} fill="none" strokeLinecap="round" />
+				))}
+				{SHINE.map((d) => (
+					<path key={d} d={d} stroke={HAIR_HI} strokeWidth={20} fill="none" strokeLinecap="butt" />
+				))}
+				{HOOKS.map(([[a, b], d]) => (
+					<path key={`${a}${b}`} d={`M ${a - d * 6} ${b + 4} q ${d * -36} 6 ${d * -46} -20 q ${d * -4} -16 ${d * 10} -20`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
+				))}
 			</g>
+			{/* eyes and brows sit over the fringe, as in the reference */}
+			<Eye side={-1} open={open} slant={cfg.slant} look={lk} lookY={lookY} shock={expr === 'shock'} happy={expr === 'happy'} id={`${id}l`} />
+			<Eye side={1} open={open} slant={cfg.slant} look={lk} lookY={lookY} shock={expr === 'shock'} happy={expr === 'happy'} id={`${id}r`} />
+			{cfg.brow !== null && (
+				<>
+					<Brow side={-1} y={cfg.brow} tilt={cfg.bt} />
+					<Brow side={1} y={cfg.brow} tilt={cfg.bt} />
+				</>
+			)}
+			{expr === 'blush' && <path d="M 360 -420 q 30 50 0 78 q -30 -28 0 -78 Z" fill="#8ccaf2" stroke={INK} strokeWidth={7} />}
+			{expr === 'angry' && (
+				<g transform="translate(370 -560)" stroke="#e0485e" strokeWidth={13} strokeLinecap="round" fill="none">
+					<path d="M -40 -8 q 28 0 28 -28 M 8 -36 q 0 28 28 28 M 36 12 q -28 0 -28 28 M -12 40 q 0 -28 -28 -28" />
+				</g>
+			)}
 		</g>
 	);
 };
