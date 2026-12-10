@@ -41,9 +41,10 @@ const rad = (a: number) => (a * Math.PI) / 180;
 
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
-	expr: GirlExpr | BoyExpr; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-}> = ({who, x, y, s, o, t = 0, expr, armL = [6, 4], armR = [6, 4], look = 0, tilt = 0, mouth, hairLen = 2350}) => {
-	const D = who === 'girl' ? GIRL : BOY;
+	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
+}> = ({who, x, y, s, o, t = 0, expr, armL = [6, 4], armR = [6, 4], look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	const D = {...(who === 'girl' ? GIRL : BOY), ...dims};
+	hairLen = hairLen ?? D.hem + 400;
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + 70;
 
@@ -155,14 +156,19 @@ export const AnimeFig: React.FC<{
 	);
 };
 
-export const AnimeFigProbe: React.FC = () => {
+const VAR: Record<string, {b: Partial<Dims>; g: Partial<Dims>}> = {
+	a: {b: {hem: 1775, up: 520, fore: 500, split: 2200, floor: 3920}, g: {hem: 1640, up: 560, fore: 520, split: 2060, floor: 4000}},
+	b: {b: {hem: 1930, up: 590, fore: 560, split: 2310, floor: 3740}, g: {hem: 1800, up: 610, fore: 570, split: 2170, floor: 3780}},
+	c: {b: {}, g: {}},
+};
+export const AnimeFigProbe: React.FC<{v?: string}> = ({v = 'c'}) => {
 	const t = useCurrentFrame() / 30;
 	return (
 		<AbsoluteFill style={{background: '#efe4d6'}}>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<rect x={0} y={1640} width={1080} height={280} fill="#d8c6ae" />
-				<AnimeFig who="girl" x={320} y={1700} s={0.235} o={DASHA_FIG} t={t} expr="calm" armL={[8, 4]} armR={[8, 4]} />
-				<AnimeFig who="boy" x={760} y={1700} s={0.255} o={TIM_FIG} t={t} expr="happy" armL={[6, 4]} armR={[6, 4]} />
+				<AnimeFig who="girl" dims={VAR[v].g} x={320} y={1700} s={0.235} o={DASHA_FIG} t={t} expr="calm" armL={[8, 4]} armR={[8, 4]} />
+				<AnimeFig who="boy" dims={VAR[v].b} x={760} y={1700} s={0.255} o={TIM_FIG} t={t} expr="happy" armL={[6, 4]} armR={[6, 4]} />
 			</svg>
 		</AbsoluteFill>
 	);

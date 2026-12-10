@@ -214,7 +214,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				</radialGradient>
 			</defs>
 			{part !== "front" && <>{/* back hair: tall dome, long straight sides */}
-			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen} L ${-412 + sway} ${hairLen} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} /></>}
+			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} /></>}
 			{part !== "back" && <>
 			{!headOnly && (<>{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
 			<g transform={`translate(0 ${breathe})`}>
