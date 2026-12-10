@@ -47,6 +47,7 @@ import {AnimeProba} from './series/love/AnimeFace';
 import {AProbeG} from './series/love/AProbeG';
 import {AnimeBodyProbe} from './series/love/AnimeBody';
 import {AnimeFigProbe, AnimeWardrobe, AnimeShyProbe} from './series/love/AnimeFig';
+import {AnimeSetsSheet} from './series/love/AnimeSets';
 import {AProbeB} from './series/love/AProbeB';
 import {ProbeB} from './series/roul/ProbeB';
 import {ProbeC} from './series/roul/ProbeC';
@@ -88,6 +89,7 @@ export const Root: React.FC = () => (
 			<Composition id="AnimeFig" component={AnimeFigProbe} width={1080} height={1920} fps={30} durationInFrames={120} />
 			<Composition id="AnimeWardrobe" component={AnimeWardrobe} width={3600} height={2600} fps={30} durationInFrames={60} />
 			<Composition id="AnimeShy" component={AnimeShyProbe} width={1080} height={1920} fps={30} durationInFrames={60} />
+			<Composition id="AnimeSets" component={AnimeSetsSheet} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{which: "elevator"}} />
 			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AProbeB" component={AProbeB} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AnimeProba" component={AnimeProba} width={1080} height={1920} fps={30} durationInFrames={120} />

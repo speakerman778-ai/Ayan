@@ -172,7 +172,7 @@ export const AnimeFig: React.FC<{
 		const cx0 = ex + Math.sin(a2) * (F - 70);
 		const cy0 = ey + Math.cos(a2) * (F - 70);
 		const deg = (-a2 * 180) / Math.PI;
-		const r0 = D0.slW * 0.2;
+		const r0 = D0.slW * 0.3;
 		const eDeg = (-(a1 + a2) / 2) * 180 / Math.PI;
 		const ink = (d: string, w: number, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={INK} strokeWidth={w + 2 * LW} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
 		const fill = (d: string, w: number, c: string, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
@@ -213,7 +213,7 @@ export const AnimeFig: React.FC<{
 					</>
 				)}
 				{/* elbow: half-circle crease */}
-				<path transform={`translate(${ex} ${ey}) rotate(${eDeg})`} d={`M ${-r0} ${-r0 * 0.3} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.3}`} fill="none" stroke={INK} strokeWidth={LW * 0.55} strokeLinecap="round" opacity={0.8} />
+				<path transform={`translate(${ex} ${ey}) rotate(${eDeg})`} d={`M ${-r0} ${-r0 * 0.3} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.3}`} fill="none" stroke={INK} strokeWidth={LW * 0.75} strokeLinecap="round" />
 				{/* hand: fingers, or a mitten */}
 				<g transform={`translate(${wx + Math.sin(a2) * 6} ${wy + Math.cos(a2) * 6}) rotate(${deg})`}>
 					{o.mitt ? (
