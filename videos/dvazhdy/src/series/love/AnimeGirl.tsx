@@ -85,9 +85,9 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 			</g>
 		);
 	}
-	// eye (measured on the reference): 176 wide, straight sides, round bottom at +64, cut flat by a thick lid bar that overhangs it
+	// eye (measured on the reference): rounded oval 176 wide, top −88, bottom +64; the thick lid bar cuts only its top and overhangs it
 	const ex = cx;
-	const shape = `M ${ex - 88} -140 L ${ex + 88} -140 L ${ex + 88} 0 C ${ex + 88} 46 ${ex + 50} 64 ${ex} 64 C ${ex - 50} 64 ${ex - 88} 46 ${ex - 88} 0 Z`;
+	const shape = `M ${ex - 88} -10 C ${ex - 88} -62 ${ex - 50} -88 ${ex} -88 C ${ex + 50} -88 ${ex + 88} -62 ${ex + 88} -10 C ${ex + 88} 40 ${ex + 50} 64 ${ex} 64 C ${ex - 50} 64 ${ex - 88} 40 ${ex - 88} -10 Z`;
 	const lidMid = -74 + (1 - open) * 100;
 	const lidIn = lidMid + 4 + slant * 23; // y at the inner lid end
 	const lidOut = lidMid - 4 - slant * 23; // y at the outer lid end
