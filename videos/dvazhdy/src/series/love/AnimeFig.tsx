@@ -105,8 +105,10 @@ const Hand: React.FC<{sd: number; f: number; c: string; pass: 'ink' | 'body'}> =
 
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
-	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-}> = ({who, x, y, s, o, t = 0, expr, armL = [8, 3], armR = [8, 3], look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm;
+	/** put the wrist at this point (figure units, origin between the eyes): the arm bends itself */ reachL?: [number, number]; reachR?: [number, number]; handS?: number;
+	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
+}> = ({who, x, y, s, o, t = 0, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const K = o.kind;
 	const puffer = K === 'puffer';
@@ -119,6 +121,29 @@ export const AnimeFig: React.FC<{
 	const shY = D.top + D.slW / 2 + 16;
 	const cid = `af${who}${Math.round(x)}${Math.round(y)}`;
 	const armSkinW = D0.slW * 0.8;
+	// two-bone IK: wrist to a target, elbow pointing away from the body
+	const ik = (sd: number, tg: [number, number]): Arm => {
+		const sx = sd * D.sh, sy = shY;
+		const dx = tg[0] - sx, dy = tg[1] - sy;
+		const d = Math.min(Math.hypot(dx, dy), D.up + D.fore - 1);
+		const al = Math.acos(Math.max(-1, Math.min(1, (D.up * D.up + d * d - D.fore * D.fore) / (2 * D.up * d))));
+		// of the two elbow solutions take the lower one: elbows hang, they do not float
+		const b0 = Math.atan2(dx, dy);
+		const a1 = Math.cos(b0 + al) > Math.cos(b0 - al) ? b0 + al : b0 - al;
+		const ex = sx + Math.sin(a1) * D.up, ey = sy + Math.cos(a1) * D.up;
+		const a2 = Math.atan2(tg[0] - ex, tg[1] - ey);
+		return [(a1 * 180) / Math.PI / sd, ((a1 - a2) * 180) / Math.PI / sd];
+	};
+	const lens: Record<number, [number, number]> = {};
+	const twoPt = (sd: number, el: [number, number], tg: [number, number]): Arm => {
+		const sx = sd * D.sh, sy = shY;
+		const a1 = Math.atan2(el[0] - sx, el[1] - sy);
+		const a2 = Math.atan2(tg[0] - el[0], tg[1] - el[1]);
+		lens[sd] = [Math.hypot(el[0] - sx, el[1] - sy), Math.hypot(tg[0] - el[0], tg[1] - el[1])];
+		return [(a1 * 180) / Math.PI / sd, ((a1 - a2) * 180) / Math.PI / sd];
+	};
+	const armL = reachL ? (elbowL ? twoPt(-1, elbowL, reachL) : ik(-1, reachL)) : armL0;
+	const armR = reachR ? (elbowR ? twoPt(1, elbowR, reachR) : ik(1, reachR)) : armR0;
 
 	const pat = (w: number, h: number, x0: number, y0: number, key: string) => {
 		if (!o.pattern) return null;
@@ -133,18 +158,19 @@ export const AnimeFig: React.FC<{
 
 	// arm: shoulder at (sd*D.sh, shY); angles measured from straight down, positive = away from the body
 	const arm = (sd: number, A: Arm, pass: 'ink' | 'body') => {
+		const [U, F] = lens[sd] ?? [D.up, D.fore];
 		const a1 = rad(A[0]) * sd;
-		const ex = sd * D.sh + Math.sin(a1) * D.up;
-		const ey = shY + Math.cos(a1) * D.up;
+		const ex = sd * D.sh + Math.sin(a1) * U;
+		const ey = shY + Math.cos(a1) * U;
 		const a2 = a1 + rad(A[1]) * sd * -1;
-		const wx = ex + Math.sin(a2) * D.fore;
-		const wy = ey + Math.cos(a2) * D.fore;
+		const wx = ex + Math.sin(a2) * F;
+		const wy = ey + Math.cos(a2) * F;
 		const p = `M ${sd * D.sh} ${shY} L ${ex} ${ey} L ${wx} ${wy}`;
-		const sx1 = sd * D.sh + Math.sin(a1) * D.up * 0.42;
-		const sy1 = shY + Math.cos(a1) * D.up * 0.42;
+		const sx1 = sd * D.sh + Math.sin(a1) * U * 0.42;
+		const sy1 = shY + Math.cos(a1) * U * 0.42;
 		const stub = `M ${sd * D.sh} ${shY} L ${sx1} ${sy1}`;
-		const cx0 = ex + Math.sin(a2) * (D.fore - 70);
-		const cy0 = ey + Math.cos(a2) * (D.fore - 70);
+		const cx0 = ex + Math.sin(a2) * (F - 70);
+		const cy0 = ey + Math.cos(a2) * (F - 70);
 		const deg = (-a2 * 180) / Math.PI;
 		const r0 = D0.slW * 0.2;
 		const eDeg = (-(a1 + a2) / 2) * 180 / Math.PI;
@@ -152,7 +178,7 @@ export const AnimeFig: React.FC<{
 		const fill = (d: string, w: number, c: string, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
 		const hOff = shortSl ? 6 : D.slW * 0.32;
 		const handAt = `translate(${wx + Math.sin(a2) * hOff} ${wy + Math.cos(a2) * hOff}) rotate(${deg})`;
-		if (pass === 'ink') return <g key={sd}>{shortSl ? <>{ink(p, armSkinW)}{ink(stub, D.slW)}</> : ink(p, D.slW)}{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist} c={SKIN} pass="ink" /></g>}</g>;
+		if (pass === 'ink') return <g key={sd}>{shortSl ? <>{ink(p, armSkinW)}{ink(stub, D.slW)}</> : ink(p, D.slW)}{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist * handS} c={SKIN} pass="ink" /></g>}</g>;
 		const fistC = o.mitt ?? SKIN;
 		return (
 			<g key={sd}>
@@ -166,14 +192,14 @@ export const AnimeFig: React.FC<{
 					</>
 				) : (
 					<>
-						{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist} c={SKIN} pass="body" /></g>}
+						{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist * handS} c={SKIN} pass="body" /></g>}
 						{fill(p, D.slW, o.top)}
 						{puffer && [0.3, 0.62].map((f) => {
-							const qx = sd * D.sh + Math.sin(a1) * D.up * f * 1.6;
-							const qy = shY + Math.cos(a1) * D.up * f * 1.6;
+							const qx = sd * D.sh + Math.sin(a1) * U * f * 1.6;
+							const qy = shY + Math.cos(a1) * U * f * 1.6;
 							return <path key={f} transform={`translate(${qx} ${qy}) rotate(${(-a1 * 180) / Math.PI})`} d={`M ${-D.slW / 2} 0 Q 0 26 ${D.slW / 2} 0`} stroke={INK} strokeWidth={LW * 0.55} fill="none" opacity={0.7} />;
 						})}
-						{o.pattern && <g opacity={0.9}>{[0.25, 0.6].map((f) => <path key={f} d={o.pattern === 'hearts' ? HEART : STAR} transform={`translate(${sd * D.sh + Math.sin(a1) * D.up * f * 1.5} ${shY + Math.cos(a1) * D.up * f * 1.5}) scale(1.1)`} fill={o.accent} />)}</g>}
+						{o.pattern && <g opacity={0.9}>{[0.25, 0.6].map((f) => <path key={f} d={o.pattern === 'hearts' ? HEART : STAR} transform={`translate(${sd * D.sh + Math.sin(a1) * U * f * 1.5} ${shY + Math.cos(a1) * U * f * 1.5}) scale(1.1)`} fill={o.accent} />)}</g>}
 						{/* cuff */}
 						<path d={`M ${cx0} ${cy0} L ${wx} ${wy}`} stroke={K === 'shirt' ? o.top : o.topSh} strokeWidth={D.slW} strokeLinecap="butt" />
 						<circle cx={wx} cy={wy} r={D.slW / 2} fill={K === 'shirt' ? o.top : o.topSh} />
@@ -196,7 +222,7 @@ export const AnimeFig: React.FC<{
 							<circle cx={-sd * D.fist * 0.8} cy={-D.fist * 0.35} r={D.fist * 0.44} fill={fistC} stroke={INK} strokeWidth={LW * 0.8} />
 							<path d={`M ${-D.fist * 0.9} ${-D.fist * 0.95} L ${D.fist * 0.9} ${-D.fist * 0.95}`} stroke={INK} strokeWidth={LW * 0.6} />
 						</g>
-					) : shortSl ? <Hand sd={sd} f={D.fist} c={SKIN} pass="body" /> : null}
+					) : shortSl ? <Hand sd={sd} f={D.fist * handS} c={SKIN} pass="body" /> : null}
 				</g>
 			</g>
 		);
@@ -457,6 +483,18 @@ export const AnimeFigProbe: React.FC<{v?: string}> = ({v = 'd'}) => {
 				<rect x={0} y={1640} width={1080} height={280} fill="#d8c6ae" />
 				<AnimeFig who="girl" dims={VAR[v].g} x={320} y={1700} s={0.235} o={DASHA_FIG} t={t} expr="calm" />
 				<AnimeFig who="boy" dims={VAR[v].b} x={760} y={1700} s={0.255} o={TIM_FIG} t={t} expr="happy" />
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+export const AnimeShyProbe: React.FC = () => {
+	const t = useCurrentFrame() / 30;
+	return (
+		<AbsoluteFill style={{background: '#f6dce6'}}>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<AnimeFig who="girl" x={300} y={1800} s={0.24} o={DASHA_WEAR.tee} t={t} expr="blush" reachL={[-150, 300]} reachR={[150, 300]} elbowL={[-250, 1050]} elbowR={[250, 1050]} handS={2.6} />
+				<AnimeFig who="boy" x={790} y={1800} s={0.25} o={TIM_WEAR.hoodie} t={t} expr="blush" reachR={[330, -420]} handS={1.6} armL={[8, 3]} />
 			</svg>
 		</AbsoluteFill>
 	);
