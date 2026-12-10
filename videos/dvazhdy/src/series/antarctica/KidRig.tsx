@@ -346,7 +346,7 @@ export const Kid: React.FC<KidProps> = ({
   const ygHair = pretty && young;
   const lz = ygHair;
   const bd = headShape === 'chinGirl' ? 12 : 0; // bangs lower: smaller forehead
-  const hime = lz && headShape === 'chinGirl'; // thick bangs to the brows + side locks over the cheeks
+  const hime = pretty && (hairdo ?? 'long') === 'long' && headShape === 'chinGirl'; // thick bangs to the brows + side locks over the cheeks
   const lo = hime ? -8 : lz ? 26 : 0; // Liza: side locks off the face
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
