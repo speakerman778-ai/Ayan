@@ -11,13 +11,13 @@ import {BoyBust, BoyExpr} from './AnimeBoy';
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
-const LW = 14;
+const LW = 18;
 
 export type FigOutfit = {
 	top: string; topSh: string; inner?: string; pants: string; pantsSh: string; shoe: string; shoeSh: string; kind: 'hoodie' | 'cardigan';
 };
-export const DASHA_FIG: FigOutfit = {kind: 'cardigan', top: '#b8a4d8', topSh: '#9a86bc', inner: '#fbf4ea', pants: '#5a4a6a', pantsSh: '#46385a', shoe: '#f4f0ea', shoeSh: '#cfc8bc'};
-export const TIM_FIG: FigOutfit = {kind: 'hoodie', top: '#3c5f96', topSh: '#2c4a78', pants: '#6a7080', pantsSh: '#535866', shoe: '#e8e8e8', shoeSh: '#bcbcbc'};
+export const DASHA_FIG: FigOutfit = {kind: 'cardigan', top: '#d8ccf0', topSh: '#bcaedc', inner: '#fffaf2', pants: '#a99cc6', pantsSh: '#9286b2', shoe: '#f4f0ea', shoeSh: '#cfc8bc'};
+export const TIM_FIG: FigOutfit = {kind: 'hoodie', top: '#a9c6ea', topSh: '#8fb0da', pants: '#9ea6b6', pantsSh: '#8890a2', shoe: '#e8e8e8', shoeSh: '#bcbcbc'};
 
 type Arm = [number, number]; // [shoulder angle out from the body, elbow bend], degrees
 
@@ -26,9 +26,9 @@ type Dims = {
 	pHalf: number; split: number; floor: number; cuff: number; shoeH: number; shoeW: number;
 };
 // boy: measured on the reference boy (k = 6.7 head units per reference px)
-const BOY: Dims = {neckEnd: 600, top: 570, half: 350, waist: 350, hem: 1930, sh: 440, slW: 150, up: 590, fore: 560, fist: 82, pHalf: 365, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
+const BOY: Dims = {neckEnd: 600, top: 570, half: 300, waist: 300, hem: 1930, sh: 380, slW: 126, up: 590, fore: 560, fist: 76, pHalf: 315, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
 // girl: measured on the reference girl (k = 8), slight waist
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 290, waist: 250, hem: 1800, sh: 352, slW: 118, up: 610, fore: 570, fist: 76, pHalf: 330, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 250, waist: 218, hem: 1800, sh: 302, slW: 100, up: 610, fore: 570, fist: 68, pHalf: 280, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
@@ -145,8 +145,8 @@ export const AnimeFig: React.FC<{
 							</g>
 						))}
 						{/* kangaroo pocket */}
-						<path d={`M -220 ${M - 460} L 220 ${M - 460} L 270 ${M - 150} L -270 ${M - 150} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
-						<path d={`M -220 ${M - 460} L -270 ${M - 150} M 220 ${M - 460} L 270 ${M - 150}`} stroke={INK} strokeWidth={LW * 0.8} />
+						<path d={`M ${-H * 0.62} ${M - 460} L ${H * 0.62} ${M - 460} L ${H * 0.76} ${M - 150} L ${-H * 0.76} ${M - 150} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+						<path d={`M ${-H * 0.62} ${M - 460} L ${-H * 0.76} ${M - 150} M ${H * 0.62} ${M - 460} L ${H * 0.76} ${M - 150}`} stroke={INK} strokeWidth={LW * 0.8} />
 						{/* rib band at the hem */}
 						<path d={`M ${-H - 6} ${M - 90} Q 0 ${M - 66} ${H + 6} ${M - 90}`} fill="none" stroke={INK} strokeWidth={LW * 0.6} />
 						<path d={`M -200 ${T + 330} q 60 30 140 10 M 90 ${T + 280} q 50 30 120 0`} stroke={INK} strokeWidth={LW * 0.45} fill="none" strokeLinecap="round" opacity={0.6} />
