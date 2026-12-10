@@ -110,6 +110,24 @@ const Floaty: React.FC<{x: number; y: number; t: number; k?: number; kind: 'book
 		)}
 	</g>
 );
+const FloatChair: React.FC<{x: number; lv: number; t: number; P: Omit<KidProps, 'x' | 'y'>; k?: number; extra?: Partial<KidProps>}> = ({x, lv, t, P, k = 0, extra = {}}) => {
+	const by = lv + 30 + bob(t, k);
+	const rot = Math.sin(t * 1.6 + k) * 5;
+	const paddle = Math.sin(t * 5 + k);
+	return (
+		<g transform={`translate(${x} ${by}) rotate(${rot})`}>
+			<rect x={-78} y={-300} width={20} height={240} rx={4} fill="#c8783a" stroke={OL} strokeWidth={5} />
+			<rect x={-78} y={-300} width={70} height={40} rx={6} fill="#c8783a" stroke={OL} strokeWidth={5} />
+			<Kid {...({...P, x: 0, y: 0, legL: [84, 84], legR: [94, 94], look: 0.5, lid: 0.1, brow: 0.5, mouth: 'smile', turn: 0.3, armL: [70 + paddle * 30, 40], armR: [70 - paddle * 30, 40], handL: 'open', handR: 'open', ...extra} as KidProps)} />
+			<rect x={-80} y={-82} width={170} height={20} rx={6} fill="#c8783a" stroke={OL} strokeWidth={5} />
+			<rect x={-74} y={-62} width={12} height={90} fill="#5a5a62" />
+			<rect x={66} y={-62} width={12} height={90} fill="#5a5a62" />
+			{[-1, 1].map((d) => (
+				<path key={d} d={`M ${d * 90} -6 q ${d * 20} -8 ${d * 40} 0`} stroke="#ffffff" strokeWidth={4} fill="none" opacity={0.7} />
+			))}
+		</g>
+	);
+};
 const Splash: React.FC<{t: number; at: number; x: number; y: number; k?: number}> = ({t, at, x, y, k = 1}) => {
 	const a = t - at;
 	if (a < 0 || a > 0.8) return null;
@@ -232,7 +250,7 @@ const Toilet: React.FC<{t: number; taps: number[]; children?: React.ReactNode; f
 			const on = t > taps[i];
 			const fl = on ? 1 : 0;
 			return (
-				<g key={x}>
+				<g key={x} transform="translate(0 350)">
 					<rect x={x - 110} y={660} width={220} height={260} fill="#c8e0e8" stroke={OL} strokeWidth={6} />
 					<path d={`M ${x - 140} 1060 L ${x + 140} 1060 Q ${x + 120} 1180 ${x} 1190 Q ${x - 120} 1180 ${x - 140} 1060 Z`} fill="#f6f8fa" stroke={OL} strokeWidth={6} />
 					<rect x={x - 16} y={1190} width={32} height={G - 1190} fill="#c8ccd0" stroke={OL} strokeWidth={4} />
@@ -320,8 +338,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const lv = G - 230;
 			return (
-				<Corridor t={t} front={<g><Water t={t} level={lv} /><Floaty x={kf(t, [[0, -100], [4.5, 900]])} y={lv} t={t} kind="chair" /><Floaty x={300} y={lv} t={t} k={1} kind="book" /><Floaty x={700} y={lv} t={t} k={2} kind="duck" /><Floaty x={1100} y={lv} t={t} k={3} kind="paper" /></g>}>
-					<Kid {...PAL} x={kf(t, [[0, -100], [4.5, 900]])} y={lv - 90 + bob(t)} noLegs look={0.6} lid={0.05} brow={0.6} mouth="O" turn={0.3} armL={[150, 30]} armR={[100, 40]} />
+				<Corridor t={t} front={<g><Water t={t} level={lv} /><Floaty x={300} y={lv} t={t} k={1} kind="book" /><FloatChair x={kf(t, [[0, -100], [4.5, 900]])} lv={lv} t={t} P={PAL} extra={{mouth: 'O', lid: 0.05, brow: 0.7}} /><Floaty x={700} y={lv} t={t} k={2} kind="duck" /><Floaty x={1100} y={lv} t={t} k={3} kind="paper" /></g>}>
 					{swim(KID3, kf(t, [[0, 1200], [4.5, 500]]), lv + 40, t)}
 					<Kid {...HERO} x={560} y={G} look={0.2} lid={0} brow={0.7} mouth="A" turn={0} armL={[120, 60]} armR={[120, 60]} handL="open" handR="open" />
 				</Corridor>
@@ -385,20 +402,20 @@ const SHOTS: Shot[] = [
 	/* 4: taps one by one */
 	{
 		t0: T(35) - 0.2,
-		cam: (lt) => [kf(lt, [[0, 180], [1.2, 180], [2.0, 540], [3.0, 540], [3.6, 900], [5, 900]]), 1150, 1.7],
+		cam: (lt) => [kf(lt, [[0, 180], [1.2, 180], [2.0, 540], [3.0, 540], [3.6, 900], [5, 900]]), 1350, 1.8],
 		draw: (t) => {
 			const taps = [T(37), T(40), T(42)];
 			const sinkX = [180, 540, 900];
 			let hx = sinkX[0];
 			if (t > taps[0] + 0.4) hx = kf(t, [[taps[0] + 0.4, 180], [taps[1] - 0.3, 540]]);
 			if (t > taps[1] + 0.3) hx = kf(t, [[taps[1] + 0.3, 540], [taps[2] - 0.3, 900]]);
-			const P = {...HERO, x: hx - 150, y: G} as KidProps;
+			const P = {...HERO, x: hx - 145, y: G} as KidProps;
 			const next = taps.find((a) => t < a + 0.3) ?? taps[2];
 			const sx = sinkX[taps.indexOf(next)];
 			const reach = t > next - 0.35;
 			return (
 				<Toilet t={t} taps={taps} front={<Water t={t} level={G + 10 - ramp(t, taps[0] + 3, taps[2] + 3) * 60} />}>
-					<Kid {...P} look={0.7} lookY={0.4} lid={0.05} brow={0.5} mouth="smile" turn={0.45} armR={reach ? reachArm(P, 1, sx - 30, 975) : [30, 60]} handR="fist" />
+					<Kid {...P} look={0.7} lookY={0.4} lid={0.05} brow={0.5} mouth="smile" turn={0.45} armR={reach ? reachArm(P, 1, sx - 30, 1325) : [30, 60]} handR="fist" />
 				</Toilet>
 			);
 		},
@@ -413,7 +430,7 @@ const SHOTS: Shot[] = [
 	/* 5: every sink in the school */
 	{
 		t0: T(43) - 0.15,
-		cam: (lt) => [540, kf(lt, [[0, 1100], [2.6, 1250]]), kf(lt, [[0, 1.05], [2.6, 1.15]])],
+		cam: (lt) => [540, kf(lt, [[0, 1330], [2.6, 1400]]), kf(lt, [[0, 1.1], [2.6, 1.2]])],
 		draw: (t) => (
 			<Toilet t={t} taps={[0, 0, 0]} front={<g><Water t={t} level={kf(t, [[T(43), G - 30], [E(50), G - 160]])} /><Splash t={t} at={T(46)} x={300} y={G - 60} /><Splash t={t} at={T(49)} x={760} y={G - 120} /></g>}>
 				<Kid {...PAL} x={980} y={G} look={-0.7} lid={0} brow={0.8} mouth="O" turn={-0.4} armL={[150, 30]} armR={[150, 30]} handL="open" handR="open" rootY={Math.abs(Math.sin(t * 7)) * 12} />
@@ -473,8 +490,7 @@ const SHOTS: Shot[] = [
 			const cx = kf(t, [[T(75), 200], [T(82), 700]]);
 			const F = {...KID3, x: 980, y: G} as KidProps;
 			return (
-				<Corridor t={t} front={<g><Water t={t} level={lv} /><Floaty x={cx} y={lv} t={t} kind="chair" s={1.2} /></g>}>
-					<Kid {...PAL} x={cx + 10} y={lv - 120 + bob(t)} noLegs look={0.5} lid={0.1} brow={0.4} mouth="smile" turn={0.3} armL={[60, 120]} armR={[130, 40]} handR="open" />
+				<Corridor t={t} front={<g><Water t={t} level={lv} /><FloatChair x={cx} lv={lv} t={t} P={PAL} k={1} /></g>}>
 					<Kid {...GIRL} x={680} y={G} look={0} lookY={-0.6} lid={0} brow={0.8} mouth="O" turn={0} armL={[170, 10]} armR={[170, 10]} hold={undefined} />
 					<g transform={`translate(680 ${G - 470 + bob(t, 1)})`}>
 						<rect x={-70} y={-110} width={140} height={120} rx={26} fill="#e8a93a" stroke={OL} strokeWidth={5} />
