@@ -602,7 +602,7 @@ const SHOTS: Shot[] = [
 					{!go ? (
 						<Kid {...tema({x: 560, y: G + 120, s: 0.62, look: lt > 5.0 ? 0.6 : -0.2, lookY: lt > 5.0 ? -0.6 : 0.3, mouth: lt > 5.2 ? 'O' : 'smile', hold: <PhoneH live />, armR: [100, 120], holdRot: 0, turn: lt > 5.0 ? 0.3 : 0, lid: lt > 5.2 ? 0.05 : 0.2})} />
 					) : (
-						<KidSide x={560 + (lt - 5.6) * 260} y={G + 120} s={0.62} outfit={HOODIE} phase={walkSide(lt - 5.6)} walk={1} look={0.5} lid={0.1} mouth="X" />
+						<KidSide x={560 + (lt - 5.6) * 260} y={G + 120} s={1.25} outfit={HOODIE} phase={walkSide(lt - 5.6)} walk={1} look={0.5} lid={0.1} mouth="X" />
 					)}
 				</Outside>
 			);
@@ -644,7 +644,7 @@ const SHOTS: Shot[] = [
 		draw: (t, lt) => (
 			<Hall t={t} dark={0.4} flick>
 				<Kid {...maskM({x: 540, y: G, s: 0.62, hold: <Crowbar />, armR: [40 + Math.sin(t * 3) * 5, 50], holdRot: -10, lean: Math.sin(t * 2.4) * 2})} still />
-				<GasMask x={540} y={G} s={0.62} />
+				<GasMask x={540} y={G} s={1.25} />
 				<ellipse cx={540 + 0} cy={G - 470} rx={30 + 10 * Math.sin(t * 5)} ry={20} fill="#e8f0f0" opacity={0.15 + 0.1 * Math.sin(t * 5)} />
 			</Hall>
 		),
@@ -712,7 +712,7 @@ const SHOTS: Shot[] = [
 							<Cutters />
 						</g>
 					)}
-					<Dog x={bite ? 790 : dx} y={G - 6} s={0.62} t={t} run={bite ? 0.2 : 1} />
+					<Dog x={bite ? 790 : dx} y={G - 6} s={1.25} t={t} run={bite ? 0.2 : 1} />
 					<Kid {...tema({x: 200, y: G + 20, s: 0.56, look: 0.9, lid: 0.05, mouth: 'smile', armL: [30, 50], armR: [30, 50]})} />
 				</Shower>
 			);
@@ -732,7 +732,7 @@ const SHOTS: Shot[] = [
 			const zx = kf(lt, [[2.4, -100], [4.4, 330, 'out']]);
 			return (
 				<Hall t={t} dark={0.35}>
-					<Dog x={980} y={G - 6} s={0.62} t={t} flip />
+					<Dog x={980} y={G - 6} s={1.25} t={t} flip />
 					<Kid {...maskM({x: 760, y: G, s: 0.56, hold: <Crowbar />, armR: [kf(lt, [[0, 60], [1.0, 165, 'out']]), 20], holdRot: 0, look: 0.6, lookY: 0.4})} still />
 					<GasMask x={760} y={G} s={0.56} />
 					{lt > 2.4 && (lt < 4.4 ? <KidSide x={zx} y={G + 20} s={0.44} outfit={GRANNY} girl phase={walkSide(lt - 2.4, 1.0)} walk={1} look={0.6} lid={0.3} mouth="X" /> : <Kid {...zina({x: 330, y: G + 20, hold: <Slipper />, armR: [150, 20], brow: 0.8, lid: 0.3, look: 0.8})} />)}
@@ -782,7 +782,7 @@ const SHOTS: Shot[] = [
 				<Hall t={t} dark={dark}>
 					<Kid {...zina({x: 380, y: G + 20, hold: <Slipper />, armR: [60, 30], look: 0.4, lookY: -0.6, lid: 0.05, mouth: 'O'})} />
 					<Kid {...tema({x: 620, y: G + 40, s: 0.56, look: -0.3, lookY: -0.6, lid: 0.02, mouth: 'O', hold: <g transform="rotate(170)"><Torch beam={lt > 1.2 ? 1 : 0} /></g>, armR: [120, 20]})} />
-					<Dog x={900} y={G - 6} s={0.62} t={t} flip />
+					<Dog x={900} y={G - 6} s={1.25} t={t} flip />
 				</Hall>
 			);
 		},
@@ -819,7 +819,7 @@ const SHOTS: Shot[] = [
 					<g>
 						<Kid {...zina({x: 300, y: G + 20, hold: <Slipper />, armR: [60, 30], look: 0.4, lid: 0.1, mouth: 'O', brow: 0.6})} />
 						<Kid {...tema({x: 540, y: G + 40, s: 0.56, look: 0, lid: 0.02, mouth: 'O', armL: [20, 60], armR: [20, 60]})} />
-						<Dog x={800} y={G - 6} s={0.62} t={t} flip />
+						<Dog x={800} y={G - 6} s={1.25} t={t} flip />
 					</g>
 				}
 			>
@@ -866,7 +866,7 @@ const SHOTS: Shot[] = [
 						<g>
 							<Kid {...zina({x: 260, y: G + 20, hold: <Slipper />, armR: [60, 30], look: 0.8, lid: 0.2, mouth: 'smile'})} />
 							{!leave && <Kid {...tema({x: 470, y: G + 40, s: 0.56, look: 0.8, lid: 0.25, mouth: 'sad', armL: [10, 30], armR: [10, 30]})} />}
-							<Dog x={680} y={G - 6} s={0.62} t={t} />
+							<Dog x={680} y={G - 6} s={1.25} t={t} />
 						</g>
 					}
 				>
@@ -877,7 +877,7 @@ const SHOTS: Shot[] = [
 						</>
 					) : (
 						<>
-							<KidSide x={850 - (lt - 5.8) * 300} y={G + 200} s={0.62} outfit={MOM_O} girl flip phase={walkSide(lt - 5.8)} walk={1} look={0.5} lid={0.3} mouth="X" />
+							<KidSide x={850 - (lt - 5.8) * 300} y={G + 200} s={1.25} outfit={MOM_O} girl flip phase={walkSide(lt - 5.8)} walk={1} look={0.5} lid={0.3} mouth="X" />
 							<KidSide x={1080 - (lt - 5.8) * 300} y={G + 200} s={0.56} outfit={HOODIE} flip phase={walkSide(lt - 5.8) + 2} walk={1} look={-0.5} lid={0.2} mouth="sad" headTilt={-14} />
 							<Kid {...boss({x: 1250, y: G + 200, s: 0.7, armR: [20, 40], look: -0.8, lid: 0.2, brow: -0.6, mouth: 'sad'})} />
 						</>
