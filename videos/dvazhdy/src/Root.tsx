@@ -19,6 +19,7 @@ import {ZAMELO_SECONDS, ZameloFilm} from './series/zamelo/Film';
 import {SideSheet} from './series/antarctica/KidSide';
 import {FaceShapes} from './series/antarctica/FaceShapes';
 import {FaceGirl} from './series/antarctica/FaceGirl';
+import {Koleso1, KOLESO1_SECONDS} from './series/koleso/Koleso1';
 import {FutFilm, FUT_SECONDS} from './series/FutFilm';
 import {OknoTrialBinocular, OknoTrialHook} from './series/okno/Trial';
 import {OKNO_SECONDS, OknoFilm} from './series/okno/Film';
@@ -53,6 +54,7 @@ export const Root: React.FC = () => (
 	<Composition id="AntTrialRoom" component={AntTrialRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="AntDuskOutside" component={AntDuskOutside} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="AntDuskRoom" component={AntDuskRoom} width={1080} height={1920} fps={30} durationInFrames={60} />
+	<Composition id="Koleso1" component={Koleso1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(KOLESO1_SECONDS * 30)} />
 	<Composition id="FaceGirl" component={FaceGirl} width={1080} height={1920} fps={30} durationInFrames={60} />
 	<Composition id="FaceShapes" component={FaceShapes} width={1080} height={1920} fps={30} durationInFrames={1} />
 	<Composition id="SideSheet" component={SideSheet} width={1080} height={1920} fps={30} durationInFrames={1} />
