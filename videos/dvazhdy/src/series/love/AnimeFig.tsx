@@ -26,9 +26,9 @@ type Dims = {
 	pHalf: number; split: number; floor: number; cuff: number; shoeH: number; shoeW: number;
 };
 // boy: measured on the reference boy (k = 6.7 head units per reference px)
-const BOY: Dims = {neckEnd: 600, top: 570, half: 350, waist: 350, hem: 1775, sh: 440, slW: 150, up: 520, fore: 500, fist: 82, pHalf: 365, split: 2200, floor: 3920, cuff: 150, shoeH: 150, shoeW: 300};
+const BOY: Dims = {neckEnd: 600, top: 570, half: 350, waist: 350, hem: 2080, sh: 440, slW: 150, up: 660, fore: 620, fist: 82, pHalf: 365, split: 2420, floor: 3560, cuff: 150, shoeH: 150, shoeW: 300};
 // girl: measured on the reference girl (k = 8), slight waist
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 290, waist: 250, hem: 1640, sh: 352, slW: 118, up: 560, fore: 520, fist: 76, pHalf: 330, split: 2060, floor: 4000, cuff: 0, shoeH: 140, shoeW: 270};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 290, waist: 250, hem: 1960, sh: 352, slW: 118, up: 660, fore: 620, fist: 76, pHalf: 330, split: 2280, floor: 3560, cuff: 0, shoeH: 140, shoeW: 270};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
@@ -42,7 +42,7 @@ const rad = (a: number) => (a * Math.PI) / 180;
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
 	expr: GirlExpr | BoyExpr; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-}> = ({who, x, y, s, o, t = 0, expr, armL = [6, 4], armR = [6, 4], look = 0, tilt = 0, mouth, hairLen = 2700}) => {
+}> = ({who, x, y, s, o, t = 0, expr, armL = [6, 4], armR = [6, 4], look = 0, tilt = 0, mouth, hairLen = 2350}) => {
 	const D = who === 'girl' ? GIRL : BOY;
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + 70;
