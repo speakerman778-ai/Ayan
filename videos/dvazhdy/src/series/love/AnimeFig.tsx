@@ -28,7 +28,7 @@ type Dims = {
 // boy: measured on the reference boy (k = 6.7 head units per reference px)
 const BOY: Dims = {neckEnd: 600, top: 570, half: 330, waist: 330, hem: 1930, sh: 418, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 345, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
 // girl: measured on the reference girl (k = 8), slight waist
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 272, waist: 238, hem: 1800, sh: 330, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 305, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 272, waist: 258, hem: 1800, sh: 330, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 305, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
@@ -91,7 +91,7 @@ export const AnimeFig: React.FC<{
 	const torso = `M ${-H + 70} ${T} L ${H - 70} ${T} Q ${H} ${T} ${H + 4} ${T + 90} C ${H} ${T + 300} ${Wst} ${midY - 160} ${Wst} ${midY} C ${Wst} ${midY + 200} ${H + 30} ${M - 220} ${H + 30} ${M - 40} Q ${H + 30} ${M + 6} ${H - 40} ${M + 6} Q 0 ${M + 30} ${-H + 40} ${M + 6} Q ${-H - 30} ${M + 6} ${-H - 30} ${M - 40} C ${-H - 30} ${M - 220} ${-Wst} ${midY + 200} ${-Wst} ${midY} C ${-Wst} ${midY - 160} ${-H} ${T + 300} ${-H - 4} ${T + 90} Q ${-H} ${T} ${-H + 70} ${T} Z`;
 
 	const P = D.pHalf;
-	const Lc = P * 0.5, wT = P * 0.44, wB = P * 0.38; // leg centre, half-width at the hip and at the ankle
+	const Lc = P * 0.42, wT = P * 0.33, wB = P * 0.27; // leg centre, half-width at the hip and at the ankle
 	const leg = (sd: number) => `M ${sd * Lc - wT} ${M - 60} L ${sd * Lc + wT} ${M - 60} L ${sd * Lc + wB} ${D.floor} L ${sd * Lc - wB} ${D.floor} Z`;
 	const hips = `M ${-Lc - wT} ${M - 200} L ${Lc + wT} ${M - 200} L ${Lc + wT} ${M + 120} Q ${Lc} ${M + 150} ${Lc - wT * 0.6} ${M + 150} L 0 ${M + 170} L ${-Lc + wT * 0.6} ${M + 150} Q ${-Lc} ${M + 150} ${-Lc - wT} ${M + 120} Z`;
 
