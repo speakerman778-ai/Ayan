@@ -26,9 +26,9 @@ type Dims = {
 	pHalf: number; split: number; floor: number; cuff: number; shoeH: number; shoeW: number;
 };
 // boy: measured on the reference boy (k = 6.7 head units per reference px)
-const BOY: Dims = {neckEnd: 600, top: 570, half: 350, waist: 350, hem: 2080, sh: 440, slW: 150, up: 660, fore: 620, fist: 82, pHalf: 365, split: 2420, floor: 3560, cuff: 150, shoeH: 150, shoeW: 300};
+const BOY: Dims = {neckEnd: 600, top: 570, half: 350, waist: 350, hem: 1930, sh: 440, slW: 150, up: 590, fore: 560, fist: 82, pHalf: 365, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
 // girl: measured on the reference girl (k = 8), slight waist
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 290, waist: 250, hem: 1960, sh: 352, slW: 118, up: 660, fore: 620, fist: 76, pHalf: 330, split: 2280, floor: 3560, cuff: 0, shoeH: 140, shoeW: 270};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 290, waist: 250, hem: 1800, sh: 352, slW: 118, up: 610, fore: 570, fist: 76, pHalf: 330, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
@@ -42,7 +42,7 @@ const rad = (a: number) => (a * Math.PI) / 180;
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
 	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-}> = ({who, x, y, s, o, t = 0, expr, armL = [6, 4], armR = [6, 4], look = 0, tilt = 0, mouth, hairLen, dims}) => {
+}> = ({who, x, y, s, o, t = 0, expr, armL = [9, 6], armR = [9, 6], look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	hairLen = hairLen ?? D.hem + 400;
 	const breathe = Math.sin(t * 2.3) * 6;
@@ -88,10 +88,12 @@ export const AnimeFig: React.FC<{
 
 	const {half: H, waist: Wst, top: T, hem: M} = D;
 	const midY = (T + M) / 2 + 60;
-	const torso = `M ${-H + 70} ${T} L ${H - 70} ${T} Q ${H} ${T} ${H + 4} ${T + 90} C ${H} ${T + 300} ${Wst} ${midY - 160} ${Wst} ${midY} C ${Wst} ${midY + 200} ${H + 10} ${M - 220} ${H + 10} ${M - 40} Q ${H + 10} ${M + 6} ${H - 40} ${M + 6} Q 0 ${M + 30} ${-H + 40} ${M + 6} Q ${-H - 10} ${M + 6} ${-H - 10} ${M - 40} C ${-H - 10} ${M - 220} ${-Wst} ${midY + 200} ${-Wst} ${midY} C ${-Wst} ${midY - 160} ${-H} ${T + 300} ${-H - 4} ${T + 90} Q ${-H} ${T} ${-H + 70} ${T} Z`;
+	const torso = `M ${-H + 70} ${T} L ${H - 70} ${T} Q ${H} ${T} ${H + 4} ${T + 90} C ${H} ${T + 300} ${Wst} ${midY - 160} ${Wst} ${midY} C ${Wst} ${midY + 200} ${H + 30} ${M - 220} ${H + 30} ${M - 40} Q ${H + 30} ${M + 6} ${H - 40} ${M + 6} Q 0 ${M + 30} ${-H + 40} ${M + 6} Q ${-H - 30} ${M + 6} ${-H - 30} ${M - 40} C ${-H - 30} ${M - 220} ${-Wst} ${midY + 200} ${-Wst} ${midY} C ${-Wst} ${midY - 160} ${-H} ${T + 300} ${-H - 4} ${T + 90} Q ${-H} ${T} ${-H + 70} ${T} Z`;
 
 	const P = D.pHalf;
-	const leg = (sd: number) => `M ${sd * 6} ${M - 40} L ${sd * P} ${M - 40} L ${sd * (P - 22)} ${D.floor} L ${sd * 40} ${D.floor} L ${sd * 14} ${D.split} Z`;
+	const Lc = P * 0.47, wT = P * 0.33, wB = P * 0.26; // leg centre, half-width at the hip and at the ankle
+	const leg = (sd: number) => `M ${sd * Lc - wT} ${M - 60} L ${sd * Lc + wT} ${M - 60} L ${sd * Lc + wB} ${D.floor} L ${sd * Lc - wB} ${D.floor} Z`;
+	const hips = `M ${-Lc - wT} ${M - 200} L ${Lc + wT} ${M - 200} L ${Lc + wT} ${M + 120} Q ${Lc} ${M + 150} ${Lc - wT * 0.6} ${M + 150} L 0 ${M + 170} L ${-Lc + wT * 0.6} ${M + 150} Q ${-Lc} ${M + 150} ${-Lc - wT} ${M + 120} Z`;
 
 	const head = who === 'girl'
 		? <GirlBust x={0} y={0} expr={expr as GirlExpr} t={t} headOnly neckEnd={D.neckEnd} part="front" lockLen={820} look={look} tilt={tilt} mouth={mouth} />
@@ -102,15 +104,16 @@ export const AnimeFig: React.FC<{
 			<ellipse cx={0} cy={D.floor + D.shoeH} rx={D.pHalf + 160} ry={70} fill="#000" opacity={0.16} />
 			{who === 'girl' && <GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" />}
 			{/* legs */}
+			<path d={hips} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			{[-1, 1].map((sd) => (
 				<g key={sd}>
 					<path d={leg(sd)} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-					<path d={`M ${sd * (P - 60)} ${M + 120} L ${sd * (P - 80)} ${D.floor - 60}`} stroke={o.pantsSh} strokeWidth={36} strokeLinecap="round" opacity={0.7} />
+					<path d={`M ${sd * (Lc + wT * 0.55)} ${M + 120} L ${sd * (Lc + wB * 0.5)} ${D.floor - 60}`} stroke={o.pantsSh} strokeWidth={26} strokeLinecap="round" opacity={0.7} />
 					{/* knee folds */}
-					<path d={`M ${sd * 90} ${(M + D.floor) / 2 + 40} q ${sd * 60} -26 ${sd * 140} -4 M ${sd * 120} ${(M + D.floor) / 2 + 110} q ${sd * 50} -18 ${sd * 110} 0`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.6} />
-					{D.cuff > 0 && <path d={`M ${sd * 38} ${D.floor - D.cuff} L ${sd * (P - 20)} ${D.floor - D.cuff} L ${sd * (P - 18)} ${D.floor} L ${sd * 40} ${D.floor} Z`} fill={o.pantsSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />}
+					<path d={`M ${sd * (Lc - wB * 0.6)} ${(M + D.floor) / 2 + 40} q ${sd * 50} -22 ${sd * 110} -4 M ${sd * (Lc - wB * 0.4)} ${(M + D.floor) / 2 + 110} q ${sd * 40} -16 ${sd * 90} 0`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.6} />
+					{D.cuff > 0 && <path d={`M ${sd * Lc - wB - 8} ${D.floor - D.cuff} L ${sd * Lc + wB + 8} ${D.floor - D.cuff} L ${sd * Lc + wB + 8} ${D.floor} L ${sd * Lc - wB - 8} ${D.floor} Z`} fill={o.pantsSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />}
 					{/* shoe: small sneaker, toe pointing out a little */}
-					<g transform={`translate(${sd * (P / 2 + 20)} ${D.floor})`}>
+					<g transform={`translate(${sd * Lc} ${D.floor})`}>
 						<path d={`M ${-D.shoeW / 2} ${D.shoeH} L ${-D.shoeW / 2} ${D.shoeH * 0.35} Q ${-D.shoeW / 2} 0 ${-D.shoeW / 2 + 70} 0 L ${D.shoeW / 2 - 70} 0 Q ${D.shoeW / 2 + 10} 0 ${D.shoeW / 2 + 10} ${D.shoeH * 0.5} L ${D.shoeW / 2 + 10} ${D.shoeH} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 						<path d={`M ${-D.shoeW / 2} ${D.shoeH * 0.72} L ${D.shoeW / 2 + 10} ${D.shoeH * 0.72}`} stroke={INK} strokeWidth={LW * 0.7} />
 						<path d={`M ${-D.shoeW / 2 + 8} ${D.shoeH * 0.76} L ${D.shoeW / 2} ${D.shoeH * 0.76} L ${D.shoeW / 2} ${D.shoeH - 8} L ${-D.shoeW / 2 + 8} ${D.shoeH - 8} Z`} fill={o.shoeSh} />
@@ -159,16 +162,17 @@ export const AnimeFig: React.FC<{
 const VAR: Record<string, {b: Partial<Dims>; g: Partial<Dims>}> = {
 	a: {b: {hem: 1775, up: 520, fore: 500, split: 2200, floor: 3920}, g: {hem: 1640, up: 560, fore: 520, split: 2060, floor: 4000}},
 	b: {b: {hem: 1930, up: 590, fore: 560, split: 2310, floor: 3740}, g: {hem: 1800, up: 610, fore: 570, split: 2170, floor: 3780}},
-	c: {b: {}, g: {}},
+	c: {b: {hem: 2080, up: 660, fore: 620, split: 2420, floor: 3560}, g: {hem: 1960, up: 660, fore: 620, split: 2280, floor: 3560}},
+	d: {b: {}, g: {}},
 };
-export const AnimeFigProbe: React.FC<{v?: string}> = ({v = 'c'}) => {
+export const AnimeFigProbe: React.FC<{v?: string}> = ({v = 'd'}) => {
 	const t = useCurrentFrame() / 30;
 	return (
 		<AbsoluteFill style={{background: '#efe4d6'}}>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<rect x={0} y={1640} width={1080} height={280} fill="#d8c6ae" />
-				<AnimeFig who="girl" dims={VAR[v].g} x={320} y={1700} s={0.235} o={DASHA_FIG} t={t} expr="calm" armL={[8, 4]} armR={[8, 4]} />
-				<AnimeFig who="boy" dims={VAR[v].b} x={760} y={1700} s={0.255} o={TIM_FIG} t={t} expr="happy" armL={[6, 4]} armR={[6, 4]} />
+				<AnimeFig who="girl" dims={VAR[v].g} x={320} y={1700} s={0.235} o={DASHA_FIG} t={t} expr="calm" />
+				<AnimeFig who="boy" dims={VAR[v].b} x={760} y={1700} s={0.255} o={TIM_FIG} t={t} expr="happy" />
 			</svg>
 		</AbsoluteFill>
 	);
