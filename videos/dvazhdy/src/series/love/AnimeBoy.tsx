@@ -7,7 +7,7 @@ import React from 'react';
    hair silhouette 20, face 20, chin 18, neck 10, lid bar 20 with 30-tall clubs, eye contour 7 (12 at the bottom), iris ring 8,
    nose 10, mouth 10, hair strands 10 in a darker hair colour (not ink), shine strokes 20. */
 export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type BoyProps = { headOnly?: boolean; hairLen?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type BoyProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#1f1410';
 const SKIN = '#fadccb';
@@ -205,7 +205,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d="M -30 200 L 30 200" stroke={INK} strokeWidth={14} strokeLinecap="round" />;
 };
 
-export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, hairLen = 1500}) => {
+export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500}) => {
 	const id = React.useMemo(() => `bb${uid++}`, []);
 	const ph = (t + 2.2) % 3.7;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -260,7 +260,7 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 				<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			</g>
 			{/* thin neck */}
-			<path d="M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z" fill={SKIN} stroke={INK} strokeWidth={10} />
+			<path d={headOnly ? `M -77 290 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 290 Z` : "M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -72 300 Q 0 380 72 300 L 72 290 L -72 290 Z" fill={SKIN_SH} />
 			{/* face */}
 			<path d={face} fill={SKIN} />

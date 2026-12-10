@@ -4,7 +4,7 @@ import React from 'react';
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
 export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type GirlProps = { headOnly?: boolean; hairLen?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type GirlProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
@@ -162,7 +162,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
 };
 
-export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, hairLen = 1500, part = "all"}) => {
+export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500, part = "all"}) => {
 	const id = React.useMemo(() => `gb${uid++}`, []);
 	const ph = (t + 1.1) % 3.3;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -228,7 +228,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				))}
 			</g></>)}
 			{/* very thin neck */}
-			<path d="M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z" fill={SKIN} stroke={INK} strokeWidth={10} />
+			<path d={headOnly ? `M -60 280 L -60 ${neckEnd} Q 0 ${neckEnd + 30} 60 ${neckEnd} L 60 280 Z` : "M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -55 300 Q 0 380 55 300 L 55 280 L -55 280 Z" fill={SKIN_SH} />
 			{/* face */}
 			<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />

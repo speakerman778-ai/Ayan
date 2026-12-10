@@ -180,6 +180,9 @@ export type KidProps = {
   crossed?: boolean;
   /** replace the whole drawn head (and hair) with this node; origin = head pivot (0,-684) */
   customHead?: React.ReactNode;
+  /** leg length / thickness scale */
+  legLen?: number;
+  legW?: number;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -335,6 +338,8 @@ export const Kid: React.FC<KidProps> = ({
   crossed = false,
   squint = false,
   customHead,
+  legLen = 1,
+  legW = 1,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -363,8 +368,8 @@ export const Kid: React.FC<KidProps> = ({
     { sd: 1, l: legR },
   ].map(({ sd, l }) => {
     const hx = sd * 46;
-    const [kx, ky] = seg(hx, 0, l[0], 140);
-    const [ax, ay] = seg(kx, ky, l[0] - l[1] * kd, 130);
+    const [kx, ky] = seg(hx, 0, l[0], 140 * legLen);
+    const [ax, ay] = seg(kx, ky, l[0] - l[1] * kd, 130 * legLen);
     return { sd, hx, kx, ky, ax, ay, l };
   });
   const hipY = -36 - Math.max(legs[0].ay, legs[1].ay) - rootY;
@@ -525,7 +530,7 @@ export const Kid: React.FC<KidProps> = ({
               <g key={L.sd}>
                 <Capsule
                   d={`M ${L.hx} 0 L ${L.kx} ${L.ky} L ${L.ax} ${L.ay}`}
-                  w={94}
+                  w={94 * legW}
                   fill={O.pants}
                 />
                 {O.kind === "pajama" &&
@@ -539,7 +544,7 @@ export const Kid: React.FC<KidProps> = ({
                     />
                   ))}
                 <path
-                  d={`M ${L.hx + 22} 0 L ${L.kx + 22} ${L.ky} L ${L.ax + 22} ${L.ay - 10}`}
+                  d={`M ${L.hx + 22 * legW} 0 L ${L.kx + 22 * legW} ${L.ky} L ${L.ax + 22 * legW} ${L.ay - 10}`}
                   stroke={O.pantsSh}
                   strokeWidth={16}
                   strokeLinejoin="round"
@@ -547,7 +552,7 @@ export const Kid: React.FC<KidProps> = ({
                 />
                 {/* cargo pocket */}
                 <g
-                  transform={`translate(${(L.hx + L.kx) / 2 + L.sd * 16} ${L.ky * 0.55}) rotate(${-L.l[0] * 0.9})`}
+                  transform={`translate(${(L.hx + L.kx) / 2 + L.sd * 16 * legW} ${L.ky * 0.55}) rotate(${-L.l[0] * 0.9}) scale(${legW})`}
                 >
                   <rect
                     x={-22}

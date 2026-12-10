@@ -22,8 +22,8 @@ export const AnimeBodyProbe: React.FC = () => {
 						<GirlBust x={0} y={HEAD_Y} s={HEAD_S} expr="calm" t={t} headOnly hairLen={1500} part="back" />
 					</g>
 				</g>
-				<Kid id="dasha" x={330} y={1560} s={0.62} outfit={DASHA_OUT} female girl={false} waist armL={[20, 30]} armR={[30, 60]} customHead={<GirlBust x={0} y={HEAD_Y} s={HEAD_S} expr="calm" t={t} headOnly part="front" />} />
-				<Kid id="tim" x={760} y={1560} s={0.66} outfit={TIM_OUT} armL={[25, 20]} armR={[40, 90]} customHead={<BoyBust x={0} y={HEAD_Y} s={HEAD_S} expr="happy" t={t} headOnly />} />
+				<Kid id="dasha" x={330} y={1560} s={0.62} outfit={DASHA_OUT} female girl={false} waist armS={0.85} legLen={1.15} legW={0.72} armL={[20, 30]} armR={[30, 60]} customHead={<GirlBust x={0} y={HEAD_Y} s={HEAD_S} expr="calm" t={t} headOnly part="front" />} />
+				<Kid id="tim" x={760} y={1560} s={0.66} outfit={TIM_OUT} armS={0.85} legLen={1.15} legW={0.72} armL={[25, 20]} armR={[40, 90]} customHead={<BoyBust x={0} y={HEAD_Y} s={HEAD_S} expr="happy" t={t} headOnly />} />
 			</svg>
 		</AbsoluteFill>
 	);
