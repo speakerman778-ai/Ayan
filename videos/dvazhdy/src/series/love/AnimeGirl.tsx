@@ -13,7 +13,7 @@ const SKIN_SH = '#ecc7b4';
 const HAIR_TOP = '#9a7cb4';
 const HAIR = '#8a6ca6';
 const HAIR_DK = '#7c609a';
-const HAIR_FR = '#6a4e86';
+const HAIR_FR = '#644a84';
 const HAIR_LINE = '#4e3868'; // strands: darker hair colour, not ink
 const HAIR_HI = '#cdb8e6';
 const IRIS = '#a888e6';
@@ -38,7 +38,7 @@ const Lashes: React.FC<{x: number; y: number; side: -1 | 1; ang: number}> = ({x,
 );
 /** side −1 = viewer's left. open 1..0. slant > 0: inner end of the lid lower (angry), < 0: inner end higher (sad). */
 const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, id}) => {
-	const cx = side * 120;
+	const cx = side * 123;
 	const grad = (
 		<linearGradient id={`${id}ig`} x1="0" y1="0" x2="0" y2="1">
 			<stop offset="0" stopColor={IRIS_DK} />
@@ -85,36 +85,37 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 			</g>
 		);
 	}
-	// almond eye: thick near-straight lid bar, big iris touching the lid
-	const inner = cx - side * 94;
-	const outer = cx + side * 100;
+	// eye (measured on the reference): 176 wide, straight sides, round bottom at +64, cut flat by a thick lid bar that overhangs it
+	const ex = cx;
+	const shape = `M ${ex - 88} -140 L ${ex + 88} -140 L ${ex + 88} 0 C ${ex + 88} 46 ${ex + 50} 64 ${ex} 64 C ${ex - 50} 64 ${ex - 88} 46 ${ex - 88} 0 Z`;
 	const lidMid = -74 + (1 - open) * 100;
-	const lidIn = lidMid + 4 + slant * 23;
-	const lidOut = lidMid - 4 - slant * 23;
-	// lid bar overhangs the eye: +44 outward, +20 inward (measured)
-	const lidY = (xx: number) => lidOut + ((xx - outer) * (lidIn - lidOut)) / (inner - outer);
-	const xo = outer + side * 44;
-	const xi = inner - side * 20;
-	const bottom = 64;
-	const white = `M ${inner} ${lidIn} L ${outer} ${lidOut} Q ${cx + side * 72} ${bottom + 10} ${cx} ${bottom} Q ${inner - side * 4} ${bottom - 6} ${inner} ${lidIn} Z`;
-	const ir = 62 * irisK;
+	const lidIn = lidMid + 4 + slant * 23; // y at the inner lid end
+	const lidOut = lidMid - 4 - slant * 23; // y at the outer lid end
+	const xo = cx + side * 121; // lid bar cap centres: 33 past the eye outward, 9 past it inward
+	const xi = cx - side * 97;
+	const lidY = (xx: number) => lidOut + ((xx - xo) * (lidIn - lidOut)) / (xi - xo);
+	const below = `M ${xo + side * 40} ${lidY(xo + side * 40)} L ${xi - side * 40} ${lidY(xi - side * 40)} L ${xi - side * 40} 200 L ${xo + side * 40} 200 Z`;
+	const ir = 66 * irisK;
 	const ix = cx + look * 22 - side * 8;
-	const iy = Math.min(10, lidMid + ir - 6) + lookY * 10;
+	const iy = Math.min(10, lidMid + ir - 10) + lookY * 10;
 	return (
 		<g>
 			<defs>
 				{grad}
+				<clipPath id={`${id}lid`}>
+					<path d={below} />
+				</clipPath>
 				<clipPath id={id}>
-					<path d={white} />
+					<path d={shape} />
 				</clipPath>
 			</defs>
-			<path d={white} fill="#fff" />
-			<g clipPath={`url(#${id})`}>
-				{iris(ix, iy, ir)}
+			<g clipPath={`url(#${id}lid)`}>
+				<path d={shape} fill="#fff" />
+				<g clipPath={`url(#${id})`}>{iris(ix, iy, ir)}</g>
+				{/* eye contour 12 */}
+				<path d={shape} fill="none" stroke={INK} strokeWidth={12} />
 			</g>
 			{/* lid bar */}
-			{/* lower contour: full, from the outer lid end round the bottom to the inner end */}
-			<path d={`M ${outer} ${lidOut} Q ${cx + side * 72} ${bottom + 10} ${cx} ${bottom} Q ${inner - side * 4} ${bottom - 6} ${inner} ${lidIn}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" strokeLinejoin="round" />
 			<path d={`M ${xi} ${lidY(xi)} L ${xo} ${lidY(xo)}`} stroke={INK} strokeWidth={BW} strokeLinecap="round" />
 			<Lashes x={xo} y={lidY(xo)} side={side} ang={0} />
 		</g>
@@ -196,13 +197,16 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			<defs>
 				<linearGradient id={`${id}hair`} gradientUnits="userSpaceOnUse" x1="0" y1="-790" x2="0" y2="1500">
 					<stop offset="0" stopColor={HAIR_TOP} />
-					<stop offset="0.45" stopColor={HAIR} />
-					<stop offset="1" stopColor={HAIR_DK} />
+					<stop offset="0.3" stopColor={HAIR} />
+					<stop offset="0.6" stopColor={HAIR_DK} />
+					<stop offset="1" stopColor="#725890" />
 				</linearGradient>
 				<linearGradient id={`${id}bang`} gradientUnits="userSpaceOnUse" x1="0" y1="-704" x2="0" y2="-100">
 					<stop offset="0" stopColor={HAIR_TOP} />
-					<stop offset="0.55" stopColor={HAIR} />
-					<stop offset="1" stopColor={HAIR_FR} />
+					<stop offset="0.35" stopColor="#84669f" />
+					<stop offset="0.62" stopColor="#74589a" />
+					<stop offset="0.8" stopColor={HAIR_FR} />
+					<stop offset="1" stopColor="#5e4480" />
 				</linearGradient>
 				<radialGradient id={`${id}blush`}>
 					<stop offset="0" stopColor="#f2546c" stopOpacity={0.75} />
