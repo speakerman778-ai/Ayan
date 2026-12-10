@@ -65,7 +65,13 @@ const Water: React.FC<{t: number; level: number; x0?: number; x1?: number; rough
 	return (
 		<g>
 			<path d={d} fill="#3a8ac8" opacity={0.55} />
-			<path d={`M ${pts.join(' L ')}`} stroke="#bfe6ff" strokeWidth={6} fill="none" opacity={0.85} />
+			<path d={`M ${x0} ${level + 60} L ${x1} ${level + 60} L ${x1} 2400 L ${x0} 2400 Z`} fill="#1e5a8a" opacity={0.25} />
+			<path d={`M ${pts.join(' L ')}`} stroke="#bfe6ff" strokeWidth={7} fill="none" opacity={0.9} />
+			<path d={`M ${pts.join(' L ')}`} stroke="#ffffff" strokeWidth={3} strokeDasharray="30 50" strokeDashoffset={-t * 60} fill="none" opacity={0.8} />
+			{Array.from({length: 8}).map((_, i) => {
+				const x = x0 + ((i * 337 + t * 25) % (x1 - x0));
+				return <ellipse key={'f' + i} cx={x} cy={level + 4} rx={22 + (i % 3) * 10} ry={6} fill="#ffffff" opacity={0.55} />;
+			})}
 			{Array.from({length: 14}).map((_, i) => {
 				const x = x0 + ((i * 173 + t * 40) % (x1 - x0));
 				return <path key={i} d={`M ${x} ${level + 30 + (i % 4) * 50} q 20 -8 40 0`} stroke="#d8f0ff" strokeWidth={4} fill="none" opacity={0.5} />;
@@ -188,11 +194,29 @@ const Classroom: React.FC<{t: number; children?: React.ReactNode; front?: React.
 		{front}
 	</g>
 );
-const DeskS: React.FC<{x: number; y?: number}> = ({x, y = G}) => (
+const SeatS: React.FC<{x: number; y?: number}> = ({x, y = G}) => (
 	<g>
-		<rect x={x - 130} y={y - 250} width={260} height={24} fill="#c8a070" stroke={OL} strokeWidth={5} />
-		<rect x={x - 120} y={y - 226} width={16} height={226} fill="#5a5a62" />
-		<rect x={x + 104} y={y - 226} width={16} height={226} fill="#5a5a62" />
+		<rect x={x - 70} y={y - 92} width={140} height={16} rx={4} fill="#b8804a" stroke={OL} strokeWidth={4} />
+		<rect x={x - 70} y={y - 260} width={16} height={170} fill="#b8804a" stroke={OL} strokeWidth={4} />
+		<rect x={x - 66} y={y - 76} width={10} height={76} fill="#5a5a62" />
+		<rect x={x + 56} y={y - 76} width={10} height={76} fill="#5a5a62" />
+	</g>
+);
+const DeskS: React.FC<{x: number; y?: number; t?: number}> = ({x, y = G, t = 0}) => (
+	<g>
+		<rect x={x - 140} y={y - 168} width={280} height={22} rx={4} fill="#c8a070" stroke={OL} strokeWidth={5} />
+		<rect x={x - 132} y={y - 146} width={264} height={46} fill="#a8804e" stroke={OL} strokeWidth={4} />
+		<rect x={x - 126} y={y - 100} width={14} height={100} fill="#5a5a62" stroke={OL} strokeWidth={2} />
+		<rect x={x + 112} y={y - 100} width={14} height={100} fill="#5a5a62" stroke={OL} strokeWidth={2} />
+		{/* notebook, pen, pencil case */}
+		<path d={`M ${x - 110} ${y - 168} L ${x - 30} ${y - 176} L ${x - 30} ${y - 168} Z`} fill="#f2ece0" stroke={OL} strokeWidth={3} />
+		<rect x={x - 112} y={y - 174} width={78} height={6} fill="#5a8ac8" stroke={OL} strokeWidth={2} />
+		<rect x={x + 10} y={y - 180} width={70} height={12} rx={6} fill="#e8a93a" stroke={OL} strokeWidth={3} />
+		<line x1={x + 90} y1={y - 172} x2={x + 126} y2={y - 176} stroke="#2a4a8a" strokeWidth={4} />
+		{/* backpack on the hook */}
+		<g transform={`rotate(${Math.sin(t * 1.3 + x) * 2} ${x + 132} ${y - 140})`}>
+			<rect x={x + 120} y={y - 140} width={44} height={56} rx={12} fill="#4a7ac8" stroke={OL} strokeWidth={3} />
+		</g>
 	</g>
 );
 const Toilet: React.FC<{t: number; taps: number[]; children?: React.ReactNode; front?: React.ReactNode}> = ({t, taps, children, front}) => (
@@ -314,8 +338,9 @@ const SHOTS: Shot[] = [
 				<Kid {...TEACH} x={250} y={G} look={0.6} lid={0.2} turn={0.3} armR={[110, 40]} handR="point" />
 				{[[420, KID3], [680, GIRL], [940, PAL]].map(([x, P], i) => (
 					<g key={i}>
+						<SeatS x={x as number} y={G + 40} />
 						<Kid {...(P as KidProps)} x={x as number} y={G + 40} noLegs={false} legL={[84, 84]} legR={[94, 94]} look={-0.6} lid={0.55} turn={-0.2} headTilt={drift(t, i, 4) + 6} />
-						<DeskS x={x as number} y={G + 40} />
+						<DeskS x={x as number} y={G + 40} t={t} />
 					</g>
 				))}
 			</Classroom>
@@ -330,8 +355,9 @@ const SHOTS: Shot[] = [
 			const idea = t > T(23);
 			return (
 				<Classroom t={t}>
+					<SeatS x={720} y={G + 40} />
 					<Kid {...HERO} x={720} y={G + 40} legL={[84, 84]} legR={[94, 94]} look={idea ? 0 : -0.6} lookY={idea ? -0.4 : 0} lid={idea ? 0 : 0.5} brow={idea ? 0.7 : -0.2} mouth={idea ? 'smile' : 'X'} turn={idea ? 0 : -0.2} headTilt={idea ? -6 + drift(t, 5, 3) : 6} armR={idea ? [140, 140] : [40, 90]} handR={idea ? 'point' : 'open'} />
-					<DeskS x={720} y={G + 40} />
+					<DeskS x={720} y={G + 40} t={t} />
 					{idea && (
 						<g transform={`translate(720 ${G - 520 - ramp(t, T(23), T(23) + 0.3) * 40}) scale(${ramp(t, T(23), T(23) + 0.25)})`}>
 							<circle cx={0} cy={0} r={130} fill="#fff4b0" opacity={0.25 + 0.1 * Math.sin(t * 10)} />
@@ -468,7 +494,7 @@ const SHOTS: Shot[] = [
 	/* 10: math lesson in the water */
 	{
 		t0: T(91) - 0.2,
-		cam: (lt) => (lt < 3.8 ? [540, 1200, 1.15] : lt < 6.7 ? [330, 1120, 2.0] : [800, 1250, 1.8]),
+		cam: (lt) => (lt < 3.8 ? [540, 1200, 1.15] : lt < 6.7 ? [330, 1250, 2.0] : [800, 1250, 1.8]),
 		draw: (t) => {
 			const lv = G - 230;
 			const P = {...TEACH, x: 300, y: G} as KidProps;
@@ -476,7 +502,7 @@ const SHOTS: Shot[] = [
 				<Classroom t={t} board="x² + 5 = 14" front={<g><Water t={t} level={lv} /><Floaty x={560} y={lv} t={t} kind="book" /><Floaty x={760} y={lv} t={t} k={1.5} kind="book" s={1.2} /><Floaty x={900} y={lv} t={t} k={3} kind="paper" /><Floaty x={420} y={lv} t={t} k={4} kind="duck" /></g>}>
 					<Kid {...P} look={t > T(106) ? 0.8 : 0.4} lid={0.25} brow={t > T(106) ? 0.5 : -0.3} mouth={talk(t, 'teacher') ?? 'X'} turn={0.3} armR={t > T(99) && t < E(105) ? [100, 30] : [40, 80]} handR="point" headTilt={drift(t, 23, 2) + (t > T(99) && t < E(105) ? Math.sin(t * 6) * 3 : 0)} />
 					<Kid {...KID3} x={820} y={G} look={-0.7} lid={0.05} brow={0.6} mouth={talk(t, 'kid') ?? 'X'} turn={-0.3} armR={t > T(106) ? [170, 10] : [30, 60]} handR="open" headTilt={t > T(106) ? -6 : 0} />
-					<DeskS x={820} />
+					<DeskS x={820} t={t} />
 				</Classroom>
 			);
 		},
