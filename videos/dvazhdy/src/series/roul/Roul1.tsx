@@ -314,7 +314,7 @@ export const Roul1: React.FC = () => {
 				{shot.over?.(t, lt)}
 				<CutFlash t={t} at={shot.t0} />
 			</svg>
-			<Subs t={t} y={shot.screen && shot.t0 !== SHOTS[1].t0 ? 1720 : 1408} />
+			<Subs t={t} y={shot.screen && shot.t0 !== SHOTS[1].t0 ? 1630 : 1408} />
 		</AbsoluteFill>
 	);
 };
