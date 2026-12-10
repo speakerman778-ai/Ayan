@@ -429,16 +429,17 @@ export const AnimeFig: React.FC<{
 				{o.pattern && <g clipPath={`url(#${cid}t)`} opacity={0.9}>{pat(H * 2 + 100, M - T, -H - 50, T + 200, 't')}</g>}
 				{front()}
 				{scarf}
-				{arm(-1, armL, 'ink')}
-				{arm(1, armR, 'ink')}
-				{/* torso fill again around the shoulders: sleeve and shirt read as one piece */}
-				{[-1, 1].map((sd) => (
-					<g key={sd} clipPath={`url(#${cid}${sd})`}>
-						<path d={torso} fill={o.top} />
+				{/* each arm whole (outline, then fill) so two hands that touch keep a line between them;
+				    the torso is refilled around the shoulder so sleeve and shirt read as one piece */}
+				{([[-1, armL], [1, armR]] as [number, Arm][]).map(([sd, A]) => (
+					<g key={sd}>
+						{arm(sd, A, 'ink')}
+						<g clipPath={`url(#${cid}${sd})`}>
+							<path d={torso} fill={o.top} />
+						</g>
+						{arm(sd, A, 'body')}
 					</g>
 				))}
-				{arm(-1, armL, 'body')}
-				{arm(1, armR, 'body')}
 			</g>
 		</g>
 	);
