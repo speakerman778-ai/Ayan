@@ -152,7 +152,7 @@ const Brow: React.FC<{side: -1 | 1; expr: BoyExpr}> = ({side, expr}) => {
 
 const Mouth: React.FC<{expr: BoyExpr; t: number; mouth?: number}> = ({expr, t, mouth}) => {
 	const m = mouth ?? (expr === 'talk' ? 0.35 + 0.35 * Math.abs(Math.sin(t * 8)) * (0.6 + 0.4 * Math.sin(t * 3.1)) : 0);
-	const Y = 118;
+	const Y = 112;
 	if (expr === 'happy' || expr === 'shock' || (expr === 'talk' && m > 0.05) || (mouth !== undefined && m > 0.05)) {
 		const w = expr === 'shock' ? 36 : expr === 'happy' ? 46 : 26 + m * 14;
 		const h = expr === 'shock' ? 50 : expr === 'happy' ? 44 : 10 + m * 34;
@@ -189,29 +189,42 @@ export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look 
 	const bob = Math.sin(t * 1.4) * 3;
 	const hb = Math.sin(t * 1.4 - 0.6) * 4; // hair lags behind the head
 	const headRot = tilt + Math.sin(t * 0.9) * 1.2;
-	const face = 'M -150 -80 Q -152 30 -112 112 Q -66 182 0 196 Q 66 182 112 112 Q 152 30 150 -80 Q 140 -240 0 -250 Q -140 -240 -150 -80 Z';
+	const face = 'M -150 -80 Q -150 50 -124 110 Q -80 164 0 174 Q 80 164 124 110 Q 150 50 150 -80 Q 140 -240 0 -250 Q -140 -240 -150 -80 Z';
 	// back hair mass: big puffy scalloped cloud
 	const backPts: [number, number][] = [
 		...ellipsePts(0, -96, 248, 218, 160, 380, 11),
-		[236, 60],
-		[200, 110],
-		[150, 96],
-		[-150, 96],
-		[-200, 110],
-		[-236, 60],
+		[244, 10],
+		[204, 46],
+		[150, 30],
+		[-150, 30],
+		[-204, 46],
+		[-244, 10],
 	];
 	// front bangs: long pointed strands hanging over forehead and between the eyes
-	const bangs = `M -175 -120 Q -170 -230 -60 -262 Q 0 -275 60 -262 Q 170 -230 175 -120
-		L 170 -10 Q 152 -60 138 -92 L 126 -4 Q 108 -70 94 -104 L 70 -36 Q 58 -86 44 -112 L 18 22 Q 10 -70 -2 -110
-		L -26 -18 Q -38 -84 -50 -110 L -70 -40 Q -86 -88 -100 -104 L -116 -6 Q -130 -76 -142 -92 L -170 -10 Z`;
-	const strands = [
-		'M -120 -230 Q -150 -150 -140 -96',
-		'M -70 -258 Q -92 -170 -98 -108',
-		'M -20 -266 Q -40 -170 -48 -114',
-		'M 30 -266 Q 14 -170 2 -116',
-		'M 80 -254 Q 60 -170 50 -118',
-		'M 130 -228 Q 110 -160 96 -110',
+	// bangs: strands parted near the centre, swooping to the sides, sharp tips
+	const edge: [number, number][] = [
+		[-178, 8], [-152, -70], [-128, 4], [-108, -96], [-84, -18], [-62, -108], [-30, 34], [-6, -112],
+		[26, -22], [50, -110], [84, -8], [106, -98], [130, -2], [152, -72], [178, 6],
 	];
+	let edgeD = `M ${edge[0][0]} ${edge[0][1]}`;
+	for (let i = 1; i < edge.length; i++) {
+		const [x1, y1] = edge[i - 1];
+		const [x2, y2] = edge[i];
+		const dir = (x1 + x2) / 2 < -4 ? -1 : 1; // strands bend outward from the part
+		const tipDown = y2 > y1; // going down to a tip
+		const cx = (x1 + x2) / 2 + dir * (tipDown ? -10 : 10);
+		const cy = (y1 + y2) / 2 + (tipDown ? -16 : 6);
+		edgeD += ` Q ${cx} ${cy} ${x2} ${y2}`;
+	}
+	const bangsFill = `${edgeD} Q 214 -40 206 -110 Q 196 -282 0 -290 Q -196 -282 -206 -110 Q -214 -40 -178 8 Z`;
+	const strands = edge
+		.filter((_, i) => i % 2 === 0)
+		.map(([tx, ty]) => {
+			const bx = tx * 0.55;
+			const by = -276 + Math.abs(tx) * 0.25;
+			return `M ${bx} ${by} Q ${(bx + tx) / 2 + (tx < 0 ? 18 : -18)} ${(by + ty) / 2} ${tx} ${ty - 6}`;
+		});
+	const curls: [number, number, number][] = ellipsePts(0, -96, 214, 186, 170, 370, 9).map(([a, b], i) => [a, b, i]);
 	return (
 		<g transform={`translate(${x} ${y + bob}) scale(${s})`}>
 			{/* hoodie + shoulders (steep slope like the reference) */}
@@ -222,10 +235,10 @@ export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look 
 			<path d="M 150 410 Q 110 470 80 600" stroke={INK} strokeWidth={4} fill="none" opacity={0.5} />
 			<g transform={`rotate(${headRot} 0 380)`}>
 				{/* back hair */}
-				<g transform={`translate(0 ${hb * 0.5})`}>
+				<g transform={`translate(0 ${hb * 0.5}) scale(1.02 0.86)`}>
 					<path d={scallop(backPts, 44)} fill={HAIR} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
-					{/* darker underside */}
-					<path d="M -236 30 Q -226 110 -150 96 L 150 96 Q 226 110 236 30 L 214 -60 L -214 -60 Z" fill={HAIR_DK} opacity={0.55} />
+					{/* darker underside behind the face */}
+					<path d="M -226 -30 Q -214 40 -150 30 L 150 30 Q 214 40 226 -30 Z" fill={HAIR_DK} opacity={0.3} />
 				</g>
 				{/* long thin neck */}
 				<path d="M -30 150 L -32 392 Q 0 404 32 392 L 30 150 Z" fill={SKIN} stroke={INK} strokeWidth={6} />
@@ -248,28 +261,18 @@ export const BoyBust: React.FC<BoyBustProps> = ({x, y, s = 1, expr, t = 0, look 
 				<path d="M 4 44 Q -10 60 2 68" stroke={INK} strokeWidth={4.5} fill="none" strokeLinecap="round" />
 				<Mouth expr={expr} t={t} mouth={mouth} />
 				{/* front hair */}
-				<g transform={`translate(0 ${hb})`}>
-					{/* curled side locks over the cheeks */}
-					{[-1, 1].map((d) => (
-						<path
-							key={d}
-							d={`M ${d * 150} -120 Q ${d * 178} -20 ${d * 166} 60 Q ${d * 160} 96 ${d * 136} 92 Q ${d * 122} 84 ${d * 134} 70 Q ${d * 146} 20 ${d * 136} -40 Z`}
-							fill={HAIR}
-							stroke={INK}
-							strokeWidth={6}
-							strokeLinejoin="round"
-						/>
-					))}
-					<path d={bangs} fill={HAIR} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+				<g transform={`translate(0 ${hb}) scale(1 0.86)`}>
+					<path d={bangsFill} fill={HAIR} />
+					<path d={edgeD} fill="none" stroke={INK} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" />
 					{strands.map((d, i) => (
 						<path key={i} d={d} stroke={HAIR_LN} strokeWidth={4.5} fill="none" strokeLinecap="round" />
 					))}
-					{/* curl hooks on the crown */}
-					{[[-150, -160], [-110, -220], [150, -170], [120, -222]].map(([a, b], i) => (
-						<path key={'h' + i} d={`M ${a} ${b} q ${a < 0 ? -18 : 18} -6 ${a < 0 ? -14 : 14} 14`} stroke={HAIR_LN} strokeWidth={4} fill="none" strokeLinecap="round" />
+					{/* wavy inner edge strokes along the lobes */}
+					{curls.map(([a, b, i]) => (
+						<path key={'h' + i} d={`M ${a * 1.04} ${b * 1.0 + 6} q ${a < 0 ? 10 : -10} -14 ${a < 0 ? 24 : -24} -12`} stroke={HAIR_DK} strokeWidth={5} fill="none" strokeLinecap="round" />
 					))}
 					{/* glossy dashes on the top arc */}
-					{[[-96, -228, -60, -244], [-30, -252, 14, -256], [50, -248, 88, -236]].map(([a, b, c, e], i) => (
+					{[[-110, -226, -66, -246], [-30, -258, 16, -262], [58, -252, 100, -236]].map(([a, b, c, e], i) => (
 						<path key={'g' + i} d={`M ${a} ${b} Q ${(a + c) / 2} ${Math.min(b, e) - 6} ${c} ${e}`} stroke={HAIR_HI} strokeWidth={9} fill="none" strokeLinecap="round" />
 					))}
 				</g>

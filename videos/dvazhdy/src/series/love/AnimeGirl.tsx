@@ -79,7 +79,7 @@ const Eye: React.FC<{side: -1 | 1; open: number; round: boolean; look: number; l
 	const outer = cx + side * (w + 4);
 	const lidTop = -50 + (1 - open) * 56; // y of the lid line at the middle
 	const white = `M ${inner} 12 Q ${cx - side * 6} -60 ${outer} -12 Q ${cx + side * 44} 50 ${inner} 12 Z`;
-	const ir = 38 * irisK;
+	const ir = 33 * irisK;
 	const ix = cx + look * 14 + side * 2;
 	const iy = 6 + lookY * 8;
 	return (
@@ -104,7 +104,7 @@ const Eye: React.FC<{side: -1 | 1; open: number; round: boolean; look: number; l
 			</g>
 			{/* heavy upper lid line with a pointed outer wing */}
 			<path
-				d={`M ${inner - side * 4} ${Math.max(10, lidTop + 14)} Q ${cx - side * 10} ${lidTop - 6} ${outer + side * 2} ${Math.max(-12, lidTop - 2)} L ${outer + side * 22} ${Math.max(-22, lidTop - 14)}`}
+				d={`M ${inner - side * 6} ${Math.max(8, lidTop + 12)} Q ${cx - side * 16} ${lidTop - 2} ${outer + side * 2} ${Math.max(-12, lidTop)} L ${outer + side * 26} ${Math.max(-24, lidTop - 12)}`}
 				stroke={INK}
 				strokeWidth={LW + 5}
 				fill="none"
@@ -127,7 +127,7 @@ const Brow: React.FC<{side: -1 | 1; y: number; tilt: number; thick: number}> = (
 };
 
 const Mouth: React.FC<{kind: 'grin' | 'o' | 'smile' | 'flat' | 'frown' | 'teeth'; open: number}> = ({kind, open}) => {
-	const y = 118;
+	const y = 104;
 	if (kind === 'grin') {
 		const h = 30 + open * 34;
 		return (
@@ -186,7 +186,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 	const blushK = expr === 'blush' ? 1 : expr === 'shock' || expr === 'happy' || expr === 'angry' ? 0.55 : 0.35;
 
 	// face: wide at the cheekbones, soft V chin
-	const face = 'M -194 -150 L -192 24 Q -184 112 -112 172 Q -52 214 0 218 Q 52 214 112 172 Q 184 112 192 24 L 194 -150 Z';
+	const face = 'M -196 -150 L -196 6 Q -190 92 -124 140 Q -60 176 0 178 Q 60 176 124 140 Q 190 92 196 6 L 196 -150 Z';
 	return (
 		<g transform={`translate(${x} ${y + breathe * 0.3}) scale(${s}) rotate(${tilt + sway * 0.25})`}>
 			<defs>
@@ -201,9 +201,9 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				</radialGradient>
 			</defs>
 			{/* back hair: long, straight, to the bottom */}
-			<path d={`M -254 -120 Q -266 300 ${-262 + sway} 900 L ${262 + sway} 900 Q 266 300 254 -120 Q 246 -356 0 -362 Q -246 -356 -254 -120 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW + 1} />
+			<path d={`M -254 -120 Q -280 300 ${-318 + sway} 900 L ${318 + sway} 900 Q 280 300 254 -120 Q 246 -356 0 -362 Q -246 -356 -254 -120 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW + 1} />
 			{/* body: own outfit — cream blouse, lavender cardigan, red ribbon */}
-			<g transform={`translate(0 ${breathe - 70})`}>
+			<g transform={`translate(0 ${breathe - 180})`}>
 				<path d="M -300 900 Q -300 520 -120 470 L 120 470 Q 300 520 300 900 Z" fill="#b8a4d8" stroke={INK} strokeWidth={LW} />
 				<path d="M -120 470 L -40 900 L 40 900 L 120 470 Z" fill="#fbf4ea" stroke={INK} strokeWidth={LW - 1} />
 				<path d="M -64 472 L 0 548 L 64 472" fill="#fbf4ea" stroke={INK} strokeWidth={LW - 1} />
@@ -214,29 +214,24 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				))}
 			</g>
 			{/* thin neck */}
-			<path d="M -40 180 L -42 420 Q 0 434 42 420 L 40 180 Z" fill={SKIN} stroke={INK} strokeWidth={LW} />
-			<path d="M -40 192 Q 0 250 40 192 L 40 180 L -40 180 Z" fill={SKIN_SH} />
+			<path d="M -40 140 L -42 310 Q 0 324 42 310 L 40 140 Z" fill={SKIN} stroke={INK} strokeWidth={LW} />
+			<path d="M -40 154 Q 0 210 40 154 L 40 140 L -40 140 Z" fill={SKIN_SH} />
 			{/* face */}
 			<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW + 1} strokeLinejoin="round" />
 			{/* blush + hatch strokes + freckles */}
 			{[-1, 1].map((d) => (
 				<g key={d}>
-					<ellipse cx={d * 118} cy={78} rx={expr === 'blush' ? 82 : 54} ry={expr === 'blush' ? 52 : 26} fill={`url(#${id}blush)`} opacity={blushK} />
-					{expr !== 'calm' && expr !== 'talk' && [0, 1, 2].map((k) => <line key={k} x1={d * (92 + k * 20)} y1={88} x2={d * (100 + k * 20)} y2={70} stroke="#c85a6a" strokeWidth={4} strokeLinecap="round" opacity={0.8} />)}
+					<ellipse cx={d * 118} cy={66} rx={expr === 'blush' ? 82 : 54} ry={expr === 'blush' ? 52 : 26} fill={`url(#${id}blush)`} opacity={blushK} />
+					{(expr === 'blush' || expr === 'shock' || expr === 'happy' || expr === 'angry') && [0, 1, 2].map((k) => <line key={k} x1={d * (92 + k * 20)} y1={76} x2={d * (100 + k * 20)} y2={58} stroke="#c85a6a" strokeWidth={4} strokeLinecap="round" opacity={0.8} />)}
 					{[[-12, -6], [8, 2], [-2, 14]].map(([a, b], i) => (
-						<circle key={i} cx={d * (130 + a)} cy={60 + b} r={4.2} fill="#d99a84" />
+						<circle key={i} cx={d * (130 + a)} cy={48 + b} r={4.2} fill="#d99a84" />
 					))}
 				</g>
 			))}
-			{/* eyes */}
-			<Eye side={-1} open={open} round={cfg.round && open > 0.5} look={lk} lookY={lookY} irisK={cfg.round ? 0.82 : 1} id={`${id}l`} />
-			<Eye side={1} open={open} round={cfg.round && open > 0.5} look={lk} lookY={lookY} irisK={cfg.round ? 0.82 : 1} id={`${id}r`} />
-			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={cfg.bw} />
-			<Brow side={1} y={cfg.brow} tilt={cfg.bt} thick={cfg.bw} />
 			{/* nose: small "c" hook */}
-			<path d="M 10 50 Q -8 60 2 72" stroke={INK} strokeWidth={5.5} fill="none" strokeLinecap="round" />
+			<path d="M 10 42 Q -8 52 2 64" stroke={INK} strokeWidth={5.5} fill="none" strokeLinecap="round" />
 			<Mouth kind={mKind} open={mo} />
-			{expr === 'sad' && <path d={`M ${-98 + 30} 40 q -10 30 0 44 q 10 -14 0 -44 Z`} fill="#9ad4f4" stroke={INK} strokeWidth={4} />}
+			{expr === 'sad' && <path d={`M -150 36 q -10 30 0 44 q 10 -14 0 -44 Z`} fill="#9ad4f4" stroke={INK} strokeWidth={4} />}
 			{expr === 'blush' && <path d="M 214 -230 q 22 36 0 56 q -22 -20 0 -56 Z" fill="#8ccaf2" stroke={INK} strokeWidth={5} />}
 			{expr === 'angry' && (
 				<g transform="translate(210 -250)" stroke="#d6455a" strokeWidth={9} strokeLinecap="round">
@@ -244,12 +239,12 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				</g>
 			)}
 			{/* side locks hanging straight in front of the cheeks */}
-			<path d={`M -256 -170 Q -240 200 ${-244 + sway * 1.5} 880 L ${-176 + sway * 1.5} 880 Q -172 300 -170 -96 Z`} fill={HAIR} stroke={INK} strokeWidth={LW + 1} strokeLinejoin="round" />
-			<path d={`M 256 -170 Q 240 200 ${244 + sway * 1.5} 880 L ${176 + sway * 1.5} 880 Q 172 300 170 -96 Z`} fill={HAIR} stroke={INK} strokeWidth={LW + 1} strokeLinejoin="round" />
+			<path d={`M -258 -170 Q -268 300 ${-300 + sway * 1.5} 880 L ${-222 + sway * 1.5} 880 Q -200 300 -192 -96 Z`} fill={HAIR} stroke={INK} strokeWidth={LW + 1} strokeLinejoin="round" />
+			<path d={`M 258 -170 Q 268 300 ${300 + sway * 1.5} 880 L ${222 + sway * 1.5} 880 Q 200 300 192 -96 Z`} fill={HAIR} stroke={INK} strokeWidth={LW + 1} strokeLinejoin="round" />
 			{[-1, 1].map((d) => (
 				<g key={'sl' + d} stroke={HAIR_LINE} strokeWidth={4} fill="none">
-					<path d={`M ${d * 212} -40 L ${d * 214 + sway} 300`} />
-					<path d={`M ${d * 200} 420 L ${d * 206 + sway} 760`} />
+					<path d={`M ${d * 228} -40 L ${d * 244 + sway} 300`} />
+					<path d={`M ${d * 254} 420 L ${d * 266 + sway} 760`} />
 				</g>
 			))}
 			{/* dome + zig-zag bangs (bottom edge just above the eyes) */}
@@ -270,6 +265,11 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				const ang = a * 0.08;
 				return <rect key={a} x={a - 18} y={yy - 6} width={36} height={12} rx={6} fill={HAIR_HI} transform={`rotate(${ang} ${a} ${yy})`} />;
 			})}
+			{/* eyes */}
+			<Eye side={-1} open={open} round={cfg.round && open > 0.5} look={lk} lookY={lookY} irisK={cfg.round ? 0.82 : 1} id={`${id}l`} />
+			<Eye side={1} open={open} round={cfg.round && open > 0.5} look={lk} lookY={lookY} irisK={cfg.round ? 0.82 : 1} id={`${id}r`} />
+			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={cfg.bw} />
+			<Brow side={1} y={cfg.brow} tilt={cfg.bt} thick={cfg.bw} />
 			{/* own accessory: gold star clip */}
 			<path d="M 140 -312 l 11 24 l 26 3 l -19 17 l 6 26 l -24 -14 l -24 14 l 6 -26 l -19 -17 l 26 -3 Z" fill="#f4c94c" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
 		</g>
