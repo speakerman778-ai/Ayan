@@ -226,7 +226,7 @@ const HALF: Record<Exclude<HeadShape, 'egg'>, string> = {
   // вытянутое, острый подбородок (худой, хитрый, нервный)
   chin: 'C 76 0 122 56 122 138 C 122 204 92 258 50 288 Q 22 306 0 306',
   // острый подбородок для девушек: щёки выше, нижняя часть уже и изящнее, кончик мягкий
-  chinGirl: 'C 78 0 124 52 124 128 C 124 182 100 232 64 268 Q 34 298 12 302 Q 0 304 0 304',
+  chinGirl: 'C 78 0 124 52 124 140 C 124 196 114 230 88 256 C 62 280 30 292 0 296',
   // широкие скулы, лицо-«картошка» (деревенский дядька, повар)
   wide: 'C 70 4 114 46 132 118 C 144 170 136 228 106 268 C 80 300 42 302 0 302',
   // сердечко: широкие щёки-скулы, маленький круглый подбородок (девушки)
@@ -345,6 +345,7 @@ export const Kid: React.FC<KidProps> = ({
   const yg = pretty && (young || !!bigEyes);
   const ygHair = pretty && young;
   const lz = ygHair;
+  const bd = headShape === 'chinGirl' ? 12 : 0; // bangs lower: smaller forehead
   const lo = lz ? 26 : 0; // Liza: side locks off the face
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
@@ -1042,7 +1043,7 @@ export const Kid: React.FC<KidProps> = ({
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104} -120 ${yT + 88} C -86 ${yT + 96} -48 ${yT + 86} -22 ${yT + 70} C 2 ${yT + 82} 30 ${yT + 72} 50 ${yT + 62} C 76 ${yT + 70} 104 ${yT + 62} 122 ${yT + 72} Q 144 ${yT + 104} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104 + bd} -120 ${yT + 88 + bd} C -86 ${yT + 96 + bd} -48 ${yT + 86 + bd} -22 ${yT + 70 + bd} C 2 ${yT + 82 + bd} 30 ${yT + 72 + bd} 50 ${yT + 62 + bd} C 76 ${yT + 70 + bd} 104 ${yT + 62 + bd} 122 ${yT + 72 + bd} Q 144 ${yT + 104 + bd} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
