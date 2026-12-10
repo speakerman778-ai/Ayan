@@ -146,6 +146,8 @@ export type KidProps = {
   armS?: number; // arm length scale
   armW?: number; // arm thickness scale
   headS?: number;
+  /** форма лица, по умолчанию прежний овал 'egg' */
+  headShape?: HeadShape;
   noLegs?: boolean;
   old?: boolean;
   girl?: boolean;
@@ -214,6 +216,50 @@ const egg = (yT: number, k = 1) => {
   return `M 0 ${yT - (k - 1) * 150} C ${w * 0.6} ${yT - (k - 1) * 150} ${w} ${yT + 60} ${w} ${yT + 150} C ${w} ${yT + 235} ${w * 0.62} ${yT + 300} 0 ${yT + 300} C ${-w * 0.62} ${yT + 300} ${-w} ${yT + 235} ${-w} ${yT + 150} C ${-w} ${yT + 60} ${-w * 0.6} ${yT - (k - 1) * 150} 0 ${yT - (k - 1) * 150} Z`;
 };
 
+/** Форма лица (не просто овал): характер героя. Высота ~300 от yT, ширина ±~128. */
+export type HeadShape = 'egg' | 'cheeky' | 'jaw' | 'chin' | 'wide' | 'heart' | 'chinGirl';
+const HALF: Record<Exclude<HeadShape, 'egg'>, string> = {
+  // пухлые щёки внизу, лоб чуть уже (дети, добряки)
+  cheeky: 'C 72 0 116 50 118 128 C 120 170 134 212 120 248 C 102 290 54 302 0 302',
+  // прямые скулы, широкий подбородок с углами (папа, качок, охранник)
+  jaw: 'C 78 0 128 54 128 140 C 128 196 126 232 112 260 Q 98 290 56 297 L 0 299',
+  // вытянутое, острый подбородок (худой, хитрый, нервный)
+  chin: 'C 78 0 124 52 124 138 C 124 196 104 238 70 268 C 46 288 22 298 0 298',
+  // острый подбородок для девушек: щёки выше, нижняя часть уже и изящнее, кончик мягкий
+  chinGirl: 'C 78 0 124 52 124 138 C 124 196 104 238 70 268 C 46 288 22 298 0 298',
+  // широкие скулы, лицо-«картошка» (деревенский дядька, повар)
+  wide: 'C 70 4 114 46 132 118 C 144 170 136 228 106 268 C 80 300 42 302 0 302',
+  // сердечко: широкие щёки-скулы, маленький круглый подбородок (девушки)
+  heart: 'C 80 0 126 50 126 124 C 126 190 92 240 52 278 Q 26 300 0 300',
+};
+const mirror = (half: string) => {
+  // reverse a chain of C/Q/L segments starting at (0,0) and mirror x
+  const toks = half.match(/[CQL]|-?\d+(?:\.\d+)?/g)!;
+  const segs: { cmd: string; pts: number[][] }[] = [];
+  let i = 0;
+  while (i < toks.length) {
+    const cmd = toks[i++];
+    const n = cmd === 'C' ? 3 : cmd === 'Q' ? 2 : 1;
+    const pts: number[][] = [];
+    for (let k = 0; k < n; k++) pts.push([+toks[i++], +toks[i++]]);
+    segs.push({ cmd, pts });
+  }
+  let prev = [0, 0];
+  const starts = segs.map((sg) => { const st = prev; prev = sg.pts[sg.pts.length - 1]; return st; });
+  return segs
+    .map((sg, j) => ({ cmd: sg.cmd, pts: [...sg.pts.slice(0, -1).reverse(), starts[j]] }))
+    .reverse()
+    .map((sg) => `${sg.cmd} ${sg.pts.map(([x, y]) => `${-x} ${y}`).join(' ')}`)
+    .join(' ');
+};
+const shiftY = (d: string, yT: number) =>
+  d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, a, b) => `${a} ${+b + yT}`);
+export const headPath = (yT: number, shape: HeadShape = 'egg') => {
+  if (shape === 'egg') return egg(yT);
+  const h = HALF[shape];
+  return shiftY(`M 0 0 ${h} ${mirror(h)} Z`, yT);
+};
+
 /** long women's hair: one soft silhouette from the crown, wavy sides, curled tips; inner edge hugs the jaw */
 const longHair = (yT: number) => {
   const side = (k: number) =>
@@ -268,6 +314,7 @@ export const Kid: React.FC<KidProps> = ({
   armS = 1,
   armW = 1,
   headS = 1,
+  headShape: headShapeIn,
   noLegs = false,
   old = false,
   girl = false,
@@ -294,11 +341,15 @@ export const Kid: React.FC<KidProps> = ({
     ? 5.6 * Math.sin((2 * Math.PI * (t - 0.15)) / 2.7 + seed)
     : 0;
   const fem = female || girl;
+  // утверждено автором 2026-12-10: мягкий острый подбородок по умолчанию; Лиза (young) остаётся с овалом
+  const headShape: HeadShape = headShapeIn ?? (young ? 'egg' : female && !girl ? 'chinGirl' : 'chin');
   const pretty = female && !girl;
   const yg = pretty && (young || !!bigEyes);
   const ygHair = pretty && young;
   const lz = ygHair;
-  const lo = lz ? 26 : 0; // Liza: side locks off the face
+  const bd = headShape === 'chinGirl' ? 12 : 0; // bangs lower: smaller forehead
+  const hime = pretty && (hairdo ?? 'long') === 'long' && headShape === 'chinGirl'; // thick bangs to the brows + side locks over the cheeks
+  const lo = hime ? -8 : lz ? 26 : 0; // Liza: side locks off the face
   const hd = hairdo ?? (female && !girl ? 'long' : undefined);
   const headwearX = hd === 'scarf' && !headwear ? 'kerchief' : headwear;
   const sk = fem ? SKIN_F : SKIN;
@@ -447,7 +498,7 @@ export const Kid: React.FC<KidProps> = ({
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <defs>
         <clipPath id={`kh${id}`}>
-          <path d={egg(yT)} />
+          <path d={headPath(yT, headShape)} />
         </clipPath>
         <clipPath id={`kt${id}`}>
           {waist ? <path d={WAIST} /> : <rect x={-100.5} y={-675} width={201} height={315} rx={24} />}
@@ -977,7 +1028,7 @@ export const Kid: React.FC<KidProps> = ({
               />
             </g>
           ))}
-          <path d={egg(yT)} fill={sk} />
+          <path d={headPath(yT, headShape)} fill={sk} />
           <g clipPath={`url(#kh${id})`} opacity={fem || !(old || adult) ? 0 : 1}>
             <path
               d={`M -150 ${yT + 189} Q ${fx * 0.4} ${yT + 213} 150 ${yT + 189} L 150 ${yT + 330} L -150 ${yT + 330} Z`}
@@ -990,18 +1041,34 @@ export const Kid: React.FC<KidProps> = ({
               strokeWidth={7}
             />
           </g>
-          <path d={egg(yT)} fill="none" stroke={OL} strokeWidth={LINE} />
+          <path d={headPath(yT, headShape)} fill="none" stroke={OL} strokeWidth={LINE} strokeLinejoin="round" />
           {/* hair */}
           {hd === 'long' && (
             <g transform={`translate(${fx * 0.3} 0)`}>
               <path
-                d={lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104} -120 ${yT + 88} C -86 ${yT + 96} -48 ${yT + 86} -22 ${yT + 70} C 2 ${yT + 82} 30 ${yT + 72} 50 ${yT + 62} C 76 ${yT + 70} 104 ${yT + 62} 122 ${yT + 72} Q 144 ${yT + 104} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
+                d={hime ? `M 150 ${yT + 190} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 190} Q -146 ${yT + 132} -128 ${yT + 110} L -112 ${yT + 124} L -98 ${yT + 100} L -78 ${yT + 118} L -60 ${yT + 98} L -40 ${yT + 116} L -20 ${yT + 96} L 0 ${yT + 114} L 20 ${yT + 96} L 40 ${yT + 116} L 60 ${yT + 98} L 78 ${yT + 118} L 98 ${yT + 100} L 112 ${yT + 124} L 128 ${yT + 110} Q 146 ${yT + 132} 150 ${yT + 190} Z` : lz ? `M 150 ${yT + 170} C 154 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -154 ${yT + 40} -150 ${yT + 170} Q -142 ${yT + 104 + bd} -120 ${yT + 88 + bd} C -86 ${yT + 96 + bd} -48 ${yT + 86 + bd} -22 ${yT + 70 + bd} C 2 ${yT + 82 + bd} 30 ${yT + 72 + bd} 50 ${yT + 62 + bd} C 76 ${yT + 70 + bd} 104 ${yT + 62 + bd} 122 ${yT + 72 + bd} Q 144 ${yT + 104 + bd} 150 ${yT + 170} Z` : ygHair ? `M 138 ${yT + 190} C 148 ${yT + 40} 76 ${yT - 16} 0 ${yT - 16} C -76 ${yT - 16} -148 ${yT + 40} -138 ${yT + 190} Q -136 ${yT + 110} -110 ${yT + 92} Q -88 ${yT + 104} -70 ${yT + 86} Q -48 ${yT + 100} -24 ${yT + 82} Q 0 ${yT + 98} 24 ${yT + 82} Q 48 ${yT + 100} 70 ${yT + 86} Q 88 ${yT + 104} 110 ${yT + 92} Q 136 ${yT + 110} 138 ${yT + 190} Z` : `M 136 ${yT + 176} C 146 ${yT + 40} 74 ${yT - 16} 0 ${yT - 16} C -84 ${yT - 16} -146 ${yT + 50} -138 ${yT + 196} Q -128 ${yT + 120} -92 ${yT + 92} Q -30 ${yT + 116} 40 ${yT + 66} Q 96 ${yT + 92} 136 ${yT + 176} Z`}
                 fill={O.hair}
                 stroke={OL}
                 strokeWidth={LINE}
                 strokeLinejoin="round"
               />
-              {lz ? (
+              {hime ? (
+                <>
+                  {[-98, -60, -20, 20, 60, 98].map((tx, k) => (
+                    <path key={k} d={`M ${tx * 0.45} ${yT + 10} Q ${tx * 0.8} ${yT + 50} ${tx} ${yT + 92}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.32} strokeLinecap="round" />
+                  ))}
+                  {[-70, -34, 34, 70].map((tx, k) => (
+                    <path key={k} d={`M ${tx - 6} ${yT + 34} L ${tx + 6} ${yT + 30}`} fill="none" stroke={O.hairHi} strokeWidth={11} strokeLinecap="round" opacity={0.9} />
+                  ))}
+                  <path d={`M -14 ${yT + 30} L 10 ${yT + 26}`} fill="none" stroke={O.hairHi} strokeWidth={11} strokeLinecap="round" opacity={0.9} />
+                  <g transform={`translate(104 ${yT + 66})`}>
+                    {[0, 72, 144, 216, 288].map((a) => (
+                      <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 11} cy={Math.sin((a * Math.PI) / 180) * 11} r={9} fill="#f6a8b8" stroke={OL} strokeWidth={LINE2 * 0.7} />
+                    ))}
+                    <circle r={6} fill="#f6d36a" stroke={OL} strokeWidth={LINE2 * 0.6} />
+                  </g>
+                </>
+              ) : lz ? (
                 <>
                   {[[-40, -90], [0, -40], [44, 20], [86, 70]].map(([a, b], k) => (
                     <path key={k} d={`M ${a + 30} ${yT + 4} Q ${a + 6} ${yT + 40} ${b} ${yT + 70 + (k < 2 ? 14 : 0)}`} fill="none" stroke={OL} strokeWidth={LINE2 * 0.6} opacity={0.3} strokeLinecap="round" />
@@ -1033,7 +1100,7 @@ export const Kid: React.FC<KidProps> = ({
               {[-1, 1].map((sd) => (
                 <path
                   key={sd}
-                  d={`M ${sd * (128 + lo)} ${yT + 96} C ${sd * (142 + lo)} ${yT + 190} ${sd * (122 + lo)} ${yT + 250} ${sd * (126 + lo)} ${yT + 312} Q ${sd * (112 + lo)} ${yT + 270} ${sd * (112 + lo)} ${yT + 200} Q ${sd * (110 + lo)} ${yT + 140} ${sd * (100 + lo)} ${yT + 100} Z`}
+                  d={hime ? `M ${sd * 152} ${yT + 112} C ${sd * 162} ${yT + 200} ${sd * 158} ${yT + 280} ${sd * 152} ${yT + 350} L ${sd * 140} ${yT + 330} L ${sd * 128} ${yT + 352} C ${sd * 124} ${yT + 280} ${sd * 118} ${yT + 210} ${sd * 120} ${yT + 150} Q ${sd * 122} ${yT + 126} ${sd * 132} ${yT + 114} Z` : `M ${sd * (128 + lo)} ${yT + 96} C ${sd * (142 + lo)} ${yT + 190} ${sd * (122 + lo)} ${yT + 250} ${sd * (126 + lo)} ${yT + 312} Q ${sd * (112 + lo)} ${yT + 270} ${sd * (112 + lo)} ${yT + 200} Q ${sd * (110 + lo)} ${yT + 140} ${sd * (100 + lo)} ${yT + 100} Z`}
                   fill={O.hair}
                   stroke={OL}
                   strokeWidth={LINE2}
