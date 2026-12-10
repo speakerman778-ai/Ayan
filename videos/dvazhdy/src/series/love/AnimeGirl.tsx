@@ -4,7 +4,7 @@ import React from 'react';
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
 export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type GirlProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
@@ -162,7 +162,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
 };
 
-export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500, part = "all"}) => {
+export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500, lockLen = 1500, part = "all"}) => {
 	const id = React.useMemo(() => `gb${uid++}`, []);
 	const ph = (t + 1.1) % 3.3;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -187,8 +187,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 
 	// traced face: straight cheeks, then a long taper to a soft V chin
 	const face = 'M -292 -230 L -277 -90 L -263 0 L -257 40 Q -250 120 -209 176 Q -150 252 -66 302 Q -27 320 0 320 Q 27 320 66 302 Q 150 252 209 176 Q 250 120 257 40 L 263 0 L 277 -90 L 292 -230 Z';
-	const lockL = `M -330 -330 C -344 -150 -368 150 ${-386 + sway * 1.5} 1500 L ${-230 + sway * 1.5} 1500 L -236 180 Q -250 100 -257 40 L -263 0 L -277 -90 L -292 -230 Q -300 -300 -330 -330 Z`;
-	const lockR = `M 330 -330 C 344 -150 368 150 ${386 + sway * 1.5} 1500 L ${230 + sway * 1.5} 1500 L 236 180 Q 250 100 257 40 L 263 0 L 277 -90 L 292 -230 Q 300 -300 330 -330 Z`;
+	const lockL = `M -330 -330 C -344 -150 -368 150 ${-386 + sway * 1.5} ${lockLen} L ${-230 + sway * 1.5} ${lockLen} L -236 180 Q -250 100 -257 40 L -263 0 L -277 -90 L -292 -230 Q -300 -300 -330 -330 Z`;
+	const lockR = `M 330 -330 C 344 -150 368 150 ${386 + sway * 1.5} ${lockLen} L ${230 + sway * 1.5} ${lockLen} L 236 180 Q 250 100 257 40 L 263 0 L 277 -90 L 292 -230 Q 300 -300 330 -330 Z`;
 	const zig: [number, number][] = [
 		[-290, -172], [-222, -110], [-170, -165], [-114, -108], [-60, -188], [0, -106], [60, -188], [114, -108], [170, -165], [222, -110], [290, -172],
 	];

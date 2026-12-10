@@ -111,6 +111,7 @@ export const ANTON_OUT: Outfit = {
 };
 
 const WAIST = 'M -100 -651 Q -100 -675 -76 -675 L 76 -675 Q 100 -675 100 -651 C 100 -585 58 -540 58 -485 C 58 -430 96 -405 96 -384 Q 96 -360 72 -360 L -72 -360 Q -96 -360 -96 -384 C -96 -405 -58 -430 -58 -485 C -58 -540 -100 -585 -100 -651 Z';
+const WAIST_SOFT = 'M -96 -651 Q -96 -675 -72 -675 L 72 -675 Q 96 -675 96 -651 C 96 -585 64 -545 64 -500 C 64 -445 96 -420 96 -384 Q 94 -360 70 -360 L -70 -360 Q -96 -360 -96 -384 C -96 -420 -64 -445 -64 -500 C -64 -545 -96 -585 -96 -651 Z';
 export type KidProps = {
   x: number;
   y: number;
@@ -183,6 +184,14 @@ export type KidProps = {
   /** leg length / thickness scale */
   legLen?: number;
   legW?: number;
+  /** extra torso length in px (raises shoulders and head) */
+  torsoLen?: number;
+  /** shoe size scale */
+  shoeS?: number;
+  /** hand size scale */
+  handS?: number;
+  /** semicircle crease at the elbows */
+  elbowArc?: boolean;
 };
 
 const seg = (x: number, y: number, ang: number, len: number) => {
@@ -340,6 +349,10 @@ export const Kid: React.FC<KidProps> = ({
   customHead,
   legLen = 1,
   legW = 1,
+  torsoLen = 0,
+  shoeS = 1,
+  handS = 1,
+  elbowArc = false,
 }) => {
   const t = useCurrentFrame() / 30;
   const O = outfit;
@@ -375,7 +388,8 @@ export const Kid: React.FC<KidProps> = ({
   const hipY = -36 - Math.max(legs[0].ay, legs[1].ay) - rootY;
   const up = hipY + 350; // design hip at -350
   const sx = 0;
-  const shoulderY = -640 - bTorso * 0.4 + (pretty ? 44 : 0);
+  const shoulderY = -640 - torsoLen - bTorso * 0.4 + (pretty && !customHead ? 44 : 0);
+  const tf = (315 + torsoLen) / 315;
   const arms = [
     { sd: -1, a: armL, hand: handL },
     { sd: 1, a: armR, hand: handR },
@@ -393,6 +407,7 @@ export const Kid: React.FC<KidProps> = ({
       wy,
       hand,
       ang: sd * (a[0] - a[1]),
+      ua: sd * a[0],
     };
   });
   const yT = -984;
@@ -431,7 +446,20 @@ export const Kid: React.FC<KidProps> = ({
             />
           );
         })()}
-        <g transform={`translate(${A.wx} ${A.wy}) rotate(${-A.ang})`}>
+        {elbowArc && (() => {
+          const r0 = w * 0.3;
+          return (
+            <path
+              transform={`translate(${A.ex} ${A.ey}) rotate(${-(A.ua + A.ang) / 2})`}
+              d={`M ${-r0} ${-r0 * 0.2} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.2}`}
+              fill="none"
+              stroke={OL}
+              strokeWidth={LINE2}
+              strokeLinecap="round"
+            />
+          );
+        })()}
+        <g transform={`translate(${A.wx} ${A.wy}) rotate(${-A.ang}) scale(${handS})`}>
           {A.hand === "point" ? (
             <>
               <path
@@ -509,7 +537,7 @@ export const Kid: React.FC<KidProps> = ({
           <path d={headPath(yT, headShape)} />
         </clipPath>
         <clipPath id={`kt${id}`}>
-          {waist ? <path d={WAIST} /> : <rect x={-100.5} y={-675} width={201} height={315} rx={24} />}
+          {waist ? <path d={customHead ? WAIST_SOFT : WAIST} /> : <rect x={-100.5} y={-675} width={201} height={315} rx={24} />}
         </clipPath>
         {[-1, 1].map((sd) => (
           <clipPath key={sd} id={`ke${id}${sd}`}>
@@ -575,7 +603,7 @@ export const Kid: React.FC<KidProps> = ({
                     strokeWidth={LINE2}
                   />
                 </g>
-                <g transform={`translate(${L.ax} ${L.ay})`}>
+                <g transform={`translate(${L.ax} ${L.ay}) scale(${shoeS})`}>
                   <path
                     d={`M ${-toe * 40} 0 Q ${-toe * 44} -26 ${-toe * 10} -30 L ${toe * 22} -30 Q ${toe * 60} -26 ${toe * 62} 4 L ${toe * 62} 18 L ${-toe * 44} 18 Z`}
                     fill={O.shoe}
@@ -633,9 +661,10 @@ export const Kid: React.FC<KidProps> = ({
             />
           </g>
         )}
+        <g transform={torsoLen ? `translate(0 -360) scale(1 ${tf}) translate(0 360)` : undefined}>
         {/* torso */}
         {waist ? (
-          <path d={WAIST} fill={O.top} stroke={OL} strokeWidth={LINE} />
+          <path d={customHead ? WAIST_SOFT : WAIST} fill={O.top} stroke={OL} strokeWidth={LINE} />
         ) : (
           <rect
             x={-100.5}
@@ -954,8 +983,9 @@ export const Kid: React.FC<KidProps> = ({
             ))}
           </g>
         )}
+        </g>
         {/* head */}
-        {customHead ? <g transform={`translate(0 ${-bHead * 0.3}) rotate(${headTilt} 0 -684) translate(0 -684) scale(${headS}) translate(0 684)`}><g transform="translate(0 -684)">{customHead}</g></g> : (
+        {customHead ? <g transform={`translate(0 ${-torsoLen - bHead * 0.3}) rotate(${headTilt} 0 -684) translate(0 -684) scale(${headS}) translate(0 684)`}><g transform="translate(0 -684)">{customHead}</g></g> : (
         <g
           transform={`translate(0 ${-bHead * 0.3}) rotate(${headTilt} 0 -684) translate(0 -684) scale(${headS}) translate(0 684)`}
         >
