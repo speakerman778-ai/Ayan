@@ -1,7 +1,7 @@
 import React from 'react';
 import {COND} from '../antarctica/Dusk';
 import {Kid as KidBase, KidProps, OL, Outfit, drift, kf} from '../antarctica/KidRig';
-import {Orlok, S096} from './_MonstersC';
+import {Orlok, S096} from './Monsters';
 import data from './words.json';
 
 /* «Рулетка кошмаров»: колёса, карточки, телефон, Ван Хельсинг, вспышки-надписи. Всё рисуется кодом. */
@@ -286,7 +286,7 @@ export const Card: React.FC<{x: number; y: number; h: Hero; t: number; k: number
 };
 const NIGHT: Hero[] = [
 	{n: 13, name: 'НОСФЕРАТУ', sub: 'граф Орлок', c: '#fa625b', draw: (t) => <Orlok x={0} y={420} s={0.82} t={t} grin={1} claws={0.6} />},
-	{n: 96, name: 'SCP-096', sub: 'Скромник', c: '#fa625b', draw: (t) => <S096 x={0} y={470} s={0.75} t={t} cover={1} />},
+	{n: 96, name: 'SCP-096', sub: 'Скромник', c: '#fa625b', draw: (t) => <S096 x={0} y={330} s={0.85} t={t} cover={1} />},
 	{
 		n: 0,
 		name: 'СКРЫТЫЙ',
