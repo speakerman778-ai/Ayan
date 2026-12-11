@@ -23,85 +23,79 @@ const LW = 20; // outlines: measured 10 px at 576-wide frame = 20 units (~8 % of
 
 let uid = 0;
 
-type EyeP = {side: -1 | 1; open: number; round: boolean; slant: number; look: number; lookY: number; irisK?: number; id: string};
-/* line weights, measured on the reference (px at 576 wide × 2 = units; face half-width ≈ 262):
-   outline 20, fringe zig-zag 20, lid bar 32, brow 30, lash prong 20, eye lower contour 12,
-   nose 10, frown 18, neck 10, crown hairline 4, strands 8 in a darker hair colour (not ink). */
-const ZW = 20;
-const BW = 32;
-const BROW = 30;
-/** lash comb: 2 short bars stacked above the outer end of the lid, roughly parallel to it, fanning up */
-const Lashes: React.FC<{x: number; y: number; side: -1 | 1; ang: number}> = ({x, y, side, ang}) => (
-	<g transform={`translate(${x} ${y}) rotate(${ang})`} stroke={INK} strokeWidth={20} strokeLinecap="round">
-		<line x1={side * 4} y1={-40} x2={side * -46} y2={-28} />
-	</g>
-);
-/** side −1 = viewer's left. open 1..0. slant > 0: inner end of the lid lower (angry), < 0: inner end higher (sad). */
-const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, id}) => {
+type EyeP = {side: -1 | 1; open: number; slant: number; look: number; lookY: number; irisK?: number; happy?: boolean; id: string};
+const BROW = 15;
+const ZW = 20; // fringe zig-zag edge
+/** quadratic Bézier point */
+const qb = (p0: number, c: number, p2: number, u: number) => (1 - u) * (1 - u) * p0 + 2 * u * (1 - u) * c + u * u * p2;
+/** soft anime eye. side −1 = viewer's left. open: 0 closed … 1 normal … 1.15 wide (surprise).
+    slant > 0: inner end of the lid lower (angry), < 0: inner end higher (sad). */
+const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, irisK = 1, happy, id}) => {
 	const cx = side * 123;
-	const grad = (
-		<linearGradient id={`${id}ig`} x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" stopColor={IRIS_DK} />
-			<stop offset="0.45" stopColor={IRIS} />
-			<stop offset="1" stopColor={IRIS_LT} />
-		</linearGradient>
-	);
-	const iris = (ix: number, iy: number, ir: number) => (
-		<g>
-			<circle cx={ix} cy={iy} r={ir} fill={`url(#${id}ig)`} />
-			<ellipse cx={ix} cy={iy - ir * 0.22} rx={ir * 0.48} ry={ir * 0.6} fill="#2a1846" />
-			<circle cx={ix} cy={iy} r={ir - 3} fill="none" stroke={IRIS_DK} strokeWidth={7} />
-			<ellipse cx={ix - ir * 0.5} cy={iy - ir * 0.62} rx={ir * 0.34} ry={ir * 0.25} fill="#fff" />
-			<circle cx={ix + ir * 0.26} cy={iy + ir * 0.52} r={ir * 0.16} fill="#fff" />
-		</g>
-	);
+	const wide = Math.max(0, Math.min(1, (open - 1) / 0.15));
+	const c = Math.max(0, Math.min(1, 1 - open));
+	// almond white: 184 wide, top −100 (−116 wide), bottom +64
+	const top = -100 - 16 * wide;
+	const bot = 64 + 6 * wide;
+	const xIn = cx - side * 90;
+	const xOut = cx + side * 94;
+	const shape = `M ${xIn} -14 C ${xIn} ${top * 0.62} ${cx - side * 52} ${top} ${cx + side * 6} ${top} C ${cx + side * 60} ${top} ${xOut} ${top * 0.6} ${xOut} -18 C ${xOut} ${bot * 0.55} ${cx + side * 52} ${bot} ${cx} ${bot} C ${cx - side * 50} ${bot} ${xIn} ${bot * 0.5} ${xIn} -14 Z`;
+	// upper lid curve (inner end → outer end), passes midY in its middle
+	const midY = top + 6 + c * 150 + Math.abs(slant) * 20;
+	const yIn = -24 + c * 40 + slant * 26;
+	const yOut = -42 + c * 44 - slant * 26;
+	const pIn = cx - side * 100;
+	const pOut = cx + side * 104;
+	const cX = cx + side * 8;
+	const cY = (4 * midY - yIn - yOut) / 2;
+	const lidPt = (u: number): [number, number] => [qb(pIn, cX, pOut, u), qb(yIn, cY, yOut, u)];
+	const N = 18;
+	const pts = Array.from({length: N + 1}, (_, i) => lidPt(i / N));
+	const lidCurve = `M ${pIn} ${yIn} Q ${cX} ${cY} ${pOut} ${yOut}`;
 	if (open < 0.08) {
+		if (happy) {
+			// ^ ^ smiling closed eye
+			return (
+				<g stroke={INK} strokeLinecap="round" fill="none">
+					<path d={`M ${cx - 80} 14 Q ${cx} -62 ${cx + 80} 14`} strokeWidth={18} />
+					<path d={`M ${cx + side * 74} 4 l ${side * 26} -16`} strokeWidth={11} />
+				</g>
+			);
+		}
+		// blink: soft downward lid line with lashes
 		return (
-			<g>
-				<path d={`M ${cx - 86} 10 Q ${cx} -46 ${cx + 86} 10`} stroke={INK} strokeWidth={BW} fill="none" strokeLinecap="round" />
-				<Lashes x={cx + side * 80} y={18} side={side} ang={side * -28} />
+			<g stroke={INK} strokeLinecap="round" fill="none">
+				<path d={`M ${cx - 86} 6 Q ${cx} 46 ${cx + 86} 6`} strokeWidth={16} />
+				<path d={`M ${cx + side * 80} 6 l ${side * 26} -14`} strokeWidth={11} />
+				<path d={`M ${cx + side * 56} 20 l ${side * 18} 22`} strokeWidth={8} />
 			</g>
 		);
 	}
-	if (round) {
-		const rx = 96;
-		const ry = 94;
-		const ir = 70 * irisK;
-		const ix = cx + look * 18;
-		const iy = 4 + lookY * 14;
-		return (
-			<g>
-				<defs>
-					{grad}
-					<clipPath id={id}>
-						<ellipse cx={cx} cy={0} rx={rx} ry={ry} />
-					</clipPath>
-				</defs>
-				<ellipse cx={cx} cy={0} rx={rx} ry={ry} fill="#fff" />
-				<g clipPath={`url(#${id})`}>{iris(ix, iy, ir)}</g>
-				<ellipse cx={cx} cy={0} rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth={12} />
-				<path d={`M ${cx - rx} -10 A ${rx} ${ry} 0 0 1 ${cx + rx} -10`} stroke={INK} strokeWidth={BW + 2} fill="none" strokeLinecap="round" />
-				<Lashes x={cx + side * (rx - 14)} y={-46} side={side} ang={side * -30} />
-			</g>
-		);
-	}
-	// eye (measured on the reference): rounded oval 176 wide, top −88, bottom +64; the thick lid bar cuts only its top and overhangs it
-	const ex = cx;
-	const shape = `M ${ex - 88} -10 C ${ex - 88} -62 ${ex - 50} -88 ${ex} -88 C ${ex + 50} -88 ${ex + 88} -62 ${ex + 88} -10 C ${ex + 88} 40 ${ex + 50} 64 ${ex} 64 C ${ex - 50} 64 ${ex - 88} 40 ${ex - 88} -10 Z`;
-	const lidMid = -74 + (1 - open) * 100;
-	const lidIn = lidMid + 4 + slant * 23; // y at the inner lid end
-	const lidOut = lidMid - 4 - slant * 23; // y at the outer lid end
-	const xo = cx + side * 121; // lid bar cap centres: 33 past the eye outward, 9 past it inward
-	const xi = cx - side * 97;
-	const lidY = (xx: number) => lidOut + ((xx - xo) * (lidIn - lidOut)) / (xi - xo);
-	const below = `M ${xo + side * 40} ${lidY(xo + side * 40)} L ${xi - side * 40} ${lidY(xi - side * 40)} L ${xi - side * 40} 200 L ${xo + side * 40} 200 Z`;
-	const ir = 66 * irisK;
-	const ix = cx + look * 22 - side * 8;
-	const iy = Math.min(10, lidMid + ir - 10) + lookY * 10;
+	// tapered lash line: thin at the inner corner, thick at the outer end, with a little wing
+	const th = (u: number) => 8 + 22 * Math.pow(u, 1.4);
+	const lashFill =
+		`M ${pts.map(([x, y]) => `${x.toFixed(1)} ${(y + 4).toFixed(1)}`).join(' L ')} ` +
+		`L ${(pOut + side * 22).toFixed(1)} ${(yOut - 26).toFixed(1)} ` +
+		`L ${pts
+			.slice()
+			.reverse()
+			.map(([x, y], i) => `${x.toFixed(1)} ${(y - th(1 - i / N)).toFixed(1)}`)
+			.join(' L ')} Z`;
+	const below = `${lidCurve} L ${pOut} 220 L ${pIn} 220 Z`;
+	const rx = 60 * irisK;
+	const ry = 74 * irisK;
+	const ix = cx + look * 22 - side * 4;
+	const iy = Math.max(-6, Math.min(16, midY + ry - 44)) + lookY * 10;
+	const [l1x, l1y] = lidPt(0.72);
+	const [l2x, l2y] = lidPt(0.88);
 	return (
 		<g>
 			<defs>
-				{grad}
+				<linearGradient id={`${id}ig`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor={IRIS_DK} />
+					<stop offset="0.5" stopColor={IRIS} />
+					<stop offset="1" stopColor={IRIS_LT} />
+				</linearGradient>
 				<clipPath id={`${id}lid`}>
 					<path d={below} />
 				</clipPath>
@@ -111,31 +105,46 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 			</defs>
 			<g clipPath={`url(#${id}lid)`}>
 				<path d={shape} fill="#fff" />
-				<g clipPath={`url(#${id})`}>{iris(ix, iy, ir)}</g>
-				{/* eye contour 12 */}
-				<path d={shape} fill="none" stroke={INK} strokeWidth={12} />
+				<g clipPath={`url(#${id})`}>
+					{/* iris: gradient, ring, pupil, light crescent and highlights */}
+					<ellipse cx={ix} cy={iy} rx={rx} ry={ry} fill={`url(#${id}ig)`} />
+					<ellipse cx={ix} cy={iy + ry * 0.48} rx={rx * 0.6} ry={ry * 0.32} fill={IRIS_LT} opacity={0.7} />
+					<ellipse cx={ix} cy={iy - ry * 0.04} rx={rx * 0.42} ry={ry * 0.5} fill="#2e1a52" />
+					<ellipse cx={ix} cy={iy} rx={rx - 3} ry={ry - 3} fill="none" stroke={IRIS_DK} strokeWidth={7} />
+					{/* shadow of the lid on the eyeball */}
+					<path d={lidCurve} stroke="#9a86c4" strokeWidth={34} fill="none" opacity={0.55} />
+					<ellipse cx={ix - rx * 0.4} cy={iy - ry * 0.36} rx={rx * 0.3} ry={ry * 0.24} fill="#fff" />
+					<circle cx={ix + rx * 0.42} cy={iy - ry * 0.3} r={rx * 0.11} fill="#fff" />
+					<circle cx={ix + rx * 0.3} cy={iy + ry * 0.5} r={rx * 0.15} fill="#fff" opacity={0.9} />
+				</g>
+				{/* thin lower contour, a bit darker at the outer corner */}
+				<path d={`M ${cx - side * 30} ${bot - 1} Q ${cx + side * 56} ${bot - 4} ${xOut - side * 6} ${bot * 0.25}`} stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
 			</g>
-			{/* lid bar */}
-			<path d={`M ${xi} ${lidY(xi)} L ${xo} ${lidY(xo)}`} stroke={INK} strokeWidth={BW} strokeLinecap="round" />
-			<Lashes x={xo} y={lidY(xo)} side={side} ang={0} />
+			<path d={lashFill} fill={INK} strokeLinejoin="round" />
+			{/* lashes */}
+			<g stroke={INK} strokeLinecap="round" fill="none">
+				<path d={`M ${l1x} ${l1y - th(0.72) + 6} q ${side * 4} -14 ${side * 18} -24`} strokeWidth={8} />
+				<path d={`M ${l2x} ${l2y - th(0.88) + 6} q ${side * 10} -10 ${side * 28} -14`} strokeWidth={8} />
+			</g>
 		</g>
 	);
 };
 
+/** thin soft arched brow; tilt > 0: inner end lower (angry), < 0: inner end higher (sad) */
 const Brow: React.FC<{side: -1 | 1; y: number; tilt: number; thick: number}> = ({side, y, tilt, thick}) => (
-	<path d={`M ${side * 12} ${y + tilt * 30} L ${side * 206} ${y - tilt * 22}`} stroke={INK} strokeWidth={thick} fill="none" strokeLinecap="round" />
+	<path d={`M ${side * 40} ${y + tilt * 40 + 6} Q ${side * 120} ${y - 22 - tilt * 4} ${side * 196} ${y - tilt * 28 + 8}`} stroke={INK} strokeWidth={thick} fill="none" strokeLinecap="round" />
 );
 
 type MK = 'grin' | 'o' | 'smile' | 'flat' | 'frown' | 'teeth';
 const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	const y = 212;
 	if (kind === 'grin') {
-		const h = 50 + open * 40;
+		// cute open smile: small "D" mouth with a tongue, no teeth row
+		const h = 34 + open * 18;
 		return (
-			<g transform={`translate(0 ${y - 20})`}>
-				<path d={`M -112 -16 Q 0 0 112 -16 Q 96 ${h} 0 ${h + 10} Q -96 ${h} -112 -16 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
-				<path d="M -100 -11 Q 0 4 100 -11 L 94 10 Q 0 22 -94 10 Z" fill="#fff" />
-				<path d={`M -56 ${h - 4} Q 0 ${h - 40} 56 ${h - 4} Q 0 ${h + 10} -56 ${h - 4} Z`} fill="#f07a90" />
+			<g transform={`translate(0 ${y - 22})`}>
+				<path d={`M -58 0 Q 0 12 58 0 Q 50 ${h} 0 ${h + 4} Q -50 ${h} -58 0 Z`} fill="#8e2a36" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+				<path d={`M -30 ${h - 2} Q 0 ${h - 26} 30 ${h - 2} Q 0 ${h + 6} -30 ${h - 2} Z`} fill="#f08a9c" />
 			</g>
 		);
 	}
@@ -149,17 +158,17 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 		);
 	}
 	if (kind === 'o') {
-		const r = 22 + open * 14;
+		const r = 17 + open * 12;
 		return (
 			<g transform={`translate(0 ${y - 10})`}>
-				<ellipse cx={0} cy={0} rx={r * 1.1} ry={r} fill="#86202c" stroke={INK} strokeWidth={12} />
+				<ellipse cx={0} cy={0} rx={r * 0.92} ry={r * 1.08} fill="#8e2a36" stroke={INK} strokeWidth={10} />
 				<ellipse cx={0} cy={r * 0.42} rx={r * 0.62} ry={r * 0.36} fill="#f07a90" />
 			</g>
 		);
 	}
-	if (kind === 'smile') return <path d={`M -44 ${y - 12} Q 0 ${y + 18} 44 ${y - 12}`} stroke={INK} strokeWidth={16} fill="none" strokeLinecap="round" />;
-	if (kind === 'frown') return <path d={`M -64 ${y + 16} Q -40 ${y - 22} 0 ${y - 22} Q 40 ${y - 22} 64 ${y + 16}`} stroke={INK} strokeWidth={18} fill="none" strokeLinecap="round" />;
-	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
+	if (kind === 'smile') return <path d={`M -40 ${y - 10} Q 0 ${y + 16} 40 ${y - 10}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />;
+	if (kind === 'frown') return <path d={`M -38 ${y + 8} Q 0 ${y - 14} 38 ${y + 8}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />;
+	return <path d={`M -24 ${y} L 24 ${y}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />;
 };
 
 export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500, lockLen = 1500, part = "all"}) => {
@@ -170,14 +179,14 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 	const breathe = Math.sin(t * 2.2) * 5;
 
 	const cfg = {
-		calm: {open: 0.95, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'smile', look: 0},
-		smug: {open: 0.55, round: false, slant: 0.1, brow: -185, bt: 0.1, bw: 17, m: 'o', look: 0},
-		shock: {open: 1, round: true, slant: 0, brow: -225, bt: 0.5, bw: 19, m: 'grin', look: 0},
-		happy: {open: 0, round: false, slant: 0, brow: -210, bt: -0.15, bw: 15, m: 'grin', look: 0},
-		blush: {open: 0.5, round: false, slant: -0.2, brow: -190, bt: -0.4, bw: 15, m: 'o', look: 0.8},
-		talk: {open: 0.92, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'o', look: 0},
-		angry: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'frown', look: 0},
-		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
+		calm: {open: 1, slant: 0, brow: -206, bt: 0, m: 'smile', look: 0},
+		smug: {open: 0.6, slant: 0.1, brow: -196, bt: 0.15, m: 'smile', look: 0},
+		shock: {open: 1.15, slant: 0, brow: -236, bt: -0.25, m: 'o', look: 0},
+		happy: {open: 0, slant: 0, brow: -214, bt: -0.15, m: 'grin', look: 0},
+		blush: {open: 0.62, slant: -0.25, brow: -204, bt: -0.35, m: 'o', look: 0.8},
+		talk: {open: 0.98, slant: 0, brow: -206, bt: 0, m: 'o', look: 0},
+		angry: {open: 0.82, slant: 0.8, brow: -192, bt: 0.75, m: 'frown', look: 0},
+		sad: {open: 0.8, slant: -0.6, brow: -206, bt: -0.7, m: 'frown', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink);
 	const lk = look + cfg.look;
@@ -284,8 +293,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				return <rect key={a} x={a - 26} y={yy - 9} width={52} height={18} rx={9} fill={HAIR_HI} transform={`rotate(${(a - 30) * 0.12} ${a} ${yy})`} />;
 			})}
 			{/* eyes + brows sit over the fringe like in the reference */}
-			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}l`} />
-			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}r`} />
+			<Eye side={-1} open={open} slant={cfg.slant} look={lk} lookY={lookY} happy={expr === 'happy'} id={`${id}l`} />
+			<Eye side={1} open={open} slant={cfg.slant} look={lk} lookY={lookY} happy={expr === 'happy'} id={`${id}r`} />
 			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
 			<Brow side={1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
 			{expr === 'blush' && <path d="M 330 -470 q 30 50 0 78 q -30 -28 0 -78 Z" fill="#8ccaf2" stroke={INK} strokeWidth={7} />}

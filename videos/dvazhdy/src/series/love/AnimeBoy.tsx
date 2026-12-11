@@ -113,9 +113,10 @@ const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id})
 	const xi = cx - side * 88;
 	const yo = lidMid - slant * 22;
 	const yi = lidMid + slant * 22;
+	const lidPath = `M ${xi} ${yi} Q ${cx} ${(yi + yo) / 2 - 18} ${xo} ${yo}`;
 	const below = arched
 		? `M ${cx - 120} -300 L ${cx + 120} -300 L ${cx + 120} 200 L ${cx - 120} 200 Z`
-		: `M ${xo + side * 40} ${yo - 4} L ${xi - side * 40} ${yi - 4} L ${xi - side * 40} 200 L ${xo + side * 40} 200 Z`;
+		: `M ${xi - side * 40} ${yi + (side * 40 * (yo - yi)) / (xo - xi)} L ${xi} ${yi} Q ${cx} ${(yi + yo) / 2 - 18} ${xo} ${yo} L ${xo + side * 40} ${yo + (side * 40 * (yo - yi)) / (xo - xi)} L ${xo + side * 40} 200 L ${xi - side * 40} 200 Z`;
 	const hl = (
 		<g fill="#fff">
 			<circle cx={ix - 25} cy={iy - 36} r={shock ? 24 : 22} />
@@ -142,7 +143,9 @@ const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id})
 				<path d={oval} fill="#fff" />
 				<g clipPath={`url(#${id}o)`}>
 					{/* lavender shade under the lid */}
-					<path d={`M ${cx - 90} ${arched ? -112 : Math.min(yo, yi)} L ${cx + 90} ${arched ? -112 : Math.min(yo, yi)} L ${cx + 90} ${(arched ? -76 : Math.max(yo, yi) + 22)} L ${cx - 90} ${(arched ? -76 : Math.max(yo, yi) + 22)} Z`} fill="#d9d6ee" />
+					{arched ? (
+						<path d={`M ${cx - 90} -112 L ${cx + 90} -112 L ${cx + 90} -76 L ${cx - 90} -76 Z`} fill="#d9d6ee" />
+					) : null}
 					<ellipse cx={ix} cy={iy} rx={irx} ry={iry} fill={`url(#${id}ig)`} stroke={PUPIL} strokeWidth={8} />
 					<ellipse cx={ix} cy={iy - iry * 0.55} rx={irx * 0.8} ry={iry * 0.3} fill={IRIS_DK} opacity={0.55} />
 					<ellipse cx={cx + look * 24} cy={iy - 4} rx={prx} ry={pry} fill={PUPIL} />
@@ -152,6 +155,7 @@ const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id})
 				<path d={oval} fill="none" stroke={INK} strokeWidth={7} />
 				<path d={`M ${cx - rx * 0.62} ${bot - ry * 0.21} Q ${cx} ${bot + 8} ${cx + rx * 0.62} ${bot - ry * 0.21}`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
 				<path d={`M ${cx + side * rx} ${cy + 40} Q ${cx + side * rx} ${bot - 20} ${cx + side * rx * 0.62} ${bot - ry * 0.21}`} stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" />
+				{!arched && <path d={lidPath} stroke="#a9a6cc" strokeWidth={30} fill="none" opacity={0.6} />}
 			</g>
 			{arched ? (
 				<g fill={INK}>
@@ -160,7 +164,10 @@ const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id})
 					<ellipse cx={cx + 85} cy={-46} rx={11} ry={17} />
 				</g>
 			) : (
-				<path d={`M ${xi} ${yi} L ${xo} ${yo}`} stroke={INK} strokeWidth={22} strokeLinecap="round" />
+				<g fill={INK}>
+					<path d={lidPath} stroke={INK} strokeWidth={20} fill="none" strokeLinecap="round" />
+					<ellipse cx={xo} cy={yo + 2} rx={11} ry={16} transform={`rotate(${side * -20} ${xo} ${yo})`} />
+				</g>
 			)}
 		</g>
 	);
@@ -185,8 +192,8 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	if (kind === 'teeth')
 		return (
 			<g>
-				<path d="M -50 190 Q 0 182 50 190 L 46 226 Q 0 234 -46 226 Z" fill="#fff" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-				<path d="M -48 208 L 48 208" stroke={INK} strokeWidth={5} />
+				<path d="M -44 194 Q 0 184 44 194 Q 40 224 0 226 Q -40 224 -44 194 Z" fill="#7c1e26" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+				<path d="M -38 194 Q 0 186 38 194 L 36 206 Q 0 200 -36 206 Z" fill="#fff" />
 			</g>
 		);
 	if (kind === 'o') {
@@ -220,8 +227,8 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 		shock: {open: 1, slant: 0, brow: -215, bt: 0.4, m: 'o', look: 0},
 		happy: {open: 0, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
 		blush: {open: 0.55, slant: -0.25, brow: null, bt: 0, m: 'wave', look: 0.7},
-		angry: {open: 0.62, slant: 1, brow: -160, bt: 0.8, m: 'teeth', look: 0},
-		sad: {open: 0.6, slant: -0.9, brow: -175, bt: -0.8, m: 'frown', look: 0},
+		angry: {open: 0.66, slant: 0.8, brow: -142, bt: 0.9, m: 'teeth', look: 0},
+		sad: {open: 0.66, slant: -0.6, brow: -150, bt: -0.8, m: 'frown', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink);
 	const lk = look + cfg.look;
