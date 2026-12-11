@@ -20,6 +20,9 @@ export const HAIRS: Record<string, HairPal> = {
 	black: {top: '#4a4458', base: '#3a3446', dk: '#2e2a38', fr: '#24202c', line: '#181520', hi: '#8a86a0'},
 	ash: {top: '#b8b0a8', base: '#a29a92', dk: '#8a827a', fr: '#726a62', line: '#5a524c', hi: '#e6e0da'},
 	sand: {top: '#bb8d4a', base: '#a97a3a', dk: '#8a5e26', fr: '#6c4618', line: '#5e3c12', hi: '#ecc994'},
+	auburn: {top: '#c0683e', base: '#a8542e', dk: '#8e4424', fr: '#74361c', line: '#5a2814', hi: '#f0b08a'},
+	navy: {top: '#4a5a8a', base: '#3c4a78', dk: '#303c66', fr: '#262f52', line: '#1a2240', hi: '#9aaad8'},
+	blonde: {top: '#f2d48a', base: '#e6c070', dk: '#d0a656', fr: '#b88c40', line: '#8e6a2a', hi: '#fff0c4'},
 	mint: {top: '#7cc4b4', base: '#62ae9e', dk: '#4c9686', fr: '#3a7c6e', line: '#2c6256', hi: '#c4eee4'},
 };
 export const IRISES: Record<string, IrisPal> = {

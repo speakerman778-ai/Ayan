@@ -4,7 +4,7 @@ import {useLook} from './Looks';
 /* Даша — bust in the big-eye webcomic manner (style study of the author's reference, own character).
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
-export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum';
+export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep';
 export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
 
 const INK = '#1e1513';
@@ -202,6 +202,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		blush: {open: 0.5, round: false, slant: -0.2, brow: -190, bt: -0.4, bw: 15, m: 'o', look: 0.8},
 		talk: {open: 0.92, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'o', look: 0},
 		angry: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'frown', look: 0},
+		sleep: {open: 0.04, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'flat', look: 0},
 		tantrum: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'yell', look: 0},
 		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
 	}[expr];
