@@ -31,7 +31,7 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 		o: {kind: 'hoodie', top: '#f0c050', topSh: '#dca83a', bottom: 'jeans', pants: '#5a7ab0', pantsSh: '#48669a', shoe: '#f4f0ea', shoeSh: '#cfc8bc'}},
 	// Варя ночью: пижама в звёздочки (котов нет в узорах рига — звёзды)
 	varyaPj: {who: 'girl', lk: {hair: HAIRS.auburn, iris: IRISES.green, style: 'long', clip: false},
-		o: {kind: 'pajama', top: '#cfe6d8', topSh: '#b2d2c0', accent: '#f0a868', pattern: 'stars', pants: '#cfe6d8', pantsSh: '#b2d2c0', shoeKind: 'slipper', shoe: '#f0a868', shoeSh: '#d88c4c'}},
+		o: {kind: 'pajama', top: '#cfe6d8', topSh: '#b2d2c0', accent: '#f0a868', pattern: 'cats', pants: '#cfe6d8', pantsSh: '#b2d2c0', shoeKind: 'slipper', shoe: '#f0a868', shoeSh: '#d88c4c'}},
 	// Ян: тёмно-синие лохмы, большая серая толстовка
 	yan: {who: 'boy', lk: {hair: HAIRS.navy, iris: IRISES.blue},
 		o: {kind: 'hoodie', top: '#a8acb8', topSh: '#90949f', bottom: 'jeans', pants: '#3e4658', pantsSh: '#323a4a', shoe: '#e8e8e8', shoeSh: '#bcbcbc'}},

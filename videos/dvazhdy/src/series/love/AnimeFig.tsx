@@ -20,7 +20,7 @@ export type FigOutfit = {
 	inner?: string; // shirt under an open cardigan / jacket / coat
 	bottom?: 'pants' | 'jeans' | 'skirt' | 'shorts'; pants: string; pantsSh: string; tights?: string;
 	shoeKind?: 'sneaker' | 'boot' | 'slipper' | 'flat'; shoe: string; shoeSh: string;
-	scarf?: string; hat?: string; mitt?: string; tie?: string; accent?: string; pattern?: 'hearts' | 'stars' | 'dots' | 'dino';
+	scarf?: string; hat?: string; mitt?: string; tie?: string; accent?: string; pattern?: 'hearts' | 'stars' | 'dots' | 'dino' | 'cats';
 };
 export const DASHA_FIG: FigOutfit = {kind: 'cardigan', top: '#d8ccf0', topSh: '#bcaedc', inner: '#fffaf2', pants: '#a99cc6', pantsSh: '#9286b2', shoe: '#f4f0ea', shoeSh: '#cfc8bc'};
 export const TIM_FIG: FigOutfit = {kind: 'hoodie', top: '#a9c6ea', topSh: '#8fb0da', bottom: 'jeans', pants: '#9ea6b6', pantsSh: '#8890a2', shoe: '#e8e8e8', shoeSh: '#bcbcbc'};
@@ -125,7 +125,9 @@ const circ = (c: V, r: number) => `M ${P2([c[0] - r, c[1]])} a ${r} ${r} 0 1 0 $
 
 const HEART = 'M 0 10 C -26 -10 -22 -30 -10 -30 C -4 -30 0 -24 0 -20 C 0 -24 4 -30 10 -30 C 22 -30 26 -10 0 10 Z';
 const DINO = 'M -28 14 Q -30 -6 -12 -8 L -6 -22 Q 4 -34 14 -24 L 12 -16 L 4 -14 Q 14 -4 26 -2 L 30 6 L 18 6 L 18 14 L 10 14 L 8 6 L -8 6 L -10 14 L -18 14 Q -22 8 -28 14 Z';
-const PAT = (p?: string) => (p === 'hearts' ? HEART : p === 'dino' ? DINO : STAR);
+const PAT = (p?: string) => (p === 'hearts' ? HEART : p === 'dino' ? DINO : p === 'cats' ? CAT : STAR);
+/* a cat's head: round face with two pointed ears */
+const CAT = 'M -23 -2 L -21 -28 L -8 -16 Q 0 -19 8 -16 L 21 -28 L 23 -2 Q 23 21 0 21 Q -23 21 -23 -2 Z';
 const STAR = 'M 0 -26 L 7 -8 L 26 -8 L 11 4 L 17 23 L 0 12 L -17 23 L -11 4 L -26 -8 L -7 -8 Z';
 const SKIN_SH = '#efc4ad';
 
