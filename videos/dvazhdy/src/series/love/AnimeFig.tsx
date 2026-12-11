@@ -1,3 +1,4 @@
+import {LookCtx, CharLook} from './Looks';
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {GirlBust, GirlExpr} from './AnimeGirl';
@@ -163,8 +164,8 @@ export const AnimeFig: React.FC<{
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
 	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground'; /** bench: knees turned to this side (-1 left, 1 right), thighs seen in length */ sitSide?: -1 | 1;
 	/** with reach: bend the elbows outward (away from the body) instead of the lower solution, e.g. hands on spread knees */ elbowsOut?: boolean;
-	/** walking in place, front view: step phase (1 = one step). Feet lift in turn, the body bobs and sways */ walk?: number; walkSway?: boolean;
-}> = ({who, x, y, s, o, t = 0, walk, walkSway = true, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	/** walking in place, front view: step phase (1 = one step). Feet lift in turn, the body bobs and sways */ walk?: number; walkSway?: boolean; lk?: CharLook;
+}> = ({who, x, y, s, o, t = 0, walk, walkSway = true, lk, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -795,7 +796,7 @@ export const AnimeFig: React.FC<{
 		<g>{crossKnee(1)}</g>
 	</>) : null;
 
-	return (
+	return (<LookCtx.Provider value={lk ?? {}}>
 		<g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-D.floor - D.shoeH}) rotate(${wSway} 0 ${D.floor})`}>
 			<defs>
 				{[-1, 1].map((sd) => (
@@ -871,7 +872,7 @@ export const AnimeFig: React.FC<{
 				))}
 			</g>
 		</g>
-	);
+	</LookCtx.Provider>);
 };
 
 export const AnimeWardrobe: React.FC = () => {

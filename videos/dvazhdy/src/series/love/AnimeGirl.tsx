@@ -1,4 +1,5 @@
 import React from 'react';
+import {useLook} from './Looks';
 
 /* Даша — bust in the big-eye webcomic manner (style study of the author's reference, own character).
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
@@ -38,6 +39,8 @@ const Lashes: React.FC<{x: number; y: number; side: -1 | 1; ang: number}> = ({x,
 );
 /** side −1 = viewer's left. open 1..0. slant > 0: inner end of the lid lower (angry), < 0: inner end higher (sad). */
 const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, id}) => {
+	const LK = useLook();
+	const IRIS = LK.iris?.mid ?? '#a888e6', IRIS_DK = LK.iris?.dk ?? '#5a3ca2', IRIS_LT = LK.iris?.lt ?? '#dccbf8';
 	const cx = side * 123;
 	const grad = (
 		<linearGradient id={`${id}ig`} x1="0" y1="0" x2="0" y2="1">
@@ -162,7 +165,12 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
 };
 
-export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500, lockLen = 1500, part = "all"}) => {
+export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all"}) => {
+	const LK = useLook();
+	const HAIR_TOP = LK.hair?.top ?? '#9a7cb4', HAIR = LK.hair?.base ?? '#8a6ca6', HAIR_DK = LK.hair?.dk ?? '#7c609a', HAIR_FR = LK.hair?.fr ?? '#644a84', HAIR_LINE = LK.hair?.line ?? '#4e3868', HAIR_HI = LK.hair?.hi ?? '#cdb8e6';
+	const style = LK.style ?? 'long';
+	const hairLen = style === 'long' ? hairLen0 : style === 'bob' ? 330 : style === 'pony' ? 300 : 120;
+	const lockLen = style === 'long' ? lockLen0 : style === 'bob' ? 300 : style === 'pony' ? 330 : 60;
 	const id = React.useMemo(() => `gb${uid++}`, []);
 	const ph = (t + 1.1) % 3.3;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -179,7 +187,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		angry: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'frown', look: 0},
 		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
 	}[expr];
-	const open = cfg.open * (1 - blink);
+	const open = cfg.open * (1 - blink) * (LK.adult ? 0.8 : 1);
 	const lk = look + cfg.look;
 	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : 0.6);
 	const mKind = (expr === 'talk' && mo < 0.25 ? 'smile' : cfg.m) as MK;
@@ -199,14 +207,14 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 					<stop offset="0" stopColor={HAIR_TOP} />
 					<stop offset="0.3" stopColor={HAIR} />
 					<stop offset="0.6" stopColor={HAIR_DK} />
-					<stop offset="1" stopColor="#725890" />
+					<stop offset="1" stopColor={HAIR_FR} />
 				</linearGradient>
 				<linearGradient id={`${id}bang`} gradientUnits="userSpaceOnUse" x1="0" y1="-704" x2="0" y2="-100">
 					<stop offset="0" stopColor={HAIR_TOP} />
-					<stop offset="0.35" stopColor="#84669f" />
-					<stop offset="0.62" stopColor="#74589a" />
+					<stop offset="0.35" stopColor={HAIR} />
+					<stop offset="0.62" stopColor={HAIR_DK} />
 					<stop offset="0.8" stopColor={HAIR_FR} />
-					<stop offset="1" stopColor="#5e4480" />
+					<stop offset="1" stopColor={HAIR_LINE} />
 				</linearGradient>
 				<radialGradient id={`${id}blush`}>
 					<stop offset="0" stopColor="#f2546c" stopOpacity={0.75} />
@@ -214,7 +222,17 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				</radialGradient>
 			</defs>
 			{part !== "front" && <g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
-			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} /></g>}
+			{style === 'pony' && <g transform={`rotate(${sway * 1.6} 250 -600)`}>
+				<path d={`M 170 -690 C 470 -760 600 -420 560 -60 C 540 160 470 360 400 470 L 380 330 L 330 420 C 370 200 420 -60 380 -300 C 350 -470 280 -560 170 -560 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d="M 430 -520 C 500 -330 490 -90 440 150" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
+				<ellipse cx={250} cy={-640} rx={70} ry={52} transform="rotate(-25 250 -640)" fill={LK.scrunchie ?? '#7fd0b8'} stroke={INK} strokeWidth={14} />
+			</g>}
+			{style === 'bun' && <g>
+				<circle cx={0} cy={-880} r={170} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />
+				<path d="M -100 -920 Q 0 -1010 100 -920 M -120 -850 Q 0 -940 120 -850" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
+			</g>}
+			{style !== 'long' && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 396 ${hairLen - 260} 392 ${hairLen - 90} ${340 + sway} ${hairLen} Q ${sway} ${hairLen + 50} ${-340 + sway} ${hairLen} C -392 ${hairLen - 90} -396 ${hairLen - 260} -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}
+			{style === 'long' && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}</g>}
 			{part !== "back" && <>
 			{!headOnly && (<>{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
 			<g transform={`translate(0 ${breathe})`}>
@@ -249,12 +267,12 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			<Mouth kind={mKind} open={mo} />
 			{expr === 'sad' && <path d="M -190 60 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
 			{/* side locks: thick wedges outside the face, widening down */}
-			<path d={lockL} fill={`url(#${id}hair)`} />
-			<path d={lockR} fill={`url(#${id}hair)`} />
+			{style !== 'bun' && <path d={lockL} fill={`url(#${id}hair)`} />}
+			{style !== 'bun' && <path d={lockR} fill={`url(#${id}hair)`} />}
 			{/* only the long edges are inked: no seam where the locks meet the crown */}
-			<path d={lockL} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />
-			<path d={lockR} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />
-			{[-1, 1].map((d) => (
+			{style !== 'bun' && <path d={lockL} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />}
+			{style !== 'bun' && <path d={lockR} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />}
+			{style === 'long' && [-1, 1].map((d) => (
 				<g key={'sl' + d} stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round">
 					<path d={`M ${d * 320} 200 L ${d * 326 + sway} 520`} />
 					<path d={`M ${d * 300} 760 L ${d * 306 + sway} 1100`} />
@@ -288,6 +306,10 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}r`} />
 			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
 			<Brow side={1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
+			{LK.glasses && <g fill="none" stroke="#5a3a2a" strokeWidth={14}>
+				{[-1, 1].map((d) => <rect key={d} x={d * 130 - 118} y={-150} width={236} height={190} rx={70} />)}
+				<path d="M -12 -90 Q 0 -104 12 -90" />
+			</g>}
 			{expr === 'blush' && <path d="M 330 -470 q 30 50 0 78 q -30 -28 0 -78 Z" fill="#8ccaf2" stroke={INK} strokeWidth={7} />}
 			{expr === 'angry' && (
 				<g transform="translate(360 -640)" stroke="#e0485e" strokeWidth={13} strokeLinecap="round" fill="none">
@@ -295,7 +317,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				</g>
 			)}
 			{/* own accessory: gold star clip (reference has a triangle — we don't copy it) */}
-			<path d="M 150 -690 l 15 32 l 35 4 l -26 23 l 8 35 l -32 -19 l -32 19 l 8 -35 l -26 -23 l 35 -4 Z" fill="#f4c94c" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+			{LK.clip !== false && <path d="M 150 -690 l 15 32 l 35 4 l -26 23 l 8 35 l -32 -19 l -32 19 l 8 -35 l -26 -23 l 35 -4 Z" fill="#f4c94c" stroke={INK} strokeWidth={10} strokeLinejoin="round" />}
 			</g>
 		</>}</g>
 	);

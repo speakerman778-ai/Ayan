@@ -1,4 +1,5 @@
 import React from 'react';
+import {useLook} from './Looks';
 
 /* Тим — bust in the big-eye webcomic manner (style study of the author's reference, own character: sandy hair, blue eyes, hoodie).
    Same construction and unit system as AnimeGirl (Даша): origin = midpoint between the eyes, eye centres ±123,
@@ -86,6 +87,8 @@ const SHINE = ['M -234 -466 Q -170 -512 -92 -534', 'M -40 -564 Q 30 -580 96 -568
 /* ---------- eye (traced from the open close-up; smug lid from the half-lid close-up) ---------- */
 type EyeP = {side: -1 | 1; open: number; slant: number; look: number; lookY: number; shock: boolean; happy?: boolean; id: string};
 const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id}) => {
+	const LK = useLook();
+	const IRIS = LK.iris?.mid ?? '#3c76b6', IRIS_DK = LK.iris?.dk ?? '#173a6a', IRIS_LT = LK.iris?.lt ?? '#93c8ee';
 	const cx = side * 122;
 	const rx = 74;
 	const arched = open > 0.85;
@@ -213,6 +216,8 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 };
 
 export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500}) => {
+	const LK = useLook();
+	const HAIR_TOP = LK.hair?.top ?? '#bb8d4a', HAIR = LK.hair?.base ?? '#a97a3a', HAIR_DK = LK.hair?.dk ?? '#8a5e26', HAIR_BOT = LK.hair?.fr ?? '#6c4618', HAIR_LINE = LK.hair?.line ?? '#5e3c12', HAIR_HI = LK.hair?.hi ?? '#ecc994';
 	const id = React.useMemo(() => `bb${uid++}`, []);
 	const ph = (t + 2.2) % 3.7;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;

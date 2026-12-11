@@ -1,0 +1,31 @@
+import React from 'react';
+
+/* Side characters reuse the Даша/Тим rigs with their own look: hair colours and style, eye colour, accessories.
+   AnimeFig puts the look in this context; GirlBust/BoyBust (and their eyes) read it. No look = Даша / Тим as before. */
+export type HairPal = {top: string; base: string; dk: string; fr: string; line: string; hi: string};
+export type IrisPal = {dk: string; mid: string; lt: string};
+export type CharLook = {
+	hair?: HairPal; iris?: IrisPal;
+	/** girls: long (Даша), pony (high ponytail), bob (to the jaw), bun (adults) */
+	style?: 'long' | 'pony' | 'bob' | 'bun';
+	clip?: boolean; glasses?: boolean; adult?: boolean; scrunchie?: string; skin?: string;
+};
+export const LookCtx = React.createContext<CharLook>({});
+export const useLook = () => React.useContext(LookCtx);
+
+export const HAIRS: Record<string, HairPal> = {
+	plum: {top: '#9a7cb4', base: '#8a6ca6', dk: '#7c609a', fr: '#644a84', line: '#4e3868', hi: '#cdb8e6'},
+	ginger: {top: '#f09a5a', base: '#e07e40', dk: '#c4622a', fr: '#a84e1e', line: '#8a3c14', hi: '#ffd0a4'},
+	chestnut: {top: '#8a5a40', base: '#764832', dk: '#623a28', fr: '#4e2c1e', line: '#3e2216', hi: '#c89a7c'},
+	black: {top: '#4a4458', base: '#3a3446', dk: '#2e2a38', fr: '#24202c', line: '#181520', hi: '#8a86a0'},
+	ash: {top: '#b8b0a8', base: '#a29a92', dk: '#8a827a', fr: '#726a62', line: '#5a524c', hi: '#e6e0da'},
+	sand: {top: '#bb8d4a', base: '#a97a3a', dk: '#8a5e26', fr: '#6c4618', line: '#5e3c12', hi: '#ecc994'},
+	mint: {top: '#7cc4b4', base: '#62ae9e', dk: '#4c9686', fr: '#3a7c6e', line: '#2c6256', hi: '#c4eee4'},
+};
+export const IRISES: Record<string, IrisPal> = {
+	violet: {dk: '#5a3ca2', mid: '#a888e6', lt: '#dccbf8'},
+	blue: {dk: '#173a6a', mid: '#3c76b6', lt: '#93c8ee'},
+	green: {dk: '#1e5a3a', mid: '#3e9a62', lt: '#a8e2b8'},
+	amber: {dk: '#6a3e12', mid: '#c07c2a', lt: '#f4cc88'},
+	brown: {dk: '#3e2416', mid: '#7a4a2e', lt: '#c89a78'},
+};
