@@ -143,12 +143,19 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 		);
 	}
 	if (kind === 'yell') {
-		// angry child shout: straight top edge, round bottom (half circle)
-		const r = 70 + Math.max(0.45, open) * 20, h = r * 1.05;
+		// angry shout (author's reference): straight wide top with a white teeth band, round deep bottom, pink tongue
+		const w = 104, h = 92 + Math.max(0.45, open) * 22;
+		const D = `M ${-w} -10 L ${w} -10 C ${w} ${h * 0.7} ${w * 0.62} ${h} 0 ${h} C ${-w * 0.62} ${h} ${-w} ${h * 0.7} ${-w} -10 Z`;
+		const cid = `ym${Math.round(h * 10)}`;
 		return (
-			<g transform={`translate(0 ${y - 30})`}>
-				<path d={`M ${-r * 1.4} -10 L ${r * 1.4} -10 C ${r * 1.2} ${h * 0.8} ${r * 0.6} ${h} 0 ${h} C ${-r * 0.6} ${h} ${-r * 1.2} ${h * 0.8} ${-r * 1.4} -10 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
-				<path d={`M ${-r * 0.55} ${h - 6} Q 0 ${h - 46} ${r * 0.55} ${h - 6} Q 0 ${h + 2} ${-r * 0.55} ${h - 6} Z`} fill="#f07a90" />
+			<g transform={`translate(0 ${y - 34})`}>
+				<clipPath id={cid}><path d={D} /></clipPath>
+				<path d={D} fill="#86202c" />
+				<g clipPath={`url(#${cid})`}>
+					<rect x={-w} y={-12} width={w * 2} height={30} fill="#fff" />
+					<ellipse cx={0} cy={h + 4} rx={w * 0.62} ry={h * 0.42} fill="#f07a90" />
+				</g>
+				<path d={D} fill="none" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
 			</g>
 		);
 	}
