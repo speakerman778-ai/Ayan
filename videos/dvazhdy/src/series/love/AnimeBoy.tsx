@@ -7,7 +7,7 @@ import {useLook} from './Looks';
    and traced with a 50 % onion overlay:
    hair silhouette 20, face 20, chin 18, neck 10, lid bar 20 with 30-tall clubs, eye contour 7 (12 at the bottom), iris ring 8,
    nose 10, mouth 10, hair strands 10 in a darker hair colour (not ink), shine strokes 20. */
-export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
+export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'sleep';
 export type BoyProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1f1410';
@@ -234,6 +234,7 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 		blush: {open: 0.55, slant: -0.25, brow: null, bt: 0, m: 'wave', look: 0.7},
 		angry: {open: 0.66, slant: 0.8, brow: -142, bt: 0.9, m: 'teeth', look: 0},
 		sad: {open: 0.66, slant: -0.6, brow: -150, bt: -0.8, m: 'frown', look: 0},
+		sleep: {open: 0, slant: 0, brow: null, bt: 0, m: 'smile', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink);
 	const lk = look + cfg.look;

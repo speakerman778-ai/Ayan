@@ -55,6 +55,7 @@ import {Zont1, ZONT1_SECONDS} from './series/love/ZontFilm';
 import {Zont2, ZONT2_SECONDS} from './series/love/Zont2Film';
 import {Sosed1, SOSED1_SECONDS} from './series/love/SosedFilm';
 import {AProbeB} from './series/love/AProbeB';
+import {BlinyProba} from './series/love/Bliny';
 import {ProbeB} from './series/roul/ProbeB';
 import {ProbeC} from './series/roul/ProbeC';
 import {RealFilm5, REAL5_SECONDS} from './series/real/Film5';
@@ -107,6 +108,7 @@ export const Root: React.FC = () => (
 			<Composition id="Sosed1" component={Sosed1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(SOSED1_SECONDS * 30)} />
 			<Composition id="AnimeFlat" component={AnimeFlatSheet} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{which: "elevator"}} />
 			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
+			<Composition id="Bliny" component={BlinyProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{shot: 1}} />
 			<Composition id="AProbeB" component={AProbeB} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AnimeProba" component={AnimeProba} width={1080} height={1920} fps={30} durationInFrames={120} />
 			<Composition id="ProbeA" component={ProbeA} width={1080} height={1920} fps={30} durationInFrames={300} />

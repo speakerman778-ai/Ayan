@@ -94,7 +94,7 @@ export const VRoom: React.FC<{night?: boolean; stain?: number; stain2?: number; 
 		{/* ceiling */}
 		<rect x={-400} y={0} width={1880} height={260} fill={night ? '#6e7aa0' : '#f4f0f6'} />
 		<line x1={-400} y1={260} x2={1480} y2={260} stroke={OL} strokeWidth={8} />
-		<Stain x={560} y={130} k={stain} />
+		{stain > 0 && <Stain x={560} y={130} k={stain} />}
 		{stain2 > 0 && <Stain x={820} y={150} k={stain2} s={0.7} />}
 		{/* wallpaper: small stars */}
 		{Array.from({length: 30}).map((_, i) => <path key={i} d={STAR} transform={`translate(${-300 + (i % 6) * 330 + (Math.floor(i / 6) % 2) * 160} ${360 + Math.floor(i / 6) * 230}) scale(0.5)`} fill={night ? '#6e7aa0' : '#dcd2ea'} />)}
