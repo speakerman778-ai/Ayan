@@ -38,7 +38,7 @@ const damp = (t: number, t0: number, f = 26, d = 7) => (t < t0 ? 0 : Math.exp(-(
 const quake = (t: number) => IMPACTS.reduce((a, [t0, k]) => a + k * damp(t, t0, 55, 9), 0);
 
 /* figure units -> screen */
-const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: number): [number, number] => [x + u * s, y + (v - (who === 'girl' ? 3910 : 3880)) * s];
+const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: number): [number, number] => [x + u * s, y + (v - 3610) * s];
 /* ---------- characters ---------- */
 /* a held prop. node is drawn in "prop space": screen px of a figure at s = 0.25, origin = centre of the palm,
    turned by rot (+ follow x the forearm angle). grip = how the fingers close on it (drawn by us, the figure's own
@@ -47,7 +47,7 @@ type Grip = 'fist' | 'palm' | 'cup' | 'pinch';
 type Hold = {node?: React.ReactNode | ((o: {other: [number, number]}) => React.ReactNode); grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
 type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
 	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold};
-const FB = 3880, FG = 3910;
+const FB = 3610, FG = 3610;
 /* arm geometry (matches AnimeFig) so every pose can be resolved to hand + elbow and blended */
 const GEO = {girl: {sh: 300, shY: 593, up: 610, fore: 570}, boy: {sh: 378, shY: 657, up: 590, fore: 560}};
 const rest = (who: 'girl' | 'boy', sd: number, t: number): [number, number] => {

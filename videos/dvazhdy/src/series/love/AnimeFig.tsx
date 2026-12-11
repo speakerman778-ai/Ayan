@@ -57,8 +57,8 @@ type Dims = {
 };
 /* joint geometry (sh, top, slW → shoulder y, up, fore, floor, shoeH) is shared with the film: do not change it.
    half / waist / hip = drawn torso half-widths at the chest, waist and hem; pHalf = trousers half-width. */
-const BOY: Dims = {neckEnd: 600, top: 570, half: 358, waist: 348, hip: 350, hem: 1930, sh: 378, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 372, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 330};
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 274, waist: 252, hip: 280, hem: 1800, sh: 300, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 318, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 286};
+const BOY: Dims = {neckEnd: 600, top: 570, half: 358, waist: 348, hip: 350, hem: 1930, sh: 378, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 372, split: 2253, floor: 3470, cuff: 150, shoeH: 140, shoeW: 330};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 274, waist: 252, hip: 280, hem: 1800, sh: 300, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 318, split: 2115, floor: 3480, cuff: 0, shoeH: 130, shoeW: 286};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
