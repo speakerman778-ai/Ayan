@@ -143,13 +143,12 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 		);
 	}
 	if (kind === 'yell') {
-		// angry child shout: wide open, corners pulled down, little fang
-		const h = 46 + Math.max(0.45, open) * 60;
+		// angry child shout: straight top edge, round bottom (half circle)
+		const r = 70 + Math.max(0.45, open) * 20, h = r * 1.05;
 		return (
-			<g transform={`translate(0 ${y - 26})`}>
-				<path d={`M -96 10 Q -50 -14 0 -14 Q 50 -14 96 10 Q 70 ${h} 0 ${h + 8} Q -70 ${h} -96 10 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
-				<path d={`M -50 ${h - 2} Q 0 ${h - 34} 50 ${h - 2} Q 0 ${h + 6} -50 ${h - 2} Z`} fill="#f07a90" />
-				<path d="M 34 -10 L 46 18 L 58 -7 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+			<g transform={`translate(0 ${y - 30})`}>
+				<path d={`M ${-r} -10 L ${r} -10 C ${r} ${h * 0.75} ${r * 0.55} ${h} 0 ${h} C ${-r * 0.55} ${h} ${-r} ${h * 0.75} ${-r} -10 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
+				<path d={`M ${-r * 0.55} ${h - 6} Q 0 ${h - 46} ${r * 0.55} ${h - 6} Q 0 ${h + 2} ${-r * 0.55} ${h - 6} Z`} fill="#f07a90" />
 			</g>
 		);
 	}
