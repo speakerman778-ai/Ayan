@@ -753,9 +753,9 @@ const BedTop: React.FC<{wall?: number}> = ({wall = 1}) => (
 	</g>
 );
 /* pillow wall down the middle (drawn over the figures). k = how much of it is built */
-const PillowWall: React.FC<{k?: number; gap?: number}> = ({k = 1, gap = 0}) => (
+const PillowWall: React.FC<{k?: number; gap?: number; from?: number; to?: number}> = ({k = 1, gap = 0, from = 0, to = 3}) => (
 	<g>
-		{[0, 1, 2, 3].map((i) => i < k * 4 && <g key={i} transform={`translate(${BED.x + (i === 1 ? gap : 0)} ${BED.y0 + 420 + i * 300}) rotate(${(i % 2 ? 4 : -4)})`}><R x={-80} y={-150} w={160} h={300} f={['#f6c6d8', '#c9b6ea', '#fff2b8', '#bfe0d0'][i]} r={60} sw={6} /><path d="M -50 -110 q 50 -16 100 0" stroke="#ffffff" strokeWidth={8} fill="none" opacity={0.6} /></g>)}
+		{[0, 1, 2, 3].map((i) => i >= from && i <= to && i < k * 4 && <g key={i} transform={`translate(${BED.x + (i === 1 ? gap : 0)} ${BED.y0 + 420 + i * 300}) rotate(${(i % 2 ? 4 : -4)})`}><R x={-80} y={-150} w={160} h={300} f={['#f6c6d8', '#c9b6ea', '#fff2b8', '#bfe0d0'][i]} r={60} sw={6} /><path d="M -50 -110 q 50 -16 100 0" stroke="#ffffff" strokeWidth={8} fill="none" opacity={0.6} /></g>)}
 	</g>
 );
 /* blanket over both, from the chest down */
@@ -1417,7 +1417,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const k = ramp(t, WS(40, 1), WS(40, 3) + 0.3);
 			const pk = ramp(t, WS(40, 4), LE(40));
-			return bedScene(t, {clasp: k * 0.5 + pk * 0.5, flash: t > L(40) && t < L(40) + 0.4 ? 1 : 0, d: {expr: t < WS(40, 1) ? 'shock' : 'blush', look: 0.4 * k, tilt: -14 * (1 - k), reachR: lerp2([200, 1300], [560, 1250], k)}, t: {expr: pk > 0.5 ? 'blush' : 'shock', look: -0.4 * pk, reachL: lerp2([-200, 1300], [-520, 1270], pk)}});
+			return bedScene(t, {clasp: k * 0.5 + pk * 0.5, flash: t > L(40) && t < L(40) + 0.4 ? 1 : 0, d: {expr: t < WS(40, 1) ? 'shock' : 'blush', look: 0.4 * k, tilt: -14 * (1 - k), reachR: lerp2([200, 1300], DHAND, k), elbowR: lerp2([400, 1250], DELB, k)}, t: {expr: pk > 0.5 ? 'blush' : 'shock', look: -0.4 * pk, reachL: lerp2([-200, 1300], THAND, pk), elbowL: lerp2([-420, 1250], TELB, pk)}});
 		},
 		over: (t) => <Thunder t={t} at={L(40)} />,
 	},
@@ -1425,14 +1425,14 @@ const SHOTS: Shot[] = [
 	{
 		t0: L(41) - 0.15,
 		cam: (lt) => [540, 960, kf(lt, [[0, 1.3], [3, 1.45]])],
-		draw: (t) => bedScene(t, {clasp: 1, d: {expr: 'sleep', look: 0.2, tilt: 4, reachR: [560, 1250]}, t: {expr: 'sleep', look: -0.2, tilt: -4, reachL: [-520, 1270]}}),
+		draw: (t) => bedScene(t, {clasp: 1, d: {expr: 'sleep', look: 0.2, tilt: 4, reachR: DHAND, elbowR: DELB}, t: {expr: 'sleep', look: -0.2, tilt: -4, reachL: THAND, elbowL: TELB}}),
 		over: (t) => <Hearts x={540} y={1080} t={t} at={WS(41, 5)} n={4} />,
 	},
 	/* 42. И Даша впервые пишет первой. Хотя он в полуметре. */
 	{
 		t0: L(42) - 0.15,
 		cam: (lt) => [420, 700, kf(lt, [[0, 1.7], [3.4, 1.8]])],
-		draw: (t) => bedScene(t, {clasp: 1, d: {expr: 'blush', look: 0, tilt: -2, reachL: [-160, 720], holdL: {node: PHONE(t), grip: 'palm', w: 24}, reachR: [560, 1250]}, t: {expr: 'sleep', look: -0.2, reachL: [-520, 1270]}}),
+		draw: (t) => bedScene(t, {clasp: 1, d: {expr: 'blush', look: 0, tilt: -2, reachL: [-160, 720], holdL: {node: PHONE(t), grip: 'palm', w: 24}, reachR: DHAND, elbowR: DELB}, t: {expr: 'sleep', look: -0.2, reachL: THAND, elbowL: TELB}}),
 	},
 	/* 43–46. chat */
 	{
@@ -1473,7 +1473,7 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [540, 960, kf(lt, [[0, 1.05], [1.8, 1.12]])],
 		draw: (t) => (
 			<g>
-				{bedScene(t, {clasp: 1, morning: true, d: {expr: 'sleep', look: 0.2, tilt: 4, reachR: [560, 1250]}, t: {expr: 'sleep', look: -0.2, tilt: -4, reachL: [-520, 1270]}})}
+				{bedScene(t, {clasp: 1, morning: true, d: {expr: 'sleep', look: 0.2, tilt: 4, reachR: DHAND, elbowR: DELB}, t: {expr: 'sleep', look: -0.2, tilt: -4, reachL: THAND, elbowL: TELB}})}
 			</g>
 		),
 		over: (t) => (
@@ -1567,15 +1567,21 @@ function Bedside() {
 /* the bed from above with both of them (Dasha left, Tim right), the pillow wall, the quilt */
 type BedOpt = {clasp?: number; wall?: number; d?: Partial<FP>; t?: Partial<FP>; flash?: number; morning?: boolean};
 const DX3 = 300, TX3 = 780, BY = 1420;
+/* hand targets (prop units) where the two hands meet over the pillow wall, a little above the quilt */
+const DHAND: V2 = [(528 - DX3) / 0.25, (790 - BY) / 0.25 + 3610];
+const THAND: V2 = [(556 - TX3) / 0.275, (800 - BY) / 0.275 + 3610];
+const DELB: V2 = [(430 - DX3) / 0.25, (770 - BY) / 0.25 + 3610];
+const TELB: V2 = [(655 - TX3) / 0.275, (775 - BY) / 0.275 + 3610];
 function bedScene(t: number, o: BedOpt) {
 	return (
 		<g>
 			<BedTop />
+			{/* the top pillow lies under their arms: a hand reaching over it crosses the border */}
+			<PillowWall k={o.wall ?? 1} to={0} />
 			<Side id="dashaPj" x={DX3} y={BY} t={t} spk="d" expr="calm" look={0} shadow={false} {...o.d} />
 			<Side id="timPj" x={TX3} y={BY} t={t} spk="t" expr="calm" look={0} shadow={false} {...o.t} />
 			<QuiltTop y={BY - 560} />
-			<PillowWall k={o.wall ?? 1} />
-			{o.clasp ? <Clasp k={o.clasp} /> : null}
+			<PillowWall k={o.wall ?? 1} from={1} />
 			{o.flash ? <rect x={-400} y={-200} width={1880} height={2400} fill="#fffef0" opacity={0.45 * o.flash} /> : null}
 			{!o.morning && <rect x={-400} y={-200} width={1880} height={2400} fill="#1a2040" opacity={0.35} />}
 			{o.morning && <rect x={-400} y={-200} width={1880} height={2400} fill="#fff2c8" opacity={0.12} />}
