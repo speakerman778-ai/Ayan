@@ -129,7 +129,7 @@ const Brow: React.FC<{side: -1 | 1; y: number; tilt: number; thick: number}> = (
 	<path d={`M ${side * 12} ${y + tilt * 30} L ${side * 206} ${y - tilt * 22}`} stroke={INK} strokeWidth={thick} fill="none" strokeLinecap="round" />
 );
 
-type MK = 'grin' | 'o' | 'smile' | 'flat' | 'frown' | 'teeth';
+type MK = 'grin' | 'o' | 'smile' | 'flat' | 'frown' | 'teeth' | 'yell';
 const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	const y = 212;
 	if (kind === 'grin') {
@@ -139,6 +139,17 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 				<path d={`M -112 -16 Q 0 0 112 -16 Q 96 ${h} 0 ${h + 10} Q -96 ${h} -112 -16 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
 				<path d="M -100 -11 Q 0 4 100 -11 L 94 10 Q 0 22 -94 10 Z" fill="#fff" />
 				<path d={`M -56 ${h - 4} Q 0 ${h - 40} 56 ${h - 4} Q 0 ${h + 10} -56 ${h - 4} Z`} fill="#f07a90" />
+			</g>
+		);
+	}
+	if (kind === 'yell') {
+		// angry child shout: wide open, corners pulled down, little fang
+		const h = 46 + Math.max(0.45, open) * 60;
+		return (
+			<g transform={`translate(0 ${y - 26})`}>
+				<path d={`M -96 10 Q -50 -14 0 -14 Q 50 -14 96 10 Q 70 ${h} 0 ${h + 8} Q -70 ${h} -96 10 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
+				<path d={`M -50 ${h - 2} Q 0 ${h - 34} 50 ${h - 2} Q 0 ${h + 6} -50 ${h - 2} Z`} fill="#f07a90" />
+				<path d="M 34 -10 L 46 18 L 58 -7 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
 			</g>
 		);
 	}
@@ -184,7 +195,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		happy: {open: 0, round: false, slant: 0, brow: -210, bt: -0.15, bw: 15, m: 'grin', look: 0},
 		blush: {open: 0.5, round: false, slant: -0.2, brow: -190, bt: -0.4, bw: 15, m: 'o', look: 0.8},
 		talk: {open: 0.92, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'o', look: 0},
-		angry: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'frown', look: 0},
+		angry: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'yell', look: 0},
 		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink) * (LK.adult ? 0.8 : 1);
