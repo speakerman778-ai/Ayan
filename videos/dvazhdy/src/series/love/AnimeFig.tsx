@@ -3,9 +3,9 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {GirlBust, GirlExpr} from './AnimeGirl';
 import {BoyBust, BoyExpr} from './AnimeBoy';
 
-/* Full figure in the reference proportions (measured on the reference frames):
-   ~5.5 heads tall, long thin neck, straight shirt to the hip, long thin sleeves
-   hanging along the body, small round fists, long straight trousers, small shoes.
+/* Full figure, anime-flat: ~5.5 heads tall, soft sloping shoulders (collar high, short neck),
+   a fuller torso (the girl with a waist and hips, the boy broader), sleeves drawn as one shape with a
+   rounded elbow, cloth folds and a cuff, relaxed hands, trousers with folds, detailed shoes.
    Units = the head's own units (origin between the eyes), so head and body share one scale.
    y = feet on the ground. */
 
@@ -52,13 +52,13 @@ export const TIM_WEAR: Record<string, FigOutfit> = {
 type Arm = [number, number]; // [shoulder angle out from the body, elbow bend], degrees
 
 type Dims = {
-	neckEnd: number; top: number; half: number; waist: number; hem: number; sh: number; slW: number; up: number; fore: number; fist: number;
+	neckEnd: number; top: number; half: number; waist: number; hip: number; hem: number; sh: number; slW: number; up: number; fore: number; fist: number;
 	pHalf: number; split: number; floor: number; cuff: number; shoeH: number; shoeW: number;
 };
-// boy: measured on the reference boy (k = 6.7 head units per reference px)
-const BOY: Dims = {neckEnd: 600, top: 570, half: 330, waist: 330, hem: 1930, sh: 378, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 345, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 250};
-// girl: measured on the reference girl (k = 8), slight waist
-const GIRL: Dims = {neckEnd: 560, top: 520, half: 272, waist: 272, hem: 1800, sh: 300, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 305, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 220};
+/* joint geometry (sh, top, slW → shoulder y, up, fore, floor, shoeH) is shared with the film: do not change it.
+   half / waist / hip = drawn torso half-widths at the chest, waist and hem; pHalf = trousers half-width. */
+const BOY: Dims = {neckEnd: 600, top: 570, half: 356, waist: 338, hip: 342, hem: 1930, sh: 378, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 372, split: 2310, floor: 3740, cuff: 150, shoeH: 140, shoeW: 330};
+const GIRL: Dims = {neckEnd: 560, top: 520, half: 270, waist: 222, hip: 276, hem: 1800, sh: 300, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 318, split: 2170, floor: 3780, cuff: 0, shoeH: 130, shoeW: 286};
 
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
@@ -68,39 +68,55 @@ const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round
 );
 
 const rad = (a: number) => (a * Math.PI) / 180;
+type V = [number, number];
+const add = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k];
+const nrm = (a: V): V => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+const P2 = (p: V) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+/* tapered limb piece from a (half-width ra) to b (half-width rb) */
+const taper = (a: V, b: V, ra: number, rb: number, extB = 0) => {
+	const u = nrm([b[0] - a[0], b[1] - a[1]]), n: V = [-u[1], u[0]];
+	const b2 = add(b, u, extB);
+	return `M ${P2(add(a, n, ra))} L ${P2(add(b2, n, rb))} L ${P2(add(b2, n, -rb))} L ${P2(add(a, n, -ra))} Z`;
+};
+const circ = (c: V, r: number) => `M ${P2([c[0] - r, c[1]])} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
 
 const HEART = 'M 0 10 C -26 -10 -22 -30 -10 -30 C -4 -30 0 -24 0 -20 C 0 -24 4 -30 10 -30 C 22 -30 26 -10 0 10 Z';
 const DINO = 'M -28 14 Q -30 -6 -12 -8 L -6 -22 Q 4 -34 14 -24 L 12 -16 L 4 -14 Q 14 -4 26 -2 L 30 6 L 18 6 L 18 14 L 10 14 L 8 6 L -8 6 L -10 14 L -18 14 Q -22 8 -28 14 Z';
 const PAT = (p?: string) => (p === 'hearts' ? HEART : p === 'dino' ? DINO : STAR);
 const STAR = 'M 0 -26 L 7 -8 L 26 -8 L 11 4 L 17 23 L 0 12 L -17 23 L -11 4 L -26 -8 L -7 -8 Z';
+const SKIN_SH = '#efc4ad';
 
-/* small relaxed hand with fingers; local frame: wrist at 0,0, fingers point to +y; sd = side (thumb faces the body) */
+/* relaxed hand: soft palm, four fingers held together (slightly curled), thumb on the body side.
+   local frame: wrist at 0,0, fingers point to +y; sd = side */
 const Hand: React.FC<{sd: number; f: number; c: string; pass: 'ink' | 'body'}> = ({sd, f, c, pass}) => {
-	const w = f * 1.3, h = f * 0.9, L = f * 1.05, fw = f * 0.32, lw = LW * 0.7;
-	const fx = [0.16, 0.39, 0.62, 0.84].map((k) => -w / 2 + w * k);
-	const fl = [0.78, 0.95, 0.88, 0.66].map((k) => k * L);
-	const fingers = fx.map((x0, i) => `M ${x0} ${h * 0.6} Q ${x0 * 1.05} ${h + fl[i] * 0.6} ${x0 * 1.18 - sd * fw * 0.2} ${h + fl[i]}`);
-	const thumb = `M ${-sd * w * 0.3} ${h * 0.3} Q ${-sd * w * 0.62} ${h * 0.55} ${-sd * w * 0.64} ${h * 0.98}`;
-	const palm = `M ${-w / 2} ${h * 0.1} Q ${-w / 2} -6 0 -8 Q ${w / 2} -6 ${w / 2} ${h * 0.1} L ${w / 2 + 2} ${h * 0.75} Q 0 ${h + 10} ${-w / 2 - 2} ${h * 0.75} Z`;
+	const w = f * 1.22, h = f * 0.92, L = f * 1.0, lw = LW * 0.7;
+	const fw = w / 4 + 2;
+	const fx = [0.14, 0.38, 0.62, 0.86].map((k) => -w / 2 + w * k);
+	const fl = [0.74, 0.92, 0.88, 0.7].map((k) => k * L);
+	const fingers = fx.map((x0, i) => `M ${x0} ${h * 0.55} Q ${x0 * 1.02 + sd * 4} ${h + fl[i] * 0.55} ${x0 * 0.96 + sd * fl[i] * 0.12} ${h + fl[i]}`);
+	const thumb = `M ${-sd * w * 0.28} ${h * 0.25} Q ${-sd * w * 0.66} ${h * 0.5} ${-sd * w * 0.6} ${h * 1.0}`;
+	const palm = `M ${-w * 0.36} -10 Q 0 -16 ${w * 0.36} -10 Q ${w / 2 + 4} ${h * 0.3} ${w / 2} ${h * 0.8} Q 0 ${h + 14} ${-w / 2} ${h * 0.8} Q ${-w / 2 - 4} ${h * 0.3} ${-w * 0.36} -10 Z`;
+	if (pass === 'ink') return (
+		<g>
+			<path d={palm} fill={INK} stroke={INK} strokeWidth={lw * 2} strokeLinejoin="round" />
+			{fingers.map((d, i) => <path key={i} d={d} stroke={INK} strokeWidth={fw + lw * 2} fill="none" strokeLinecap="round" />)}
+			<path d={thumb} stroke={INK} strokeWidth={fw * 1.08 + lw * 2} fill="none" strokeLinecap="round" />
+		</g>
+	);
 	return (
 		<g>
-			<g>
-				{pass === 'ink' ? <>
-				<path d={palm} fill={INK} stroke={INK} strokeWidth={lw * 2} strokeLinejoin="round" />
-				{fingers.map((d, i) => <path key={i} d={d} stroke={INK} strokeWidth={fw + lw * 2} fill="none" strokeLinecap="round" />)}
-				<path d={thumb} stroke={INK} strokeWidth={fw * 1.1 + lw * 2} fill="none" strokeLinecap="round" />
-				</> : <>
-				<path d={palm} fill={c} />
-				{fingers.map((d, i) => <path key={i} d={d} stroke={c} strokeWidth={fw} fill="none" strokeLinecap="round" />)}
-				<path d={thumb} stroke={c} strokeWidth={fw * 1.1} fill="none" strokeLinecap="round" />
-				{/* gaps between the fingers */}
-				{[0, 1, 2].map((i) => {
-					const xm = (fx[i] + fx[i + 1]) / 2;
-					return <path key={i} d={`M ${xm} ${h * 0.82} L ${xm - sd * 2} ${h + Math.min(fl[i], fl[i + 1]) * 0.75}`} stroke={INK} strokeWidth={lw * 0.5} strokeLinecap="round" />;
-				})}
-				<path d={`M ${-sd * w * 0.18} ${h * 0.45} q ${-sd * 10} ${h * 0.2} ${-sd * 4} ${h * 0.4}`} stroke={INK} strokeWidth={lw * 0.4} fill="none" opacity={0.5} strokeLinecap="round" />
-				</>}
-			</g>
+			<path d={palm} fill={c} />
+			{fingers.map((d, i) => <path key={i} d={d} stroke={c} strokeWidth={fw} fill="none" strokeLinecap="round" />)}
+			<path d={thumb} stroke={c} strokeWidth={fw * 1.08} fill="none" strokeLinecap="round" />
+			{/* soft shade on the outer edge of the hand */}
+			<path d={`M ${sd * w * 0.44} ${h * 0.1} Q ${sd * w * 0.52} ${h * 0.6} ${sd * w * 0.4} ${h + fl[3] * 0.7}`} stroke={SKIN_SH} strokeWidth={fw * 0.45} fill="none" strokeLinecap="round" />
+			{/* finger splits: short, only near the tips */}
+			{[0, 1, 2].map((i) => {
+				const xm = (fx[i] + fx[i + 1]) / 2;
+				const yt = h + Math.min(fl[i], fl[i + 1]) * 0.85;
+				return <path key={i} d={`M ${xm + sd * 2} ${h * 0.95} Q ${xm + sd * 6} ${(h + yt) / 2} ${xm + sd * Math.min(fl[i], fl[i + 1]) * 0.1} ${yt}`} stroke={INK} strokeWidth={lw * 0.55} fill="none" strokeLinecap="round" />;
+			})}
+			<path d={`M ${-sd * w * 0.14} ${h * 0.4} q ${-sd * 12} ${h * 0.22} ${-sd * 4} ${h * 0.46}`} stroke={INK} strokeWidth={lw * 0.4} fill="none" opacity={0.45} strokeLinecap="round" />
 		</g>
 	);
 };
@@ -112,6 +128,7 @@ export const AnimeFig: React.FC<{
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
 }> = ({who, x, y, s, o, t = 0, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
+	const girl = who === 'girl';
 	const K = o.kind;
 	const puffer = K === 'puffer';
 	const coat = K === 'coat';
@@ -122,7 +139,8 @@ export const AnimeFig: React.FC<{
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + D.slW / 2 + 16;
 	const cid = `af${who}${Math.round(x)}${Math.round(y)}`;
-	const armSkinW = D0.slW * 0.8;
+	// drawn sleeve radius (wider than the joint spacing slW: the arms are not sticks)
+	const rS = D.slW * (girl ? 0.6 : 0.64);
 	// two-bone IK: wrist to a target, elbow pointing away from the body
 	const ik = (sd: number, tg: [number, number]): Arm => {
 		const sx = sd * D.sh, sy = shY;
@@ -158,104 +176,191 @@ export const AnimeFig: React.FC<{
 		return out;
 	};
 
-	// arm: shoulder at (sd*D.sh, shY); angles measured from straight down, positive = away from the body
-	const arm = (sd: number, A: Arm, pass: 'ink' | 'body') => {
+	/* arm: shoulder at (sd*D.sh, shY); angles measured from straight down, positive = away from the body.
+	   The sleeve is ONE shape (shoulder cap, upper arm, rounded elbow, tapered forearm, cuff), outlined once,
+	   with cloth folds on the inside of the bend and a soft shade along the under side. */
+	const armParts = (sd: number, A: Arm) => {
 		const [U, F] = lens[sd] ?? [D.up, D.fore];
 		const a1 = rad(A[0]) * sd;
-		const ex = sd * D.sh + Math.sin(a1) * U;
-		const ey = shY + Math.cos(a1) * U;
 		const a2 = a1 + rad(A[1]) * sd * -1;
-		const wx = ex + Math.sin(a2) * F;
-		const wy = ey + Math.cos(a2) * F;
-		const p = `M ${sd * D.sh} ${shY} L ${ex} ${ey} L ${wx} ${wy}`;
-		const sx1 = sd * D.sh + Math.sin(a1) * U * 0.42;
-		const sy1 = shY + Math.cos(a1) * U * 0.42;
-		const stub = `M ${sd * D.sh} ${shY} L ${sx1} ${sy1}`;
-		const cx0 = ex + Math.sin(a2) * (F - 70);
-		const cy0 = ey + Math.cos(a2) * (F - 70);
+		const S: V = [sd * D.sh, shY];
+		const E: V = [S[0] + Math.sin(a1) * U, S[1] + Math.cos(a1) * U];
+		const W: V = [E[0] + Math.sin(a2) * F, E[1] + Math.cos(a2) * F];
+		const u1 = nrm([E[0] - S[0], E[1] - S[1]]), u2 = nrm([W[0] - E[0], W[1] - E[1]]);
 		const deg = (-a2 * 180) / Math.PI;
-		const r0 = D0.slW * 0.3;
-		const eDeg = (-(a1 + a2) / 2) * 180 / Math.PI;
-		const ink = (d: string, w: number, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={INK} strokeWidth={w + 2 * LW} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
-		const fill = (d: string, w: number, c: string, cap: 'round' | 'butt' = 'round') => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap={cap} strokeLinejoin="round" />;
-		const hOff = shortSl ? 6 : D.slW * 0.32;
-		const handAt = `translate(${wx + Math.sin(a2) * hOff} ${wy + Math.cos(a2) * hOff}) rotate(${deg})`;
-		if (pass === 'ink') return <g key={sd}>{shortSl ? <>{ink(p, armSkinW)}{ink(stub, D.slW)}</> : ink(p, D.slW)}{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist * handS} c={SKIN} pass="ink" /></g>}</g>;
-		const fistC = o.mitt ?? SKIN;
-		return (
-			<g key={sd}>
-				{shortSl ? (
-					<>
-						{fill(p, armSkinW, SKIN)}
-						{fill(stub, D.slW, o.top)}
-						<g transform={`translate(${sx1} ${sy1}) rotate(${(-a1 * 180) / Math.PI})`}>
-							<line x1={-D.slW / 2} y1={-4} x2={D.slW / 2} y2={-4} stroke={INK} strokeWidth={LW * 0.6} opacity={0.7} />
-						</g>
-					</>
-				) : (
-					<>
-						{!o.mitt && <g transform={handAt}><Hand sd={sd} f={D.fist * handS} c={SKIN} pass="body" /></g>}
-						{fill(p, D.slW, o.top)}
-						{puffer && [0.3, 0.62].map((f) => {
-							const qx = sd * D.sh + Math.sin(a1) * U * f * 1.6;
-							const qy = shY + Math.cos(a1) * U * f * 1.6;
-							return <path key={f} transform={`translate(${qx} ${qy}) rotate(${(-a1 * 180) / Math.PI})`} d={`M ${-D.slW / 2} 0 Q 0 26 ${D.slW / 2} 0`} stroke={INK} strokeWidth={LW * 0.55} fill="none" opacity={0.7} />;
-						})}
-						{o.pattern && <g opacity={0.9}>{[0.25, 0.6].map((f) => <path key={f} d={PAT(o.pattern)} transform={`translate(${sd * D.sh + Math.sin(a1) * U * f * 1.5} ${shY + Math.cos(a1) * U * f * 1.5}) scale(1.1)`} fill={o.accent} />)}</g>}
-						{/* cuff */}
-						<path d={`M ${cx0} ${cy0} L ${wx} ${wy}`} stroke={K === 'shirt' ? o.top : o.topSh} strokeWidth={D.slW} strokeLinecap="butt" />
-						<circle cx={wx} cy={wy} r={D.slW / 2} fill={K === 'shirt' ? o.top : o.topSh} />
-						<g transform={`translate(${cx0} ${cy0}) rotate(${deg})`}>
-							<line x1={-D.slW / 2} y1={0} x2={D.slW / 2} y2={0} stroke={INK} strokeWidth={LW * 0.7} />
-							<path d={`M ${-D.slW / 2} 70 A ${D.slW / 2} ${D.slW / 2} 0 0 0 ${D.slW / 2} 70`} stroke={INK} strokeWidth={LW} fill="none" />
-							{K === 'shirt' && <circle cx={sd * D.slW * 0.2} cy={36} r={9} fill="#d8d0c4" stroke={INK} strokeWidth={4} />}
-						</g>
-						{/* sleeve seam where it meets the shoulder */}
-						{!puffer && <path d={`M ${sd * (D.sh - D.slW * 0.5)} ${shY - D.slW * 0.25} Q ${sd * (D.sh - D.slW * 0.42)} ${shY + D.slW * 0.5} ${sd * (D.sh - D.slW * 0.5)} ${shY + D.slW * 1.1}`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.55} />}
-					</>
-				)}
-				{/* elbow: half-circle crease */}
-				<path transform={`translate(${ex} ${ey}) rotate(${eDeg})`} d={`M ${-r0} ${-r0 * 0.3} A ${r0} ${r0} 0 0 0 ${r0} ${-r0 * 0.3}`} fill="none" stroke={INK} strokeWidth={LW * 0.75} strokeLinecap="round" />
-				{/* hand: fingers, or a mitten */}
-				<g transform={`translate(${wx + Math.sin(a2) * 6} ${wy + Math.cos(a2) * 6}) rotate(${deg})`}>
-					{o.mitt ? (
-						<g transform={`translate(0 ${D.fist * 0.75})`}>
-							<circle r={D.fist * 1.12} fill={fistC} stroke={INK} strokeWidth={LW} />
-							<circle cx={-sd * D.fist * 0.8} cy={-D.fist * 0.35} r={D.fist * 0.44} fill={fistC} stroke={INK} strokeWidth={LW * 0.8} />
-							<path d={`M ${-D.fist * 0.9} ${-D.fist * 0.95} L ${D.fist * 0.9} ${-D.fist * 0.95}`} stroke={INK} strokeWidth={LW * 0.6} />
-						</g>
-					) : shortSl ? <Hand sd={sd} f={D.fist * handS} c={SKIN} pass="body" /> : null}
+		const rE = rS * 0.9, rW = rS * (puffer ? 0.86 : 0.74);
+		const bend = Math.hypot(u2[0] - u1[0], u2[1] - u1[1]); // 0 straight … 2 folded
+		const inn = nrm([u2[0] - u1[0], u2[1] - u1[1]]); // inside of the bend
+		// shade side: the side of each piece that faces down / toward the body
+		const shSide = (u: V): V => { const n: V = [-u[1], u[0]]; return n[0] * -sd * 0.7 + n[1] * 0.7 >= 0 ? n : [-n[0], -n[1]]; };
+		const n1 = shSide(u1), n2 = shSide(u2);
+		const cuffL = Math.min(F * 0.2, shortSl ? 0 : 110);
+		const C0: V = add(W, u2, -cuffL);
+		const sleeveC = K === 'shirt' ? o.top : o.topSh;
+		const hOff = shortSl ? 4 : rW * 0.45;
+		const handAt = `translate(${P2(add(W, u2, hOff))}) rotate(${deg})`;
+		const f = D.fist * handS;
+		const clipId = `${cid}a${sd}`;
+		// shapes of the long sleeve
+		const sleeve = (g: number) => [circ(S, rS + g), taper(S, E, rS + g, rE * 1.04 + g), circ(E, rE * 1.04 + g), taper(E, W, rE + g, rW + g, g * 0.6), `M ${P2(add(add(W, u2, g * 0.6), [-u2[1], u2[0]], rW + g))} Q ${P2(add(W, u2, rW * 0.28 + g))} ${P2(add(add(W, u2, g * 0.6), [-u2[1], u2[0]], -rW - g))} Z`];
+		// bare arm (short sleeves): skin limb + a short flared sleeve
+		const sk = [rS * 0.8, rS * 0.7, rS * 0.56];
+		const SX: V = add(S, u1, U * 0.44);
+		const skin = (g: number) => [circ(S, sk[0] + g), taper(S, E, sk[0] + g, sk[1] + g), circ(E, sk[1] + g), taper(E, add(W, u2, 10), sk[1] + g, sk[2] + g)];
+		const shortSleeve = (g: number) => [circ(S, rS * 1.02 + g), taper(S, SX, rS * 1.02 + g, rS * 0.98 + g, g)];
+		const hand = (pass: 'ink' | 'body') => o.mitt ? (pass === 'ink' ? null : (
+			<g transform={`translate(${P2(add(W, u2, 6))}) rotate(${deg})`}>
+				<g transform={`translate(0 ${D.fist * 0.75})`}>
+					<ellipse rx={D.fist * 1.12} ry={D.fist * 1.22} fill={o.mitt} stroke={INK} strokeWidth={LW} />
+					<ellipse cx={-sd * D.fist * 0.86} cy={-D.fist * 0.3} rx={D.fist * 0.4} ry={D.fist * 0.55} transform={`rotate(${sd * 25} ${-sd * D.fist * 0.86} ${-D.fist * 0.3})`} fill={o.mitt} stroke={INK} strokeWidth={LW * 0.8} />
+					<path d={`M ${-D.fist * 0.95} ${-D.fist * 0.8} Q 0 ${-D.fist * 0.6} ${D.fist * 0.95} ${-D.fist * 0.8}`} stroke={INK} strokeWidth={LW * 0.6} fill="none" />
+					<path d={`M ${sd * D.fist * 0.5} ${-D.fist * 0.2} q ${sd * 14} ${D.fist * 0.5} 0 ${D.fist}`} stroke="#fff" strokeWidth={10} fill="none" opacity={0.35} strokeLinecap="round" />
 				</g>
 			</g>
+		)) : <g transform={handAt}><Hand sd={sd} f={f} c={SKIN} pass={pass} /></g>;
+		const ink = (ds: string[], g: number) => ds.map((d, i) => <path key={`${g}${i}`} d={d} fill={INK} />);
+		const fill = (ds: string[], c: string) => ds.map((d, i) => <path key={i} d={d} fill={c} />);
+		// folds on the inside of the elbow: more of them the more it bends
+		const folds = () => {
+			if (bend < 0.35) return <path d={`M ${P2(add(E, inn, rE * 0.2))} q ${P2([u2[0] * 30 + inn[0] * 18, u2[1] * 30 + inn[1] * 18])} ${P2([u2[0] * 54, u2[1] * 54])}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} strokeLinecap="round" />;
+			const P = add(E, inn, rE * 0.82);
+			const k = Math.min(1, bend);
+			const ds = [
+				`M ${P2(add(P, u1, -rE * 0.9 * k))} Q ${P2(add(E, inn, rE * 0.25))} ${P2(add(P, u2, rE * 0.9 * k))}`,
+				`M ${P2(add(add(P, u1, -rE * 1.6 * k), inn, -rE * 0.05))} Q ${P2(add(add(E, u1, -rE * 0.6), inn, rE * 0.35))} ${P2(add(P, inn, -rE * 0.55))}`,
+				`M ${P2(add(add(P, u2, rE * 1.5 * k), inn, -rE * 0.08))} Q ${P2(add(add(E, u2, rE * 0.7), inn, rE * 0.3))} ${P2(add(P, inn, -rE * 0.4))}`,
+			];
+			return <>{ds.map((d, i) => <path key={i} d={d} stroke={INK} strokeWidth={LW * (i ? 0.42 : 0.55)} fill="none" strokeLinecap="round" opacity={i ? 0.55 : 0.75} />)}
+				{/* a soft highlight on the outer elbow, the cloth stretched there */}
+				<path d={`M ${P2(add(add(E, inn, -rE * 0.72), u1, -rE * 0.5))} Q ${P2(add(E, inn, -rE * 0.95))} ${P2(add(add(E, inn, -rE * 0.72), u2, rE * 0.5))}`} stroke="#fff" strokeWidth={10} fill="none" opacity={0.28} strokeLinecap="round" /></>;
+		};
+		const shade = (r0: number, r1: number, r2: number) => (
+			<g clipPath={`url(#${clipId})`}>
+				<path d={`M ${P2(add(S, n1, r0 * 1.0))} L ${P2(add(E, n1, r1 * 1.0))}`} stroke={o.topSh} strokeWidth={r0 * 0.75} strokeLinecap="round" />
+				<path d={`M ${P2(add(E, n2, r1 * 1.0))} L ${P2(add(W, n2, r2 * 1.0))}`} stroke={o.topSh} strokeWidth={r1 * 0.7} strokeLinecap="round" />
+			</g>
 		);
+		const sleeveDetails = () => (
+			<>
+				<clipPath id={clipId}>{sleeve(0).map((d, i) => <path key={i} d={d} />)}</clipPath>
+				{shade(rS, rE, rW)}
+				{puffer && [0.33, 0.68].map((q) => {
+					const c: V = add(S, u1, U * q);
+					return <path key={q} transform={`translate(${P2(c)}) rotate(${(-a1 * 180) / Math.PI})`} d={`M ${-rS} 0 Q 0 30 ${rS} 0`} stroke={INK} strokeWidth={LW * 0.55} fill="none" opacity={0.7} />;
+				})}
+				{puffer && [0.4].map((q) => {
+					const c: V = add(E, u2, F * q);
+					return <path key={q} transform={`translate(${P2(c)}) rotate(${deg})`} d={`M ${-rE} 0 Q 0 28 ${rE} 0`} stroke={INK} strokeWidth={LW * 0.55} fill="none" opacity={0.7} />;
+				})}
+				{o.pattern && <g clipPath={`url(#${clipId})`} opacity={0.9}>
+					{[add(S, u1, U * 0.35), add(S, u1, U * 0.8), add(E, u2, F * 0.4)].map((c, i) => <path key={i} d={PAT(o.pattern)} transform={`translate(${P2(c)}) scale(1.15)`} fill={o.accent} />)}
+				</g>}
+				{folds()}
+				{/* a fold or two on the upper arm, under the shoulder */}
+				<path d={`M ${P2(add(add(S, u1, U * 0.36), n1, rS * 0.55))} q ${P2([u1[0] * 34 - n1[0] * 26, u1[1] * 34 - n1[1] * 26])} ${P2([u1[0] * 70 - n1[0] * 18, u1[1] * 70 - n1[1] * 18])}`} stroke={INK} strokeWidth={LW * 0.4} fill="none" opacity={0.45} strokeLinecap="round" />
+				{/* cuff band */}
+				{cuffL > 0 && <g clipPath={`url(#${clipId})`}>
+					<path d={taper(C0, W, rW + 40, rW + 40, rW)} fill={sleeveC} />
+					<path d={`M ${P2(add(C0, [-u2[1], u2[0]], rW + 30))} Q ${P2(add(C0, u2, 16))} ${P2(add(C0, [-u2[1], u2[0]], -rW - 30))}`} stroke={INK} strokeWidth={LW * 0.65} fill="none" />
+					{(K === 'hoodie' || K === 'sweater' || K === 'cardigan') && [-0.45, 0, 0.45].map((q) => <path key={q} d={`M ${P2(add(add(C0, [-u2[1], u2[0]], rW * q), u2, 26))} L ${P2(add(add(W, [-u2[1], u2[0]], rW * q), u2, -14))}`} stroke={INK} strokeWidth={LW * 0.35} opacity={0.4} strokeLinecap="round" />)}
+					{K === 'shirt' && <circle cx={add(C0, u2, cuffL * 0.5)[0] + n2[0] * rW * 0.45} cy={add(C0, u2, cuffL * 0.5)[1] + n2[1] * rW * 0.45} r={9} fill="#d8d0c4" stroke={INK} strokeWidth={4} />}
+				</g>}
+				{/* sleeve seam where it meets the shoulder */}
+				{!puffer && <path d={`M ${sd * (D.sh - rS * 0.7)} ${shY - rS * 0.55} Q ${sd * (D.sh - rS * 0.5)} ${shY + rS * 0.4} ${sd * (D.sh - rS * 0.72)} ${shY + rS * 1.2}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" strokeLinecap="round" opacity={0.45} />}
+			</>
+		);
+		if (shortSl) {
+			return {
+				under: <>{hand('ink')}{hand('body')}</>,
+				ink: <>{ink(skin(LW), 1)}</>,
+				mid: <>
+					{fill(skin(0), SKIN)}
+					<clipPath id={clipId}>{skin(0).map((d, i) => <path key={i} d={d} />)}</clipPath>
+					<g clipPath={`url(#${clipId})`}><path d={`M ${P2(add(E, n2, sk[1]))} L ${P2(add(W, n2, sk[2]))}`} stroke={SKIN_SH} strokeWidth={sk[2] * 0.6} strokeLinecap="round" /></g>
+					{bend > 0.5 && <path d={`M ${P2(add(add(E, inn, sk[1] * 0.85), u1, -18))} q ${P2([inn[0] * -10, inn[1] * -10])} ${P2([u1[0] * 18 + u2[0] * 18, u1[1] * 18 + u2[1] * 18])}`} stroke={INK} strokeWidth={LW * 0.4} fill="none" opacity={0.5} strokeLinecap="round" />}
+					{ink(shortSleeve(LW), 2)}
+				</>,
+				top: <>
+					{fill(shortSleeve(0), o.top)}
+					<g transform={`translate(${P2(SX)}) rotate(${(-a1 * 180) / Math.PI})`}>
+						<path d={`M ${-rS * 0.98} -30 L ${rS * 0.98} -30`} stroke={o.topSh} strokeWidth={26} />
+						<path d={`M ${-rS * 0.6} -110 q 10 40 -6 70 M ${rS * 0.5} -120 q -8 40 6 74`} stroke={INK} strokeWidth={LW * 0.4} fill="none" opacity={0.45} strokeLinecap="round" />
+					</g>
+					{o.pattern && <path d={PAT(o.pattern)} transform={`translate(${P2(add(S, u1, U * 0.22))}) scale(1.15)`} fill={o.accent} />}
+				</>,
+			};
+		}
+		return {
+			under: <>{hand('ink')}{hand('body')}</>,
+			ink: <>{ink(sleeve(LW), 1)}</>,
+			mid: null,
+			top: <>{fill(sleeve(0), o.top)}{sleeveDetails()}</>,
+		};
 	};
 
-	const {top: T} = D;
-	const H = D.half + (puffer ? 44 : coat ? 18 : 0);
+	const T0 = D.top;
+	const lift = girl ? 50 : 58; // collar sits higher: the neck reads shorter
+	const T = T0 - lift;
+	const pf = puffer ? 44 : coat ? 18 : 0;
+	const H = D.half + pf, Hw = D.waist + pf, Hh = D.hip + pf;
 	const M = D.hem + (coat ? 620 : puffer ? 40 : K === 'dress' ? -120 : 0);
-	const fl = coat ? 90 : 30; // flare at the hem
-	const torso = `M ${-H + 70} ${T} L ${H - 70} ${T} Q ${H} ${T} ${H + 4} ${T + 90} L ${H + fl} ${M - 40} Q ${H + fl} ${M + 6} ${H + fl - 70} ${M + 6} Q 0 ${M + 30} ${-H - fl + 70} ${M + 6} Q ${-H - fl} ${M + 6} ${-H - fl} ${M - 40} L ${-H - 4} ${T + 90} Q ${-H} ${T} ${-H + 70} ${T} Z`;
+	const fl = coat ? 90 : puffer ? 20 : girl ? 26 : 14; // flare at the hem
+	const nk = girl ? 104 : 132; // half-width of the collar at the neck
+	const yW = T0 + (M - T0) * (girl ? 0.5 : 0.58);
+	const shTop = shY - rS + 6;
+	// right half of the torso outline, from the neck to the centre of the hem
+	const side = (sd: number) => {
+		const X = (v: number) => sd * v;
+		return [
+			`C ${X(nk + 70)} ${T + 10} ${X(D.sh - 110)} ${shTop - 8} ${X(D.sh - 10)} ${shTop}`,
+			`Q ${X(H + 20)} ${shTop + 30} ${X(H)} ${T0 + 210}`,
+			`C ${X(H - 4)} ${yW - 220} ${X(Hw)} ${yW - 140} ${X(Hw)} ${yW}`,
+			`C ${X(Hw)} ${yW + 160} ${X(Hh + fl)} ${M - 240} ${X(Hh + fl)} ${M - 40}`,
+			`Q ${X(Hh + fl)} ${M + 6} ${X(Hh + fl - 70)} ${M + 6}`,
+		];
+	};
+	const torso = [
+		`M ${-nk} ${T} Q 0 ${T + 22} ${nk} ${T}`,
+		...side(1),
+		`Q 0 ${M + 30} ${-Hh - fl + 70} ${M + 6}`,
+		`Q ${-Hh - fl} ${M + 6} ${-Hh - fl} ${M - 40}`,
+		`C ${-Hh - fl} ${M - 240} ${-Hw} ${yW + 160} ${-Hw} ${yW}`,
+		`C ${-Hw} ${yW - 140} ${-H + 4} ${yW - 220} ${-H} ${T0 + 210}`,
+		`Q ${-H - 20} ${shTop + 30} ${-D.sh + 10} ${shTop}`,
+		`C ${-D.sh + 110} ${shTop - 8} ${-nk - 70} ${T + 10} ${-nk} ${T} Z`,
+	].join(' ');
 
 	const P = D.pHalf;
-	const Lc = P * 0.42, wT = P * 0.33, wB = P * 0.27; // leg centre, half-width at the hip and at the ankle
+	const Lc = P * 0.5, wT = P * 0.47, wB = P * (girl ? 0.35 : 0.37); // leg centre, half-width at the hip and at the ankle
 	const bare = bottom === 'skirt' || bottom === 'shorts';
-	const lw2 = bare ? 0.78 : 1;
+	const lw2 = bare ? 0.86 : 1;
 	const legTop = D.hem - 60;
-	const leg = (sd: number) => `M ${sd * Lc - wT * lw2} ${legTop} L ${sd * Lc + wT * lw2} ${legTop} L ${sd * Lc + wB * lw2} ${D.floor} L ${sd * Lc - wB * lw2} ${D.floor} Z`;
+	const knee = (D.hem + D.floor) / 2 + 120;
+	const wK = (wT + wB) / 2;
+	const leg = (sd: number) => {
+		const X = (v: number) => sd * v;
+		const o1 = Lc + wT * lw2, o2 = Lc + wK * lw2 * (bare ? 0.9 : 1.02), o3 = Lc + wB * lw2;
+		const i1 = Lc - wT * lw2, i2 = Lc - wK * lw2 * (bare ? 0.9 : 0.98), i3 = Lc - wB * lw2;
+		return `M ${X(i1)} ${legTop} L ${X(o1)} ${legTop} C ${X(o1 + 6)} ${legTop + 500} ${X(o2)} ${knee - 300} ${X(o2)} ${knee} C ${X(o2)} ${knee + 300} ${X(o3 + 4)} ${D.floor - 300} ${X(o3)} ${D.floor}`
+			+ (bare ? ` L ${X(i3)} ${D.floor}` : ` Q ${X(Lc)} ${D.floor + 22} ${X(i3)} ${D.floor}`)
+			+ ` C ${X(i3 - 2)} ${D.floor - 300} ${X(i2)} ${knee + 300} ${X(i2)} ${knee} C ${X(i2)} ${knee - 300} ${X(i1 + 4)} ${legTop + 500} ${X(i1)} ${legTop} Z`;
+	};
 	const Mh = D.hem;
 	const hips = `M ${-Lc - wT} ${Mh - 200} L ${Lc + wT} ${Mh - 200} L ${Lc + wT} ${Mh + 120} Q ${Lc} ${Mh + 150} ${Lc - wT * 0.6} ${Mh + 150} L 0 ${Mh + 170} L ${-Lc + wT * 0.6} ${Mh + 150} Q ${-Lc} ${Mh + 150} ${-Lc - wT} ${Mh + 120} Z`;
 	const legFill = bare ? o.tights ?? SKIN : o.pants;
+	const legSh = bare ? (o.tights ? INK : SKIN_SH) : o.pantsSh;
 	const skirtBot = Mh + (bottom === 'shorts' ? 420 : 720);
-	const skirtW = bottom === 'shorts' ? Lc + wT + 30 : H + 150;
+	const skirtW = bottom === 'shorts' ? Lc + wT + 30 : Hh + 170;
+	const skirtTopW = Math.max(Hw, Lc + wT * lw2) + 14;
 	const skirt = bottom === 'shorts'
-		? `M ${-Lc - wT - 10} ${Mh - 220} L ${Lc + wT + 10} ${Mh - 220} L ${skirtW} ${skirtBot} L 18 ${skirtBot} L 0 ${Mh + 160} L -18 ${skirtBot} L ${-skirtW} ${skirtBot} Z`
-		: `M ${-H + 10} ${Mh - 220} L ${H - 10} ${Mh - 220} L ${skirtW} ${skirtBot - 20} Q 0 ${skirtBot + 40} ${-skirtW} ${skirtBot - 20} Z`;
+		? `M ${-skirtTopW} ${Mh - 220} L ${skirtTopW} ${Mh - 220} L ${skirtW} ${skirtBot} Q ${skirtW * 0.5} ${skirtBot + 14} 18 ${skirtBot} L 0 ${Mh + 160} L -18 ${skirtBot} Q ${-skirtW * 0.5} ${skirtBot + 14} ${-skirtW} ${skirtBot} Z`
+		: `M ${-skirtTopW} ${Mh - 220} L ${skirtTopW} ${Mh - 220} C ${skirtTopW + 60} ${Mh} ${skirtW} ${skirtBot - 200} ${skirtW} ${skirtBot - 20} Q ${skirtW * 0.5} ${skirtBot + 30} 0 ${skirtBot + 20} Q ${-skirtW * 0.5} ${skirtBot + 30} ${-skirtW} ${skirtBot - 20} C ${-skirtW} ${skirtBot - 200} ${-skirtTopW - 60} ${Mh} ${-skirtTopW} ${Mh - 220} Z`;
 
-	const head = who === 'girl'
+	const head = girl
 		? <GirlBust x={0} y={0} expr={expr as GirlExpr} t={t} headOnly neckEnd={D.neckEnd} part="front" lockLen={820} look={look} tilt={tilt} mouth={mouth} />
 		: <BoyBust x={0} y={0} expr={expr as BoyExpr} t={t} headOnly neckEnd={D.neckEnd} look={look} tilt={tilt} mouth={mouth} />;
 	// beanie, in head units
-	const hb = who === 'girl' ? {top: -860, band: -330, w: 425} : {top: -770, band: -300, w: 470};
+	const hb = girl ? {top: -860, band: -330, w: 425} : {top: -770, band: -300, w: 470};
 	const hat = o.hat ? (
 		<g transform={`rotate(${tilt} 0 300)`}>
 			<path d={`M ${-hb.w + 30} ${hb.band - 60} C ${-hb.w + 10} ${hb.top + 40} ${-180} ${hb.top - 10} 0 ${hb.top - 10} C 180 ${hb.top - 10} ${hb.w - 10} ${hb.top + 40} ${hb.w - 30} ${hb.band - 60} Z`} fill={o.hat} stroke={INK} strokeWidth={LW * 1.1} strokeLinejoin="round" />
@@ -270,30 +375,44 @@ export const AnimeFig: React.FC<{
 	const shoe = (sd: number) => {
 		const k = o.shoeKind ?? 'sneaker';
 		const w = D.shoeW, h = D.shoeH;
+		const wb = wB * lw2;
+		// toe points a little outward
+		const X = (v: number) => sd * v;
 		if (k === 'boot') return (
 			<g>
-				<path d={`M ${-wB - 14} ${-170} L ${wB + 14} ${-170} L ${wB + 14} ${h * 0.2} Q ${w / 2 + 20} ${h * 0.2} ${w / 2 + 20} ${h * 0.7} L ${w / 2 + 20} ${h} L ${-w / 2} ${h} L ${-w / 2} ${h * 0.3} Q ${-w / 2} ${h * 0.1} ${-wB - 14} ${h * 0.1} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-				<path d={`M ${-w / 2} ${h * 0.8} L ${w / 2 + 20} ${h * 0.8} L ${w / 2 + 20} ${h} L ${-w / 2} ${h} Z`} fill={o.shoeSh} stroke={INK} strokeWidth={LW * 0.7} />
-				{puffer && <path d={`M ${-wB - 26} ${-170} L ${wB + 26} ${-170} L ${wB + 26} -110 Q 0 -90 ${-wB - 26} -110 Z`} fill="#f6efe4" stroke={INK} strokeWidth={LW * 0.8} />}
+				<path d={`M ${X(-wb - 18)} ${-190} L ${X(wb + 18)} ${-190} L ${X(wb + 20)} ${h * 0.15} Q ${X(w / 2 + 34)} ${h * 0.15} ${X(w / 2 + 34)} ${h * 0.7} L ${X(w / 2 + 34)} ${h} L ${X(-w / 2 + 6)} ${h} L ${X(-w / 2 + 6)} ${h * 0.3} Q ${X(-w / 2 + 6)} ${h * 0.05} ${X(-wb - 18)} ${h * 0.05} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d={`M ${X(-wb - 10)} ${-150} Q ${X(-wb - 4)} ${-40} ${X(-wb + 30)} ${h * 0.4}`} stroke={o.shoeSh} strokeWidth={30} fill="none" strokeLinecap="round" />
+				<path d={`M ${X(-w / 2 + 6)} ${h * 0.78} L ${X(w / 2 + 34)} ${h * 0.78} L ${X(w / 2 + 34)} ${h} L ${X(-w / 2 + 6)} ${h} Z`} fill={o.shoeSh} stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
+				<path d={`M ${X(wb * 0.2)} ${h * 0.25} Q ${X(w / 2)} ${h * 0.2} ${X(w / 2 + 20)} ${h * 0.6}`} stroke="#fff" strokeWidth={10} fill="none" opacity={0.3} strokeLinecap="round" />
+				{puffer && <path d={`M ${-wb - 30} ${-190} L ${wb + 30} ${-190} L ${wb + 30} -120 Q 0 -96 ${-wb - 30} -120 Z`} fill="#f6efe4" stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />}
 			</g>
 		);
 		if (k === 'slipper') return (
 			<g>
-				<path d={`M ${-w / 2 - 10} ${h} Q ${-w / 2 - 20} ${-10} 0 ${-20} Q ${w / 2 + 30} ${-10} ${w / 2 + 20} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-				<circle cx={sd * 20} cy={10} r={34} fill="#fff" stroke={INK} strokeWidth={LW * 0.6} />
+				<path d={`M ${X(-w / 2 - 10)} ${h} Q ${X(-w / 2 - 24)} ${-14} ${X(10)} ${-24} Q ${X(w / 2 + 40)} ${-10} ${X(w / 2 + 26)} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d={`M ${X(-w / 2 - 6)} ${h * 0.72} Q ${X(10)} ${h * 0.86} ${X(w / 2 + 24)} ${h * 0.72}`} stroke={o.shoeSh} strokeWidth={22} fill="none" />
+				<circle cx={X(40)} cy={6} r={36} fill="#fff" stroke={INK} strokeWidth={LW * 0.6} />
+				{[-1, 1].map((q) => <circle key={q} cx={X(40) + q * 26} cy={-24} r={14} fill="#fff" stroke={INK} strokeWidth={LW * 0.45} />)}
 			</g>
 		);
 		if (k === 'flat') return (
 			<g>
-				<path d={`M ${-w / 2} ${h} L ${-w / 2} ${h * 0.5} Q ${-w / 2} ${h * 0.25} ${-w / 2 + 60} ${h * 0.25} L ${w / 2 - 40} ${h * 0.25} Q ${w / 2 + 14} ${h * 0.25} ${w / 2 + 14} ${h * 0.7} L ${w / 2 + 14} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-				<path d={`M ${-wB * lw2} ${h * 0.3} Q 0 ${h * 0.55} ${wB * lw2} ${h * 0.3}`} stroke={INK} strokeWidth={LW * 0.6} fill="none" />
+				<path d={`M ${X(-w / 2 + 6)} ${h} L ${X(-w / 2 + 6)} ${h * 0.5} Q ${X(-w / 2 + 6)} ${h * 0.2} ${X(-w / 2 + 60)} ${h * 0.2} L ${X(w / 2 - 30)} ${h * 0.2} Q ${X(w / 2 + 30)} ${h * 0.2} ${X(w / 2 + 30)} ${h * 0.7} L ${X(w / 2 + 30)} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d={`M ${X(-wb)} ${h * 0.28} Q 0 ${h * 0.6} ${X(wb)} ${h * 0.28}`} stroke={INK} strokeWidth={LW * 0.6} fill={legFill} />
+				<path d={`M ${X(-wb * 0.7)} ${h * 0.4} L ${X(wb * 0.7)} ${h * 0.4}`} stroke={o.shoeSh} strokeWidth={14} strokeLinecap="round" />
+				<path d={`M ${X(-w / 2 + 6)} ${h - 14} L ${X(w / 2 + 30)} ${h - 14}`} stroke={o.shoeSh} strokeWidth={18} />
+				<path d={`M ${X(w * 0.18)} ${h * 0.36} q ${X(50)} -4 ${X(80)} ${h * 0.3}`} stroke="#fff" strokeWidth={9} fill="none" opacity={0.35} strokeLinecap="round" />
 			</g>
 		);
+		// sneaker: toe cap, laces, a stripe and a thick sole
 		return (
 			<g>
-				<path d={`M ${-w / 2} ${h} L ${-w / 2} ${h * 0.35} Q ${-w / 2} 0 ${-w / 2 + 70} 0 L ${w / 2 - 70} 0 Q ${w / 2 + 10} 0 ${w / 2 + 10} ${h * 0.5} L ${w / 2 + 10} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-				<path d={`M ${-w / 2} ${h * 0.72} L ${w / 2 + 10} ${h * 0.72}`} stroke={INK} strokeWidth={LW * 0.7} />
-				<path d={`M ${-w / 2 + 8} ${h * 0.76} L ${w / 2} ${h * 0.76} L ${w / 2} ${h - 8} L ${-w / 2 + 8} ${h - 8} Z`} fill={o.shoeSh} />
+				<path d={`M ${X(-w / 2 + 4)} ${h} L ${X(-w / 2 + 4)} ${h * 0.3} Q ${X(-w / 2 + 4)} ${-6} ${X(-w / 2 + 70)} ${-6} L ${X(w / 2 - 60)} ${-6} Q ${X(w / 2 + 34)} ${h * 0.05} ${X(w / 2 + 34)} ${h * 0.55} L ${X(w / 2 + 34)} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d={`M ${X(w * 0.18)} ${h * 0.68} Q ${X(w * 0.2)} ${h * 0.12} ${X(w / 2 - 20)} ${h * 0.08}`} stroke={INK} strokeWidth={LW * 0.5} fill="none" opacity={0.6} />
+				{[0, 1, 2].map((q) => <path key={q} d={`M ${X(-wb * 0.55 + q * 34)} ${h * 0.08 + q * 4} L ${X(-wb * 0.55 + q * 34 + 46)} ${h * 0.08 + q * 4 - 14}`} stroke={INK} strokeWidth={LW * 0.45} strokeLinecap="round" opacity={0.7} />)}
+				<path d={`M ${X(-w / 2 + 60)} ${h * 0.48} Q ${X(0)} ${h * 0.3} ${X(w * 0.12)} ${h * 0.55}`} stroke={o.accent ?? o.shoeSh} strokeWidth={14} fill="none" strokeLinecap="round" opacity={0.8} />
+				<path d={`M ${X(-w / 2 + 4)} ${h * 0.72} L ${X(w / 2 + 34)} ${h * 0.72}`} stroke={INK} strokeWidth={LW * 0.7} />
+				<path d={`M ${X(-w / 2 + 12)} ${h * 0.76} L ${X(w / 2 + 26)} ${h * 0.76} L ${X(w / 2 + 26)} ${h - 8} L ${X(-w / 2 + 12)} ${h - 8} Z`} fill={o.shoeSh} />
 			</g>
 		);
 	};
@@ -303,143 +422,187 @@ export const AnimeFig: React.FC<{
 		switch (K) {
 			case 'cardigan':
 				return (<>
-					<path d={`M -95 ${T} L 95 ${T} L 80 ${M + 14} L -80 ${M + 14} Z`} fill={o.inner} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
-					<path d={`M -60 ${T} L 0 ${T + 110} L 60 ${T}`} fill="none" stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
-					{[0, 1, 2, 3].map((k) => <circle key={k} cx={-125} cy={T + 200 + k * 250} r={20} fill="#f2d36a" stroke={INK} strokeWidth={LW * 0.5} />)}
-					<path d={`M ${-H - 8} ${M - 70} Q 0 ${M - 46} ${H + 8} ${M - 70}`} fill="none" stroke={o.topSh} strokeWidth={22} />
+					<path d={`M -96 ${T + 4} Q 0 ${T + 24} 96 ${T + 4} L 84 ${M + 14} L -84 ${M + 14} Z`} fill={o.inner} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+					<path d={`M -64 ${T + 10} L 0 ${T + 120} L 64 ${T + 10}`} fill="none" stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
+					{/* cardigan front edges fall in soft folds */}
+					<path d={`M -96 ${T + 200} q -20 300 -6 600 M 96 ${T + 200} q 20 300 6 600`} stroke={o.topSh} strokeWidth={20} fill="none" strokeLinecap="round" />
+					{[0, 1, 2, 3].map((k) => <circle key={k} cx={-128} cy={T + 250 + k * 250} r={20} fill="#f2d36a" stroke={INK} strokeWidth={LW * 0.5} />)}
+					<path d={`M ${-Hh - 8} ${M - 70} Q 0 ${M - 46} ${Hh + 8} ${M - 70}`} fill="none" stroke={o.topSh} strokeWidth={22} />
 				</>);
 			case 'hoodie':
 				return (<>
-					<path d={`M -230 ${T - 10} Q -250 ${T + 150} 0 ${T + 170} Q 250 ${T + 150} 230 ${T - 10} Q 0 ${T + 70} -230 ${T - 10} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={`M -250 ${T + 10} Q -270 ${T + 170} 0 ${T + 190} Q 270 ${T + 170} 250 ${T + 10} Q 0 ${T + 90} -250 ${T + 10} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={`M -190 ${T + 70} Q 0 ${T + 150} 190 ${T + 70}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />
 					{[-60, 60].map((cx) => (
 						<g key={cx}>
-							{tube(`M ${cx} ${T + 120} L ${cx + (cx < 0 ? -8 : 8)} ${T + 520}`, 16, '#f6e4c4')}
-							<rect x={cx - 16 + (cx < 0 ? -8 : 8)} y={T + 510} width={32} height={44} rx={8} fill="#cdbfa6" stroke={INK} strokeWidth={LW * 0.5} />
+							{tube(`M ${cx} ${T + 140} Q ${cx + (cx < 0 ? -14 : 14)} ${T + 340} ${cx + (cx < 0 ? -6 : 10)} ${T + 540}`, 16, '#f6e4c4')}
+							<rect x={cx - 16 + (cx < 0 ? -6 : 10)} y={T + 530} width={32} height={44} rx={8} fill="#cdbfa6" stroke={INK} strokeWidth={LW * 0.5} />
 						</g>
 					))}
-					<path d={`M ${-H * 0.62} ${M - 460} L ${H * 0.62} ${M - 460} L ${H * 0.76} ${M - 150} L ${-H * 0.76} ${M - 150} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
-					<path d={`M ${-H - 6} ${M - 90} Q 0 ${M - 66} ${H + 6} ${M - 90}`} fill="none" stroke={INK} strokeWidth={LW * 0.6} />
+					<path d={`M ${-Hw * 0.66} ${M - 470} L ${Hw * 0.66} ${M - 470} Q ${Hw * 0.74} ${M - 300} ${Hw * 0.8} ${M - 150} L ${-Hw * 0.8} ${M - 150} Q ${-Hw * 0.74} ${M - 300} ${-Hw * 0.66} ${M - 470} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+					<path d={`M ${-Hw * 0.5} ${M - 400} q -30 100 -40 220 M ${Hw * 0.5} ${M - 400} q 30 100 40 220`} stroke={INK} strokeWidth={LW * 0.4} fill="none" opacity={0.4} strokeLinecap="round" />
+					<path d={`M ${-Hh - 6} ${M - 90} Q 0 ${M - 66} ${Hh + 6} ${M - 90}`} fill="none" stroke={INK} strokeWidth={LW * 0.6} />
 				</>);
 			case 'tee':
 			case 'pajama':
 			case 'dress':
 				return (<>
-					<path d={`M -120 ${T} Q 0 ${T + 130} 120 ${T}`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.8} />
-					<path d={`M -138 ${T} Q 0 ${T + 156} 138 ${T}`} fill="none" stroke={o.topSh} strokeWidth={14} />
-					{K === 'tee' && o.accent && <path d={who === 'girl' ? HEART : STAR} transform={`translate(${who === 'girl' ? 0 : -110} ${T + 380}) scale(3)`} fill={o.accent} stroke={INK} strokeWidth={4} />}
-					{K === 'pajama' && [0, 1, 2].map((k) => <circle key={k} cx={0} cy={T + 260 + k * 300} r={18} fill="#fff" stroke={INK} strokeWidth={LW * 0.45} />)}
-					{K === 'pajama' && <path d={`M 0 ${T + 120} L 0 ${M}`} stroke={INK} strokeWidth={LW * 0.5} opacity={0.6} />}
-					{K === 'dress' && <path d={`M ${-H - 10} ${M - 60} L ${H + 10} ${M - 60}`} stroke={o.accent} strokeWidth={50} />}
-					{K === 'dress' && <g transform={`translate(${H * 0.5} ${M - 60})`}><path d="M 0 0 L -50 -30 L -50 30 Z M 0 0 L 50 -30 L 50 30 Z" fill={o.accent} stroke={INK} strokeWidth={6} strokeLinejoin="round" /><circle r={14} fill={o.accent} stroke={INK} strokeWidth={6} /></g>}
+					<path d={`M -118 ${T + 4} Q 0 ${T + 26} 118 ${T + 4} Q 0 ${T + 150} -118 ${T + 4} Z`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+					<path d={`M -136 ${T + 4} Q 0 ${T + 176} 136 ${T + 4}`} fill="none" stroke={o.topSh} strokeWidth={16} />
+					{K === 'tee' && o.accent && <path d={girl ? HEART : STAR} transform={`translate(${girl ? 0 : -110} ${T + 420}) scale(3)`} fill={o.accent} stroke={INK} strokeWidth={4} />}
+					{K === 'pajama' && [0, 1, 2].map((k) => <circle key={k} cx={0} cy={T + 300 + k * 300} r={18} fill="#fff" stroke={INK} strokeWidth={LW * 0.45} />)}
+					{K === 'pajama' && <path d={`M 0 ${T + 150} L 0 ${M}`} stroke={INK} strokeWidth={LW * 0.5} opacity={0.6} />}
+					{K === 'dress' && <path d={`M ${-Hw - 30} ${M - 60} L ${Hw + 30} ${M - 60}`} stroke={o.accent} strokeWidth={50} />}
+					{K === 'dress' && <g transform={`translate(${Hw * 0.5} ${M - 60})`}><path d="M 0 0 L -50 -30 L -50 30 Z M 0 0 L 50 -30 L 50 30 Z" fill={o.accent} stroke={INK} strokeWidth={6} strokeLinejoin="round" /><circle r={14} fill={o.accent} stroke={INK} strokeWidth={6} /></g>}
 				</>);
 			case 'sweater':
 				return (<>
-					<path d={`M -150 ${T - 6} Q 0 ${T + 110} 150 ${T - 6}`} fill="none" stroke={o.topSh} strokeWidth={56} />
-					<path d={`M -150 ${T - 6} Q 0 ${T + 110} 150 ${T - 6} M -178 ${T + 20} Q 0 ${T + 150} 178 ${T + 20}`} fill="none" stroke={INK} strokeWidth={LW * 0.6} />
-					<path d={`M -110 ${T} Q 0 ${T + 80} 110 ${T}`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.6} />
+					<path d={`M -150 ${T + 4} Q 0 ${T + 120} 150 ${T + 4}`} fill="none" stroke={o.topSh} strokeWidth={56} />
+					<path d={`M -150 ${T + 4} Q 0 ${T + 120} 150 ${T + 4} M -178 ${T + 30} Q 0 ${T + 160} 178 ${T + 30}`} fill="none" stroke={INK} strokeWidth={LW * 0.6} />
+					<path d={`M -112 ${T + 6} Q 0 ${T + 24} 112 ${T + 6} Q 0 ${T + 90} -112 ${T + 6} Z`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.6} />
 					{/* knit band */}
-					<rect x={-H - 10} y={T + 380} width={H * 2 + 20} height={120} fill={o.accent} />
-					<path d={Array.from({length: 12}).map((_, k) => `${k ? 'L' : 'M'} ${-H + k * (H * 2 / 11)} ${T + (k % 2 ? 410 : 470)}`).join(' ')} stroke={o.topSh} strokeWidth={18} fill="none" />
-					<path d={`M ${-H - 20} ${M - 80} Q 0 ${M - 56} ${H + 20} ${M - 80}`} fill="none" stroke={INK} strokeWidth={LW * 0.55} />
-					{Array.from({length: 9}).map((_, k) => <line key={k} x1={-H + 40 + k * (H * 2 - 80) / 8} y1={M - 70} x2={-H + 40 + k * (H * 2 - 80) / 8} y2={M} stroke={o.topSh} strokeWidth={10} />)}
+					<rect x={-H - 30} y={T + 420} width={H * 2 + 60} height={120} fill={o.accent} />
+					<path d={Array.from({length: 12}).map((_, k) => `${k ? 'L' : 'M'} ${-H + k * (H * 2 / 11)} ${T + (k % 2 ? 450 : 510)}`).join(' ')} stroke={o.topSh} strokeWidth={18} fill="none" />
+					<path d={`M ${-Hh - 20} ${M - 80} Q 0 ${M - 56} ${Hh + 20} ${M - 80}`} fill="none" stroke={INK} strokeWidth={LW * 0.55} />
+					{Array.from({length: 9}).map((_, k) => <line key={k} x1={-Hh + 40 + k * (Hh * 2 - 80) / 8} y1={M - 70} x2={-Hh + 40 + k * (Hh * 2 - 80) / 8} y2={M} stroke={o.topSh} strokeWidth={10} />)}
 				</>);
 			case 'shirt':
 				return (<>
-					<path d={`M 0 ${T + 60} L 0 ${M + 20}`} stroke={INK} strokeWidth={LW * 0.5} />
-					{[0, 1, 2, 3].map((k) => <circle key={k} cx={22} cy={T + 240 + k * 270} r={12} fill="#e8e0d4" stroke={INK} strokeWidth={4} />)}
-					<path d={`M 0 ${T + 60} L -150 ${T - 10} L -170 ${T + 110} Z M 0 ${T + 60} L 150 ${T - 10} L 170 ${T + 110} Z`} fill={o.top} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
-					{o.tie && <path d={`M -28 ${T + 60} L 28 ${T + 60} L 18 ${T + 120} L 46 ${T + 560} L 0 ${T + 620} L -46 ${T + 560} L -18 ${T + 120} Z`} fill={o.tie} stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />}
-					<rect x={-150} y={T + 330} width={110} height={110} rx={10} fill="none" stroke={INK} strokeWidth={LW * 0.45} opacity={0.5} />
+					<path d={`M -100 ${T + 6} Q 0 ${T + 24} 100 ${T + 6} L 0 ${T + 100} Z`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.6} strokeLinejoin="round" />
+					<path d={`M 0 ${T + 90} L 0 ${M + 20}`} stroke={INK} strokeWidth={LW * 0.5} />
+					{[0, 1, 2, 3].map((k) => <circle key={k} cx={22} cy={T + 270 + k * 270} r={12} fill="#e8e0d4" stroke={INK} strokeWidth={4} />)}
+					<path d={`M 0 ${T + 96} L -150 ${T - 6} L -176 ${T + 130} Z M 0 ${T + 96} L 150 ${T - 6} L 176 ${T + 130} Z`} fill={o.top} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+					{o.tie && <path d={`M -28 ${T + 96} L 28 ${T + 96} L 18 ${T + 156} L 46 ${T + 600} L 0 ${T + 660} L -46 ${T + 600} L -18 ${T + 156} Z`} fill={o.tie} stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />}
+					<rect x={-160} y={T + 370} width={110} height={110} rx={10} fill="none" stroke={INK} strokeWidth={LW * 0.45} opacity={0.5} />
 				</>);
 			case 'jacket':
 				return (<>
-					<path d={`M -120 ${T} L 120 ${T} L 110 ${M - 60} L -110 ${M - 60} Z`} fill={o.inner} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
-					<path d={`M -120 ${T} Q 0 ${T + 100} 120 ${T}`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.6} />
-					<path d={`M -120 ${T} L -170 ${T + 230} L -110 ${T + 210} M 120 ${T} L 170 ${T + 230} L 110 ${T + 210}`} fill="none" stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
-					<rect x={-H - 34} y={M - 100} width={H * 2 + 68} height={110} rx={30} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.8} />
-					<path d={`M ${-H + 60} ${T + 420} L ${-150} ${T + 420} M ${H - 60} ${T + 420} L 150 ${T + 420}`} stroke={INK} strokeWidth={LW * 0.5} opacity={0.6} />
+					<path d={`M -126 ${T + 4} Q 0 ${T + 24} 126 ${T + 4} L 114 ${M - 60} L -114 ${M - 60} Z`} fill={o.inner} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+					<path d={`M -122 ${T + 6} Q 0 ${T + 24} 122 ${T + 6} Q 0 ${T + 120} -122 ${T + 6} Z`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.6} strokeLinejoin="round" />
+					<path d={`M -126 ${T + 4} L -180 ${T + 250} L -116 ${T + 230} M 126 ${T + 4} L 180 ${T + 250} L 116 ${T + 230}`} fill="none" stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
+					<rect x={-Hh - 34} y={M - 100} width={Hh * 2 + 68} height={110} rx={30} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.8} />
+					<path d={`M ${-H + 70} ${T + 470} L ${-160} ${T + 470} M ${H - 70} ${T + 470} L 160 ${T + 470}`} stroke={INK} strokeWidth={LW * 0.5} opacity={0.6} />
 				</>);
 			case 'puffer':
 				return (<>
 					{[1, 2, 3, 4].map((k) => {
 						const yy = T + k * ((M - T) / 5);
-						return <path key={k} d={`M ${-H} ${yy} Q ${-H / 2} ${yy + 34} 0 ${yy} Q ${H / 2} ${yy + 34} ${H} ${yy}`} stroke={INK} strokeWidth={LW * 0.6} fill="none" opacity={0.7} />;
+						return <path key={k} d={`M ${-H - 20} ${yy} Q ${-H / 2} ${yy + 34} 0 ${yy} Q ${H / 2} ${yy + 34} ${H + 20} ${yy}`} stroke={INK} strokeWidth={LW * 0.6} fill="none" opacity={0.7} />;
 					})}
 					<path d={`M 0 ${T + 60} L 0 ${M + 20}`} stroke={INK} strokeWidth={LW * 0.7} />
 					<rect x={-14} y={T + 120} width={28} height={50} rx={6} fill="#d8d0c4" stroke={INK} strokeWidth={5} />
 					{/* standing collar */}
-					<path d={`M -200 ${T + 40} L -190 ${T - 110} Q 0 ${T - 60} 190 ${T - 110} L 200 ${T + 40} Q 0 ${T + 100} -200 ${T + 40} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={`M -200 ${T + 60} L -190 ${T - 90} Q 0 ${T - 40} 190 ${T - 90} L 200 ${T + 60} Q 0 ${T + 120} -200 ${T + 60} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 				</>);
 			case 'coat':
 				return (<>
-					<path d={`M -110 ${T} L 110 ${T} L 40 ${T + 520} L -40 ${T + 520} Z`} fill={o.inner} stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
-					<path d={`M -110 ${T} L -200 ${T + 200} L -110 ${T + 230} L -40 ${T + 520} M 110 ${T} L 200 ${T + 200} L 110 ${T + 230} L 40 ${T + 520}`} fill="none" stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
-					<path d={`M 40 ${T + 520} L ${H * 0.25} ${M + 14}`} stroke={INK} strokeWidth={LW * 0.7} />
-					{[0, 1, 2].map((k) => [-1, 1].map((sd) => <circle key={`${k}${sd}`} cx={sd * 95 + 40} cy={T + 640 + k * 260} r={20} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.5} />))}
-					<rect x={-H - 20} y={T + 900} width={H * 2 + 40} height={80} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.7} />
-					<rect x={-30} y={T + 885} width={110} height={110} rx={8} fill="none" stroke="#c8a860" strokeWidth={14} />
-					<path d={`M ${-H * 0.7} ${T + 1300} L ${-H * 0.2} ${T + 1300} M ${H * 0.45} ${T + 1300} L ${H * 0.95} ${T + 1300}`} stroke={INK} strokeWidth={LW * 0.55} opacity={0.7} />
+					<path d={`M -112 ${T + 4} Q 0 ${T + 24} 112 ${T + 4} L 40 ${T + 560} L -40 ${T + 560} Z`} fill={o.inner} stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
+					<path d={`M -112 ${T + 4} L -210 ${T + 230} L -116 ${T + 262} L -40 ${T + 560} M 112 ${T + 4} L 210 ${T + 230} L 116 ${T + 262} L 40 ${T + 560}`} fill="none" stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />
+					<path d={`M 40 ${T + 560} L ${Hh * 0.25} ${M + 14}`} stroke={INK} strokeWidth={LW * 0.7} />
+					{[0, 1, 2].map((k) => [-1, 1].map((sd) => <circle key={`${k}${sd}`} cx={sd * 95 + 40} cy={T + 680 + k * 260} r={20} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.5} />))}
+					<path d={`M ${-Hw - 40} ${T0 + 900} L ${Hw + 40} ${T0 + 900} L ${Hw + 40} ${T0 + 980} L ${-Hw - 40} ${T0 + 980} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW * 0.7} />
+					<rect x={-30} y={T0 + 885} width={110} height={110} rx={8} fill="none" stroke="#c8a860" strokeWidth={14} />
+					<path d={`M ${-Hh * 0.7} ${T0 + 1300} L ${-Hh * 0.2} ${T0 + 1300} M ${Hh * 0.45} ${T0 + 1300} L ${Hh * 0.95} ${T0 + 1300}`} stroke={INK} strokeWidth={LW * 0.55} opacity={0.7} />
 				</>);
 		}
 		return null;
 	};
 
+	// soft cel shade and cloth folds on the torso (under the front details)
+	const torsoShade = (
+		<g clipPath={`url(#${cid}t)`}>
+			<path d={`M ${H * 0.58} ${T0 + 120} C ${Hw * 0.42} ${yW - 200} ${Hw * 0.5} ${M - 300} ${Hh * 0.62} ${M + 60} L ${Hh + 200} ${M + 60} L ${H + 200} ${T0 + 120} Z`} fill={o.topSh} opacity={0.75} />
+			{/* shadow under the collar / chin */}
+			<path d={`M ${-nk - 40} ${T} Q 0 ${T + 120} ${nk + 40} ${T} Z`} fill={o.topSh} opacity={0.6} />
+		</g>
+	);
+	const torsoFolds = (
+		<g opacity={0.5} fill="none" stroke={INK} strokeWidth={LW * 0.42} strokeLinecap="round">
+			{/* pull lines from the armpits toward the waist */}
+			{[-1, 1].map((sd) => <path key={sd} d={`M ${sd * (H - 30)} ${T0 + 330} Q ${sd * (Hw - 60)} ${yW - 120} ${sd * (Hw - 30)} ${yW + 10}`} />)}
+			{/* small folds above the hem */}
+			{[-1, 1].map((sd) => <path key={`h${sd}`} d={`M ${sd * (Hh - 60)} ${M - 200} q ${sd * -20} 80 ${sd * -6} 160`} />)}
+			{girl && [-1, 1].map((sd) => <path key={`w${sd}`} d={`M ${sd * (Hw - 10)} ${yW - 40} q ${sd * -40} 30 ${sd * -70} 20`} />)}
+		</g>
+	);
+
 	const scarf = o.scarf ? (
 		<g>
-			<path d={`M 60 ${T + 40} L 150 ${T + 40} L 170 ${T + 600} L 70 ${T + 610} Z`} fill={o.scarf} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-			{[0, 1, 2, 3, 4].map((k) => <line key={k} x1={78 + k * 22} y1={T + 608 - k * 2} x2={80 + k * 22} y2={T + 670} stroke={o.scarf} strokeWidth={12} strokeLinecap="round" />)}
-			{[T + 200, T + 360].map((yy) => <path key={yy} d={`M 64 ${yy} L 158 ${yy - 4}`} stroke={INK} strokeWidth={LW * 0.45} opacity={0.5} />)}
-			<path d={`M -200 ${T - 120} Q 0 ${T - 50} 200 ${T - 120} L 214 ${T + 50} Q 0 ${T + 150} -214 ${T + 50} Z`} fill={o.scarf} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-			<path d={`M -190 ${T - 30} Q 0 ${T + 40} 190 ${T - 30}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />
+			<path d={`M 60 ${T + 60} L 150 ${T + 60} L 172 ${T + 620} L 70 ${T + 630} Z`} fill={o.scarf} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+			{[0, 1, 2, 3, 4].map((k) => <line key={k} x1={78 + k * 22} y1={T + 628 - k * 2} x2={80 + k * 22} y2={T + 690} stroke={o.scarf} strokeWidth={12} strokeLinecap="round" />)}
+			{[T + 220, T + 380].map((yy) => <path key={yy} d={`M 64 ${yy} L 158 ${yy - 4}`} stroke={INK} strokeWidth={LW * 0.45} opacity={0.5} />)}
+			<path d={`M -210 ${T - 90} Q 0 ${T - 20} 210 ${T - 90} L 224 ${T + 80} Q 0 ${T + 180} -224 ${T + 80} Z`} fill={o.scarf} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+			<path d={`M -200 ${T} Q 0 ${T + 70} 200 ${T}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />
 		</g>
 	) : null;
+
+	const arms = ([[-1, armL], [1, armR]] as [number, Arm][]).map(([sd, A]) => [sd, armParts(sd, A)] as const);
 
 	return (
 		<g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-D.floor - D.shoeH})`}>
 			<defs>
 				{[-1, 1].map((sd) => (
 					<clipPath key={sd} id={`${cid}${sd}`}>
-						<circle cx={sd * D.sh} cy={shY} r={D.slW * 0.9} />
+						<circle cx={sd * D.sh} cy={shY} r={rS * 1.5} />
 					</clipPath>
 				))}
 				<clipPath id={`${cid}t`}><path d={torso} /></clipPath>
 				<clipPath id={`${cid}l`}><path d={`${leg(-1)} ${leg(1)} ${hips}`} /></clipPath>
 			</defs>
-			<ellipse cx={0} cy={D.floor + D.shoeH} rx={D.pHalf + 160} ry={70} fill="#000" opacity={0.16} />
-			{who === 'girl' && <GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" />}
+			<ellipse cx={0} cy={D.floor + D.shoeH} rx={D.pHalf + 180} ry={72} fill="#000" opacity={0.16} />
+			{girl && <GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" />}
 			{/* legs */}
 			{!bare && <path d={hips} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
 			{[-1, 1].map((sd) => (
 				<g key={sd}>
 					<path d={leg(sd)} fill={legFill} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-					{!bare && <path d={`M ${sd * (Lc + wT * 0.55)} ${Mh + 120} L ${sd * (Lc + wB * 0.5)} ${D.floor - 60}`} stroke={o.pantsSh} strokeWidth={26} strokeLinecap="round" opacity={0.7} />}
-					{!bare && <path d={`M ${sd * (Lc - wB * 0.6)} ${(Mh + D.floor) / 2 + 40} q ${sd * 50} -22 ${sd * 110} -4 M ${sd * (Lc - wB * 0.4)} ${(Mh + D.floor) / 2 + 110} q ${sd * 40} -16 ${sd * 90} 0`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.6} />}
-					{bare && !o.tights && <path d={`M ${sd * (Lc - wB * 0.5)} ${(Mh + D.floor) / 2 + 160} q ${sd * 30} 14 ${sd * 60} 0`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.6} />}
-					{bottom === 'jeans' && <path d={`M ${sd * Lc - wB - 8} ${D.floor - 150} L ${sd * Lc + wB + 8} ${D.floor - 150} L ${sd * Lc + wB + 8} ${D.floor} L ${sd * Lc - wB - 8} ${D.floor} Z`} fill={o.pantsSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />}
+					{/* inner-side shade */}
+					<g clipPath={`url(#${cid}l)`}>
+						<path d={`M ${sd * (Lc - wT * lw2 * 0.55)} ${Mh + 60} C ${sd * (Lc - wK * lw2 * 0.6)} ${knee - 200} ${sd * (Lc - wB * lw2 * 0.55)} ${knee + 300} ${sd * (Lc - wB * lw2 * 0.6)} ${D.floor + 20} L ${sd * (Lc - wB * lw2 - 40)} ${D.floor + 20} L ${sd * (Lc - wT * lw2 - 40)} ${Mh + 60} Z`} fill={legSh} opacity={bare && o.tights ? 0.25 : 0.8} />
+					</g>
+					{!bare && <g fill="none" stroke={INK} strokeWidth={LW * 0.45} strokeLinecap="round" opacity={0.55}>
+						{/* knee folds */}
+						<path d={`M ${sd * (Lc - wK * 0.7)} ${knee - 40} q ${sd * 60} 30 ${sd * 130} 0`} />
+						<path d={`M ${sd * (Lc - wK * 0.4)} ${knee + 40} q ${sd * 50} 20 ${sd * 100} -6`} />
+						{/* fabric bunching above the shoe */}
+						<path d={`M ${sd * (Lc + wB * 0.9)} ${D.floor - 220} q ${sd * -60} 10 ${sd * -110} 50`} />
+						<path d={`M ${sd * (Lc + wB * 0.9)} ${D.floor - 120} q ${sd * -50} 0 ${sd * -90} 40`} />
+						{/* hip pull */}
+						<path d={`M ${sd * (Lc - wT * 0.2)} ${Mh + 160} q ${sd * -30} 120 ${sd * -10} 240`} />
+					</g>}
+					{bare && !o.tights && <path d={`M ${sd * (Lc - wK * lw2 * 0.4)} ${knee - 10} q ${sd * 30} 18 ${sd * 60} 0`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.55} />}
+					{bottom === 'jeans' && <path d={`M ${sd * Lc - wB - 12} ${D.floor - 150} Q ${sd * Lc} ${D.floor - 136} ${sd * Lc + wB + 12} ${D.floor - 150} L ${sd * Lc + wB + 12} ${D.floor} Q ${sd * Lc} ${D.floor + 20} ${sd * Lc - wB - 12} ${D.floor} Z`} fill={o.pantsSh} stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />}
 					<g transform={`translate(${sd * Lc} ${D.floor})`}>{shoe(sd)}</g>
 				</g>
 			))}
+			{bottom === 'jeans' && <path d={`M 0 ${Mh + 160} L 0 ${Mh - 120} M ${-Lc - wT + 30} ${Mh - 60} Q ${-Lc} ${Mh + 10} ${-Lc + 40} ${Mh - 120} M ${Lc + wT - 30} ${Mh - 60} Q ${Lc} ${Mh + 10} ${Lc - 40} ${Mh - 120}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />}
 			{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
 			{bare && <path d={skirt} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
-			{bottom === 'skirt' && K !== 'dress' && [-0.5, 0, 0.5].map((f) => <path key={f} d={`M ${f * H} ${Mh - 120} L ${f * skirtW * 1.05} ${skirtBot - 30}`} stroke={o.pantsSh} strokeWidth={14} />)}
-			{K === 'dress' && [-0.55, -0.2, 0.2, 0.55].map((f) => <path key={f} d={`M ${f * H} ${Mh - 120} L ${f * skirtW * 1.05} ${skirtBot - 30}`} stroke={o.topSh} strokeWidth={14} />)}
+			{bottom === 'skirt' && K !== 'dress' && [-0.55, -0.18, 0.18, 0.55].map((f) => <path key={f} d={`M ${f * skirtTopW * 1.6} ${Mh - 100} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.pantsSh} strokeWidth={16} fill="none" />)}
+			{bottom === 'shorts' && [-1, 1].map((sd) => <path key={sd} d={`M ${sd * (skirtW - 30)} ${skirtBot - 40} L ${sd * 40} ${skirtBot - 40}`} stroke={o.pantsSh} strokeWidth={18} />)}
+			{K === 'dress' && [-0.55, -0.2, 0.2, 0.55].map((f) => <path key={f} d={`M ${f * Hw} ${Mh - 120} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.topSh} strokeWidth={16} fill="none" />)}
 			{/* head (neck tucks into the collar, the long front locks end behind the shoulders) */}
 			<g transform={`translate(0 ${breathe * 0.5})`}>{head}{hat}</g>
 			{/* torso */}
 			<g transform={`translate(0 ${breathe * 0.2})`}>
 				<path d={torso} fill={o.top} stroke={INK} strokeWidth={puffer ? LW * 1.15 : LW} strokeLinejoin="round" />
+				{torsoShade}
 				{o.pattern && <g clipPath={`url(#${cid}t)`} opacity={0.9}>{pat(H * 2 + 100, M - T, -H - 50, T + 200, 't')}</g>}
+				{torsoFolds}
 				{front()}
 				{scarf}
-				{/* each arm whole (outline, then fill) so two hands that touch keep a line between them;
-				    the torso is refilled around the shoulder so sleeve and shirt read as one piece */}
-				{([[-1, armL], [1, armR]] as [number, Arm][]).map(([sd, A]) => (
+				{/* each arm whole: hand under the sleeve, sleeve outline, the torso refilled around the shoulder
+				    (sleeve and shirt read as one piece), then the sleeve fill. Two arms that cross keep a line between them. */}
+				{arms.map(([sd, p]) => (
 					<g key={sd}>
-						{arm(sd, A, 'ink')}
+						{p.under}
+						{p.ink}
+						{p.mid}
 						<g clipPath={`url(#${cid}${sd})`}>
 							<path d={torso} fill={o.top} />
+							{torsoShade}
 						</g>
-						{arm(sd, A, 'body')}
+						{p.top}
 					</g>
 				))}
 			</g>
