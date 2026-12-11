@@ -87,3 +87,25 @@ export const SosedCastProbe: React.FC = () => {
 		</AbsoluteFill>
 	);
 };
+
+/* channel avatar: Варя и Ян крупно, сердечки, мягкий фон (square) */
+export const LoveAvatar: React.FC = () => {
+	const HEART = 'M 0 30 C -40 0 -40 -30 -20 -38 C -8 -43 0 -34 0 -26 C 0 -34 8 -43 20 -38 C 40 -30 40 0 0 30 Z';
+	const v = CAST.varya, y = CAST.yan;
+	return (
+		<AbsoluteFill>
+			<svg width={1080} height={1080} viewBox="0 0 1080 1080">
+				<defs>
+					<radialGradient id="avbg" cx="50%" cy="40%" r="70%"><stop offset="0%" stopColor="#ffe3ec" /><stop offset="60%" stopColor="#f6b8cc" /><stop offset="100%" stopColor="#8a6aa8" /></radialGradient>
+				</defs>
+				<rect width={1080} height={1080} fill="url(#avbg)" />
+				{[[160, 200, 1.6, 0.5], [900, 160, 2.2, 0.6], [940, 560, 1.3, 0.45], [120, 640, 1.1, 0.4], [540, 90, 1.2, 0.5]].map(([x, yy, s, o], i) => (
+					<path key={i} d={HEART} transform={`translate(${x} ${yy}) scale(${s}) rotate(${i * 13 - 20})`} fill="#ff6f91" opacity={o} />
+				))}
+				<AnimeFig who={y.who} x={690} y={2350} s={0.5 * (y.k ?? 1)} o={y.o} t={0.3} expr="happy" lk={y.lk} dims={y.dims} look={-0.6} tilt={-7} />
+				<AnimeFig who={v.who} x={380} y={2420} s={0.5 * (v.k ?? 1)} o={v.o} t={0.3} expr="blush" lk={v.lk} dims={v.dims} look={0.7} tilt={8} />
+				<path d={HEART} transform="translate(540 140) scale(1.6)" fill="#ff4f7b" stroke="#3a2230" strokeWidth={5} />
+			</svg>
+		</AbsoluteFill>
+	);
+};
