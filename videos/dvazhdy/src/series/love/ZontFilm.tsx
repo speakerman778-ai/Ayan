@@ -6,7 +6,7 @@ import {AnimeFig, DASHA_FIG, DASHA_WEAR, FigOutfit, TIM_FIG, TIM_WEAR} from './A
 import {FlatLanding, FlatRoom} from './AnimeFlat';
 import data from './zont_words.json';
 import {
-	Bag, BusBack, BusSeats, Bubble, Canteen, CanteenTable, ChatTop, Choco, Cocoa, Corridor, Desk, GY, HEART, Note, OL, Orange, PhoneFrame, Porch, Project, Puddle, R, Rain, Splash, STAR, Stop, Street, Tray, Tx, Umbrella, Yard,
+	Bag, BusBack, BusSeats, Bubble, Canteen, CanteenTable, ChatTop, Choco, Cocoa, Corridor, Desk, GY, HEART, Note, OL, Orange, Phone, BagHeld, Keyboard, PhoneFrame, Porch, Project, Puddle, R, Rain, Splash, STAR, Stop, Street, Tray, Tx, Umbrella, Yard,
 } from './ZontSets';
 
 /* «Один зонт», серия 1. Рассказчик — Kup, Даша — свой голос. Свои персонажи. */
@@ -114,7 +114,7 @@ const reachTo = (F: FigPos, sd: number, P: [number, number]): [number, number] =
 const lw = 3.4; // hand outline, prop px
 /* the parts of a gripping hand. Hand frame: origin = palm centre, +y = toward the finger tips, px units */
 const HandBack: React.FC<{F: number; sd: number; grip: Grip; pc: number}> = ({F, sd, grip, pc}) => {
-	if (grip === 'fist') return <ellipse cx={0} cy={-pc * 0.25} rx={F * 0.56} ry={pc * 0.62 + F * 0.12} fill={SKIN} stroke={INK} strokeWidth={lw} />;
+	if (grip === 'fist') return <ellipse cx={0} cy={-pc * 0.2} rx={F * 0.62} ry={pc * 0.62 + F * 0.22} fill={SKIN} stroke={INK} strokeWidth={lw} />;
 	// open palm with the fingers bent forward behind the object
 	const fx = [-0.36, -0.12, 0.12, 0.36].map((k) => k * F * 1.25);
 	return (
@@ -132,20 +132,20 @@ const Roll: React.FC<{x: number; y: number; w: number; h: number; rot?: number}>
 const HandFront: React.FC<{F: number; grip: Grip; w: number; ts: number; ps: number}> = ({F, grip, w, ts, ps}) => {
 	if (grip === 'fist') {
 		// four curled fingers wrapped around a handle that runs along y, the thumb across them
-		const rw = F * 0.78, rh = F * 0.27;
+		const rw = F * 1.08, rh = F * 0.33;
 		return (
 			<g>
-				{[0, 1, 2, 3].map((i) => <Roll key={i} x={-ts * F * 0.08} y={-F * 0.34 + i * rh * 0.92} w={rw - (i === 3 ? F * 0.12 : 0)} h={rh} />)}
-				<Roll x={ts * F * 0.08} y={-F * 0.42} w={F * 0.62} h={F * 0.28} rot={ts * -14} />
-				<circle cx={-ts * F * 0.3} cy={-F * 0.36} r={F * 0.05} fill={INK} opacity={0.25} />
+				{[0, 1, 2, 3].map((i) => <Roll key={i} x={-ts * F * 0.1 + (i === 3 ? -ts * F * 0.06 : 0)} y={-F * 0.5 + i * rh * 0.9} w={rw - (i === 3 ? F * 0.16 : 0)} h={rh} />)}
+				<Roll x={ts * F * 0.12} y={-F * 0.6} w={F * 0.78} h={F * 0.34} rot={ts * -16} />
+				<path d={`M ${ts * F * 0.42} ${-F * 0.7} q ${ts * F * 0.08} ${F * 0.1} 0 ${F * 0.2}`} stroke={INK} strokeWidth={lw * 0.6} fill="none" opacity={0.5} />
 			</g>
 		);
 	}
 	if (grip === 'palm') return (
 		<g>
 			{/* thumb over one edge, finger tips over the other */}
-			<Roll x={ts * (w - F * 0.06)} y={F * 0.05} w={F * 0.26} h={F * 0.62} rot={ts * 12} />
-			{[0, 1, 2].map((i) => <Roll key={i} x={-ts * (w - F * 0.02)} y={-F * 0.22 + i * F * 0.24} w={F * 0.3} h={F * 0.2} />)}
+			<Roll x={ts * (w - F * 0.12)} y={-F * 0.12} w={F * 0.34} h={F * 0.8} rot={ts * 18} />
+			{[0, 1, 2, 3].map((i) => <Roll key={i} x={-ts * (w - F * 0.04)} y={-F * 0.42 + i * F * 0.26} w={F * 0.36} h={F * 0.25} />)}
 		</g>
 	);
 	if (grip === 'cup') return (
@@ -398,6 +398,14 @@ type Cam = [number, number, number];
 type Shot = {t0: number; cam: Cam | ((lt: number) => Cam); draw: (t: number, lt: number) => React.ReactNode; over?: (t: number, lt: number) => React.ReactNode; screen?: boolean};
 const RAIN_TIM = TIM_FIG;
 const sitDy = 400; // sitting in the puddle: hips at the water line
+/* umbrella as a held node: grip g units up the shaft from the hook, scale sc */
+const umb = (g: number, sc: number, p: React.ComponentProps<typeof Umbrella> = {}) => <g transform={`scale(${sc}) translate(0 ${g})`}><Umbrella {...p} /></g>;
+const cup = (t: number, p: {steam?: number; dx?: number; dy?: number} = {}) => <g transform={`translate(${p.dx ?? 0} ${p.dy ?? 0}) scale(0.55) translate(0 64)`}><Cocoa t={t} steam={p.steam} /></g>;
+/* a thrown thing: from p0 to p1 over [a, b] with a hop of height h */
+const fly = (t: number, a: number, b: number, p0: [number, number], p1: [number, number], h: number): [number, number, number] => {
+	const k = clamp((t - a) / (b - a));
+	return [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k - h * 4 * k * (1 - k), k];
+};
 
 const SHOTS: Shot[] = [
 	/* 0. rain, umbrella flips, she backs into him, both fall into the puddle */
@@ -408,26 +416,30 @@ const SHOTS: Shot[] = [
 			const fall = ramp(t, 2.1, 2.4);
 			const dx = kf(t, [[1.2, 700], [2.1, 470, 'in']]);
 			const back = t > 1.2 && t < 2.1;
+			const dLean = back ? 6 : fall * 8;
+			// he reads his phone held up at the chest; it flies into the puddle when they fall
+			const tR: [number, number] = [120, 900], tE: [number, number] = [520, 1300];
+			const pPhone = palmScreen({who: 'boy', x: 300, y: GY + 110, t: 2.1, lean: 0}, 1, tR, tE);
+			const [phx, phy, phk] = fly(t, 2.1, 2.55, [pPhone[0], pPhone[1] - 20], [560, GY + 150], 160);
+			const rel = 2.18; // she lets go of the umbrella
+			const pU = palmScreen({who: 'girl', x: kf(rel, [[1.2, 700], [2.1, 470, 'in']]), y: GY + 120 + ramp(rel, 2.1, 2.4) * sitDy, t: rel, lean: ramp(rel, 2.1, 2.4) * 8}, 1, [430, -150]);
+			const [ux, uy, uk] = fly(t, rel, rel + 0.5, pU, [830, GY + 150], 140);
 			return (
 				<g>
 					<Porch t={t} />
 					<Puddle x={430} y={GY + 140} w={330} t={t} />
-					<Tim x={300} y={GY + 110 + fall * sitDy} t={t} expr={t > 2.1 ? 'shock' : 'calm'} lean={fall * -6} reachR={t < 2.1 ? [250, 1000] : [700, 600]} look={t > 1.6 ? 1 : 0.3} />
-					{t < 2.1 && (() => {
-						const [hx, hy] = at('boy', 300, GY + 110, 0.25, 250, 1000);
-						return <g transform={`translate(${hx} ${hy})`}><rect x={-24} y={-90} width={48} height={90} rx={8} fill="#3a3440" stroke={OL} strokeWidth={4} /><rect x={-18} y={-82} width={36} height={70} rx={4} fill="#c9e2f4" /></g>;
-					})()}
-					<Dasha x={dx} y={GY + 120 + fall * sitDy} t={t} expr={t < 0.7 ? 'calm' : 'shock'} lean={back ? 6 : fall * 8} reachR={[250, -200]} look={-0.2} />
-					{(() => {
-						const [hx, hy] = at('girl', dx, GY + 120 + fall * sitDy, 0.25, 250, -200);
-						if (fall > 0.5) return null;
-						return <g transform={`translate(${hx} ${hy}) rotate(${back ? 20 : 8}) scale(0.62)`}><Umbrella c="#c9b6ea" c2="#b09ad6" broken={ramp(t, 0.6, 1.0)} /></g>;
-					})()}
+					<Tim x={300} y={GY + 110 + fall * sitDy} t={t} expr={t > 2.1 ? 'shock' : 'calm'} lean={fall * -6} look={t > 1.6 ? 1 : 0.3}
+						reachR={t < 2.1 ? tR : [700, 600]} elbowR={t < 2.1 ? tE : undefined} tilt={t < 1.5 ? 8 : 0}
+						holdR={t < 2.1 ? {node: <g transform="translate(0 -18) scale(0.82)"><Phone c="#3a3440" t={t} /></g>, grip: 'palm', w: 21, rot: -8} : undefined} />
+					<Dasha x={dx} y={GY + 120 + fall * sitDy} t={t} expr={t < 0.7 ? 'calm' : 'shock'} lean={dLean} reachR={[430, -150]} look={-0.2}
+						holdR={t < rel ? {node: umb(40, 0.62, {c: '#c9b6ea', c2: '#b09ad6', broken: ramp(t, 0.6, 1.0), t}), rot: (back ? 20 : 8) + Math.sin(t * 13) * 4 * ramp(t, 0.5, 0.9)} : undefined} />
 					{fall > 0 && <ellipse cx={430} cy={GY + 150} rx={420} ry={70} fill="#9cb4d0" stroke={OL} strokeWidth={5} />}
 					{fall > 0 && <rect x={0} y={GY + 150} width={1080} height={400} fill="#7c8496" />}
 					{fall > 0 && <path d={`M 0 ${GY + 150} Q 270 ${GY + 120} 540 ${GY + 150} Q 810 ${GY + 180} 1080 ${GY + 150}`} stroke={OL} strokeWidth={5} fill="none" />}
 					<Splash x={430} y={GY + 140} t={t} at={2.15} s={1.4} />
-					{fall > 0.5 && (() => { const [hx, hy] = [800, GY + 140]; return <g transform={`translate(${hx} ${hy}) rotate(-70) scale(0.5)`}><Umbrella c="#c9b6ea" c2="#b09ad6" broken={1} /></g>; })()}
+					{t >= rel && <g transform={`translate(${ux} ${uy}) rotate(${(back ? 20 : 8) + uk * -88 + (uk >= 1 ? Math.sin((t - rel - 0.5) * 18) * 6 * Math.exp(-(t - rel - 0.5) * 5) : 0)}) scale(0.62) translate(0 40)`}><Umbrella c="#c9b6ea" c2="#b09ad6" broken={1} t={t} /></g>}
+					{t >= 2.1 && <g transform={`translate(${phx} ${phy}) rotate(${-8 + phk * 520}) ${phk >= 1 ? 'scale(1 0.45)' : ''}`}><Phone c="#3a3440" t={t} scr={phk >= 1 ? 'off' : 'chat'} /></g>}
+					<Splash x={560} y={GY + 150} t={t} at={2.55} s={0.4} />
 					<Rain t={t} />
 				</g>
 			);
