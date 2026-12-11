@@ -58,4 +58,4 @@
 ## 4. Реклама
 
 - Баннеры ставить только скриптом `python3 videos/love/ares_banners.py RAW.mp4 WORDS.json OUT.mp4`, он сам проверяет правила.
-- Описание начинается строкой `@Aress_vpn_bot #AresVPN`.
+- Описание: 1) `@Aress_vpn_bot`; 2) сам текст; 3) хэштеги, первым `#AresVPN`, потом любые.

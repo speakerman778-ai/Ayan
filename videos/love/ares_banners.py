@@ -5,7 +5,7 @@
   - дальше баннер каждую минуту итогового ролика (±5 с);
   - баннер со звуком, ускорение не больше 1.15x;
   - вставка только в паузе между репликами (фраза не обрывается).
-Описание: первой строкой `@Aress_vpn_bot #AresVPN`.
+Описание: 1) `@Aress_vpn_bot`; 2) сам текст; 3) хэштеги, первым `#AresVPN`, потом любые.
 
 Запуск:
   python3 videos/love/ares_banners.py RAW.mp4 WORDS.json OUT.mp4
@@ -97,4 +97,4 @@ if __name__ == '__main__':
 	if not check(pts, total):
 		sys.exit('ролик не собран')
 	build(raw, pts, out)
-	print('Описание: первая строка `@Aress_vpn_bot #AresVPN`')
+	print('Описание: 1) `@Aress_vpn_bot`; 2) сам текст; 3) хэштеги, первым `#AresVPN`, потом любые.')
