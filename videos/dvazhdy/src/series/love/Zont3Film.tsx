@@ -804,27 +804,22 @@ const OldPhoto: React.FC<{t: number}> = ({t}) => (
 				<g transform="translate(-360 -480) scale(0.66)"><Rain t={0.3} k={1.6} n={50} c="#dce8f6" /></g>
 				<rect x={-360} y={120} width={720} height={160} fill="#6a7a5a" />
 				{Array.from({length: 10}).map((_, i) => <path key={i} d={`M ${-360 + i * 76} 120 L ${-360 + i * 76} -80 L ${-340 + i * 76} -110 L ${-320 + i * 76} -80 L ${-320 + i * 76} 120 Z`} fill="#b89a78" stroke={OL} strokeWidth={4} />)}
-				{/* the girl: yellow raincoat, plum hair, star clip, holding the umbrella */}
-				<g transform="translate(-20 250)">
-					<path d="M -110 0 L -80 -260 Q 0 -300 80 -260 L 110 0 Z" fill={YEL} stroke={OL} strokeWidth={6} strokeLinejoin="round" />
-					{[-100, -60].map((y) => <circle key={y} cx={0} cy={y - 60} r={9} fill="#fff" stroke={OL} strokeWidth={3} />)}
-					<rect x={-50} y={0} width={30} height={60} fill="#f9dcca" stroke={OL} strokeWidth={4} /><rect x={20} y={0} width={30} height={60} fill="#f9dcca" stroke={OL} strokeWidth={4} />
-					<ellipse cx={-36} cy={66} rx={30} ry={14} fill="#e85a4a" stroke={OL} strokeWidth={4} /><ellipse cx={36} cy={66} rx={30} ry={14} fill="#e85a4a" stroke={OL} strokeWidth={4} />
-					<circle cx={0} cy={-360} r={110} fill="#f9dcca" stroke={OL} strokeWidth={6} />
-					<path d="M -116 -360 Q -120 -480 0 -484 Q 120 -480 116 -360 Q 90 -430 0 -420 Q -90 -430 -116 -360 Z" fill="#8a6ca6" stroke={OL} strokeWidth={5} />
-					<path d="M -116 -360 Q -130 -280 -100 -230 L -80 -330 Z M 116 -360 Q 130 -280 100 -230 L 80 -330 Z" fill="#8a6ca6" stroke={OL} strokeWidth={5} />
-					<path d={STAR} transform="translate(70 -430) scale(1.1)" fill={YEL} stroke={OL} strokeWidth={3} />
-					<ellipse cx={-38} cy={-350} rx={14} ry={20} fill="#3a2a48" /><ellipse cx={38} cy={-350} rx={14} ry={20} fill="#3a2a48" />
-					<circle cx={-34} cy={-358} r={5} fill="#fff" /><circle cx={42} cy={-358} r={5} fill="#fff" />
-					<path d="M -20 -300 Q 0 -286 20 -300" stroke={OL} strokeWidth={5} fill="none" />
-					<ellipse cx={-70} cy={-318} rx={20} ry={10} fill="#f07a9a" opacity={0.5} /><ellipse cx={70} cy={-318} rx={20} ry={10} fill="#f07a9a" opacity={0.5} />
-					<path d="M 90 -200 Q 150 -160 170 -120" stroke={YEL} strokeWidth={40} strokeLinecap="round" fill="none" />
-					<path d="M 90 -200 Q 150 -160 170 -120" stroke={OL} strokeWidth={5} fill="none" opacity={0.4} />
-					<g transform="translate(175 -110)"><KidUmb open={1} s={0.45} /></g>
-				</g>
+				{/* little Dasha herself (the same rig, child proportions): yellow raincoat, the umbrella with the star */}
+				<Side id="dashaKid" x={-60} y={300} s={0.3} t={0.4} spk="-" expr="happy" look={0.2} mouth={0} shadow={false} reachR={[480, 480]} holdR={{node: <KidUmb open={1} s={0.34} />, grip: 'fist', w: 10}} />
 			</g>
 			<Tx x={0} y={400} s={46} c="#4a4a7a" rot={-2}>Сосновка, гроза</Tx>
 		</g>
+	</g>
+);
+/* the same photo, small, in Dasha's hands */
+const MiniPhoto: React.FC = () => (
+	<g>
+		<R x={-62} y={-84} w={124} h={160} f="#fbf4e4" r={4} sw={4} />
+		<rect x={-54} y={-76} width={108} height={112} fill="#8a9cb0" />
+		<rect x={-54} y={8} width={108} height={28} fill="#6a7a5a" />
+		{[-46, -26, -6, 14, 34].map((x) => <rect key={x} x={x} y={-14} width={10} height={24} fill="#b89a78" />)}
+		<clipPath id="miniph"><rect x={-54} y={-76} width={108} height={112} /></clipPath>
+		<g clipPath="url(#miniph)"><Side id="dashaKid" x={-8} y={40} s={0.04} t={0.4} spk="-" expr="happy" look={0.2} mouth={0} shadow={false} reachR={[480, 480]} holdR={{node: <KidUmb open={1} s={0.34} />, grip: 'fist', w: 10}} /></g>
 	</g>
 );
 /* the dream: a little boy crying in the rain, a small hand gives him a yellow umbrella; no face of the girl */
@@ -834,21 +829,11 @@ const Dream: React.FC<{t: number; k: number}> = ({t, k}) => (
 		<g transform="translate(0 0)"><Rain t={t} k={1.5} n={90} c="#c8d8ff" /></g>
 		<rect x={0} y={1300} width={1080} height={620} fill="#4a5a48" />
 		{Array.from({length: 14}).map((_, i) => <path key={i} d={`M ${i * 80} 1320 L ${i * 80} 1000 L ${20 + i * 80} 970 L ${40 + i * 80} 1000 L ${40 + i * 80} 1320 Z`} fill="#7a6a5a" stroke={OL} strokeWidth={4} />)}
-		{/* little boy, sitting by the fence, crying */}
-		<g transform="translate(480 1420)">
-			<path d="M -120 0 Q -130 -200 0 -210 Q 130 -200 120 0 Z" fill="#a9c6ea" stroke={OL} strokeWidth={6} />
-			<circle cx={0} cy={-300} r={120} fill="#f9dcca" stroke={OL} strokeWidth={6} />
-			<path d="M -124 -310 Q -110 -440 0 -436 Q 110 -440 124 -310 Q 60 -380 -20 -360 Q -80 -350 -124 -310 Z" fill="#3a3446" stroke={OL} strokeWidth={5} />
-			<path d="M -60 -300 q 20 -14 40 0 M 20 -300 q 20 -14 40 0" stroke={OL} strokeWidth={6} fill="none" />
-			<path d="M -40 -290 q -6 40 -10 70 M 40 -290 q 6 40 10 70" stroke="#a8d0ff" strokeWidth={10} strokeLinecap="round" opacity={0.9} />
-			<path d="M -24 -236 Q 0 -256 24 -236" stroke={OL} strokeWidth={6} fill="none" />
-		</g>
-		{/* the small hand from the right with the umbrella */}
-		<g transform={`translate(${1180 - 420 * k} 1180)`}>
-			<path d="M 0 0 L 400 30" stroke={YEL} strokeWidth={60} strokeLinecap="round" />
-			<circle cx={-10} cy={0} r={34} fill="#f9dcca" stroke={OL} strokeWidth={5} />
-			<g transform="translate(-10 20)"><KidUmb open={1} s={0.5} /></g>
-		</g>
+		{/* little Tim (the same rig), crying in the rain by the fence */}
+		<Side id="timKid" x={330} y={1720} s={0.5} t={t} spk="-" expr="sad" look={0.6 * k} tilt={-6 + 8 * k} mouth={0.35 + 0.15 * Math.sin(t * 7)} shadow={false} reachL={[-230, 430]} elbowL={[-420, 900]} reachR={k > 0.6 ? [420, 1000] : [230, 430]} elbowR={k > 0.6 ? undefined : [420, 900]} />
+		{[-1, 1].map((sd) => { const e = eyeAt('timKid', 330, 1720, t, 0, 0.5); return <path key={sd} d={`M ${e[0] + sd * 44} ${e[1] + 26} q ${sd * 4} 50 ${sd * 2} ${100 + 20 * Math.sin(t * 5 + sd)}`} stroke="#a8d0ff" strokeWidth={12} strokeLinecap="round" fill="none" opacity={0.85} />; })}
+		{/* the girl who gives him the umbrella: little Dasha, though he does not know it */}
+		<Side id="dashaKid" x={1250 - 490 * k} y={1720} s={0.5} t={t} spk="-" expr="calm" look={-0.8} mouth={0} shadow={false} walk={k < 1 ? (t * 3) % 4 : undefined} reachL={[-560, 420]} holdL={{node: <KidUmb open={1} s={0.55} t={t} />, grip: 'fist', w: 10}} />
 		<rect width={1080} height={1920} fill="#2a2440" opacity={0.25} />
 		<rect width={1080} height={1920} fill="none" />
 	</g>
@@ -1533,7 +1518,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Kitchen t={t} out={<OutView t={t} />} />
-				<Side id="dashaS" x={420} y={G} t={t} spk="d" expr="shock" look={0.4} reachL={[-120, 1050]} reachR={[140, 1060]} holdL={{node: <g><R x={-50} y={-66} w={100} h={130} f="#fbf4e4" r={4} sw={4} /><rect x={-42} y={-58} width={84} height={90} fill={YEL} /></g>, grip: 'palm', w: 30}} />
+				<Side id="dashaS" x={420} y={G} t={t} spk="d" expr="shock" look={0.4} reachL={[-120, 1050]} reachR={[140, 1060]} holdL={{node: <MiniPhoto />, grip: 'palm', w: 60}} />
 			</g>
 		),
 	},
