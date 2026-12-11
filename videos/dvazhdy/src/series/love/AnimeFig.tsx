@@ -161,7 +161,8 @@ export const AnimeFig: React.FC<{
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
 	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground'; /** bench: knees turned to this side (-1 left, 1 right), thighs seen in length */ sitSide?: -1 | 1;
 	/** with reach: bend the elbows outward (away from the body) instead of the lower solution, e.g. hands on spread knees */ elbowsOut?: boolean;
-}> = ({who, x, y, s, o, t = 0, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	/** walking in place, front view: step phase (1 = one step). Feet lift in turn, the body bobs and sways */ walk?: number;
+}> = ({who, x, y, s, o, t = 0, walk, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -173,7 +174,12 @@ export const AnimeFig: React.FC<{
 	const sS = Math.max(0, Math.min(1, sit));
 	const ground = sitKind === 'ground';
 	const SI = sitGeom(D, ground);
-	const dS = SI.drop * sS; // upper body goes down by this (figure units)
+	const wPh = walk === undefined ? 0 : walk * Math.PI;
+	const wOn = walk === undefined || sS > 0 ? 0 : 1;
+	const wBob = wOn * Math.abs(Math.sin(wPh)) * 22; // body is highest when one foot is up
+	const wLift = (sd: number) => wOn * Math.max(0, Math.sin(wPh) * -sd) * 110; // sd -1 lifts on the first half
+	const wSway = wOn * Math.sin(wPh) * 1.6;
+	const dS = SI.drop * sS - wBob; // upper body goes down by this (figure units)
 	const gOrder = ground && sS >= 0.5; // cross-legged: shins in front of the torso
 	hairLen = hairLen ?? D.hem + 400 - 330 * sS;
 	const breathe = Math.sin(t * 2.3) * 6;
@@ -202,8 +208,10 @@ export const AnimeFig: React.FC<{
 		lens[sd] = [Math.hypot(el[0] - sx, el[1] - sy), Math.hypot(tg[0] - el[0], tg[1] - el[1])];
 		return [(a1 * 180) / Math.PI / sd, ((a1 - a2) * 180) / Math.PI / sd];
 	};
-	const armL = reachL ? (elbowL ? twoPt(-1, elbowL, reachL) : ik(-1, reachL)) : armL0;
-	const armR = reachR ? (elbowR ? twoPt(1, elbowR, reachR) : ik(1, reachR)) : armR0;
+	const swing = (q: number): Arm => [3 * q, 22 * q]; // arm forward with the opposite foot: elbow bends a little
+	const sL = Math.max(0, -Math.sin(wPh)) * wOn, sR = Math.max(0, Math.sin(wPh)) * wOn;
+	const armL = reachL ? (elbowL ? twoPt(-1, elbowL, reachL) : ik(-1, reachL)) : [armL0[0] + swing(sL)[0], armL0[1] + swing(sL)[1]] as Arm;
+	const armR = reachR ? (elbowR ? twoPt(1, elbowR, reachR) : ik(1, reachR)) : [armR0[0] + swing(sR)[0], armR0[1] + swing(sR)[1]] as Arm;
 
 	const pat = (w: number, h: number, x0: number, y0: number, key: string) => {
 		if (!o.pattern) return null;
@@ -786,7 +794,7 @@ export const AnimeFig: React.FC<{
 	</>) : null;
 
 	return (
-		<g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-D.floor - D.shoeH})`}>
+		<g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-D.floor - D.shoeH}) rotate(${wSway} 0 ${D.floor})`}>
 			<defs>
 				{[-1, 1].map((sd) => (
 					<clipPath key={sd} id={`${cid}${sd}`}>
@@ -797,12 +805,13 @@ export const AnimeFig: React.FC<{
 				<clipPath id={`${cid}l`}><path d={sS > 0 ? sitClip : `${leg(-1)} ${leg(1)} ${hips}`} /></clipPath>
 			</defs>
 			<ellipse cx={0} cy={D.floor + D.shoeH} rx={(D.pHalf + 180) * (1 + 0.25 * sS)} ry={72} fill="#000" opacity={0.16} />
-			{girl && <g transform={`translate(0 ${dS})`}><GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" /></g>}
+			{girl && <g transform={`translate(0 ${dS})`}><GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" tilt={tilt} look={look} /></g>}
 			{/* legs */}
 			{sS > 0 ? legsSitBench ?? legsGroundBack : (<>
 			{!bare && <path d={hips} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
-			{[-1, 1].map((sd) => (
+			{[-1, 1].map((sd) => { const lf = wLift(sd), ks = 1 - lf / (D.floor - legTop); return (
 				<g key={sd}>
+					<g transform={lf ? `translate(0 ${legTop}) scale(1 ${ks}) translate(0 ${-legTop})` : undefined}>
 					{/* bare ankle, under the trouser cuff and into the shoe */}
 					{ankleH > 0 && <path d={`M ${sd * Lc - wB * 0.46} ${pEnd - 40} L ${sd * Lc + wB * 0.46} ${pEnd - 40} L ${sd * Lc + wB * 0.5} ${D.floor + 20} L ${sd * Lc - wB * 0.5} ${D.floor + 20} Z`} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
 					{ankleH > 0 && <path d={`M ${sd * Lc + sd * wB * 0.1} ${pEnd} L ${sd * Lc + sd * wB * 0.36} ${D.floor + 10}`} stroke={SKIN_SH} strokeWidth={22} strokeLinecap="round" />}
@@ -823,9 +832,10 @@ export const AnimeFig: React.FC<{
 					{/* turned-up cuff */}
 					{cuffH > 0 && <path d={`M ${sd * Lc - wB - 12} ${pEnd - cuffH} Q ${sd * Lc} ${pEnd - cuffH + 12} ${sd * Lc + wB + 12} ${pEnd - cuffH} L ${sd * Lc + wB + 12} ${pEnd} Q ${sd * Lc} ${pEnd + 14} ${sd * Lc - wB - 12} ${pEnd} Z`} fill={bottom === 'jeans' ? o.pantsSh : o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
 					{cuffH > 0 && <path d={`M ${sd * Lc - wB + 6} ${pEnd - cuffH * 0.55} L ${sd * Lc + wB - 6} ${pEnd - cuffH * 0.55}`} stroke={o.pantsSh} strokeWidth={14} strokeLinecap="round" opacity={bottom === 'jeans' ? 0 : 0.9} />}
-					<g transform={`translate(${sd * Lc} ${D.floor})`}>{shoe(sd)}</g>
+					</g>
+					<g transform={`translate(${sd * Lc} ${D.floor - lf}) rotate(${-sd * lf * 0.06})`}>{shoe(sd)}</g>
 				</g>
-			))}
+			); })}
 			{bottom === 'jeans' && <path d={`M ${-Lc - wT + 30} ${Mh - 60} Q ${-Lc} ${Mh + 10} ${-Lc + 40} ${Mh - 120} M ${Lc + wT - 30} ${Mh - 60} Q ${Lc} ${Mh + 10} ${Lc - 40} ${Mh - 120}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />}
 			{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
 			{skirtEls(Mh, skirtBot)}
@@ -982,6 +992,24 @@ export const AnimeSitProbe: React.FC<{sit?: number}> = ({sit = 1}) => {
 				<ParkBench cx={540} floorY={floorY} seatY={seatY} w={880} />
 				<AnimeFig who="girl" x={340} y={floorY} s={gS} o={DASHA_FIG} t={t} expr="happy" sit={sit} sitSide={-1} reachL={[-200, 1700]} reachR={[-40, 1720]} />
 				<AnimeFig who="boy" x={740} y={floorY} s={bS} o={TIM_FIG} t={t} expr="calm" look={-0.6} sit={sit} sitSide={1} reachL={bo.handBenchL} reachR={[220, 1780]} />
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+export const AnimeWalkProbe: React.FC = () => {
+	const t = useCurrentFrame() / 30;
+	const k = Math.min(1, t / 3);
+	const ph = t * 1.9; // ~0.53 s per step
+	return (
+		<AbsoluteFill style={{background: '#e8ecd6'}}>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<rect x={0} y={0} width={1080} height={900} fill="#dfe8f0" />
+				{[[120, 520, 150], [930, 480, 180], [520, 600, 120]].map(([x, y, r], i) => <g key={i}><rect x={x - 18} y={y} width={36} height={360} fill="#8a6a52" stroke={INK} strokeWidth={8} /><circle cx={x} cy={y} r={r} fill="#9cc48a" stroke={INK} strokeWidth={8} /></g>)}
+				<rect x={0} y={860} width={1080} height={1060} fill="#c9d6a2" />
+				<path d="M 420 860 L 660 860 L 1080 1920 L 0 1920 Z" fill="#e6d8bc" />
+				<AnimeFig who="girl" x={400 - 40 * k} y={1300 + 300 * k} s={0.22 + 0.08 * k} o={DASHA_FIG} t={t} expr="happy" walk={ph} look={0.3} />
+				<AnimeFig who="boy" x={690 + 40 * k} y={1310 + 300 * k} s={0.24 + 0.085 * k} o={TIM_FIG} t={t} expr="calm" walk={ph + 0.5} look={-0.4} tilt={-3} />
 			</svg>
 		</AbsoluteFill>
 	);

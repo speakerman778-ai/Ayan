@@ -46,7 +46,7 @@ import {ProbeA} from './series/roul/ProbeA';
 import {AnimeProba} from './series/love/AnimeFace';
 import {AProbeG} from './series/love/AProbeG';
 import {AnimeBodyProbe} from './series/love/AnimeBody';
-import {AnimeFigProbe, AnimeWardrobe, AnimeShyProbe, AnimeSitProbe} from './series/love/AnimeFig';
+import {AnimeFigProbe, AnimeWardrobe, AnimeShyProbe, AnimeSitProbe, AnimeWalkProbe} from './series/love/AnimeFig';
 import {AnimeSetsSheet} from './series/love/AnimeSets';
 import {AnimeFlatSheet} from './series/love/AnimeFlat';
 import {Zont1, ZONT1_SECONDS} from './series/love/ZontFilm';
@@ -91,6 +91,7 @@ export const Root: React.FC = () => (
 			<Composition id="AnimeFig" component={AnimeFigProbe} width={1080} height={1920} fps={30} durationInFrames={120} />
 			<Composition id="AnimeWardrobe" component={AnimeWardrobe} width={3600} height={2600} fps={30} durationInFrames={60} />
 			<Composition id="AnimeShy" component={AnimeShyProbe} width={1080} height={1920} fps={30} durationInFrames={60} />
+			<Composition id="AnimeWalk" component={AnimeWalkProbe} width={1080} height={1920} fps={30} durationInFrames={90} />
 			<Composition id="AnimeSit" component={AnimeSitProbe} width={1080} height={1920} fps={30} durationInFrames={60} />
 			<Composition id="AnimeSets" component={AnimeSetsSheet} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{which: "elevator"}} />
 			<Composition id="Zont1" component={Zont1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT1_SECONDS * 30)} />
