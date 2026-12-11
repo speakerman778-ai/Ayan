@@ -135,7 +135,16 @@ whoosh(T(335) + 0.3, 0.4)
 ding(T(346), 0.15, (1760,))
 noise(T(347), 1.0, [200, 2000], 0.25)
 whoosh(T(356), 0.3, 0.6)
-mix = voice + music * 1.0 * duck + sfx * 0.7 + amb * duck
+# voice levelling: quiet lines (heroes) are brought up to the narration level
+k2 = int(0.4 * SR); c2 = np.cumsum(np.concatenate([[0], voice ** 2]))
+ve = np.sqrt(np.concatenate([np.zeros(k2 // 2), (c2[k2:] - c2[:-k2]) / k2, np.zeros(k2 - k2 // 2 - 1)]))[:N]
+tgt = np.percentile(ve[ve > 1e-3], 70)
+g = np.where(ve > tgt * 0.15, np.clip(tgt / (ve + 1e-6), 0.8, 2.5), 1.0)
+gs = np.convolve(g, np.ones(int(0.05 * SR)) / int(0.05 * SR), mode='same').astype(np.float32)
+voice = voice * gs
+duck = 1 - 0.75 * np.clip(venv / (venv.max() * 0.2), 0, 1)
+# background quieter than before: the voices must always be clear
+mix = voice + music * 0.55 * duck + sfx * 0.4 + amb * 0.6 * duck
 st = np.stack([mix, mix], 1); st /= np.abs(st).max() / 0.9
 tmp = D / 'mix_raw.wav'; wavfile.write(tmp, SR, (st * 32767).astype(np.int16))
 OUT.mkdir(parents=True, exist_ok=True)
