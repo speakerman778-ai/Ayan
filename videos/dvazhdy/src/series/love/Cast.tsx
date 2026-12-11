@@ -9,9 +9,9 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
 	/* ===== «Один зонт» 3: деревня ===== */
 	dashaS: {who: 'girl', lk: {}, o: DASHA_WEAR.summer},
-	timS: {who: 'boy', lk: {}, o: TIM_WEAR.summer},
+	timS: {who: 'boy', lk: {}, o: TIM_WEAR.summer, k: 1.1},
 	dashaPj: {who: 'girl', lk: {}, o: DASHA_WEAR.pajama},
-	timPj: {who: 'boy', lk: {}, o: TIM_WEAR.pajama},
+	timPj: {who: 'boy', lk: {}, o: TIM_WEAR.pajama, k: 1.1},
 	// баба Галя: маленькая, круглая, платок с подсолнухами (рисуется поверх), фартук
 	galya: {who: 'girl', lk: {hair: HAIRS.ash, iris: IRISES.brown, style: 'bun', clip: false, adult: true}, k: 0.92,
 		o: {kind: 'dress', top: '#5a86c8', topSh: '#4a72b0', accent: '#fffaf2', pants: '#5a86c8', pantsSh: '#4a72b0', shoeKind: 'slipper', shoe: '#8a5a40', shoeSh: '#6c4430'}},

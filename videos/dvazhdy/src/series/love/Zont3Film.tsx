@@ -921,7 +921,7 @@ const SHOTS: Shot[] = [
 					<Yards t={t} gateG={out} />
 					<Goose x={GATE_G - 40 + 120 * out} y={1700} t={t} dir={-1} neck={0.6 * ramp(t, WS(3, 4), WS(3, 4) + 0.3)} hiss={t > WS(3, 4) ? 0.5 + 0.5 * Math.sin(t * 20) : 0} flap={t > WS(3, 4) ? 0.5 : 0} />
 					<g transform={`translate(${dx + 140} 1760)`}><Suitcase wheel={0} /></g>
-					<Side id="dashaS" x={dx} y={G + 20} t={t} spk="d" expr="shock" look={-0.8} walk={stepPh(t, WS(3, 4), WS(3, 4) + 0.5)} reachR={[260, 1250]} />
+					<Side id="dashaS" x={dx} y={G + 20} t={t} spk="d" expr="shock" look={-0.8} walk={stepPh(t, WS(3, 4), WS(3, 4) + 0.5)} />
 				</g>
 			);
 		},
@@ -938,7 +938,7 @@ const SHOTS: Shot[] = [
 			return (
 				<g>
 					<Yards t={t} gateG={1} />
-					<Side id="lyova" x={980} y={G + 40} t={t} spk="l" expr="happy" look={-0.8} reachR={[-60, 300]} holdR={{node: PHONE(t, '#f6d06a'), grip: 'palm', w: 24}} reachL={[-200, 1300]} />
+					<Side id="lyova" x={980} y={G + 40} t={t} spk="l" expr="happy" look={-0.8} reachR={[-60, 300]} holdR={{node: PHONE(t, '#f6d06a'), grip: 'palm', w: 24}} />
 					<Side id="dashaS" x={dx} y={G + 10} t={t} spk="d" expr="tantrum" look={-dir * 0.8} walk={(t - L(4)) * 4} reachL={[-500, 200]} reachR={[500, 200]} mouth={0.8} />
 					<Goose x={gx} y={1730} t={t} dir={dir} neck={0.8} hiss={0.7 + 0.3 * Math.sin(t * 20)} flap={1} run={1} />
 				</g>
@@ -976,8 +976,8 @@ const SHOTS: Shot[] = [
 			<g>
 				<Yards t={t} gateG={1} />
 				<g transform="translate(560 1730)"><Bucket s={1.5} shake={1} t={t} /></g>
-				<Side id="timS" x={700} y={G} t={t} spk="t" expr="shock" look={-0.7} reachL={[-200, 1300]} reachR={[200, 1300]} />
-				<Straw e={eyeAt('timS', 700, G, t)} s={SC} />
+				<Side id="timS" x={700} y={G} t={t} spk="t" expr="shock" look={-0.7} />
+				<Straw e={eyeAt('timS', 700, G, t)} s={SC * 1.1} />
 			</g>
 		),
 		over: (t) => <Plate t={t} at={L(6)} name="ТИМ" sub="тот самый" x={60} y={330} c="#7fa8dc" />,
@@ -989,7 +989,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Yards t={t} gateG={1} />
-				<Side id="dashaS" x={340} y={G + 10} t={t} spk="d" expr="tantrum" look={0.8} tilt={6} reachR={[640, 700]} reachL={[-260, 1250]} />
+				<Side id="dashaS" x={340} y={G + 10} t={t} spk="d" expr="tantrum" look={0.8} tilt={6} reachR={[640, 700]} />
 			</g>
 		),
 		over: (t) => <Anger x={600} y={540} t={t} at={L(7)} />,
@@ -1004,7 +1004,7 @@ const SHOTS: Shot[] = [
 				<g transform="translate(560 1730)"><Bucket s={1.5} shake={1} t={t} /></g>
 				<Side id="dashaS" x={300} y={G + 10} t={t} spk="d" expr="angry" look={0.8} {...CROSS} />
 				<Side id="timS" x={780} y={G} t={t} spk="t" expr="happy" look={-0.7} reachL={[-560, 700]} reachR={[560, 700]} />
-				<Straw e={eyeAt('timS', 780, G, t)} s={SC} />
+				<Straw e={eyeAt('timS', 780, G, t)} s={SC * 1.1} />
 			</g>
 		),
 	},
@@ -1020,7 +1020,7 @@ const SHOTS: Shot[] = [
 					<g transform="translate(560 1730)"><Bucket s={1.5} shake={1} t={t} /></g>
 					<Side id="dashaS" x={380} y={G + 30} t={t} spk="d" expr="shock" look={-0.6} />
 					<Side id="timS" x={720} y={G + 30} t={t} spk="t" expr="shock" look={0.6} />
-					<Side id="galya" x={gx} y={G - 60} t={t} spk="g" expr="smug" look={0.8} walk={stepPh(t, L(9), L(9) + 1)} reachL={[-200, 1200]} reachR={[260, 1100]} holdR={{node: <PieTray />, grip: 'palm', w: 30}} />
+					<Side id="galya" x={gx} y={G - 60} t={t} spk="g" expr="smug" look={0.8} walk={stepPh(t, L(9), L(9) + 1)} reachR={[260, 1100]} holdR={{node: <PieTray />, grip: 'palm', w: 30}} />
 					{galyaKerchief(gx, G - 60, t)}
 					<Side id="nina" x={nx} y={G - 60} t={t} spk="b" expr="smug" look={-0.8} walk={stepPh(t, L(9), L(9) + 1)} {...ninaCat(nx, G - 60, t)} />
 					{catAt(nx, G - 60, t)}
@@ -1035,7 +1035,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Yards t={t} gateG={1} gateN={0.6} />
-				<Side id="galya" x={260} y={G - 60} t={t} spk="g" expr="smug" look={0.9} reachR={[700, 900]} reachL={[-200, 1200]} />
+				<Side id="galya" x={260} y={G - 60} t={t} spk="g" expr="smug" look={0.9} reachR={[700, 900]} />
 				{galyaKerchief(260, G - 60, t)}
 			</g>
 		),
@@ -1066,7 +1066,7 @@ const SHOTS: Shot[] = [
 				<Side id="nina" x={980} y={G - 60} t={t} spk="g" expr="happy" look={-0.6} {...ninaCat(980, G - 60, t)} />
 				{catAt(980, G - 60, t)}
 				<Side id="dashaS" x={420} y={G + 30} t={t} spk="d" expr="shock" look={0.5} reachR={[180, 1200]} holdR={{node: <Pie />, grip: 'pinch', w: 20}} />
-				<Side id="timS" x={700} y={G + 30} t={t} spk="t" expr="blush" look={-0.5} reachL={[-220, 1250]} reachR={[220, 1250]} holdL={{node: <g transform="translate(0 150)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8}} holdR={{node: <g transform="translate(0 150)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8}} />
+				<Side id="timS" x={700} y={G + 30} t={t} spk="t" expr="blush" look={-0.5} holdL={{node: <g transform="translate(0 70)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8}} holdR={{node: <g transform="translate(0 70)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8}} />
 			</g>
 		),
 		over: (t) => <Hearts x={560} y={760} t={t} at={WS(12, 1)} n={7} />,
@@ -1082,7 +1082,7 @@ const SHOTS: Shot[] = [
 				<g>
 					<Yards t={t} gateG={1} gateN={0.6} />
 					<Side id="dashaS" x={420} y={G + 30} t={t} spk="d" expr={t > choke ? 'shock' : 'calm'} look={0.4} mouth={t > choke ? 0.6 + 0.3 * Math.sin(t * 25) : 0} lean={t > choke ? 6 : 0} reachR={t > choke ? [60, 560] : [160, 760]} holdR={{node: <Pie bite={1} />, grip: 'pinch', w: 20}} reachL={t > choke ? [-60, 500] : [-200, 1300]} />
-					<Side id="timS" x={700} y={G + 30} t={t} spk="t" expr="shock" look={-0.6} reachL={t < drop ? [-220, 1250] : [-300, 1100]} reachR={t < drop ? [220, 1250] : [300, 1100]} holdL={t < drop ? {node: <g transform="translate(0 150)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8} : undefined} holdR={t < drop ? {node: <g transform="translate(0 150)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8} : undefined} />
+					<Side id="timS" x={700} y={G + 30} t={t} spk="t" expr="shock" look={-0.6} reachL={t < drop ? [-220, 1250] : [-300, 1100]} reachR={t < drop ? [220, 1250] : [300, 1100]} holdL={t < drop ? {node: <g transform="translate(0 70)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8} : undefined} holdR={t < drop ? {node: <g transform="translate(0 70)"><Bucket fill="water" s={0.7} /></g>, grip: 'fist', w: 8} : undefined} />
 					{t >= drop && [-1, 1].map((sd) => <g key={sd} transform={`translate(${700 + sd * 90} ${1640 + 120 * fall}) rotate(${sd * 80 * fall})`}><Bucket s={0.7} /></g>)}
 					{t >= drop && <g opacity={1 - ramp(t, drop + 0.3, drop + 1.5)}><ellipse cx={700} cy={1780} rx={260 * fall} ry={40 * fall} fill="#8ec4e8" stroke={OL} strokeWidth={4} /></g>}
 				</g>
@@ -1109,9 +1109,9 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Garden />
-				<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="angry" look={0.6} reachL={[-200, 1300]} reachR={[200, 1250]} holdR={{node: <g transform="translate(0 150)"><Bucket s={0.6} /></g>, grip: 'fist', w: 8}} />
+				<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="angry" look={0.6} reachR={[200, 1250]} holdR={{node: <g transform="translate(0 70)"><Bucket s={0.6} /></g>, grip: 'fist', w: 8}} />
 				<Panama e={eyeAt('dashaS', 360, G, t)} s={SC} />
-				<Side id="timS" x={720} y={G} t={t} spk="t" expr="happy" look={-0.6} reachL={[-200, 1250]} reachR={[200, 1300]} holdL={{node: <g transform="translate(0 150)"><Bucket s={0.6} /></g>, grip: 'fist', w: 8}} />
+				<Side id="timS" x={720} y={G} t={t} spk="t" expr="happy" look={-0.6} holdL={{node: <g transform="translate(0 70)"><Bucket s={0.6} /></g>, grip: 'fist', w: 8}} />
 			</g>
 		),
 		over: (t) => <Cap t={t} at={L(15)} text="ОГОРОД" y={330} />,
@@ -1128,7 +1128,7 @@ const SHOTS: Shot[] = [
 					<path d="M 540 1560 L 540 2100" stroke="#fffaf2" strokeWidth={8} strokeDasharray="30 20" opacity={ramp(t, put, put + 0.4)} />
 					<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="angry" look={t > WS(16, 2) ? 0.9 : 0.3} tilt={4} reachR={t > WS(16, 2) ? [700, 1000] : [200, 1250]} reachL={t > WS(16, 4) ? [-500, 600] : [-200, 1300]} />
 					<Panama e={eyeAt('dashaS', 360, G, t)} s={SC} />
-					<Side id="timS" x={720} y={G} t={t} spk="t" expr="calm" look={-0.8} reachL={[-200, 1300]} reachR={[200, 1300]} />
+					<Side id="timS" x={720} y={G} t={t} spk="t" expr="calm" look={-0.8} />
 				</g>
 			);
 		},
@@ -1161,9 +1161,9 @@ const SHOTS: Shot[] = [
 				<g>
 					<Garden />
 					<g transform="translate(400 1760)"><Bucket fill={tip > 0.6 ? 'berries' : 'few'} s={0.9} /></g>
-					<Side id="dashaS" x={220} y={G} t={t} spk="d" expr="shock" look={0.8} reachL={[-200, 1300]} reachR={[200, 1300]} />
+					<Side id="dashaS" x={220} y={G} t={t} spk="d" expr="shock" look={0.8} />
 					<Panama e={eyeAt('dashaS', 220, G, t)} s={SC} />
-					<Side id="timS" x={620} y={G} t={t} spk="t" expr="calm" look={-0.6} reachL={hand} holdL={{node: <g transform="translate(0 150)"><Bucket fill="berries" s={0.6} /></g>, grip: 'fist', w: 8, rot: -70 * tip}} reachR={[200, 1300]} />
+					<Side id="timS" x={620} y={G} t={t} spk="t" expr="calm" look={-0.6} reachL={hand} holdL={{node: <g transform="translate(0 70)"><Bucket fill="berries" s={0.6} /></g>, grip: 'fist', w: 8, rot: -70 * tip}} />
 					{tip > 0.2 && tip < 0.98 && [0, 1, 2, 3].map((i) => <circle key={i} cx={410 + i * 8} cy={1500 + ((t * 600 + i * 60) % 220)} r={12} fill="#e8384a" stroke={OL} strokeWidth={3} />)}
 				</g>
 			);
@@ -1176,7 +1176,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Garden />
-				<Side id="dashaS" x={300} y={G} t={t} spk="d" expr="blush" look={-0.9} tilt={-8} reachL={[-120, 1100]} reachR={[160, 1150]} holdL={{node: <g transform="translate(0 150)"><Bucket fill="berries" s={0.6} /></g>, grip: 'fist', w: 8}} />
+				<Side id="dashaS" x={300} y={G} t={t} spk="d" expr="blush" look={-0.9} tilt={-8} reachL={[-120, 1100]} reachR={[160, 1150]} holdL={{node: <g transform="translate(0 70)"><Bucket fill="berries" s={0.6} /></g>, grip: 'fist', w: 8}} />
 				<Panama e={eyeAt('dashaS', 300, G, t)} s={SC} />
 			</g>
 		),
@@ -1210,7 +1210,7 @@ const SHOTS: Shot[] = [
 					<HayTop />
 					<Side id="dashaS" x={420} y={1720} t={t} spk="d" expr={turn ? 'blush' : 'shock'} look={turn ? 0.9 : 0} tilt={turn ? 10 : 0} mouth={turn ? 0 : 0.4} shadow={false} reachL={[-400, 1300]} reachR={[280, 1400]} />
 					<Side id="timS" x={690} y={1720} t={t} spk="t" expr={turn ? 'blush' : 'happy'} look={turn ? -0.9 : 0} tilt={turn ? -10 : 0} mouth={turn ? 0 : 0.4} shadow={false} reachL={[-280, 1400]} reachR={[400, 1300]} />
-					<Straw e={eyeAt('timS', 690, 1720, t)} s={SC} />
+					<Straw e={eyeAt('timS', 690, 1720, t)} s={SC * 1.1} />
 					{Array.from({length: 40}).map((_, i) => <line key={i} x1={150 + (i * 53) % 800} y1={1250 + (i * 37) % 500} x2={190 + (i * 53) % 800} y2={1230 + (i * 37) % 500} stroke="#d4a84a" strokeWidth={6} strokeLinecap="round" />)}
 				</g>
 			);
@@ -1224,9 +1224,9 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Garden />
-				<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="blush" look={0.8} reachR={[620, 300]} reachL={[-200, 1300]} />
-				<Side id="timS" x={720} y={G} t={t} spk="t" expr="happy" look={-0.6} reachL={[-200, 1300]} reachR={[200, 1300]} />
-				<Straw e={eyeAt('timS', 720, G, t)} s={SC} />
+				<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="blush" look={0.8} reachR={[620, 300]} />
+				<Side id="timS" x={720} y={G} t={t} spk="t" expr="happy" look={-0.6} />
+				<Straw e={eyeAt('timS', 720, G, t)} s={SC * 1.1} />
 			</g>
 		),
 	},
@@ -1239,8 +1239,8 @@ const SHOTS: Shot[] = [
 			return (
 				<g>
 					<Garden />
-					<Side id="timS" x={720} y={G} t={t} spk="t" expr="happy" look={-0.9} reachL={[-200, 1300]} reachR={[60, 260]} />
-					<Straw e={eyeAt('timS', 720, G, t)} s={SC} />
+					<Side id="timS" x={720} y={G} t={t} spk="t" expr="happy" look={-0.9} reachR={[60, 260]} />
+					<Straw e={eyeAt('timS', 720, G, t)} s={SC * 1.1} />
 					<Side id="dashaS" x={x} y={G} t={t} spk="d" expr="blush" look={-0.9} walk={stepPh(t, L(24), LE(24) + 0.2, 2.4)} {...CHEEKS} />
 				</g>
 			);
@@ -1269,7 +1269,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Veranda t={t} />
-				<Side id="galya" x={300} y={G} t={t} spk="g" expr="smug" look={0.7} reachR={[600, 700]} reachL={[-200, 1200]} />
+				<Side id="galya" x={300} y={G} t={t} spk="g" expr="smug" look={0.7} reachR={[600, 700]} />
 				{galyaKerchief(300, G, t)}
 				<Side id="dashaPj" x={720} y={G} t={t} spk="d" expr="shock" look={-0.7} {...CROSS} />
 			</g>
@@ -1282,7 +1282,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Veranda t={t} />
-				<Side id="galya" x={260} y={G} t={t} spk="g" expr="happy" look={0.7} reachL={[-200, 1200]} reachR={[200, 1200]} />
+				<Side id="galya" x={260} y={G} t={t} spk="g" expr="happy" look={0.7} />
 				{galyaKerchief(260, G, t)}
 				<Side id="nina" x={800} y={G} t={t} spk="b" expr="smug" look={-0.8} tilt={-6} {...ninaCat(800, G, t)} />
 				{catAt(800, G, t)}
@@ -1349,7 +1349,7 @@ const SHOTS: Shot[] = [
 					<NinaRoom t={t} />
 					<R x={470} y={SEATB + 140} w={580} h={G + 170 - SEATB - 140} f="#c8d8f0" r={30} sw={7} />
 					<path d={`M 500 ${SEATB + 200} L 1020 ${SEATB + 200}`} stroke="#a8b8d8" strokeWidth={6} />
-					<Side id="timPj" x={760} y={G + 140} t={t} spk="t" sit={1} expr={t > sn ? 'shock' : 'calm'} look={0} lean={t > sn ? -10 * Math.max(0, 1 - (t - sn) * 2) : 0} reachL={t > sn ? [-60, 200] : [-200, 1300]} reachR={[200, 1300]} mouth={t > sn && t < sn + 0.3 ? 0.9 : undefined} />
+					<Side id="timPj" x={760} y={G + 140} t={t} spk="t" sit={1} expr={t > sn ? 'shock' : 'calm'} look={0} lean={t > sn ? -10 * Math.max(0, 1 - (t - sn) * 2) : 0} reachL={t > sn ? [-60, 200] : [-200, 1300]} mouth={t > sn && t < sn + 0.3 ? 0.9 : undefined} />
 					
 					{[0, 1, 2].map((i) => <path key={i} d={`M ${1080 + i * 30} ${1780 + i * 40} q -60 ${-10 + 10 * Math.sin(t * 6 + i)} -120 0`} stroke="#e8f0ff" strokeWidth={6} fill="none" opacity={0.6} />)}
 				</g>
@@ -1493,9 +1493,9 @@ const SHOTS: Shot[] = [
 			return (
 				<g>
 					<Yards t={t} gateG={1} gateN={1} />
-					<Side id="galya" x={420} y={G} t={t} spk="g" expr="happy" look={0.8} reachR={lerp2([200, 1200], [420, -50], up)} reachL={[-200, 1200]} />
+					<Side id="galya" x={420} y={G} t={t} spk="g" expr="happy" look={0.8} reachR={lerp2([200, 1200], [420, -50], up)} />
 					{galyaKerchief(420, G, t)}
-					<Side id="nina" x={680} y={G} t={t} spk="b" expr="happy" look={-0.8} reachL={lerp2([-200, 1200], [-380, -150], up)} reachR={[200, 1200]} />
+					<Side id="nina" x={680} y={G} t={t} spk="b" expr="happy" look={-0.8} reachL={lerp2([-200, 1200], [-380, -150], up)} />
 				</g>
 			);
 		},
@@ -1508,7 +1508,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Kitchen t={t} out={<OutView t={t} />} />
-				<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="calm" look={0.6} reachR={[220, 1200]} reachL={[-200, 1300]} />
+				<Side id="dashaS" x={360} y={G} t={t} spk="d" expr="calm" look={0.6} />
 				<Side id="lyova" x={700} y={G + 30} t={t} spk="l" expr="happy" look={-0.6} reachL={[-280, 1100]} reachR={[160, 1100]} holdL={{node: <g transform="rotate(-10)"><Album open={1} /></g>, grip: 'palm', w: 40}} />
 			</g>
 		),
@@ -1571,8 +1571,8 @@ function bedScene(t: number, o: BedOpt) {
 	return (
 		<g>
 			<BedTop />
-			<Side id="dashaPj" x={DX3} y={BY} t={t} spk="d" expr="calm" look={0} shadow={false} reachL={[-220, 1300]} reachR={[200, 1300]} {...o.d} />
-			<Side id="timPj" x={TX3} y={BY} t={t} spk="t" expr="calm" look={0} shadow={false} reachL={[-200, 1300]} reachR={[220, 1300]} {...o.t} />
+			<Side id="dashaPj" x={DX3} y={BY} t={t} spk="d" expr="calm" look={0} shadow={false} {...o.d} />
+			<Side id="timPj" x={TX3} y={BY} t={t} spk="t" expr="calm" look={0} shadow={false} {...o.t} />
 			<QuiltTop y={BY - 560} />
 			<PillowWall k={o.wall ?? 1} />
 			{o.clasp ? <Clasp k={o.clasp} /> : null}

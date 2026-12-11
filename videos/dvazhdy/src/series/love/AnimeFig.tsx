@@ -134,25 +134,31 @@ const SKIN_SH = '#efc4ad';
 /* hand as in the author's reference: a simple rounded mitten-like fist, fingers barely indicated, the thumb
    a soft bump on the body side. local frame: wrist at 0,0, fingers point to +y; sd = side */
 const Hand: React.FC<{sd: number; f: number; c: string; pass: 'ink' | 'body'}> = ({sd, f, c, pass}) => {
-	const a = f * 0.72, L = f * 1.8, lw = LW * 0.8;
-	const palm = `M ${-a * 0.92} -12 Q 0 -20 ${a * 0.92} -12 C ${a + 10} ${L * 0.3} ${a + 8} ${L * 0.78} ${a * 0.55} ${L * 0.97} Q 0 ${L + 14} ${-a * 0.55} ${L * 0.97} C ${-a - 8} ${L * 0.78} ${-a - 10} ${L * 0.3} ${-a * 0.92} -12 Z`;
-	const tx = -sd * a * 0.92, ty = L * 0.46;
-	const thumb = `M ${tx + sd * a * 0.12} ${ty - f * 0.34} Q ${tx - sd * f * 0.3} ${ty - f * 0.12} ${tx - sd * f * 0.14} ${ty + f * 0.26} Q ${tx + sd * f * 0.02} ${ty + f * 0.42} ${tx + sd * a * 0.3} ${ty + f * 0.3} Z`;
+	// relaxed open hand: palm, four separate fingers of different length, thumb on the body side
+	const a = f * 0.7, P = f * 1.05, lw = LW * 0.8;
+	const palm = `M ${-a * 0.9} -10 Q 0 -18 ${a * 0.9} -10 C ${a + 6} ${P * 0.4} ${a} ${P * 0.9} ${a * 0.8} ${P} L ${-a * 0.8} ${P} C ${-a} ${P * 0.9} ${-a - 6} ${P * 0.4} ${-a * 0.9} -10 Z`;
+	const fw = f * 0.36;
+	const fing = [[-0.62, 0.62], [-0.2, 0.8], [0.22, 0.76], [0.62, 0.56]].map(([kx, len], i) => {
+		const x0 = sd * kx * a, x1 = x0 + sd * (kx * f * 0.12);
+		return {d: `M ${x0} ${P * 0.8} Q ${x0 + sd * 3} ${P + f * len * 0.5} ${x1} ${P + f * len}`, i};
+	});
+	const tx = -sd * a * 0.95, ty = P * 0.35;
+	const thumb = `M ${tx} ${ty - f * 0.1} Q ${tx - sd * f * 0.32} ${ty + f * 0.3} ${tx - sd * f * 0.2} ${ty + f * 0.72}`;
 	if (pass === 'ink') return (
 		<g>
 			<path d={palm} fill={INK} stroke={INK} strokeWidth={lw * 2} strokeLinejoin="round" />
-			<path d={thumb} fill={INK} stroke={INK} strokeWidth={lw * 2} strokeLinejoin="round" />
+			{fing.map((g) => <path key={g.i} d={g.d} stroke={INK} strokeWidth={fw + lw * 2} fill="none" strokeLinecap="round" />)}
+			<path d={thumb} stroke={INK} strokeWidth={fw * 1.1 + lw * 2} fill="none" strokeLinecap="round" />
 		</g>
 	);
 	return (
 		<g>
+			{fing.map((g) => <path key={g.i} d={g.d} stroke={c} strokeWidth={fw} fill="none" strokeLinecap="round" />)}
+			<path d={thumb} stroke={c} strokeWidth={fw * 1.1} fill="none" strokeLinecap="round" />
 			<path d={palm} fill={c} />
-			{/* one soft shade side */}
-			<path d={`M ${sd * a * 0.62} ${L * 0.05} C ${sd * a * 0.9} ${L * 0.4} ${sd * a * 0.85} ${L * 0.75} ${sd * a * 0.38} ${L * 0.92}`} stroke={SKIN_SH} strokeWidth={f * 0.2} fill="none" strokeLinecap="round" />
-			<path d={thumb} fill={c} />
-			{/* the thumb's crease, and two short finger marks at the tip */}
-			<path d={`M ${tx + sd * a * 0.3} ${ty - f * 0.2} Q ${tx + sd * a * 0.42} ${ty + f * 0.05} ${tx + sd * a * 0.3} ${ty + f * 0.26}`} stroke={INK} strokeWidth={lw * 0.55} fill="none" strokeLinecap="round" />
-			{[-0.12, 0.3].map((k) => <path key={k} d={`M ${sd * a * k} ${L * 0.98} q ${sd * 2} ${-f * 0.18} ${-sd * 2} ${-f * 0.3}`} stroke={INK} strokeWidth={lw * 0.5} fill="none" strokeLinecap="round" opacity={0.7} />)}
+			<path d={`M ${sd * a * 0.6} ${P * 0.05} C ${sd * a * 0.85} ${P * 0.4} ${sd * a * 0.8} ${P * 0.75} ${sd * a * 0.5} ${P * 0.95}`} stroke={SKIN_SH} strokeWidth={f * 0.18} fill="none" strokeLinecap="round" />
+			{/* gaps between the fingers */}
+			{[-0.41, 0.01, 0.42].map((k) => <path key={k} d={`M ${sd * k * a} ${P * 0.86} l ${sd * 1} ${f * 0.28}`} stroke={INK} strokeWidth={lw * 0.6} fill="none" strokeLinecap="round" opacity={0.75} />)}
 		</g>
 	);
 };
@@ -262,7 +268,7 @@ export const AnimeFig: React.FC<{
 			// rolled cuff band: a slightly wider ring with a flat, softly rounded end
 			taper(add(C0, u2, -2), W, rC + g, rC + g, g * 0.7), `M ${P2(add(add(W, u2, g * 0.7), nW, rC + g))} Q ${P2(add(W, u2, rC * 0.22 + g))} ${P2(add(add(W, u2, g * 0.7), nW, -rC - g))} Z`];
 		// bare arm (short sleeves): skin limb + a short flared sleeve
-		const sk = [rS * 0.74, rS * 0.68, rS * 0.62];
+		const sk = girl ? [rS * 1.0, rS * 0.95, rS * 0.88] : [rS * 0.74, rS * 0.68, rS * 0.62]; // girl's bare arms fuller
 		const SX: V = add(S, u1, U * 0.44);
 		const skin = (g: number) => [circ(S, sk[0] + g), taper(S, E, sk[0] + g, sk[1] + g), circ(E, sk[1] + g), taper(E, add(W, u2, 10), sk[1] + g, sk[2] + g)];
 		const shortSleeve = (g: number) => [circ(S, rS * 1.02 + g), taper(S, SX, rS * 1.02 + g, rS * 0.98 + g, g)];
@@ -360,9 +366,9 @@ export const AnimeFig: React.FC<{
 	const lift = girl ? 70 : 86; // collar sits higher: the neck reads shorter
 	const T = T0 - lift;
 	const pf = puffer ? 44 : coat ? 18 : 0;
-	const H = D.half + pf, Hw = D.waist + pf, Hh = D.hip + pf;
+	const H = D.half + pf, Hw = K === 'tee' ? H : D.waist + pf, Hh = K === 'tee' ? H + 6 : D.hip + pf; // tee: straight, no waist
 	const M = D.hem + (coat ? 620 - (ground ? 440 : 330) * sS : puffer ? 40 : K === 'dress' ? -120 : 0);
-	const fl = coat ? 90 : puffer ? 20 : girl ? 16 : 6; // flare at the hem
+	const fl = coat ? 90 : puffer ? 20 : K === 'tee' ? 4 : girl ? 16 : 6; // flare at the hem
 	const nk = girl ? 118 : 150; // half-width of the collar at the neck
 	const yW = T0 + (M - T0) * (girl ? 0.5 : 0.58);
 	const shTop = shY - rS + 6;
@@ -391,7 +397,7 @@ export const AnimeFig: React.FC<{
 	const P = D.pHalf;
 	const Lc = P * 0.53, wT = P * 0.43, wB = P * (girl ? 0.39 : 0.4); // leg centre, half-width at the hip and at the ankle: wide straight columns
 	const bare = bottom === 'skirt' || bottom === 'shorts';
-	const lw2 = bare ? 0.86 : 1;
+	const lw2 = bare ? (girl ? 0.86 : 0.66) : 1; // boy's bare legs slimmer
 	const legTop = D.hem - 60;
 	const knee = (D.hem + D.floor) / 2 + 120;
 	const wK = (wT + wB) / 2;
