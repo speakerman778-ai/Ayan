@@ -7,7 +7,7 @@ import {CAST, CastId} from './Cast';
 import {Album, AlbumPage, Box, ClassDesk, Classroom, DistrictMap, Hall, HonorBoard, JuiceBox, LivingRoom, Lockers, Pencil, Plush, Sketchbook, Sofa, SofaFront, Ticket} from './Zont2Sets';
 import {FlatLanding, FlatRoom} from './AnimeFlat';
 import data from './sosed1_words.json';
-import {Bathroom, Bed, Ceiling, Blanket, DropFall, Flashlight, Guitar, Landing, Mop, MusicBoard, Pen, SongBook, Stain, Toolbox, VRoom, WaterFront, Wrench} from './SosedSets';
+import {Bathroom, Bed, Ceiling, Blanket, DropFall, Flashlight, Guitar, Landing, Mop, MusicBoard, Pen, SongBook, Stain, STAIR, Stairwell, Toolbox, VRoom, WaterFront, Wrench} from './SosedSets';
 import {
 	Bag, BusBack, BusSeats, Bubble, Canteen, CanteenTable, ChatTop, Choco, Cocoa, Corridor, Desk, GY, HEART, Note, OL, Orange, Phone, BagHeld, Keyboard, PhoneFrame, Porch, Project, Puddle, R, Rain, Splash, STAR, Stop, Street, Tray, Tx, Umbrella, Yard,
 } from './ZontSets';
@@ -63,7 +63,7 @@ const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: 
 type Grip = 'fist' | 'palm' | 'cup' | 'pinch';
 type Hold = {node?: React.ReactNode | ((o: {other: [number, number]}) => React.ReactNode); grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
 type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
-	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold; walk?: number; sit?: number; sitSide?: -1 | 1; spk?: string; id?: CastId; eyes?: 'closed'};
+	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold; walk?: number; sit?: number; sitSide?: -1 | 1; spk?: string; id?: CastId; eyes?: 'closed'; shadow?: boolean};
 const FB = 3610, FG = 3610;
 /* arm geometry (matches AnimeFig) so every pose can be resolved to hand + elbow and blended */
 const GEO = {girl: {sh: 300, shY: 593, up: 610, fore: 570}, boy: {sh: 378, shY: 657, up: 590, fore: 560}};
@@ -106,7 +106,7 @@ const wrapInv = (p: [number, number], x: number, y: number, lean: number, t: num
 	const a = (-wrapAng(lean, t, seed) * Math.PI) / 180, dx = p[0] - Math.sin(t * 1.1 + seed) * 4 - x, dy = p[1] - y;
 	return [x + dx * Math.cos(a) - dy * Math.sin(a), y + dx * Math.sin(a) + dy * Math.cos(a)];
 };
-type FigPos = {who: 'girl' | 'boy'; x: number; y: number; s?: number; t: number; seed?: number; lean?: number; o?: FigOutfit};
+type FigPos = {who: 'girl' | 'boy'; x: number; y: number; s?: number; t: number; seed?: number; lean?: number; o?: FigOutfit; sit?: number};
 const SEED = {girl: 0.3, boy: 2.1};
 /* centre of the palm on screen, for a wrist at r (figure units) */
 const palmScreen = (F: FigPos, sd: number, r: [number, number], el?: [number, number]): [number, number] => {
@@ -115,14 +115,14 @@ const palmScreen = (F: FigPos, sd: number, r: [number, number], el?: [number, nu
 	const a = Math.atan2(r[0] - e[0], r[1] - e[1]);
 	const {pc} = handDims(F.who, F.o);
 	const br = Math.sin((F.t + seed) * 2.3) * 1.2;
-	const p = at(F.who, F.x, F.y, s, r[0] + Math.sin(a) * pc, r[1] + br + Math.cos(a) * pc);
+	const p = at(F.who, F.x, F.y, s, r[0] + Math.sin(a) * pc, r[1] + br + (F.sit ? animeSit(F.who).drop * F.sit : 0) + Math.cos(a) * pc);
 	return wrapFwd(p, F.x, F.y, F.lean ?? 0, F.t, seed);
 };
 /* the wrist position that puts the palm centre on a screen point */
 const reachTo = (F: FigPos, sd: number, P: [number, number]): [number, number] => {
 	const s = F.s ?? 0.25, seed = F.seed ?? SEED[F.who];
 	const q = wrapInv(P, F.x, F.y, F.lean ?? 0, F.t, seed);
-	const u = (q[0] - F.x) / s, v = (q[1] - F.y) / s + (F.who === 'girl' ? FG : FB) - Math.sin((F.t + seed) * 2.3) * 1.2;
+	const u = (q[0] - F.x) / s, v = (q[1] - F.y) / s + (F.who === 'girl' ? FG : FB) - Math.sin((F.t + seed) * 2.3) * 1.2 - (F.sit ? animeSit(F.who).drop * F.sit : 0);
 	const {pc} = handDims(F.who, F.o);
 	let r: [number, number] = [u, v];
 	for (let i = 0; i < 6; i++) {
@@ -178,7 +178,7 @@ const HandFront: React.FC<{F: number; grip: Grip; w: number; ts: number; ps: num
 	// pinch: the thumb pressed on the front
 	return <Roll x={-ps * F * 0.12} y={-F * 0.05} w={F * 0.26} h={F * 0.56} rot={ps * 30} />;
 };
-const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean: lean0 = 0, seed = 0, walk, sit = 0, sitSide = 1, spk, id, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
+const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean: lean0 = 0, seed = 0, walk, sit = 0, sitSide = 1, spk, id, shadow = true, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
 	const wp = walkPose(walk);
 	const lean = lean0 + wp.sway;
 	const sp = spk ?? (who === 'girl' ? 'd' : 't');
@@ -197,7 +197,8 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 	const hs = who === 'girl' ? 1.6 : 1.5;
 	const fig = (handS: number) => (
 		<AnimeFig who={who} x={x} y={y} s={s} o={oo} t={t + seed} expr={ex} look={look} tilt={headTilt} mouth={m} handS={handS}
-			armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={eL} elbowR={eR} walk={walk} walkSway={false} sit={sit} sitSide={sitSide} lk={C?.lk} dims={C?.dims} />
+			armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={eL} elbowR={eR} walk={walk} walkSway={false} sit={sit} sitSide={sitSide} lk={C?.lk} dims={C?.dims}
+			speak={mouth === undefined ? m !== undefined : undefined} />
 	);
 	const D = handDims(who, oo);
 	const br = Math.sin((t + seed) * 2.3) * 1.2 - wp.bob + (sit ? animeSit(who).drop * clamp(sit) : 0);
@@ -228,6 +229,8 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 		return {q, h, grip, prot, ts, ps, other, base: `translate(${q.px} ${q.py}) scale(${K4})`};
 	});
 	return (
+		<g>
+		{shadow && <ellipse cx={x + shift} cy={y + 6} rx={120 * K4} ry={18 * K4} fill="#1a1030" opacity={0.22} />}
 		<g transform={`translate(${shift} 0) rotate(${wrapAng(lean, t, seed)} ${x} ${y})`}>
 			{fig(held.length ? 0.001 : hs)}
 			{/* the free hand keeps the figure's own drawing: a copy of the figure, clipped around that hand */}
@@ -245,6 +248,7 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 			{frames.map(({q, grip, base}) => <g key={`b${q.sd}`} transform={`${base} rotate(${q.deg})`}><HandBack F={F} sd={q.sd} grip={grip} pc={pc} /></g>)}
 			{frames.map(({q, h, prot, base, other}) => h.node ? <g key={`p${q.sd}`} transform={`${base} rotate(${prot})`}>{typeof h.node === 'function' ? h.node({other}) : h.node}</g> : null)}
 			{frames.map(({q, h, grip, prot, ts, ps, base}) => <g key={`f${q.sd}`} transform={`${base} rotate(${prot})`}><HandFront F={F} grip={grip} w={h.w ?? 6} ts={ts} ps={ps} /></g>)}
+		</g>
 		</g>
 	);
 };
@@ -452,9 +456,15 @@ const G = GY + 120, B = GY + 110;
 const SEATG = G - animeSit('girl').seatH * 0.25;
 const SEATB = B - animeSit('boy').seatH * 0.25;
 /* lying in bed: feet to the right under the blanket, head on the pillow at the left */
-const LX = 1150, LY = 1385;
+const LX = 1250, LY = 1385;
 const BED_Y = 1500;
-const BX = 775, BW = 1100;
+const BX = 725, BW = 1230;
+/* the pillow under her head, the blanket edge over the chest, the spot on the pyjama where the drops land */
+const PIL: [number, number, number, number] = [LX - 935, LY + 15, 420, 240];
+const BLK = LX - 490;
+const CHEST: [number, number] = [LX - 600, LY - 95];
+const BedL = () => <Bed x={BX} w={BW} y={BED_Y} pillow={PIL} />;
+const BlanketL = () => <Blanket x={BX} w={BW} y={BED_Y} x0={BLK} />;
 /* guitar in the hands of a figure at (x, y): neck to the left hand, body at the right hand */
 const gtr = (x: number, y: number, sit = 0, t = 0, strum = 0) => {
 	const o = at('boy', x, y, 0.25, -150, 1550 + animeSit('boy').drop * sit);
@@ -477,39 +487,117 @@ const Notes: React.FC<{t: number; a: number; b: number; x?: number; y?: number; 
 		</g>
 	);
 };
-const FV = (x: number, y: number, t: number, id: CastId = 'varyaPj') => ({who: 'girl' as const, x, y, t, seed: id.length * 0.7});
-const FY = (x: number, y: number, t: number, id: CastId = 'yanWet') => ({who: 'boy' as const, x, y, t, seed: id.length * 0.7});
+const FV = (x: number, y: number, t: number, id: CastId = 'varyaPj', ex: Partial<FigPos> = {}): FigPos => ({who: CAST[id].who, x, y, t, seed: id.length * 0.7, s: 0.25 * (CAST[id].k ?? 1), o: CAST[id].o, ...ex});
+const FY = (x: number, y: number, t: number, id: CastId = 'yanWet', ex: Partial<FigPos> = {}): FigPos => FV(x, y, t, id, ex);
 const TOOLS = <g transform="translate(0 92)"><Toolbox s={0.4} /></g>;
+type V2 = [number, number];
+const lerp2 = (a: V2, b: V2, k: number): V2 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+/* the mop held by the handle: tassels 450 px under the palm, the handle end ~400 px above it */
+const MOPN = <g transform="translate(0 -54)"><Mop s={0.8} down ext={232} /></g>;
+const MopAt: React.FC<{p: V2; rot: number}> = ({p, rot}) => <g transform={`translate(${p[0]} ${p[1]}) rotate(${rot})`}>{MOPN}</g>;
+/* a chest of drawers: top at y, standing on the floor at G */
+const Dresser: React.FC<{x: number; y: number; w?: number}> = ({x, y, w = 280}) => (
+	<g>
+		<ellipse cx={x} cy={G - 4} rx={w * 0.6} ry={16} fill="#1a1030" opacity={0.25} />
+		<R x={x - w / 2} y={y} w={w} h={G - 20 - y} f="#c99c78" r={8} sw={7} />
+		<R x={x - w / 2 - 12} y={y - 18} w={w + 24} h={24} f="#a87c58" r={6} sw={6} />
+		{[0, 1, 2].map((i) => <g key={i}><R x={x - w / 2 + 18} y={y + 24 + i * ((G - 70 - y) / 3)} w={w - 36} h={(G - 70 - y) / 3 - 14} f="#d8ae88" r={6} sw={5} /><circle cx={x} cy={y + 24 + i * ((G - 70 - y) / 3) + ((G - 70 - y) / 3 - 14) / 2} r={9} fill="#e8c860" stroke={OL} strokeWidth={4} /></g>)}
+	</g>
+);
+/* the music classroom with a plank floor */
+const SClass: React.FC<{t: number}> = ({t}) => (
+	<g>
+		<Classroom t={t} board={<MusicBoard />} />
+		<rect x={-400} y={GY - 40} width={1880} height={500} fill="#b08a64" />
+		<rect x={-400} y={GY - 52} width={1880} height={16} fill="#8a6a4c" stroke={OL} strokeWidth={4} />
+		{Array.from({length: 22}).map((_, i) => <line key={i} x1={-400 + i * 100} y1={GY - 36} x2={-400 + i * 100 + (i * 100 - 940) * 0.4} y2={2100} stroke="#967252" strokeWidth={4} />)}
+		{[GY + 40, GY + 140].map((yy) => <line key={yy} x1={-400} y1={yy} x2={1480} y2={yy} stroke="#967252" strokeWidth={3} opacity={0.6} />)}
+		<path d="M 160 1600 L 620 1600 L 760 2000 L 0 2000 Z" fill="#fff8d8" opacity={0.12} />
+	</g>
+);
+/* pupils' desks: top at DESK_Y, legs on the floor */
+const DESK_Y = G - 540;
+const Chair: React.FC<{x: number}> = ({x}) => (
+	<g>
+		<ellipse cx={x} cy={G - 2} rx={130} ry={14} fill="#1a1030" opacity={0.2} />
+		{[-95, 95].map((d) => <line key={d} x1={x + d} y1={SEATG} x2={x + d * 1.05} y2={G - 10} stroke="#5a6a80" strokeWidth={12} strokeLinecap="round" />)}
+		<R x={x - 120} y={SEATG - 20} w={240} h={30} f="#c99c78" r={8} sw={6} />
+	</g>
+);
+/* guitar transforms: origin = the grip on the neck */
+const gtrAt = (o: V2, rot: number, t = 0, strum = 0, sc = 0.36) => <g transform={`translate(${o[0]} ${o[1]}) rotate(${rot}) scale(${sc})`}><Guitar t={t} strum={strum} /></g>;
+const gtrO = (x: number, y: number, sit = 0): V2 => at('boy', x, y, 0.25, -150, 1550 + animeSit('boy').drop * sit);
+/* the guitar held flat over the head between both palms: neck in the left hand, the body in the right */
+const OVER = {
+	reachL: [-300, -520] as V2, reachR: [300, -520] as V2, holdL: {grip: 'fist' as Grip},
+	holdR: {node: span(() => <g transform="translate(-62 -24) scale(0.36) rotate(-60)"><Guitar /></g>), grip: 'fist' as Grip},
+};
+/* the guitar hanging from the hand by its neck, body down */
+const GTR_HANG = <g transform="scale(0.32) rotate(30)"><Guitar /></g>;
+const WRENCH = <g transform="rotate(30)"><Wrench s={0.5} /></g>;
+/* where the toolbox lands in the water when she drops it (shot 11) and lies afterwards */
+const TB_REL: V2 = [330, 1600];
+const TBX = palmScreen(FV(330, G, 0), 1, TB_REL)[0];
+const TBox: React.FC<{x?: number; rot?: number}> = ({x = TBX, rot = -12}) => <g transform={`translate(${x} ${G - 6}) rotate(${rot})`}><Toolbox s={0.4} /></g>;
+/* stairs: step k (continuous) → feet position */
+const STAIR_A = 0, STAIR_N = 6;
+const climb = (t: number): [number, number, number] => {
+	const a = L(8) + 1.5, b = L(9) - 0.3;
+	const k = STAIR_N * clamp((t - a) / (b - a));
+	return [STAIR.x0 + STAIR.run * (k + 0.5), STAIR.y0 - STAIR.rise * k, k + STAIR_A];
+};
+/* seated eye line */
+const SEAT_DROP = animeSit('girl').drop * 0.25;
+const SongLap: V2 = [640, SEATB - 70];
+/* Ян on his bed at night: the notebook on his lap in the left hand, writing with the right; the guitar leans on the bed */
+const yanWrites = (t: number, happy: boolean) => {
+	const fy = FY(540, B, t, 'yanWet', {sit: 1});
+	const bk = SongLap;
+	const wr = happy ? 0 : 1;
+	const l1 = 'девочка снизу', l2 = 'стучит в потолок…';
+	const n = happy ? 99 : Math.round(kf(t, [[L(46) + 0.3, 0], [LE(46) + 0.3, l1.length]]));
+	const tip: V2 = [bk[0] - 10 + wr * 26 * Math.sin(t * 2.2), bk[1] - 18 + wr * 5 * Math.sin(t * 14)];
+	return (
+		<g>
+			<FlatRoom night />
+			<Bed x={540} y={SEATB + 40} w={760} />
+			{gtrAt([862, 1500], -15)}
+			<Side id="yanWet" x={540} y={B} t={t} spk="y" sit={1} sitSide={1} expr={happy ? 'happy' : 'calm'} look={happy ? 0 : 0.5} tilt={happy ? -4 : 12}
+				reachL={reachTo(fy, -1, [bk[0] - 70, bk[1] + 6])} holdL={{node: <g transform="translate(70 -6) rotate(-4) scale(0.32)"><SongBook lines={[l1.slice(0, n), happy ? l2 : '']} /></g>, grip: 'palm', w: 8, rot: 0}}
+				reachR={reachTo(fy, 1, [tip[0] + 10, tip[1] - 30])} holdR={{node: <g transform="scale(0.7)"><Pen /></g>, grip: 'fist', rot: 20}} />
+		</g>
+	);
+};
 const SHOTS: Shot[] = [
-	/* 1. 2:14, she sleeps */
+	/* 1. 2:14, she sleeps: head on the pillow */
 	{
 		t0: 0,
 		cam: (lt) => [540, 1150, kf(lt, [[0, 1.0], [2.5, 1.08]])],
 		draw: (t) => (
 			<g>
 				<VRoom stain={0.6} />
-				<Bed x={BX} w={BW} y={BED_Y} />
-				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr="sleep" mouth={0} armL={[8, 3]} armR={[8, 3]} /></g>
-				<Blanket x={BX} w={BW} y={BED_Y} />
-				<Tx x={440} y={1120 - ((t * 30) % 60)} s={50} c="#c9d6ff" op={0.7}>z</Tx>
-				<Tx x={480} y={1060 - ((t * 30 + 30) % 60)} s={64} c="#c9d6ff" op={0.6}>Z</Tx>
+				<BedL />
+				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr="sleep" mouth={0} shadow={false} /></g>
+				<BlanketL />
+				<Tx x={430} y={1170 - ((t * 30) % 60)} s={50} c="#c9d6ff" op={0.7}>z</Tx>
+				<Tx x={480} y={1110 - ((t * 30 + 30) % 60)} s={64} c="#c9d6ff" op={0.6}>Z</Tx>
 			</g>
 		),
 		over: (t) => <Cap t={t} at={0.3} text="2:14" />,
 	},
-	/* 2. drop on her forehead: one eye, then the other */
+	/* 2. a drop on her pyjamas: she opens her eyes */
 	{
 		t0: L(1) - 0.45,
-		cam: [480, 1300, 1.7],
+		cam: [462, 1290, 1.45],
 		draw: (t) => {
 			const open = t > L(1) + 0.3;
 			return (
 				<g>
 					<VRoom stain={0.6} />
-					<Bed x={BX} w={BW} y={BED_Y} />
-					<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr={open ? 'angry' : 'sleep'} mouth={0} armL={[8, 3]} armR={[8, 3]} /></g>
-					<Blanket x={BX} w={BW} y={BED_Y} />
-					<DropFall x={335} y0={800} y1={1345} t={t} a={L(1) - 0.15} />
+					<BedL />
+					<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr={open ? 'angry' : 'sleep'} mouth={0} look={open ? 0.6 : 0} shadow={false} /></g>
+					<BlanketL />
+					<DropFall x={CHEST[0]} y0={700} y1={CHEST[1]} t={t} a={L(1) - 0.15} />
 				</g>
 			);
 		},
@@ -530,171 +618,216 @@ const SHOTS: Shot[] = [
 				<VRoom stain={1} />
 				<Bed y={SEATG + 40} />
 				<Side id="varyaPj" x={560} y={G} t={t} spk="v" sit={1} sitSide={1} expr={t > L(3) + 1.5 ? 'angry' : 'calm'} look={0.3} tilt={-8} {...CROSS} />
-				<Blanket y={SEATG + 40} />
+				<Blanket y={SEATG + 40} bot={G + 10} />
 			</g>
 		),
 		over: (t) => <g><Notes t={t} a={L(3)} b={L(4)} /><Anger x={760} y={600} t={t} at={L(3) + 1.8} /></g>,
 	},
-	/* 5. knock-knock-knock with the mop: then silence, pleased */
+	/* 5. she takes the mop leaning on the bed, knock-knock-knock, puts it back: silence, pleased */
 	{
-		t0: L(4) - 0.5,
-		cam: (lt) => [540, 900, kf(lt, [[0, 0.95], [3, 1.0]])],
+		t0: L(4) - 1.2,
+		cam: (lt) => [540, 900, kf(lt, [[0, 0.95], [3.5, 1.0]])],
 		draw: (t) => {
+			const fv = FV(600, G, t);
+			const P: V2 = [748, 1245];
 			const knock = (k: number) => Math.max(0, Math.sin(clamp((t - L(4) - k * 0.16) / 0.16) * Math.PI));
 			const up = knock(0) + knock(1) + knock(2);
+			const UP: V2 = [470, -380 - up * 120];
+			const g0 = L(4) - 1.1, g1 = L(4) - 0.7, l1 = L(4) - 0.1, d0 = L(5) + 0.05, d1 = L(5) + 0.6, rel = d1 + 0.3;
+			const atMop = reachTo(fv, 1, P);
+			const held = t >= g1 && t < rel;
+			let rr: V2 | undefined;
+			let rot = -10;
+			if (t < g0) rr = undefined;
+			else if (t < g1) rr = atMop;
+			else if (t < l1) {
+				const k = ramp(t, g1, l1);
+				rr = lerp2(atMop, UP, k);
+				rot = -10 + 10 * k;
+			} else if (t < d0) {
+				rr = UP;
+				rot = 0;
+			} else if (t < rel) {
+				const k = ramp(t, d0, d1);
+				rr = lerp2(UP, atMop, k);
+				rot = -10 * k;
+			}
 			const down = t > L(5);
 			return (
 				<g>
 					<VRoom stain={1} />
-					<Bed x={BX} w={BW} y={BED_Y} />
-					<Side id="varyaPj" x={600} y={G} t={t} spk="v" expr={down ? 'smug' : 'angry'} look={0} tilt={down ? 8 : -12}
-						reachR={down ? [300, 1500] : [120, -420 - up * 120]} elbowR={down ? undefined : [380, 300]}
-						holdR={down ? undefined : {node: <Mop s={0.55} />, grip: 'fist'}} reachL={down ? CROSS.reachL : undefined} elbowL={down ? CROSS.elbowL : undefined} />
-					{down && <g transform={`translate(${880} ${G - 10}) rotate(-8)`}><Mop s={0.55} /></g>}
+					<BedL />
+					{!held && <MopAt p={P} rot={-10} />}
+					<Side id="varyaPj" x={600} y={G} t={t} spk="v" expr={down ? 'smug' : t > g0 ? 'angry' : 'calm'} look={t < g1 ? 0.7 : 0} tilt={down ? 8 : t > g1 ? -12 : 4}
+						reachR={rr} holdR={held ? {node: MOPN, grip: 'fist', rot} : undefined}
+						reachL={t > rel ? CROSS.reachL : undefined} elbowL={t > rel ? CROSS.elbowL : undefined} />
 				</g>
 			);
 		},
 		over: (t) => <g>{[0, 1, 2].map((k) => <Bang key={k} x={420 + k * 130} y={330 + k * 20} t={t} at={L(4) + k * 0.16} until={L(4) + 0.9} text="ТУК" />)}<Cap t={t} at={L(5)} text="тишина…" until={L(6) - 0.4} y={420} /></g>,
 	},
-	/* 6. asleep again, mouth open — drop right in */
+	/* 6. asleep again — the drop lands on her pyjamas: eyes wide open */
 	{
 		t0: L(6) - 0.15,
-		cam: [480, 1300, 1.7],
+		cam: [462, 1290, 1.45],
 		draw: (t) => (
 			<g>
 				<VRoom stain={1} />
-				<Bed x={BX} w={BW} y={BED_Y} />
-				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr={t > L(6) + 0.75 ? 'shock' : 'sleep'} mouth={t < L(6) + 0.75 ? 0.5 : 1} armL={[8, 3]} armR={[8, 3]} /></g>
-				<Blanket x={BX} w={BW} y={BED_Y} />
-				<DropFall x={443} y0={800} y1={1330} t={t} a={L(6) + 0.3} />
+				<BedL />
+				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr={t > L(6) + 0.75 ? 'shock' : 'sleep'} mouth={t < L(6) + 0.75 ? 0 : 0.35} tilt={t > L(6) + 0.75 ? -6 : 0} shadow={false} /></g>
+				<BlanketL />
+				<DropFall x={CHEST[0]} y0={700} y1={CHEST[1]} t={t} a={L(6) + 0.3} />
 			</g>
 		),
-		over: (t) => <Bang x={430} y={640} t={t} at={L(6) + 0.8} text="КАП" c="#9ad4f4" />,
+		over: (t) => <Bang x={760} y={640} t={t} at={L(6) + 0.8} text="КАП" c="#9ad4f4" />,
 	},
-	/* 7. «Всё!» — tantrum; she grabs the toolbox */
+	/* 7. «Всё!» — tantrum; she steps to the dresser and takes the toolbox by its handle */
 	{
 		t0: L(7) - 0.25,
-		cam: (lt) => [540, 1000, kf(lt, [[0, 1.25], [1.2, 1.1, 'out'], [4.5, 1.1]])],
+		cam: (lt) => [560, 1000, kf(lt, [[0, 1.25], [1.2, 1.1, 'out'], [4.5, 1.1]])],
 		draw: (t) => {
-			const grab = t > L(8) - 0.2;
-			const vx = kf(t, [[L(8) - 0.2, 560], [L(8) + 1.0, 800, 'io']]);
-			const rr: [number, number] = grab ? [330, 1450] : [230, -150];
+			const w0 = L(8) - 0.35, w1 = L(8) + 0.45, gr = L(8) + 0.85, l1 = L(8) + 1.2;
+			const vx = kf(t, [[w0, 560], [w1, 740, 'io']]);
+			const lean = kf(t, [[w1 - 0.2, 0], [w1 + 0.2, 4, 'io'], [gr + 0.1, 4], [l1, 0, 'io']]);
+			const fv = FV(vx, G, t, 'varyaPj', {lean});
+			const H: V2 = [905, 1248];
+			const atBox = reachTo(fv, 1, H);
+			const grab = t >= gr;
+			const rr: V2 | undefined = t < L(8) - 0.1 ? [230, -150] : t < w1 ? undefined : !grab ? atBox : lerp2(atBox, [330, 1450], ramp(t, gr, l1));
 			return (
 				<g>
 					<VRoom stain={1} />
-					<Bed x={BX} w={BW} y={BED_Y} />
-					{!grab && <g transform="translate(880 1640)"><Toolbox s={0.4} /></g>}
-					<Side id="varyaPj" x={vx} y={G} walk={stepPh(t, L(8) - 0.2, L(8) + 1.0)} t={t} spk="v" expr={t < L(8) ? 'tantrum' : 'angry'} look={grab ? 1 : 0} tilt={t < L(8) ? Math.sin(t * 20) * 4 : 0}
-						reachL={grab ? undefined : [-230, -150]} reachR={rr} holdR={grab ? {node: TOOLS, grip: 'fist'} : undefined} />
+					<BedL />
+					<Dresser x={905} y={1340} />
+					{!grab && <g transform={`translate(905 1340)`}><Toolbox s={0.4} /></g>}
+					<Side id="varyaPj" x={vx} y={G} walk={stepPh(t, w0, w1, 2.6)} t={t} spk="v" expr={t < L(8) ? 'tantrum' : 'angry'} look={t > L(8) ? 1 : 0} tilt={t < L(8) ? Math.sin(t * 20) * 4 : t > w1 && !grab ? 8 : 0} lean={lean}
+						reachL={t < L(8) - 0.1 ? [-230, -150] : undefined} reachR={rr} holdR={grab ? {node: TOOLS, grip: 'fist'} : undefined} />
 				</g>
 			);
 		},
 		over: (t) => <g><Anger x={780} y={560} t={t} at={L(7)} /><Bang x={300} y={520} t={t} at={L(7)} until={L(8)} text="ВСЁ!" c="#ff8a6a" /></g>,
 	},
-	/* 8. up the stairs in her pyjamas */
+	/* 8. up the stairs in her pyjamas, step by step */
 	{
 		t0: L(8) + 1.3,
-		cam: (lt) => [480, 1050, kf(lt, [[0, 1.05], [3, 1.12]])],
+		cam: (lt) => {
+			const p = climb(lt + L(8) + 1.3);
+			return [clamp(p[0] + 60, 440, 720), p[1] - 470, 1.05];
+		},
 		draw: (t) => {
-			const a = L(8) + 1.3, b = LE(8) + 0.4;
-			const x = kf(t, [[a, -200], [b, 360, 'out']]);
-			const y = kf(t, [[a, G - 300], [a + 1.4, G, 'out']]);
+			const [x, y] = climb(t);
 			return (
 				<g>
-					<Landing toma={false} />
-					<Side id="varyaPj" x={x} y={y} walk={stepPh(t, a, b)} t={t} spk="v" expr="angry" look={1} reachR={[330, 1450]} holdR={{node: TOOLS, grip: 'fist', sw: 3}} />
+					<Stairwell />
+					<Side id="varyaPj" x={x} y={y} walk={stepPh(t, L(8) + 1.5, L(9) - 0.3, STAIR_N / (L(9) - 1.8 - L(8)))} t={t} spk="v" expr="angry" look={1} tilt={-4} reachR={[330, 1450]} holdR={{node: TOOLS, grip: 'fist', sw: 3}} />
 				</g>
 			);
 		},
 	},
-	/* 9. the door opens: a little girl in rubber boots. «Ян! К нам пришла красивая тётя!» */
+	/* 9. she knocks; the little girl inside pushes the door open. «Ян! К нам пришла красивая тётя!» */
 	{
-		t0: L(9) - 0.15,
+		t0: L(9) - 0.6,
 		cam: (lt) => [600, 1100, kf(lt, [[0, 1.12], [6, 1.2]])],
 		draw: (t) => {
-			const open = ramp(t, L(9), L(9) + 0.6);
+			const k0 = L(9) - 0.45;
+			const kn = t > k0 && t < L(9) + 0.3;
+			const knock = Math.max(0, Math.sin(((t - k0) * Math.PI) / 0.18));
+			const open = ramp(t, L(9) + 0.3, L(9) + 1.1);
+			const k = Math.cos(open * Math.PI * 0.45);
+			const fv = FV(330, G, t);
+			const sy = G - 20;
+			const edge = 560 + 380 * k + 16;
 			return (
 				<g>
-					<Landing open={open} water={open} t={t} toma={false} />
-					{open > 0.2 && <Side id="sonyaK" x={750} y={G - 20} t={t} spk="s" expr={t > L(10) - 0.2 ? 'happy' : 'shock'} look={t > L(10) && t < L(10) + 0.8 ? 1 : -1} tilt={t > L(10) && t < L(10) + 0.8 ? 10 : 0}
-						reachR={open < 0.9 ? [220, 1100] : t > L(10) + 0.9 ? [-150, 300] : undefined} />}
-					<Side id="varyaPj" x={330} y={G} t={t} spk="v" expr={t > L(10) + 0.9 ? 'shock' : 'angry'} look={1} reachR={[330, 1450]} holdR={{node: TOOLS, grip: 'fist'}} />
+					<Landing open={open} water={open} t={t} toma={false}>
+						<Side id="sonyaK" x={800} y={sy} t={t} spk="s" expr={t > L(10) - 0.2 ? 'happy' : 'shock'} look={t > L(10) && t < L(10) + 0.8 ? 1 : -1} tilt={t > L(10) && t < L(10) + 0.8 ? 10 : 0}
+							reachR={open < 0.5 ? [(edge - (open < 0.04 ? 50 : 0) - 800) / 0.175, 3610 + (1180 - sy) / 0.175] : t > LE(10) + 0.1 ? [-150, 300] : undefined} />
+					</Landing>
+					<Side id="varyaPj" x={330} y={G} t={t} spk="v" expr={t > L(10) + 0.9 ? 'shock' : 'angry'} look={1} reachL={[-330, 1450]} holdL={{node: TOOLS, grip: 'fist'}}
+						reachR={kn ? reachTo(fv, 1, [640 - 30 * knock, 1080]) : undefined} />
 				</g>
 			);
 		},
 		over: (t) => <Hearts x={760} y={720} t={t} at={L(10) + 1.3} n={3} />,
 	},
-	/* 10. behind her — a boy knee-deep in water, the guitar over his head */
+	/* 10. behind her — a boy knee-deep in water, the guitar held up over his head */
 	{
 		t0: L(11) - 0.15,
-		cam: (lt) => [540, kf(lt, [[0, 1500], [2.5, 1050, 'io']]), 1.25],
-		draw: (t) => {
-			const yx = 560;
-			const gp = at('boy', yx, B, 0.25, 0, -380);
-			return (
-				<g>
-					<Bathroom spray={0.7} t={t} />
-					<Side id="yanWet" x={yx} y={B} t={t} spk="y" expr="shock" look={0} tilt={Math.sin(t * 3) * 3} reachL={[-260, -300]} reachR={[260, -300]} elbowL={[-420, 300]} elbowR={[420, 300]} />
-					<g transform={`translate(${gp[0] - 60} ${gp[1] + 10}) rotate(120) scale(0.42)`}><Guitar /></g>
-					<WaterFront t={t} level={1} />
-				</g>
-			);
-		},
+		cam: (lt) => [540, kf(lt, [[0, 1300], [2.5, 1000, 'io']]), 1.25],
+		draw: (t) => (
+			<g>
+				<Bathroom spray={0.7} t={t} />
+				<Side id="yanWet" x={560} y={B} t={t} spk="y" expr="shock" look={0} tilt={Math.sin(t * 3) * 3} {...OVER} />
+				<WaterFront t={t} level={1} />
+			</g>
+		),
 		over: (t) => <Plate t={t} at={L(12)} name="ЯН" sub="новенький из её класса" x={540} y={420} c="#a8d4ff" />,
 	},
-	/* 11. «Красивые коты» — «А у тебя потоп!» */
+	/* 11. «Красивые коты» — «А у тебя потоп!»: she lets the toolbox drop into the water */
 	{
 		t0: L(13) - 0.15,
-		cam: (lt) => [540, 980, kf(lt, [[0, 1.3], [3.4, 1.38]])],
+		cam: (lt) => [540, 1000, kf(lt, [[0, 1.25], [3.4, 1.32]])],
 		draw: (t) => {
-			const gp = at('boy', 720, B, 0.25, 0, -380);
+			const rel = L(14) - 0.15;
+			const p0 = palmScreen(FV(330, G, rel), 1, TB_REL);
+			const yF = G - 6, y0 = p0[1] + 92;
+			const tf = Math.sqrt((2 * Math.max(1, yF - y0)) / 4200);
+			const ft = t - rel;
+			const by = ft < tf ? y0 + 2100 * ft * ft : yF;
+			const brot = -12 * clamp(ft / tf);
+			const sp = (t - rel - tf) / 0.5;
 			return (
 				<g>
 					<Bathroom spray={0.7} t={t} />
-					<Side id="yanWet" x={720} y={B} t={t} spk="y" expr={t < L(14) ? 'blush' : 'shock'} look={-1} tilt={-6} reachL={[-260, -300]} reachR={[260, -300]} elbowL={[-420, 300]} elbowR={[420, 300]} />
-					<g transform={`translate(${gp[0] - 60} ${gp[1] + 10}) rotate(120) scale(0.42)`}><Guitar /></g>
+					<Side id="yanWet" x={720} y={B} t={t} spk="y" expr={t < L(14) ? 'blush' : 'shock'} look={-1} tilt={-6} {...OVER} />
+					{t >= rel && <g transform={`translate(${TBX} ${by}) rotate(${brot})`}><Toolbox s={0.4} /></g>}
 					<Side id="varyaPj" x={330} y={G} t={t} spk="v" expr={t > L(14) - 0.1 ? 'tantrum' : 'shock'} look={1} tilt={t > L(14) ? -6 : 0}
-						reachR={t > L(14) - 0.1 ? [420, 700] : [330, 1450]} holdR={t > L(14) - 0.1 ? undefined : {node: TOOLS, grip: 'fist'}} />
-					{t > L(14) - 0.1 && <g transform="translate(400 1640)"><Toolbox s={0.4} /></g>}
+						reachR={t < rel - 0.4 ? [330, 1450] : t < L(14) + 0.1 ? TB_REL : [430, 620]} holdR={t < rel ? {node: TOOLS, grip: 'fist'} : undefined} reachL={t > L(14) + 0.1 ? [-430, 620] : undefined} />
 					<WaterFront t={t} level={1} />
+					{sp > 0 && sp < 1 && Array.from({length: 8}).map((_, i) => <path key={i} d="M 0 -14 Q 9 0 0 7 Q -9 0 0 -14 Z" transform={`translate(${TBX + Math.cos(i * 0.8 + 0.4) * 160 * sp * (i % 2 ? 1 : -1)} ${yF - 60 - 220 * Math.sin(sp * Math.PI) * (0.6 + (i % 3) * 0.2)}) scale(1.6)`} fill="#9ad4f4" stroke={OL} strokeWidth={2} />)}
 				</g>
 			);
 		},
-		over: (t) => <g><Hearts x={700} y={560} t={t} at={L(13) + 0.3} until={L(14)} n={3} /><Anger x={460} y={560} t={t} at={L(14)} /></g>,
+		over: (t) => <g><Hearts x={720} y={520} t={t} at={L(13) + 0.3} until={L(14)} n={3} /><Anger x={330} y={480} t={t} at={L(14)} /></g>,
 	},
-	/* 12. the fountain. «Отойдите. Оба.» */
+	/* 12. the fountain. «Отойдите. Оба.» — she waves them aside, they step away from the sink */
 	{
 		t0: L(15) - 0.15,
-		cam: (lt) => (lt < LE(15) - L(15) + 0.2 ? [540, 1120, 1.3] : [540, 1080, 1.1]),
+		cam: (lt) => [560, 1110, kf(lt, [[0, 1.28], [LE(15) - L(15) + 0.1, 1.28], [LE(15) - L(15) + 1.1, 1.16, 'io']])],
 		draw: (t) => {
-			const step = ramp(t, L(16) + 0.4, L(16) + 1.0);
+			const s0 = L(16) + 0.4, s1 = L(16) + 1.1;
+			const step = ramp(t, s0, s1);
 			return (
 				<g>
 					<Bathroom spray={1} t={t} />
-					<Side id="yanWet" x={250 - step * 120} y={B} walk={stepPh(t, L(16) + 0.4, L(16) + 1.0, 3)} t={t} spk="y" expr="shock" look={1} reachR={[300, 1450]} />
-					<Side id="sonyaK" x={120 - step * 120} y={G} walk={stepPh(t, L(16) + 0.4, L(16) + 1.0, 3)} t={t} spk="s" expr="happy" look={1} />
-					<Side id="varyaPj" x={820} y={G} t={t} spk="v" expr="angry" look={-1} tilt={-4} reachL={t > L(16) && t < LE(16) + 0.4 ? [-420, 700] : undefined} />
+					<TBox />
+					<Side id="sonyaK" x={860 + step * 50} y={G} walk={stepPh(t, s0, s1, 3)} t={t} spk="s" expr="happy" look={-1} />
+					<Side id="yanWet" x={640 + step * 150} y={B} walk={stepPh(t, s0, s1, 3)} t={t} spk="y" expr="shock" look={-1} reachR={[300, 1450]} />
+					<Side id="varyaPj" x={kf(t, [[s1, 250], [s1 + 0.6, 300, 'io']])} walk={stepPh(t, s1, s1 + 0.6, 2)} y={G} t={t} spk="v" expr="angry" look={1} tilt={4}
+						reachR={t > L(16) - 0.1 && t < LE(16) + 0.4 ? [580, 640] : undefined} />
 					<WaterFront t={t} level={1} />
 				</g>
 			);
 		},
 	},
-	/* 13. she works the wrench; he shines the torch — in her eyes. «Не мне! На трубу!» */
+	/* 13. she works the wrench on the nut; he shines the torch — in her eyes. «Не мне! На трубу!» */
 	{
 		t0: L(17) - 0.15,
-		cam: (lt) => [560, 1080, kf(lt, [[0, 1.25], [5, 1.35]])],
+		cam: (lt) => [540, 1060, kf(lt, [[0, 1.22], [5, 1.3]])],
 		draw: (t) => {
-			const fv = FV(760, G, t);
-			const nut: [number, number] = [528, 1200];
-			const turn = Math.sin(t * 6) * 12;
+			const fv = FV(300, G, t, 'varyaPj', {lean: 5});
+			const turn = Math.sin(t * 6) * 10;
 			const onPipe = t > L(18) + 0.9;
+			const glare = t > L(17) + 1.0 && t < L(18) - 0.1;
 			return (
 				<g>
 					<Bathroom spray={0.9} t={t} />
-					<Side id="varyaPj" x={760} y={G} t={t} spk="v" expr={t > L(17) + 1.2 ? 'tantrum' : 'angry'} look={t > L(17) + 1.2 && !onPipe ? -1 : -0.6} tilt={10} lean={-6}
-						reachL={reachTo(fv, -1, nut)} holdL={{node: <g transform="rotate(90)"><Wrench s={0.5} /></g>, grip: 'fist', rot: turn}} reachR={t > L(18) && t < L(18) + 0.9 ? [-150, 500] : undefined} />
-					<Side id="yanWet" x={300} y={B} t={t} spk="y" expr={onPipe ? 'blush' : 'calm'} look={1} tilt={onPipe ? 6 : 0}
-						reachR={[330, 1150]} holdR={{node: <Flashlight s={0.45} />, grip: 'fist', rot: onPipe ? 18 : -24 + Math.sin(t * 3) * 3}} />
+					<TBox />
+					<Side id="yanWet" x={770} y={B} t={t} spk="y" expr={onPipe ? 'blush' : 'calm'} look={onPipe ? -0.6 : -1} tilt={onPipe ? 6 : -3}
+						reachL={[-330, 1120]} holdL={{node: <Flashlight s={0.6} />, grip: 'fist', rot: onPipe ? 142 : 212 + Math.sin(t * 3) * 3}} />
+					<Side id="varyaPj" x={300} y={G} t={t} spk="v" expr={t > L(18) - 0.1 && t < LE(18) + 0.3 ? 'tantrum' : 'angry'} look={1} tilt={glare ? -8 : 10} lean={5}
+						reachR={reachTo(fv, 1, [433, 1200])} holdR={{node: <g transform="rotate(90)"><Wrench s={0.5} /></g>, grip: 'fist', rot: turn}}
+						reachL={glare ? [-60, 30] : t > L(18) && t < L(18) + 0.9 ? [200, 1050] : undefined} />
 					<WaterFront t={t} level={1} />
 				</g>
 			);
@@ -703,154 +836,186 @@ const SHOTS: Shot[] = [
 	/* 14. the fountain hits Ян in the face */
 	{
 		t0: L(19) - 0.15,
-		cam: (lt) => [420, 1000, kf(lt, [[0, 1.45], [2.4, 1.55]])],
+		cam: (lt) => [600, 1000, kf(lt, [[0, 1.3], [2.4, 1.38]])],
 		draw: (t) => {
 			const hit = ramp(t, L(19) + 0.2, L(19) + 0.4);
-			const yp = at('boy', 330, B, 0.25, 0, 650);
+			const fp = at('boy', 770, B, 0.25, -60, 120);
+			const fv = FV(300, G, t, 'varyaPj', {lean: 5});
 			return (
 				<g>
 					<Bathroom spray={0.4} t={t} />
-					<Side id="yanWet" x={330} y={B} t={t} spk="y" expr={hit > 0.5 ? 'shock' : 'blush'} look={1} tilt={hit * -14} lean={-hit * 6}
-						reachR={[330, 1150]} holdR={{node: <Flashlight s={0.45} beam={1 - hit} />, grip: 'fist', rot: 18}} />
+					<TBox />
+					<Side id="varyaPj" x={300} y={G} t={t} spk="v" expr={hit > 0.5 ? 'shock' : 'angry'} look={1} tilt={6} lean={5}
+						reachR={reachTo(fv, 1, [433, 1200])} holdR={{node: <g transform="rotate(90)"><Wrench s={0.5} /></g>, grip: 'fist'}} />
+					<Side id="yanWet" x={770} y={B} t={t} spk="y" expr={hit > 0.5 ? 'shock' : 'blush'} look={-1} tilt={hit * 14} lean={hit * 6}
+						reachL={[-330, 1120]} holdL={{node: <Flashlight s={0.6} beam={1 - hit} />, grip: 'fist', rot: 142 + hit * 60}} />
 					{hit > 0 && <g opacity={hit}>
-						<path d={`M 521 1200 Q ${480} ${700} ${yp[0] + 40} ${yp[1]}`} stroke="#8ccaf2" strokeWidth={26} fill="none" strokeLinecap="round" />
-						{Array.from({length: 10}).map((_, i) => <circle key={i} cx={yp[0] + Math.sin(i * 1.9 + t * 9) * 90} cy={yp[1] + ((t * 400 + i * 40) % 260)} r={9} fill="#9ad4f4" />)}
+						<path d={`M 521 1200 Q 600 640 ${fp[0] - 30} ${fp[1]}`} stroke="#8ccaf2" strokeWidth={30} fill="none" strokeLinecap="round" />
+						<path d={`M 521 1200 Q 600 640 ${fp[0] - 30} ${fp[1]}`} stroke="#e8f6ff" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.8} />
+						{Array.from({length: 12}).map((_, i) => <path key={i} d="M 0 -12 Q 8 0 0 6 Q -8 0 0 -12 Z" transform={`translate(${fp[0] + Math.sin(i * 1.9 + t * 9) * 110} ${fp[1] - 40 + ((t * 420 + i * 40) % 300)}) scale(1.4)`} fill="#9ad4f4" stroke={OL} strokeWidth={2} />)}
 					</g>}
 					<WaterFront t={t} level={1} />
 				</g>
 			);
 		},
-		over: (t) => <Bang x={620} y={520} t={t} at={L(19) + 0.3} until={L(20)} text="ПШШ!" c="#9ad4f4" />,
+		over: (t) => <Bang x={760} y={380} t={t} at={L(19) + 0.3} until={L(20)} text="ПШШ!" c="#9ad4f4" />,
 	},
 	/* 15. silence: she fixed it. Соня: «Ян, женись на ней!» — he chokes */
 	{
 		t0: L(20) - 0.15,
-		cam: (lt) => [540, 1060, kf(lt, [[0, 1.08], [9, 1.16]])],
+		cam: (lt) => [560, 1060, kf(lt, [[0, 1.08], [9, 1.16]])],
 		draw: (t) => {
 			const spray = 1 - ramp(t, L(20) - 0.1, L(20) + 0.5);
 			return (
 				<g>
 					<Bathroom spray={spray} t={t} />
-					<Side id="yanWet" x={330} y={B} t={t} spk="y" expr={t > L(22) ? 'blush' : 'calm'} look={1} tilt={t > L(22) ? -8 : 0} reachL={t > L(22) && t < L(22) + 1.2 ? [-180, 300] : undefined} />
-					<Side id="sonyaK" x={130} y={G} t={t} spk="s" expr="happy" look={1} tilt={Math.sin(t * 4) * 6}
-						reachL={t > L(21) && t < LE(21) ? [-100, 600] : [40, 1000]} reachR={t > L(21) && t < LE(21) ? [300, 300] : [-40, 1000]} />
-					<Side id="varyaPj" x={760} y={G} t={t} spk="v" expr={t > L(21) + 0.6 ? 'blush' : 'smug'} look={-1} tilt={t > L(21) + 0.6 ? 10 : -4}
-						reachR={[330, 1400]} holdR={{node: <g transform="rotate(30)"><Wrench s={0.5} /></g>, grip: 'fist', sw: 4}} />
+					<TBox />
+					<Side id="sonyaK" x={900} y={G} t={t} spk="s" expr="happy" look={-1} tilt={Math.sin(t * 4) * 6}
+						reachL={t > L(21) && t < LE(21) ? [-300, 300] : [40, 1000]} reachR={t > L(21) && t < LE(21) ? [100, 600] : [-40, 1000]} />
+					<Side id="yanWet" x={660} y={B} t={t} spk="y" expr={t > L(22) ? 'blush' : 'calm'} look={-1} tilt={t > L(22) ? 8 : 0} reachL={t > L(22) && t < L(22) + 1.2 ? [-180, 300] : undefined} />
+					<Side id="varyaPj" x={300} y={G} t={t} spk="v" expr={t > L(21) + 0.6 ? 'blush' : 'smug'} look={1} tilt={t > L(21) + 0.6 ? -10 : 4}
+						reachR={[330, 1400]} holdR={{node: WRENCH, grip: 'fist', sw: 4}} />
 					<WaterFront t={t} level={1 - ramp(t, L(20), LE(22)) * 0.6} />
 				</g>
 			);
 		},
-		over: (t) => <g><Hearts x={540} y={600} t={t} at={L(21) + 0.3} until={L(22) + 1} n={5} /><Drop x={260} y={560} t={t} at={L(22) + 0.2} /></g>,
+		over: (t) => <g><Hearts x={540} y={560} t={t} at={L(21) + 0.3} until={L(22) + 1} n={5} /><Drop x={760} y={600} t={t} at={L(22) + 0.2} /></g>,
 	},
 	/* 16. at the door: «Ещё раз зальёте — позову брата. Он большой.» «И не играй ночью.» */
 	{
 		t0: L(23) - 0.15,
-		cam: (lt) => [620, 1060, kf(lt, [[0, 1.15], [5.5, 1.22]])],
+		cam: (lt) => [600, 1060, kf(lt, [[0, 1.15], [5.5, 1.22]])],
 		draw: (t) => {
 			const hide = t > L(24) + 0.3;
 			const leave = ramp(t, LE(24) - 0.2, LE(24) + 0.6);
+			const point = t > L(23) && t < L(23) + 1.6;
 			return (
 				<g>
-					<Landing open={1} water={0.5} t={t} toma={false} />
-					<Side id="yanWet" x={750} y={B - 20} t={t} spk="y" expr={hide ? 'blush' : 'calm'} look={-1} reachR={hide ? [80, 1700] : [330, 1400]} reachL={hide ? [-80, 1700] : undefined} />
-					{!hide && <g transform={`translate(${at('boy', 750, B - 20, 0.25, 420, 1500)[0]} ${at('boy', 750, B - 20, 0.25, 420, 1500)[1]}) rotate(150) scale(0.32)`}><Guitar /></g>}
+					<Landing open={1} water={0.5} t={t} toma={false}>
+						<Side id="yanWet" x={750} y={B - 20} t={t} spk="y" expr={hide ? 'blush' : 'calm'} look={-1} tilt={hide ? 8 : 0}
+							reachR={hide ? [260, 1600] : [330, 1400]} holdR={{node: GTR_HANG, grip: 'fist'}} reachL={hide ? [-160, 120] : undefined} />
+					</Landing>
 					<Side id="varyaPj" x={380 - leave * 140} y={G} walk={stepPh(t, LE(24) - 0.2, LE(24) + 0.6, 2.5)} t={t} spk="v" expr={t > L(23) + 2 ? 'blush' : 'angry'} look={1} tilt={-6}
-						reachL={t > L(23) && t < L(23) + 1.5 ? [-150, 400] : undefined} reachR={[330, 1450]} holdR={{node: TOOLS, grip: 'fist'}} />
+						reachL={[-330, 1450]} holdL={{node: TOOLS, grip: 'fist'}} reachR={point ? [470, 640] : [330, 1400]} holdR={{node: WRENCH, grip: 'fist'}} />
 				</g>
 			);
 		},
 	},
-	/* 17. the landing below: the peephole lights up. Баба Тома. */
+	/* 17. the landing below: the peephole lights up, the door opens — Баба Тома */
 	{
 		t0: L(25) - 0.15,
-		cam: (lt) => (lt < 1.6 ? [1240, 840, 2.4] : [800, 1060, 1.15]),
+		cam: (lt) => (lt < 1.6 ? [1240, 840, 2.4] : [760, 1060, 1.15]),
 		draw: (t) => {
-			const out = ramp(t, L(26) - 0.3, L(26) + 0.2);
+			const o0 = L(26) - 0.7, o1 = L(26) - 0.2;
+			const back0 = L(28) + 0.35, back1 = L(28) + 0.85;
+			const open46 = t < back1 ? ramp(t, o0, o1) : 1 - ramp(t, back1, back1 + 0.4);
+			const tx = t < back0 ? kf(t, [[o1, 1240], [o1 + 0.7, 1000, 'io']]) : kf(t, [[back0, 1000], [back1, 1240, 'io']]);
+			const ft = FV(tx, G, t, 'toma');
+			const k2 = Math.cos(open46 * Math.PI * 0.45);
+			const edge: V2 = [1440 - 380 * k2 - 18, 1150];
+			const pull = t > back1 - 0.1;
+			const yell = t > L(27) - 0.1 && t < L(28);
 			return (
 				<g>
-					<Landing open={0} peep={ramp(t, L(25) + 0.4, L(25) + 0.8) * (1 - out)} t={t} />
-					{out > 0 && <Side id="toma" x={1110} y={G} t={t} spk="b" expr={t > L(28) - 0.1 ? 'smug' : 'calm'} look={-1} tilt={t > L(28) ? -8 : 0} reachL={t > L(26) && t < LE(26) ? [-300, 800] : undefined} />}
-					<Side id="varyaPj" x={kf(t, [[L(25), 300], [L(25) + 1.6, 560, 'out']])} y={G} walk={stepPh(t, L(25), L(25) + 1.6)} t={t} spk="v"
-						expr={t > L(27) - 0.1 && t < L(28) ? 'tantrum' : t > L(26) ? 'shock' : 'calm'} look={t > L(26) - 0.3 ? 1 : 0}
-						reachR={t > L(27) - 0.1 && t < L(28) ? [200, -100] : [330, 1450]} holdR={t > L(27) - 0.1 && t < L(28) ? {node: <Wrench s={0.5} />, grip: 'fist'} : {node: TOOLS, grip: 'fist'}} />
+					<Landing open={0} open46={open46} peep={ramp(t, L(25) + 0.4, L(25) + 0.8) * (1 - ramp(t, o0 - 0.3, o0))} t={t}>
+						<Side id="toma" x={tx} y={G} walk={t < back0 ? stepPh(t, o1, o1 + 0.7, 2.8) : stepPh(t, back0, back1, 2.8)} t={t} spk="b" expr={t > L(28) - 0.1 ? 'smug' : 'calm'} look={-1} tilt={t > L(28) ? -8 : 0}
+							reachL={t > L(26) && t < LE(26) ? [-220, 420 + Math.sin(t * 10) * 60] : undefined} reachR={pull ? reachTo(ft, 1, edge) : undefined} />
+					</Landing>
+					<Side id="varyaPj" x={kf(t, [[L(25), 300], [L(25) + 1.6, 520, 'out']])} y={G} walk={stepPh(t, L(25), L(25) + 1.6)} t={t} spk="v"
+						expr={yell ? 'tantrum' : t > L(26) ? 'shock' : 'calm'} look={t > L(26) - 0.6 ? 1 : 0}
+						reachL={[-330, 1450]} holdL={{node: TOOLS, grip: 'fist'}} reachR={yell ? [380, 260] : [330, 1400]} holdR={{node: WRENCH, grip: 'fist'}} />
 				</g>
 			);
 		},
-		over: (t) => <g><Bang x={980} y={560} t={t} at={L(28) + 0.3} until={L(29)} text="НУ-НУ" c="#d8c8f0" /></g>,
+		over: (t) => <g><Bang x={860} y={560} t={t} at={L(28) + 0.3} until={L(29)} text="НУ-НУ" c="#d8c8f0" /></g>,
 	},
-	/* 18. morning, the class: both yawn */
+	/* 18. morning, the class: both sit behind their desks and yawn; he raises his hand, takes the guitar from his desk, steps out, plays */
 	{
 		t0: L(29) - 0.15,
-		cam: (lt) => [540, 1100, kf(lt, [[0, 1.0], [6, 1.08]])],
+		cam: (lt) => [540, 1100, kf(lt, [[0, 1.0], [6, 1.06]])],
 		draw: (t) => {
-			const play = t > L(30) + 1.4;
-			const gp = at('boy', 700, B - 60, 0.25, 0, 1700);
+			const a = L(30);
+			const sit = 1 - ramp(t, a + 0.9, a + 1.2);
+			const yx = kf(t, [[a + 1.9, 800], [a + 2.6, 560, 'io']]);
+			const fy = FY(yx, G, t, 'yan', {sit});
+			const GD: V2 = [690, DESK_Y - 52];
+			const lift = ramp(t, a + 1.5, a + 1.9);
+			const go = gtrO(yx, G);
+			const gO = lerp2(GD, go, lift);
+			const gR = -60 + 40 * lift;
+			const held = t >= a + 1.5;
+			const play = t > a + 2.6;
+			const rl: V2 | undefined = t < a + 1.15 ? undefined : t < a + 1.9 ? reachTo(fy, -1, gO) : GTR_L();
+			const rr: V2 | undefined = t > a + 0.1 && t < a + 0.9 ? [200, -520] : t > a + 1.9 ? GTR_R(t, 0, play ? 1 : 0) : undefined;
 			return (
 				<g>
-					<Classroom t={t} board={<MusicBoard />} />
-					<Side id="varya" x={280} y={G + 60} t={t} spk="v" expr={t > L(31) - 0.2 && t > L(30) ? 'shock' : 'sad'} look={play ? 1 : 0} tilt={play ? 6 : -4} reachL={t < L(30) ? [-100, 250] : undefined} />
-					<ClassDesk x={280} y={G - 210} w={420} items={<g><rect x={-100} y={-14} width={120} height={16} fill="#f0c050" stroke={OL} strokeWidth={3} /><circle cx={80} cy={-12} r={12} fill="#9edcc8" stroke={OL} strokeWidth={3} /></g>} />
-					{!play && <Side id="yan" x={780} y={G + 60} t={t} spk="y" expr="sad" look={-0.4} tilt={4} reachR={t > L(30) && t < L(30) + 1.2 ? [120, -250] : undefined} />}
-					{play && <g>
-						<Side id="yan" x={700} y={B - 60} t={t} spk="y" expr="calm" look={-0.3} tilt={-8} reachL={GTR_L()} reachR={GTR_R(t)} />
-						{gtr(700, B - 60, 0, t, 1)}
-					</g>}
-					{!play && <ClassDesk x={780} y={G - 210} w={420} items={<rect x={-80} y={-14} width={140} height={16} fill="#a8acb8" stroke={OL} strokeWidth={3} />} />}
+					<SClass t={t} />
+					<Chair x={280} />
+					<Chair x={800} />
+					<Side id="varya" x={280} y={G} t={t} spk="v" sit={1} sitSide={1} expr={t > a + 2.6 ? 'shock' : 'sad'} look={t > a + 0.2 ? 1 : 0} tilt={play ? 6 : -4} reachL={t < a ? [-100, 230] : undefined} />
+					<ClassDesk x={280} y={DESK_Y} w={340} items={<g><rect x={-100} y={-14} width={120} height={16} fill="#f0c050" stroke={OL} strokeWidth={3} /><circle cx={80} cy={-12} r={12} fill="#9edcc8" stroke={OL} strokeWidth={3} /></g>} />
+					<Side id="yan" x={yx} y={G} t={t} spk="y" sit={sit} sitSide={1} walk={stepPh(t, a + 1.9, a + 2.6, 2.9)} expr={play ? 'calm' : 'sad'} look={t > a + 1.1 && t < a + 1.9 ? -0.7 : -0.3} tilt={play ? -8 : 4}
+						reachL={rl} holdL={held ? {grip: 'fist'} : undefined} reachR={rr} />
+					<ClassDesk x={800} y={DESK_Y} w={340} items={<rect x={60} y={-14} width={100} height={16} fill="#a8acb8" stroke={OL} strokeWidth={3} />} />
+					{gtrAt(t < a + 1.5 ? GD : gO, t < a + 1.5 ? -60 : gR, t, play ? 1 : 0)}
 				</g>
 			);
 		},
-		over: (t) => <g><Cap t={t} at={L(29)} text="УТРО" until={L(30)} /><Notes t={t} a={L(30) + 1.4} b={LE(32)} y={400} c="#5a86c8" /></g>,
+		over: (t) => <g><Cap t={t} at={L(29)} text="УТРО" until={L(30)} y={110} /><Notes t={t} a={L(30) + 2.6} b={LE(32)} x={720} y={420} c="#5a86c8" /></g>,
 	},
 	/* 19. she knows this melody */
 	{
 		t0: L(31) - 0.1,
-		cam: (lt) => [280, 760, kf(lt, [[0, 2.2], [1.4, 2.4]])],
+		cam: (lt) => [300, G - 902 + SEAT_DROP + 120, kf(lt, [[0, 2.0], [1.4, 2.15]])],
 		draw: (t) => (
 			<g>
-				<Classroom t={t} board={<MusicBoard />} />
-				<Side id="varya" x={280} y={G + 60} t={t} spk="v" expr="shock" look={1} />
-				<ClassDesk x={280} y={G - 210} w={420} />
+				<SClass t={t} />
+				<Chair x={280} />
+				<Side id="varya" x={280} y={G} t={t} spk="v" sit={1} sitSide={1} expr="shock" look={1} />
+				<ClassDesk x={280} y={DESK_Y} w={340} />
 			</g>
 		),
-		over: (t) => <Notes t={t} a={L(31) - 0.1} b={LE(31)} x={500} y={300} c="#5a86c8" n={4} />,
+		over: (t) => <Notes t={t} a={L(31) - 0.1} b={LE(31)} x={620} y={300} c="#5a86c8" n={4} />,
 	},
 	/* 20. «Дальше пока нет. Не знаю, чем закончится.» — a look at her */
 	{
 		t0: L(32) - 0.15,
-		cam: (lt) => [620, 950, kf(lt, [[0, 1.35], [3.4, 1.45]])],
+		cam: (lt) => [430, 1020, kf(lt, [[0, 1.28], [3.4, 1.36]])],
 		draw: (t) => {
-			const gp = at('boy', 700, B - 60, 0.25, 0, 1700);
 			const glance = t > L(32) + 1.6;
 			return (
 				<g>
-					<Classroom t={t} board={<MusicBoard />} />
-					<Side id="yan" x={700} y={B - 60} t={t} spk="y" expr={glance ? 'blush' : 'calm'} look={glance ? -1 : 0} tilt={glance ? -6 : 4} reachL={GTR_L()} reachR={GTR_R(t, 0, 0)} />
-					{gtr(700, B - 60)}
-					<Side id="varya" x={230} y={G + 60} t={t} spk="v" expr={glance ? 'blush' : 'shock'} look={glance ? -1 : 1} tilt={glance ? -10 : 0} />
-					<ClassDesk x={230} y={G - 210} w={420} />
+					<SClass t={t} />
+					<Chair x={280} />
+					<Chair x={800} />
+					<Side id="varya" x={280} y={G} t={t} spk="v" sit={1} sitSide={1} expr={glance ? 'blush' : 'shock'} look={1} tilt={glance ? -10 : 0} />
+					<ClassDesk x={280} y={DESK_Y} w={340} />
+					<ClassDesk x={800} y={DESK_Y} w={340} />
+					<Side id="yan" x={560} y={G} t={t} spk="y" expr={glance ? 'blush' : 'calm'} look={glance ? -1 : 0} tilt={glance ? -6 : 4} reachL={GTR_L()} holdL={{grip: 'fist'}} reachR={GTR_R(t, 0, 0)} />
+					{gtrAt(gtrO(560, G), -20)}
 				</g>
 			);
 		},
 	},
-	/* 21. Злата, the school star: «Ты пишешь песни? Напиши про меня.» Варя behind, the pen cap flies */
+	/* 21. Злата, the school star: «Ты пишешь песни? Напиши про меня.» Варя by the lockers squeezes her pen, the cap flies */
 	{
 		t0: L(33) - 0.15,
-		cam: (lt) => [560, 1040, kf(lt, [[0, 1.12], [6, 1.2]])],
+		cam: (lt) => [560, 1040, kf(lt, [[0, 1.1], [6, 1.16]])],
 		draw: (t) => {
-			const zx = kf(t, [[L(33), 1250], [L(33) + 1.6, 760, 'out']]);
+			const zx = kf(t, [[L(33), 1250], [L(33) + 1.6, 860, 'out']]);
 			const pop = ramp(t, L(35) + 1.0, L(35) + 1.6);
 			return (
 				<g>
 					<Corridor />
-					<Side id="yan" x={480} y={B} t={t} spk="y" expr={t > L(34) ? 'shock' : 'calm'} look={1} reachR={[300, 1450]} />
-					<Side id="zlata" x={zx} y={G} walk={stepPh(t, L(33), L(33) + 1.6)} t={t} spk="z" expr={t > L(34) - 0.3 ? 'happy' : 'smug'} look={-1} lean={t > L(34) ? -6 : 0} tilt={t > L(34) ? -8 : 0}
+					<Side id="varya" x={280} y={G} t={t} spk="v" expr={pop > 0 ? 'angry' : t > L(34) ? 'smug' : 'calm'} look={1} tilt={-6}
+						reachR={[230, 1150]} holdR={{node: <g transform="scale(1.3)"><Pen pop={pop} /></g>, grip: 'fist', rot: 60}} />
+					<Side id="yan" x={580} y={B} t={t} spk="y" expr={t > L(34) ? 'shock' : 'calm'} look={1} reachR={[300, 1450]} />
+					<Side id="zlata" x={zx} y={G} walk={stepPh(t, L(33), L(33) + 1.6)} t={t} spk="z" expr={t > L(34) - 0.3 ? 'happy' : 'smug'} look={-1} lean={t > L(34) ? -4 : 0} tilt={t > L(34) ? -8 : 0}
 						reachL={t > L(34) + 1 ? [-380, 700] : undefined} />
-					{t > L(35) - 0.6 && <Side id="varya" x={kf(t, [[L(35) - 0.6, -120], [L(35), 140, 'out']])} y={G} t={t} spk="v" expr={pop > 0 ? 'angry' : 'smug'} look={1} tilt={-6}
-						reachR={[160, 1100]} holdR={{node: <Pen pop={pop} />, grip: 'fist', rot: -20}} />}
 				</g>
 			);
 		},
-		over: (t) => <g><Hearts x={760} y={620} t={t} at={L(34)} until={L(35)} n={4} /><Anger x={260} y={560} t={t} at={L(35) + 1.0} /></g>,
+		over: (t) => <g><Hearts x={860} y={420} t={t} at={L(34)} until={L(35)} n={4} /><Anger x={250} y={520} t={t} at={L(35) + 1.0} /><Bang x={260} y={1180} t={t} at={L(35) + 1.05} until={L(35) + 1.8} text="ЩЁЛК" c="#a8d4ff" /></g>,
 	},
 	/* 22. «Мне всё равно! Пусть пишет про кого хочет!» — tantrum close */
 	{
@@ -864,28 +1029,32 @@ const SHOTS: Shot[] = [
 		),
 		over: (t) => <Anger x={460} y={520} t={t} at={L(36)} />,
 	},
-	/* 23. evening: the brother in the hall. «Кто такой Ян?» «Никто!» «Пойду проверю его трубу.» «Не надо!» */
+	/* 23. evening: the brother in the hall. «Кто такой Ян?» «Никто!» «Пойду проверю его трубу.» «Не надо!» — she steps up and grabs his arm */
 	{
 		t0: L(37) - 0.15,
 		cam: (lt) => [600, 1000, kf(lt, [[0, 1.08], [8, 1.16]])],
 		draw: (t) => {
 			const go = t > L(40) + 0.3;
 			const tx = kf(t, [[L(40) + 0.3, 520], [L(40) + 1.4, 680, 'io']]);
-			const grab = t > L(41) - 0.2;
+			const g0 = L(41) - 0.25, g1 = L(41) + 0.35;
+			const vx = kf(t, [[g0, 250], [g1, 400, 'io']]);
+			const grab = t > g1 - 0.1;
+			const crack = t > L(42) - 0.2;
+			const tL: V2 = crack || (t > L(38) && t < L(40)) ? [80, 1250] : [-330, 1450];
 			const ft = FY(tx, B, t, 'timur');
 			return (
 				<g>
 					<Hall open={0} />
 					<Side id="timur" x={tx} y={B} walk={stepPh(t, L(40) + 0.3, L(40) + 1.4)} t={t} spk="t" expr={t > L(38) ? 'smug' : 'calm'} look={go && !grab ? 1 : -1} tilt={-4}
-						reachL={t > L(42) - 0.2 || (t > L(38) && t < L(40)) ? [80, 1250] : undefined} reachR={t > L(42) - 0.2 || (t > L(38) && t < L(40)) ? [-80, 1230 + Math.sin(t * 12) * 20] : undefined} />
-					<Side id="varya" x={grab ? tx - 220 : 250} y={G} t={t} spk="v" expr={t > L(41) - 0.2 ? 'tantrum' : t > L(39) - 0.2 ? 'blush' : 'calm'} look={1} tilt={t > L(39) ? -8 : 0}
-						lean={grab ? 8 : 0} reachR={grab ? reachTo(FV(tx - 220, G, t, 'varya'), 1, palmScreen(ft, -1, [-330, 1450])) : undefined} />
+						reachL={tL[0] === -330 ? undefined : tL} reachR={crack || (t > L(38) && t < L(40)) ? [-80, 1230 + Math.sin(t * 12) * 20] : undefined} />
+					<Side id="varya" x={vx} y={G} walk={stepPh(t, g0, g1, 3)} t={t} spk="v" expr={t > g0 && t < LE(41) + 0.3 ? 'tantrum' : t > LE(41) + 0.3 ? 'angry' : t > L(39) - 0.2 ? 'blush' : 'calm'} look={1} tilt={t > L(39) ? -8 : 0}
+						lean={grab ? 6 : 0} reachR={grab ? reachTo(FV(vx, G, t, 'varya', {lean: 6}), 1, palmScreen(ft, -1, crack ? [-200, 1250] : [-330, 1350])) : undefined} />
 				</g>
 			);
 		},
-		over: (t) => <g><Cap t={t} at={L(37)} text="ВЕЧЕР" until={L(38)} /><Bang x={760} y={520} t={t} at={L(42) + 0.1} until={L(42) + 1.5} text="ХРУСЬ" c="#b8e0a8" /></g>,
+		over: (t) => <g><Cap t={t} at={L(37)} text="ВЕЧЕР" until={L(38)} /><Bang x={800} y={520} t={t} at={L(42) + 0.1} until={L(42) + 1.5} text="ХРУСЬ" c="#b8e0a8" /></g>,
 	},
-	/* 24. she hides in the pillow */
+	/* 24. she hides her face in the pillow up to the eyes */
 	{
 		t0: L(42) + 1.6,
 		cam: (lt) => [540, 1000, kf(lt, [[0, 1.3], [2, 1.38]])],
@@ -893,23 +1062,24 @@ const SHOTS: Shot[] = [
 			<g>
 				<VRoom night={false} stain={1} />
 				<Bed y={SEATG + 40} />
-				<Side id="varya" x={540} y={G} t={t} spk="v" sit={1} sitSide={1} expr="blush" tilt={Math.sin(t * 7) * 6}
-					reachL={[-150, 950]} reachR={[150, 950]} elbowL={[-420, 1150]} elbowR={[420, 1150]}
-					holdR={{node: span((Lp) => <g><rect x={-Lp / 2 - 70} y={-150} width={Lp + 140} height={170} rx={50} fill="#fffaf2" stroke={OL} strokeWidth={7} /><path d={HEART} transform="translate(0 -60) scale(2)" fill="#f0c050" /></g>), grip: 'palm', w: 30}} />
-				<Blanket y={SEATG + 40} />
+				<Side id="varya" x={540} y={G} t={t} spk="v" sit={1} sitSide={1} expr="blush" tilt={Math.sin(t * 7) * 5}
+					reachL={[-300, 420]} reachR={[300, 420]} elbowL={[-430, 1150]} elbowR={[430, 1150]}
+					holdL={{grip: 'palm', w: 8}}
+					holdR={{node: span((Lp) => <g><rect x={-Lp / 2 - 40} y={-90} width={Lp + 80} height={240} rx={60} fill="#fffaf2" stroke={OL} strokeWidth={7} /><path d={`M ${-Lp / 2 - 20} -70 Q 0 -60 ${Lp / 2 + 20} -70`} stroke="#e6ddd0" strokeWidth={5} fill="none" strokeDasharray="12 8" /><path d={HEART} transform="translate(0 40) scale(2.2)" fill="#f0c050" /></g>), grip: 'palm', w: 8}} />
+				<Blanket y={SEATG + 40} bot={G + 10} />
 			</g>
 		),
 	},
 	/* 25. night. She does not sleep. Waits. */
 	{
 		t0: L(43) - 0.15,
-		cam: (lt) => [560, 1250, kf(lt, [[0, 1.35], [2.2, 1.42]])],
+		cam: (lt) => [520, 1250, kf(lt, [[0, 1.28], [2.2, 1.33]])],
 		draw: (t) => (
 			<g>
 				<VRoom stain={1} lamp={0.6} />
-				<Bed x={BX} w={BW} y={BED_Y} />
-				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr="calm" look={1} mouth={0} armL={[8, 3]} armR={[8, 3]} /></g>
-				<Blanket x={BX} w={BW} y={BED_Y} />
+				<BedL />
+				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr="calm" look={1} mouth={0} shadow={false} /></g>
+				<BlanketL />
 			</g>
 		),
 		over: (t) => <Cap t={t} at={L(43)} text="2:14" />,
@@ -921,39 +1091,52 @@ const SHOTS: Shot[] = [
 		draw: () => <Ceiling lamp={1} />,
 		over: (t) => <Notes t={t} a={L(44)} b={LE(44) + 0.5} y={760} c="#fff4c8" n={5} />,
 	},
-	/* 27. she takes the mop — and does not knock */
+	/* 27. she takes the mop from beside the bed — and does not knock; puts it back */
 	{
 		t0: L(45) - 0.15,
-		cam: (lt) => [540, 980, kf(lt, [[0, 1.05], [3, 1.12]])],
+		cam: (lt) => [560, 1000, kf(lt, [[0, 1.05], [3, 1.12]])],
 		draw: (t) => {
-			const lift = kf(t, [[L(45), 0], [L(45) + 0.8, 1, 'io'], [L(45) + 1.4, 1], [LE(45) + 0.3, 0, 'io']]);
+			const fv = FV(560, G, t, 'varyaPj', {sit: 1});
+			const P: V2 = [790, 1250];
+			const atMop = reachTo(fv, 1, P);
+			const r0 = L(45) - 0.05, g1 = L(45) + 0.4, l1 = L(45) + 1.1, d0 = LE(45) - 0.4, d1 = LE(45) + 0.2, rel = d1 + 0.35;
+			const UP: V2 = [560, 260];
+			const held = t >= g1 && t < rel;
+			let rr: V2 | undefined;
+			let rot = -10;
+			if (t < r0) rr = undefined;
+			else if (t < g1) rr = atMop;
+			else if (t < l1) {
+				const k = ramp(t, g1, l1);
+				rr = lerp2(atMop, UP, k);
+				rot = -10 + 10 * k;
+			} else if (t < d0) {
+				rr = UP;
+				rot = 0;
+			} else if (t < rel) {
+				const k = ramp(t, d0, d1);
+				rr = lerp2(UP, atMop, k);
+				rot = -10 * k;
+			}
+			const hold = t > l1 && t < d0;
 			return (
 				<g>
 					<VRoom stain={1} lamp={0.6} />
 					<Bed y={SEATG + 40} />
-					<Side id="varyaPj" x={560} y={G} t={t} spk="v" sit={1} sitSide={1} expr={lift > 0.8 && t > L(45) + 1.4 ? 'blush' : 'calm'} look={0} tilt={lift * -10}
-						reachR={[250, 1300 - lift * 1500]} holdR={{node: <Mop s={0.55} />, grip: 'fist'}} />
-					<Blanket y={SEATG + 40} />
+					{!held && <MopAt p={P} rot={-10} />}
+					<Side id="varyaPj" x={560} y={G} t={t} spk="v" sit={1} sitSide={1} expr={hold && t > l1 + 0.4 ? 'blush' : 'calm'} look={t < l1 ? 0.8 : -0.3} tilt={hold ? -10 : 0}
+						reachR={rr} holdR={held ? {node: MOPN, grip: 'fist', rot} : undefined} />
+					<Blanket y={SEATG + 40} bot={G + 10} />
 				</g>
 			);
 		},
 		over: (t) => <Notes t={t} a={L(45) - 0.2} b={LE(45)} y={250} n={4} />,
 	},
-	/* 28. upstairs: Ян writes the first line */
+	/* 28. upstairs: Ян writes the first line in his notebook, the guitar leans on the bed */
 	{
 		t0: L(46) - 0.15,
-		cam: (lt) => [540, 1060, kf(lt, [[0, 1.1], [2, 1.15]])],
-		draw: (t) => {
-			const gp = at('boy', 540, B, 0.25, 0, 1500);
-			return (
-				<g>
-					<FlatRoom night />
-					<Bed x={540} y={SEATB + 40} w={760} />
-					<Side id="yanWet" x={540} y={B} t={t} spk="y" sit={1} sitSide={1} expr="calm" look={0.4} tilt={10} reachL={GTR_L(1)} reachR={GTR_R(t, 1)} />
-					{gtr(540, B, 1, t, 1)}
-				</g>
-			);
-		},
+		cam: (lt) => [560, 1080, kf(lt, [[0, 1.12], [2, 1.17]])],
+		draw: (t) => yanWrites(t, false),
 	},
 	/* 29. the notebook: «Девочка снизу стучит в потолок…» */
 	{
@@ -961,12 +1144,12 @@ const SHOTS: Shot[] = [
 		screen: true,
 		cam: [540, 960, 1],
 		draw: (t) => {
-			const txt = 'девочка снизу стучит в потолок…';
-			const n = Math.round(kf(t, [[L(47), 0], [LE(47), txt.length]]));
+			const l1 = 'девочка снизу', l2 = 'стучит в потолок…';
+			const n = Math.round(kf(t, [[L(47), 0], [LE(47), l1.length + l2.length]]));
 			return (
 				<g>
 					<rect width={1080} height={1920} fill="#2e3458" />
-					<g transform="translate(540 900) scale(1.9) rotate(-3)"><SongBook lines={[txt.slice(0, n)]} /></g>
+					<g transform="translate(540 900) scale(1.75) rotate(-3)"><SongBook lines={[l1.slice(0, n), l2.slice(0, Math.max(0, n - l1.length))]} /></g>
 				</g>
 			);
 		},
@@ -975,35 +1158,27 @@ const SHOTS: Shot[] = [
 	/* 30. no knock. He smiles */
 	{
 		t0: L(48) - 0.15,
-		cam: (lt) => [560, 820, kf(lt, [[0, 1.7], [2.4, 1.8]])],
-		draw: (t) => {
-			const gp = at('boy', 540, B, 0.25, 0, 1500);
-			return (
-				<g>
-					<FlatRoom night />
-					<Bed x={540} y={SEATB + 40} w={760} />
-					<Side id="yanWet" x={540} y={B} t={t} spk="y" sit={1} sitSide={1} expr={t > L(48) + 0.9 ? 'happy' : 'calm'} look={0} tilt={t > L(48) + 0.9 ? -4 : 12} reachL={GTR_L(1)} reachR={GTR_R(t, 1, 0)} />
-					{gtr(540, B, 1)}
-				</g>
-			);
-		},
+		cam: (lt) => [560, 900, kf(lt, [[0, 1.55], [2.4, 1.65]])],
+		draw: (t) => yanWrites(t, t > L(48) + 0.9),
 	},
-	/* 31. «Красиво.» — кап. On her nose. Again. */
+	/* 31. «Красиво.» — кап. On her pyjamas. Again. */
 	{
 		t0: L(49) - 0.15,
-		cam: (lt) => [500, 1250, kf(lt, [[0, 1.6], [3.6, 1.7]])],
+		cam: (lt) => [462, 1280, kf(lt, [[0, 1.45], [3.6, 1.5]])],
 		draw: (t) => (
 			<g>
 				<VRoom stain={1} stain2={ramp(t, L(51) - 0.3, L(51) + 0.4)} lamp={0.6} />
-				<Bed x={BX} w={BW} y={BED_Y} />
-				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr={t > L(50) + 0.3 ? 'shock' : 'happy'} armL={[8, 3]} armR={[8, 3]} /></g>
-				<Blanket x={BX} w={BW} y={BED_Y} />
-				<DropFall x={380} y0={800} y1={1300} t={t} a={L(50) - 0.15} />
+				<BedL />
+				<g transform={`translate(${LX} ${LY}) rotate(-90)`}><Side id="varyaPj" x={0} y={0} t={t} spk="v" expr={t > L(50) + 0.3 ? 'shock' : 'happy'} mouth={t > L(50) + 0.3 ? 0.35 : undefined} tilt={t > L(50) + 0.3 ? -8 : 0} shadow={false}
+					reachL={t > L(50) + 0.45 ? [-90, 1060] : undefined} elbowL={t > L(50) + 0.45 ? [-340, 1200] : undefined}
+					reachR={t > L(50) + 0.45 ? [110, 1010] : undefined} elbowR={t > L(50) + 0.45 ? [340, 1200] : undefined} /></g>
+				<BlanketL />
+				<DropFall x={CHEST[0]} y0={700} y1={CHEST[1]} t={t} a={L(50) - 0.15} />
 			</g>
 		),
-		over: (t) => <g><Hearts x={420} y={680} t={t} at={L(49)} until={L(50)} n={3} /><Bang x={600} y={600} t={t} at={L(50) + 0.3} until={L(51) + 0.5} text="КАП" c="#9ad4f4" /></g>,
+		over: (t) => <g><Hearts x={420} y={680} t={t} at={L(49)} until={L(50)} n={3} /><Bang x={780} y={640} t={t} at={L(50) + 0.3} until={L(51) + 0.5} text="КАП" c="#9ad4f4" /></g>,
 	},
-	/* 32. «Ян!» */
+	/* 32. «Ян!» — the next drop lands on her shoulder */
 	{
 		t0: L(52) - 0.2,
 		cam: (lt) => [540, 900, kf(lt, [[0, 1.5], [0.6, 1.35, 'out']])],
@@ -1012,11 +1187,11 @@ const SHOTS: Shot[] = [
 				<VRoom stain={1} stain2={1} lamp={0.6} />
 				<Bed y={SEATG + 40} />
 				<Side id="varyaPj" x={560} y={G} t={t} spk="v" sit={1} sitSide={1} expr="tantrum" look={0} tilt={-14} reachL={[-230, -150]} reachR={[230, -150]} />
-				<Blanket y={SEATG + 40} />
-				<DropFall x={820} y0={250} y1={1500} t={t} a={L(52) + 0.3} dur={0.6} s={1.4} />
+				<Blanket y={SEATG + 40} bot={G + 10} />
+				<DropFall x={640} y0={250} y1={G - 754 + SEAT_DROP + 40} t={t} a={L(52) + 0.3} dur={0.6} s={1.4} />
 			</g>
 		),
-		over: (t) => <g><Anger x={780} y={520} t={t} at={L(52)} /><Bang x={300} y={480} t={t} at={L(52)} text="ЯН!!!" c="#ff8a6a" /></g>,
+		over: (t) => <g><Anger x={780} y={520} t={t} at={L(52)} /><Bang x={540} y={380} t={t} at={L(52)} text="ЯН!!!" c="#ff8a6a" /></g>,
 	},
 	/* 33. end card */
 	{
@@ -1026,10 +1201,10 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<rect width={1080} height={1920} fill="#2e3458" />
-				<g transform="translate(540 760)"><Stain x={0} y={0} k={1} s={1.6} /></g>
+				<g transform="translate(540 700)"><Stain x={0} y={0} k={1} s={1.6} /></g>
 				{Array.from({length: 10}).map((_, i) => <path key={i} d="M 0 -26 Q 16 0 0 12 Q -16 0 0 -26 Z" transform={`translate(${(i * 197) % 1080} ${(t * 300 + i * 190) % 1920})`} fill="#9ad4f4" opacity={0.5} />)}
-				<Tx x={540} y={1040} s={130} c="#ffc08a">ЧАСТЬ 2?</Tx>
-				<g transform="translate(540 1240) rotate(60) scale(0.25)"><Guitar /></g>
+				<Tx x={540} y={1000} s={130} c="#ffc08a">ЧАСТЬ 2?</Tx>
+				<g transform={`translate(560 1180) rotate(${50 + Math.sin(t * 2) * 4}) scale(0.5)`}><Guitar /></g>
 			</g>
 		),
 	},
@@ -1069,7 +1244,7 @@ const HOT: Record<string, string> = {сердца: '#ff8aa8', рот: '#ffd27a',
 const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {
 	let idx = -1;
 	for (let i = 0; i < PHRASES.length; i++) if (t >= PHRASES[i][0].start - 0.1) idx = i;
-	if (idx < 0) return null;
+	if (idx < 0 || t >= L(53) - 0.1) return null;
 	const ph = PHRASES[idx];
 	if (t > ph[ph.length - 1].end + 0.5) return null;
 	return (

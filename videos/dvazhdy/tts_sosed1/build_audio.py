@@ -22,6 +22,12 @@ def fade(n, a=0.02, r=0.05):
     t = np.arange(n) / SR; return np.minimum(1, t / max(a, 1e-4)) * np.minimum(1, (t[-1] - t) / max(r, 1e-4))
 note = lambda m: 440 * 2 ** ((m - 69) / 12)
 voice = np.zeros(N, np.float32); place(voice, load(D / 'voice48.wav'), 0)
+# «Прямо в рот.» (16.0–16.66) removed by the author: the voice is silenced there with 20 ms fades
+def mute(buf, a, b, f=0.02):
+    i, j, n = int(a * SR), int(b * SR), int(f * SR)
+    buf[i:j] = 0
+    buf[i - n:i] *= np.linspace(1, 0, n, dtype=np.float32); buf[j:j + n] *= np.linspace(0, 1, n, dtype=np.float32)
+mute(voice, 15.85, 16.95)
 k = int(0.25 * SR); c = np.cumsum(np.concatenate([[0], voice ** 2]))
 venv = np.sqrt(np.concatenate([(c[k:] - c[:-k]) / k, np.zeros(k - 1)]))[:N]
 duck = 1 - 0.6 * np.clip(venv / (venv.max() * 0.25), 0, 1)
@@ -115,7 +121,7 @@ pad([note(50), note(57), note(62)], L(15), L(20), 0.07, 900)  # fountain tension
 section(L(20), L(25), 0.10)
 pad([note(44), note(51)], L(25), L(29), 0.07, 700)        # baba Toma
 section(L(29), L(30), 0.08, mel=False)
-song(L(30) + 1.2, LE(31) + 0.3, 0.12)                     # he plays it in class
+song(L(30) + 2.6, LE(31) + 0.3, 0.12)                     # he plays it in class
 section(L(32), L(35), 0.09)
 pad([note(44), note(51), note(56)], L(35), L(37), 0.08, 800)  # jealousy
 pad([note(43), note(50)], L(37), L(43), 0.08, 700)        # brother

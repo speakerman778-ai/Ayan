@@ -8,7 +8,7 @@ import {useLook} from './Looks';
    hair silhouette 20, face 20, chin 18, neck 10, lid bar 20 with 30-tall clubs, eye contour 7 (12 at the bottom), iris ring 8,
    nose 10, mouth 10, hair strands 10 in a darker hair colour (not ink), shine strokes 20. */
 export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad';
-export type BoyProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type BoyProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1f1410';
 const SKIN = '#fadccb';
@@ -215,7 +215,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d="M -30 200 L 30 200" stroke={INK} strokeWidth={14} strokeLinecap="round" />;
 };
 
-export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen = 1500}) => {
+export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#bb8d4a', HAIR = LK.hair?.base ?? '#a97a3a', HAIR_DK = LK.hair?.dk ?? '#8a5e26', HAIR_BOT = LK.hair?.fr ?? '#6c4618', HAIR_LINE = LK.hair?.line ?? '#5e3c12', HAIR_HI = LK.hair?.hi ?? '#ecc994';
 	const id = React.useMemo(() => `bb${uid++}`, []);
@@ -237,10 +237,13 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 	}[expr];
 	const open = cfg.open * (1 - blink);
 	const lk = look + cfg.look;
-	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : 0.6);
+	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : speak === undefined ? 0.6 : expr === 'shock' ? 0.4 : 0.05);
 	let mKind = cfg.m as MK;
 	if (expr === 'calm' && mouth !== undefined && mouth > 0.3) mKind = 'grin';
 	if (expr === 'talk' && mo < 0.25) mKind = 'smile';
+	/* speak: lip sync from the film, any emotion opens the mouth per syllable (brows/eyes keep the emotion) */
+	if (speak && expr !== 'happy' && expr !== 'talk' && expr !== 'calm') mKind = 'o';
+	if (speak === false && expr === 'shock' && mo < 0.2) mKind = 'o';
 	const blushK = expr === 'blush' ? 1 : expr === 'shock' || expr === 'happy' ? 0.7 : 0.45;
 
 	const jaw = 'M -292 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 292 20';

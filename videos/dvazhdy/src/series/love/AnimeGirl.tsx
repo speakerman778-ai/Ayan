@@ -5,7 +5,7 @@ import {useLook} from './Looks';
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
 export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep';
-export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number};
+export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
@@ -182,7 +182,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
 };
 
-export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all"}) => {
+export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all"}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#9a7cb4', HAIR = LK.hair?.base ?? '#8a6ca6', HAIR_DK = LK.hair?.dk ?? '#7c609a', HAIR_FR = LK.hair?.fr ?? '#644a84', HAIR_LINE = LK.hair?.line ?? '#4e3868', HAIR_HI = LK.hair?.hi ?? '#cdb8e6';
 	const style = LK.style ?? 'long';
@@ -208,8 +208,12 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 	}[expr];
 	const open = cfg.open * (1 - blink) * (LK.adult ? 0.8 : 1);
 	const lk = look + cfg.look;
-	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : 0.6);
-	const mKind = (expr === 'talk' && mo < 0.25 ? 'smile' : cfg.m) as MK;
+	/* speak defined: lip sync is driven by the film. Silent → nearly closed (a short shock keeps a small «о»);
+	   speaking → the mouth opens per syllable whatever the emotion (brows/eyes stay), tantrum keeps its yell */
+	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : speak === undefined ? 0.6 : expr === 'shock' ? 0.4 : 0.05);
+	let mKind = (expr === 'talk' && mo < 0.25 ? 'smile' : cfg.m) as MK;
+	if (speak === false && (expr === 'smug' || expr === 'blush')) mKind = 'smile';
+	if (speak && expr !== 'tantrum' && expr !== 'sleep' && expr !== 'happy') mKind = 'o';
 	const blushK = expr === 'blush' ? 1 : expr === 'shock' || expr === 'happy' ? 0.6 : 0.3;
 
 	// traced face: straight cheeks, then a long taper to a soft V chin
