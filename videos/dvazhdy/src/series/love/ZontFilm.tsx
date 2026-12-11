@@ -636,7 +636,7 @@ const SHOTS: Shot[] = [
 					<Street t={t} scroll={t * 160} />
 					<Dasha x={680} y={GY + 120 - Math.abs(Math.sin(t * 5.6 + 1.5)) * 10} t={t} expr={t > T(67) ? 'blush' : 'angry'} look={t > T(67) ? -1 : 1} tilt={t > T(67) ? -5 : 4} {...(t < T(67) ? CROSS : {})} />
 					<Tim x={450} y={GY + 110 - bob} t={t} expr="calm" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: 6 + Math.sin(t * 5.6) * 1.5, sw: 1}} />
-								<Rain t={t} />
+					<Rain t={t} />
 					{/* drops on his shoulder */}
 					{[0, 1, 2].map((i) => <ellipse key={i} cx={350 + i * 16} cy={1000 + ((t * 120 + i * 30) % 60)} rx={6} ry={10} fill="#d8ecfc" stroke={OL} strokeWidth={2} />)}
 					<path d="M 300 990 Q 340 980 380 1000 L 380 1080 Q 340 1070 300 1080 Z" fill="#6a86b8" opacity={0.6} />
