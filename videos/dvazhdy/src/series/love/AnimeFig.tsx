@@ -154,6 +154,8 @@ const Hand: React.FC<{sd: number; f: number; c: string; pass: 'ink' | 'body'}> =
 	);
 };
 
+/** walk cycle numbers shared with callers that attach props to the hands */
+export const walkPose = (walk?: number) => walk === undefined ? {bob: 0, sway: 0} : {bob: Math.abs(Math.sin(walk * Math.PI)) * 22, sway: Math.sin(walk * Math.PI) * 1.6};
 export const AnimeFig: React.FC<{
 	who: 'girl' | 'boy'; x: number; y: number; s: number; o: FigOutfit; t?: number;
 	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm;
@@ -161,8 +163,8 @@ export const AnimeFig: React.FC<{
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
 	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground'; /** bench: knees turned to this side (-1 left, 1 right), thighs seen in length */ sitSide?: -1 | 1;
 	/** with reach: bend the elbows outward (away from the body) instead of the lower solution, e.g. hands on spread knees */ elbowsOut?: boolean;
-	/** walking in place, front view: step phase (1 = one step). Feet lift in turn, the body bobs and sways */ walk?: number;
-}> = ({who, x, y, s, o, t = 0, walk, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	/** walking in place, front view: step phase (1 = one step). Feet lift in turn, the body bobs and sways */ walk?: number; walkSway?: boolean;
+}> = ({who, x, y, s, o, t = 0, walk, walkSway = true, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -176,9 +178,9 @@ export const AnimeFig: React.FC<{
 	const SI = sitGeom(D, ground);
 	const wPh = walk === undefined ? 0 : walk * Math.PI;
 	const wOn = walk === undefined || sS > 0 ? 0 : 1;
-	const wBob = wOn * Math.abs(Math.sin(wPh)) * 22; // body is highest when one foot is up
+	const wBob = wOn * walkPose(walk).bob; // body is highest when one foot is up
 	const wLift = (sd: number) => wOn * Math.max(0, Math.sin(wPh) * -sd) * 110; // sd -1 lifts on the first half
-	const wSway = wOn * Math.sin(wPh) * 1.6;
+	const wSway = walkSway ? wOn * walkPose(walk).sway : 0;
 	const dS = SI.drop * sS - wBob; // upper body goes down by this (figure units)
 	const gOrder = ground && sS >= 0.5; // cross-legged: shins in front of the torso
 	hairLen = hairLen ?? D.hem + 400 - 330 * sS;

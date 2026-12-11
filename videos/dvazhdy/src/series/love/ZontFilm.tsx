@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {COND, CondFont, CutFlash} from '../antarctica/Dusk';
 import {kf} from '../antarctica/KidRig';
-import {AnimeFig, DASHA_FIG, DASHA_WEAR, FigOutfit, TIM_FIG, TIM_WEAR} from './AnimeFig';
+import {AnimeFig, walkPose, DASHA_FIG, DASHA_WEAR, FigOutfit, TIM_FIG, TIM_WEAR} from './AnimeFig';
 import {FlatLanding, FlatRoom} from './AnimeFlat';
 import data from './zont_words.json';
 import {
@@ -19,14 +19,12 @@ const E = (i: number) => WORDS[i][2];
 const ramp = (t: number, a: number, b: number) => kf(t, [[a, 0], [b, 1, 'io']]);
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
-/* lines spoken by Tim (in the narrator's voice) */
-const TIM_LINES: [number, number][] = [[84, 85], [114, 116], [117, 119]];
 const talking = (t: number, who: 'd' | 't') => {
 	for (let i = 0; i < WORDS.length; i++) {
 		const w = WORDS[i];
 		if (t < w[1] - 0.02 || t > w[2] + 0.04) continue;
 		if (who === 'd' && w[3] === 'd') return true;
-		if (who === 't' && TIM_LINES.some(([a, b]) => i >= a && i <= b)) return true;
+		if (who === 't' && w[3] === 't') return true;
 	}
 	return false;
 };
@@ -46,7 +44,7 @@ const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: 
 type Grip = 'fist' | 'palm' | 'cup' | 'pinch';
 type Hold = {node?: React.ReactNode | ((o: {other: [number, number]}) => React.ReactNode); grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
 type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
-	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold};
+	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold; walk?: number};
 const FB = 3610, FG = 3610;
 /* arm geometry (matches AnimeFig) so every pose can be resolved to hand + elbow and blended */
 const GEO = {girl: {sh: 300, shY: 593, up: 610, fore: 570}, boy: {sh: 378, shY: 657, up: 590, fore: 560}};
@@ -161,7 +159,9 @@ const HandFront: React.FC<{F: number; grip: Grip; w: number; ts: number; ps: num
 	// pinch: the thumb pressed on the front
 	return <Roll x={-ps * F * 0.12} y={-F * 0.05} w={F * 0.26} h={F * 0.56} rot={ps * 30} />;
 };
-const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean = 0, seed = 0, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
+const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean: lean0 = 0, seed = 0, walk, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
+	const wp = walkPose(walk);
+	const lean = lean0 + wp.sway;
 	const m = mouth ?? mouthAt(t, who === 'girl' ? 'd' : 't');
 	const talk = talking(t, who === 'girl' ? 'd' : 't');
 	const ex = (m !== undefined && expr === 'calm' ? 'talk' : expr) as 'calm';
@@ -176,10 +176,10 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 	const hs = who === 'girl' ? 1.6 : 1.5;
 	const fig = (handS: number) => (
 		<AnimeFig who={who} x={x} y={y} s={s} o={oo} t={t + seed} expr={ex} look={look} tilt={headTilt} mouth={m} handS={handS}
-			armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={eL} elbowR={eR} />
+			armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={eL} elbowR={eR} walk={walk} walkSway={false} />
 	);
 	const D = handDims(who, oo);
-	const br = Math.sin((t + seed) * 2.3) * 1.2;
+	const br = Math.sin((t + seed) * 2.3) * 1.2 - wp.bob;
 	const sides = ([[-1, rL, eL, holdL], [1, rR, eR, holdR]] as [number, [number, number] | undefined, [number, number] | undefined, Hold | undefined][]).map(([sd, r, e, h]) => {
 		if (!r || !e) return null;
 		const a = Math.atan2(r[0] - e[0], r[1] - e[1]);
@@ -226,6 +226,12 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 			{frames.map(({q, h, grip, prot, ts, ps, base}) => <g key={`f${q.sd}`} transform={`${base} rotate(${prot})`}><HandFront F={F} grip={grip} w={h.w ?? 6} ts={ts} ps={ps} /></g>)}
 		</g>
 	);
+};
+/** step phase for a walk from a to b (s): a whole number of steps, so the feet are down at both ends */
+const stepPh = (t: number, a: number, b: number, rate = 1.8) => {
+	if (t <= a || t >= b) return undefined;
+	const n = Math.max(1, Math.round((b - a) * rate));
+	return ((t - a) / (b - a)) * n;
 };
 const Dasha: React.FC<FP> = (p) => <Fig who="girl" {...p} seed={p.seed ?? 0.3} />;
 const Tim: React.FC<FP> = (p) => <Fig who="boy" {...p} seed={p.seed ?? 2.1} />;
@@ -442,7 +448,7 @@ const SHOTS: Shot[] = [
 					<Tim x={300} y={GY + 110 + fall * sitDy} t={t} expr={t > 2.1 ? 'shock' : 'calm'} lean={fall * -6} look={t > 1.6 ? 1 : 0.3}
 						reachR={t < 2.1 ? tR : [700, 600]} elbowR={t < 2.1 ? tE : undefined} tilt={t < 1.5 ? 8 : 0}
 						holdR={t < 2.1 ? {node: <g transform="translate(0 -18) scale(0.82)"><Phone c="#3a3440" t={t} /></g>, grip: 'palm', w: 21, rot: -8} : undefined} />
-					<Dasha x={dx} y={GY + 120 + fall * sitDy} t={t} expr={t < 0.7 ? 'calm' : 'shock'} lean={dLean} reachR={[430, -150]} look={-0.2}
+					<Dasha x={dx} y={GY + 120 + fall * sitDy} walk={stepPh(t, 1.2, 2.1, 2.2)} t={t} expr={t < 0.7 ? 'calm' : 'shock'} lean={dLean} reachR={[430, -150]} look={-0.2}
 						holdR={t < rel ? {node: umb(40, 0.62, {c: '#c9b6ea', c2: '#b09ad6', broken: ramp(t, 0.6, 1.0), t}), rot: (back ? 20 : 8) + Math.sin(t * 13) * 4 * ramp(t, 0.5, 0.9)} : undefined} />
 					{fall > 0 && <ellipse cx={430} cy={GY + 150} rx={420} ry={70} fill="#9cb4d0" stroke={OL} strokeWidth={5} />}
 					{fall > 0 && <rect x={0} y={GY + 150} width={1080} height={400} fill="#7c8496" />}
@@ -533,10 +539,10 @@ const SHOTS: Shot[] = [
 				<g>
 					<Canteen />
 					<CanteenTable x={880} />
-					<Dasha x={dx} y={GY + 120} t={t} expr={t > T(29) ? 'shock' : 'calm'} reachL={[-290, 1260]} reachR={[290, 1260]} look={t > T(26) ? -1 : -0.3}
+					<Dasha x={dx} y={GY + 120} walk={stepPh(t, T(21), T(26))} t={t} expr={t > T(29) ? 'shock' : 'calm'} reachL={[-290, 1260]} reachR={[290, 1260]} look={t > T(26) ? -1 : -0.3}
 						holdL={{grip: 'pinch'}} holdR={{grip: 'pinch', node: span((L) => <g transform={`scale(${(L + 30) / 300})`}><Project wet={ramp(t, T(30), T(30) + 0.3)} /></g>)}} />
 					<g transform={`rotate(${trip * 18} ${tx} ${GY + 110})`}>
-						<Tim x={tx} y={GY + 110 + trip * 60} t={t} expr={trip > 0.1 ? 'shock' : 'calm'} reachL={t < rel ? TL : [-520, 1100]} reachR={t < rel ? TR : [560, 1000]} look={0.5}
+						<Tim x={tx} y={GY + 110 + trip * 60} walk={stepPh(t, T(21), T(26))} t={t} expr={trip > 0.1 ? 'shock' : 'calm'} reachL={t < rel ? TL : [-520, 1100]} reachR={t < rel ? TR : [560, 1000]} look={0.5}
 							holdL={t < rel ? {grip: 'pinch'} : undefined} holdR={t < rel ? {grip: 'pinch', node: span((L) => <g transform={`scale(${(L + 40) / 320})`}><Tray spill={trip} /></g>)} : undefined} />
 					</g>
 					{t >= rel && t < T(30) + 0.2 && <g transform={`translate(${kf(k, [[0, c0[0]], [1, 690]])} ${kf(k, [[0, c0[1]], [0.5, 800], [1, 1180]])}) rotate(${tripR * 18 + k * 300}) scale(${trayS})`}><Tray spill={1} /></g>}
@@ -631,12 +637,11 @@ const SHOTS: Shot[] = [
 		t0: T(62) - 0.1,
 		cam: (lt) => [560, 880, kf(lt, [[0, 1.45], [5.4, 1.55]])],
 		draw: (t) => {
-			const bob = Math.abs(Math.sin(t * 5.6)) * 10;
 			return (
 				<g>
 					<Street t={t} scroll={t * 160} />
-					<Dasha x={680} y={GY + 120 - Math.abs(Math.sin(t * 5.6 + 1.5)) * 10} t={t} expr={t > T(67) ? 'blush' : 'angry'} look={t > T(67) ? -1 : 1} tilt={t > T(67) ? -5 : 4} {...(t < T(67) ? CROSS : {})} />
-					<Tim x={450} y={GY + 110 - bob} t={t} expr="calm" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: -5 + Math.sin(t * 5.6) * 1.5, sw: 1}} />
+					<Dasha x={680} y={GY + 120} walk={t * 1.78 + 0.5} t={t} expr={t > T(67) ? 'blush' : 'angry'} look={t > T(67) ? -1 : 1} tilt={t > T(67) ? -5 : 4} {...(t < T(67) ? CROSS : {})} />
+					<Tim x={450} y={GY + 110} walk={t * 1.78} t={t} expr="calm" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: -5 + Math.sin(t * 5.6) * 1.5, sw: 1}} />
 					<Rain t={t} />
 					{/* drops on his shoulder */}
 					{[0, 1, 2].map((i) => <ellipse key={i} cx={350 + i * 16} cy={1000 + ((t * 120 + i * 30) % 60)} rx={6} ry={10} fill="#d8ecfc" stroke={OL} strokeWidth={2} />)}
@@ -679,7 +684,7 @@ const SHOTS: Shot[] = [
 			return (
 				<g>
 					<Yard />
-					<Tim x={tx} y={GY + 110 - (run > 0 ? Math.abs(Math.sin(t * 9)) * 30 : 0)} t={t} expr="happy" look={-1} lean={run > 0 ? 10 : 0}
+					<Tim x={tx} y={GY + 110} walk={stepPh(t, T(86), T(89) + 0.5, 3)} t={t} expr="happy" look={-1} lean={run > 0 ? 10 : 0}
 						{...(t < tA ? {...UMB_R, reachR: [600, 380] as [number, number]} : timTouch ? {reachR: reachTo(tF, 1, P)} : t < T(86) ? {reachR: [520, 1150] as [number, number], reachL: [-330, 1300] as [number, number]} : {})}
 						holdR={timHas ? {node: umb(100, 0.85, {t}), rot: rotU} : timTouch ? {grip: 'fist', rot: -6} : undefined} />
 					<Dasha x={250} y={GY + 120} t={t} expr={t > tS - 0.2 ? 'shock' : 'calm'} look={1} reachR={dashaR} elbowR={t >= tS + 0.4 ? [760, 800] : undefined}
@@ -739,7 +744,7 @@ const SHOTS: Shot[] = [
 					<Tim x={360} y={GY + 110} t={t} expr={t > T(120) ? 'shock' : t > T(114) ? 'happy' : 'calm'} look={looksAway ? -1 : 1} tilt={looksAway ? 6 : 0}
 						reachR={timR} reachL={t > tS + 0.3 && t < T(120) ? [-120, -200] : undefined}
 						holdR={t < tT + 0.25 ? undefined : t < tS ? {grip: 'fist', rot: 215} : {node: umb(120, 0.5, {open: 0, drops: false}), rot: kf(t, [[tS + 0.3, 215], [tS + 0.9, 184]]), sw: t > tS + 0.9 ? 2 : 0}} />
-					<Dasha x={dx} y={GY + 120} t={t} expr={looksAway ? 'happy' : t > T(120) ? 'angry' : 'smug'} look={-1} reachL={herL}
+					<Dasha x={dx} y={GY + 120} walk={stepPh(t, T(103), T(107) + 0.5)} t={t} expr={looksAway ? 'happy' : t > T(120) ? 'angry' : 'smug'} look={-1} reachL={herL}
 						reachR={t > T(108) && t < T(114) ? [180, 1250] : undefined} elbowR={t > T(108) && t < T(114) ? [330, 1310] : undefined}
 						holdL={t < tS ? {node: umb(40, 0.5, {open: 0, drops: false}), rot: t < tg ? 172 + (walking ? Math.sin(t * 7) * 6 : 0) : rotG, sw: t < tg ? 2.5 : 0} : undefined} />
 				</g>
@@ -1129,7 +1134,7 @@ const SHOTS: Shot[] = [
 					<FlatLanding />
 					<rect x={672} y={702} width={286} height={898} fill="#3a2e3a" />
 					<path d="M 958 702 L 1048 680 L 1048 1620 L 958 1600 Z" fill="#c99c78" stroke={OL} strokeWidth={6} />
-					<Dasha x={dx} y={GY + 120} t={t} expr="blush" look={1} tilt={-8} lean={run * -10} reachR={out ? [700, 1300] : [260, 1300]}
+					<Dasha x={dx} y={GY + 120} walk={stepPh(t, T(286) + 0.2, T(287) + 0.1, 3)} t={t} expr="blush" look={1} tilt={-8} lean={run * -10} reachR={out ? [700, 1300] : [260, 1300]}
 						holdR={t < rel ? {node: <g transform="translate(0 -8)"><BagHeld sw={push} /></g>, sw: out ? 1 : 3} : undefined} />
 					{t >= rel && <g transform={`translate(${pr[0]} ${by}) ${land > 0 ? `translate(0 108) scale(${1 + 0.12 * Math.exp(-land * 8) * Math.abs(Math.cos(land * 20))} ${1 - 0.12 * Math.exp(-land * 8) * Math.abs(Math.cos(land * 20))}) translate(0 -108)` : ''}`}><BagHeld /></g>}
 				</g>
@@ -1346,7 +1351,7 @@ const PHRASES: SW[][] = (() => {
 	const out: SW[][] = [];
 	let cur: SW[] = [];
 	WORDS.forEach(([w, a, b, spk], i) => {
-		const c = spk === 'd' ? '#ffb8d2' : TIM_LINES.some(([x, y]) => i >= x && i <= y) ? '#a8d4ff' : '#fffbee';
+		const c = spk === 'd' ? '#ffb8d2' : spk === 't' ? '#a8d4ff' : '#fffbee';
 		const prev = WORDS[i - 1];
 		if (cur.length && prev && prev[3] !== spk) {
 			out.push(cur);
