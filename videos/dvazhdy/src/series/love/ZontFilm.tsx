@@ -61,7 +61,9 @@ const elbowOf = (who: 'girl' | 'boy', sd: number, tg: [number, number]): [number
 	const d = Math.min(Math.hypot(dx, dy), g.up + g.fore - 1);
 	const al = Math.acos(Math.max(-1, Math.min(1, (g.up * g.up + d * d - g.fore * g.fore) / (2 * g.up * d))));
 	const b0 = Math.atan2(dx, dy);
-	const a1 = Math.cos(b0 + al) > Math.cos(b0 - al) ? b0 + al : b0 - al;
+	// of the two elbows take the one that hangs down and points away from the body (never crossing the chest)
+	const sc = (a: number) => Math.cos(a) + 0.8 * sd * Math.sin(a);
+	const a1 = sc(b0 + al) > sc(b0 - al) ? b0 + al : b0 - al;
 	return [sx + Math.sin(a1) * g.up, sy + Math.cos(a1) * g.up];
 };
 /* hand sizes as AnimeFig draws them with Fig's handS */
@@ -566,13 +568,12 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const views = Math.round(kf(t, [[T(37), 12], [T(43), 312], [T(44), 314]]));
 			return (
-				<PhoneFrame bg="#dce6f6">
+				<PhoneFrame bg="#dce6f6" time="13:05" c="#9ac0e8">
+					<rect x={0} y={200} width={708} height={1248} fill="#f4f0ea" />
 					<ChatTop name="9 классы 💬" sub="участников: 87" c="#9ac0e8" />
-					<rect x={0} y={180} width={708} height={1268} fill="#f4f0ea" />
-					<Bubble y={220} text={['смотрите что в столовой 😂']} time="13:02" />
-					<g transform="translate(30 340)">
+					<Bubble y={225} text={['смотрите что в столовой 😂']} time="13:02" av="К" avC="#e8a888" />
+					<g transform="translate(104 350)">
 						<R x={0} y={0} w={520} h={560} f="#f6ead8" r={24} sw={4} />
-						<g transform="translate(150 380) scale(0.5)"><Canteen /></g>
 						<rect x={0} y={0} width={520} height={560} rx={24} fill="#f6ead8" />
 						<g transform="translate(260 300) scale(0.6) rotate(-4)"><Project wet={1} /></g>
 						<circle cx={260} cy={280} r={70} fill="#2a1c28" opacity={0.6} />
@@ -580,8 +581,8 @@ const SHOTS: Shot[] = [
 						<rect x={0} y={500} width={520} height={60} fill="#2a1c28" opacity={0.6} />
 						<Tx x={30} y={542} s={34} c="#fff" a="start">▶ 0:07   👁 {views}</Tx>
 					</g>
-					{[[920, '😂'], [1020, '😂😂'], [1120, 'ахахах компот']].map(([y, s], i) => (
-						<Bubble key={i} y={y as number} text={[s as string]} time="13:0" op={kf(t, [[T(39) + i * 0.4, 0], [T(39) + i * 0.4 + 0.2, 1]])} />
+					{[[940, '😂', 'М', '#9ac0e8'], [1050, '😂😂', 'С', '#bfe8cc'], [1160, 'ахахах компот', 'Л', '#f6c6d8']].map(([y, s, a, c], i) => (
+						<Bubble key={i} y={y as number} text={[s as string]} time={`13:0${3 + i}`} av={a as string} avC={c as string} op={kf(t, [[T(39) + i * 0.4, 0], [T(39) + i * 0.4 + 0.2, 1]])} />
 					))}
 				</PhoneFrame>
 			);
@@ -635,7 +636,7 @@ const SHOTS: Shot[] = [
 				<g>
 					<Street t={t} scroll={t * 160} />
 					<Dasha x={680} y={GY + 120 - Math.abs(Math.sin(t * 5.6 + 1.5)) * 10} t={t} expr={t > T(67) ? 'blush' : 'angry'} look={t > T(67) ? -1 : 1} tilt={t > T(67) ? -5 : 4} {...(t < T(67) ? CROSS : {})} />
-					<Tim x={450} y={GY + 110 - bob} t={t} expr="calm" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: 6 + Math.sin(t * 5.6) * 1.5, sw: 1}} />
+					<Tim x={450} y={GY + 110 - bob} t={t} expr="calm" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: -5 + Math.sin(t * 5.6) * 1.5, sw: 1}} />
 					<Rain t={t} />
 					{/* drops on his shoulder */}
 					{[0, 1, 2].map((i) => <ellipse key={i} cx={350 + i * 16} cy={1000 + ((t * 120 + i * 30) % 60)} rx={6} ry={10} fill="#d8ecfc" stroke={OL} strokeWidth={2} />)}
@@ -651,7 +652,7 @@ const SHOTS: Shot[] = [
 			return (
 				<g>
 					<Street t={t} scroll={t * 160} />
-					<Tim x={450} y={GY + 110} t={t} expr="happy" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: 6, sw: 1}} />
+					<Tim x={450} y={GY + 110} t={t} expr="happy" mouth={0} look={1} {...UMB_R} holdR={{node: umb(40, 0.85, {t}), rot: -5, sw: 1}} />
 					<Rain t={t} n={140} />
 					<path d="M 300 990 Q 340 980 380 1000 L 380 1100 Q 340 1090 300 1100 Z" fill="#4a6aa0" opacity={0.6} />
 					{[0, 1, 2, 3].map((i) => <ellipse key={i} cx={320 + i * 18} cy={990 + ((t * 150 + i * 40) % 90)} rx={6} ry={10} fill="#d8ecfc" stroke={OL} strokeWidth={2} />)}
@@ -664,18 +665,25 @@ const SHOTS: Shot[] = [
 		t0: T(78) - 0.1,
 		cam: (lt) => [540, 1100, kf(lt, [[0, 1.0], [5.4, 1.1]])],
 		draw: (t) => {
-			const give = t > T(84);
 			const run = ramp(t, T(86), T(89) + 0.5);
 			const tx = 520 + run * 700;
-			const [dhx, dhy] = at('girl', 300, GY + 120, 0.25, 280, 300);
-			const [thx, thy] = at('boy', tx, GY + 110, 0.25, give ? -350 : 280, 300);
+			const tA = T(84) - 0.8, tB = T(84) - 0.45, tS = T(84);
+			// he brings the umbrella across to her; she takes the handle under his fist; he lets go
+			const P: [number, number] = [398, 860];
+			const rotU = kf(t, [[tA, -14], [tA + 0.35, -6]]);
+			const d = rotV([0, 51], -6); // she takes the handle, under his fist
+			const tF = {who: 'boy' as const, x: tx, y: GY + 110, t};
+			const dF = {who: 'girl' as const, x: 250, y: GY + 120, t};
+			const timHas = t < tS, timTouch = t < tS + 0.05;
+			const dashaR = t < tB ? undefined : t < tS + 0.4 ? reachTo(dF, 1, addV(P, d)) : ([520, 250] as [number, number]);
 			return (
 				<g>
 					<Yard />
-					<Dasha x={300} y={GY + 120} t={t} expr={give ? 'shock' : 'calm'} look={1} reachR={give ? [280, 300] : undefined} />
-					<Tim x={tx} y={GY + 110 - (run > 0 ? Math.abs(Math.sin(t * 9)) * 30 : 0)} t={t} expr="happy" look={-1} reachL={give && run === 0 ? [-350, 300] : undefined} reachR={give ? undefined : [280, 300]} lean={run > 0 ? 10 : 0} />
-					{!give && <g transform={`translate(${thx} ${thy}) rotate(-10) scale(0.85)`}><Umbrella /></g>}
-					{give && <g transform={`translate(${dhx} ${dhy}) rotate(${run > 0 ? 0 : 10}) scale(0.85)`}><Umbrella /></g>}
+					<Tim x={tx} y={GY + 110 - (run > 0 ? Math.abs(Math.sin(t * 9)) * 30 : 0)} t={t} expr="happy" look={-1} lean={run > 0 ? 10 : 0}
+						{...(t < tA ? {...UMB_R, reachR: [600, 380] as [number, number]} : timTouch ? {reachR: reachTo(tF, 1, P)} : t < T(86) ? {reachR: [520, 1150] as [number, number], reachL: [-330, 1300] as [number, number]} : {})}
+						holdR={timHas ? {node: umb(100, 0.85, {t}), rot: rotU} : timTouch ? {grip: 'fist', rot: -6} : undefined} />
+					<Dasha x={250} y={GY + 120} t={t} expr={t > tS - 0.2 ? 'shock' : 'calm'} look={1} reachR={dashaR} elbowR={t >= tS + 0.4 ? [760, 800] : undefined}
+						holdR={t < tB + 0.25 ? undefined : t < tS ? {grip: 'fist', rot: -6} : {node: umb(40, 0.85, {t}), rot: kf(t, [[tS + 0.3, -6], [tS + 0.9, 4]])}} />
 					<Rain t={t} />
 				</g>
 			);
@@ -691,7 +699,8 @@ const SHOTS: Shot[] = [
 				<FlatRoom night />
 				<g transform="translate(160 1500) rotate(-80) scale(0.55)"><Umbrella /></g>
 				{[[120, 1178], [210, 1175], [380, 1178]].map(([x, y], i) => t > T(91) + i * 0.4 && <circle key={i} cx={x} cy={y - 18} r={22} fill="#fffaf2" stroke={OL} strokeWidth={4} />)}
-				<Dasha x={330} y={GY + 120} s={0.24} t={t} expr="angry" o={DASHA_WEAR.sweater} look={-0.5} reachL={[-150 + Math.sin(t * 14) * 40, 1700]} reachR={[300, 1650]} tilt={10} />
+				<Dasha x={330} y={GY + 120} s={0.24} t={t} expr="angry" o={DASHA_WEAR.sweater} look={-0.5} reachL={[-150 + Math.sin(t * 7) * 60, 1700]} reachR={[300, 1650]} tilt={10}
+					holdL={{grip: 'fist', rot: 28 + Math.sin(t * 14) * 4, node: <g><rect x={-4} y={-30} width={8} height={56} rx={3} fill="#5a86c8" stroke={OL} strokeWidth={2.5} /><path d="M -4 26 L 0 36 L 4 26 Z" fill="#f4e0c0" stroke={OL} strokeWidth={2} /></g>}} />
 				<R x={20} y={1180} w={460} h={34} f="#e8c8a0" r={6} />
 			</g>
 		),
@@ -714,16 +723,25 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [540, 1120, kf(lt, [[0, 1.05], [9.4, 1.15]])],
 		draw: (t) => {
 			const dx = kf(t, [[T(103), 1150], [T(107) + 0.5, 700, 'out']]);
-			const giving = t > T(117) - 0.2 && t < T(122);
+			const walking = t < T(107) + 0.5;
 			const looksAway = t > T(122) - 0.1;
-			const [hx, hy] = at('girl', dx, GY + 120, 0.25, -260, 1350);
+			const tg = T(117) - 0.2, tT = T(117) + 0.15, tS = T(117) + 0.6;
+			const Pg: [number, number] = [565, 1170];
+			const rotG = kf(t, [[tg, 172], [tg + 0.4, 215]]);
+			const dF = {who: 'girl' as const, x: dx, y: GY + 120, t};
+			const tF = {who: 'boy' as const, x: 360, y: GY + 110, t};
+			const pT = addV(Pg, rotV([0, -40], 215));
+			const herL = t < tg ? ([-260, 1350] as [number, number]) : t < tS + 0.05 ? reachTo(dF, -1, Pg) : t > T(120) && t < T(122) ? ([-500, 300] as [number, number]) : ([-260, 1350] as [number, number]);
+			const timR = t < tT ? undefined : t < tS + 0.5 ? reachTo(tF, 1, pT) : ([330, 1320] as [number, number]);
 			return (
 				<g>
 					<Stop t={t} />
-					<Tim x={360} y={GY + 110} t={t} expr={t > T(120) ? 'shock' : t > T(114) ? 'happy' : 'calm'} look={looksAway ? -1 : 1} tilt={looksAway ? 6 : 0} reachR={t > T(117) && t < T(120) ? [120, -200] : undefined} />
-					<Dasha x={dx} y={GY + 120} t={t} expr={looksAway ? 'happy' : t > T(120) ? 'angry' : 'smug'} look={-1} reachL={giving ? [-560, 1300] : t > T(120) && t < T(122) ? [-500, 300] : [-260, 1350]} reachR={t > T(108) && t < T(114) ? [180, 1250] : undefined} elbowR={t > T(108) && t < T(114) ? [330, 1310] : undefined} />
-					{!giving && t < T(122) && <g transform={`translate(${hx} ${hy}) rotate(160) scale(0.5)`}><Umbrella open={0} /></g>}
-					{t >= T(122) && <g transform="translate(470 1290) rotate(160) scale(0.5)"><Umbrella open={0} /></g>}
+					<Tim x={360} y={GY + 110} t={t} expr={t > T(120) ? 'shock' : t > T(114) ? 'happy' : 'calm'} look={looksAway ? -1 : 1} tilt={looksAway ? 6 : 0}
+						reachR={timR} reachL={t > tS + 0.3 && t < T(120) ? [-120, -200] : undefined}
+						holdR={t < tT + 0.25 ? undefined : t < tS ? {grip: 'fist', rot: 215} : {node: umb(120, 0.5, {open: 0, drops: false}), rot: kf(t, [[tS + 0.3, 215], [tS + 0.9, 184]]), sw: t > tS + 0.9 ? 2 : 0}} />
+					<Dasha x={dx} y={GY + 120} t={t} expr={looksAway ? 'happy' : t > T(120) ? 'angry' : 'smug'} look={-1} reachL={herL}
+						reachR={t > T(108) && t < T(114) ? [180, 1250] : undefined} elbowR={t > T(108) && t < T(114) ? [330, 1310] : undefined}
+						holdL={t < tS ? {node: umb(40, 0.5, {open: 0, drops: false}), rot: t < tg ? 172 + (walking ? Math.sin(t * 7) * 6 : 0) : rotG, sw: t < tg ? 2.5 : 0} : undefined} />
 				</g>
 			);
 		},
@@ -734,19 +752,22 @@ const SHOTS: Shot[] = [
 		t0: T(128) - 0.1,
 		cam: (lt) => [540, 1100, kf(lt, [[0, 1.2], [5.4, 1.3]])],
 		draw: (t) => {
-			const handed = t > T(134);
 			const drink = ramp(t, T(139), T(140) + 0.5);
-			const [lx, ly] = at('boy', 380, GY + 110, 0.25, -380, 1400);
-			const [rx, ry] = at('boy', 380, GY + 110, 0.25, handed ? 560 : 380, handed ? 1250 : 1400);
-			const [cx, cy] = at('girl', 700, GY + 120, 0.25, drink > 0 ? 80 : -300, drink > 0 ? 300 : 1350);
+			const tD = T(135) - 0.1, tS = T(135) + 0.35;
+			const out = t > T(134) && t < tS + 0.05;
+			const tF = {who: 'boy' as const, x: 380, y: GY + 110, t};
+			const dF = {who: 'girl' as const, x: 700, y: GY + 120, t};
+			const pT = palmScreen(tF, 1, [560, 1250]);
+			const off: [number, number] = [-24, 6];
+			const herL = t < tS + 0.4 ? reachTo(dF, -1, addV(pT, off)) : drink > 0 ? reachTo(dF, -1, [735, 872]) : ([-300, 1350] as [number, number]);
 			return (
 				<g>
 					<Stop t={t} />
-					<Tim x={380} y={GY + 110} t={t} expr="happy" look={1} reachL={[-380, 1400]} reachR={handed && t < T(135) ? [560, 1250] : [380, 1400]} />
-					<g transform={`translate(${lx} ${ly + 20}) scale(0.55)`}><Cocoa t={t} /></g>
-					{!handed || t < T(135) ? <g transform={`translate(${rx} ${ry + 20}) scale(0.55)`}><Cocoa t={t} /></g> : null}
-					<Dasha x={700} y={GY + 120} t={t} expr={drink > 0 ? 'happy' : 'smug'} look={t > T(135) && t < T(139) ? 1 : -1} tilt={drink * -14} {...(t < T(135) ? CROSS : {reachL: (drink > 0 ? [80, 300] : [-300, 1350]) as [number, number]})} />
-					{t > T(135) && <g transform={`translate(${cx} ${cy + 20}) rotate(${drink * 120}) scale(0.55)`}><Cocoa t={t} steam={1 - drink} /></g>}
+					<Tim x={380} y={GY + 110} t={t} expr="happy" look={1} reachL={[-500, 1700]} reachR={out ? [560, 1250] : [500, 1700]}
+						holdL={{node: cup(t), grip: 'cup', w: 22, sw: 1.5}} holdR={t < tS ? {node: cup(t), grip: 'cup', w: 22, sw: out ? 0 : 1.5} : undefined} />
+					<Dasha x={700} y={GY + 120} t={t} expr={drink > 0 ? 'happy' : 'smug'} look={t > T(135) && t < T(139) ? 1 : -1} tilt={drink * -14}
+						{...(t < tD ? CROSS : {reachL: herL})}
+						holdL={t < tD + 0.25 ? undefined : t < tS ? {grip: 'cup', w: 22} : {node: cup(t, {dx: -off[0], dy: -off[1], steam: 1 - drink}), grip: 'cup', w: 22, rot: -drink * 38}} />
 				</g>
 			);
 		},
@@ -757,19 +778,28 @@ const SHOTS: Shot[] = [
 		t0: T(141) - 0.1,
 		cam: (lt) => [540, 1150, kf(lt, [[0, 1.2], [4.6, 1.3]])],
 		draw: (t) => {
-			const brake = ramp(t, T(152) + 0.05, T(152) + 0.35);
+			const tb = T(152) + 0.05;
+			const brake = ramp(t, tb, T(152) + 0.35);
 			const dx = 650 - brake * 190;
 			const stain = t > T(152) + 0.3;
+			const rel = T(152) + 0.1;
+			const bR = ramp(rel, tb, T(152) + 0.35);
+			const p0 = palmScreen({who: 'girl', x: 650 - bR * 190, y: GY + 170 + bR * 40, t: rel, lean: -bR * 24}, -1, [-200, 1300]);
+			const [cx, cy, ck] = fly(t, rel, T(152) + 0.3, p0, [420, 1270], 70);
 			return (
 				<g>
 					<BusBack t={t} move={t > T(152) ? 0 : 1} />
-					<Tim x={400} y={GY + 160} t={t} expr={t > T(152) + 0.1 ? 'shock' : 'happy'} look={t > T(147) ? 1 : 0} reachR={[260, 1350]} />
-					<Dasha x={dx} y={GY + 170 + brake * 40} t={t} expr={t > T(152) + 0.1 ? 'shock' : t > T(147) ? 'blush' : 'calm'} lean={-brake * 24} look={t > T(147) ? -1 : 0.6} reachL={[-200, 1300]} />
+					<Tim x={400} y={GY + 160} t={t} expr={t > T(152) + 0.1 ? 'shock' : 'happy'} look={t > T(147) ? 1 : 0} reachR={[260, 1350]} lean={-9 * damp(t, tb, 11, 4) - brake * 3} />
+					<Dasha x={dx} y={GY + 170 + brake * 40} t={t} expr={t > T(152) + 0.1 ? 'shock' : t > T(147) ? 'blush' : 'calm'} lean={-brake * 24 + 7 * damp(t, T(152) + 0.35, 12, 5)} look={t > T(147) ? -1 : 0.6}
+						reachL={t < rel ? [-200, 1300] : [-560, 700]} reachR={t > rel ? [520, 900] : undefined}
+						holdL={t < rel ? {node: cup(t, {dx: 0, dy: 0}), grip: 'cup', w: 22, rot: Math.sin(t * 9) * 2} : undefined} />
 					{/* earphone wire */}
 					{t < T(152) && <path d={`M 470 ${GY - 900} Q 540 ${GY - 600} ${dx - 70} ${GY - 890}`} stroke="#fffaf2" strokeWidth={8} fill="none" />}
 					{t < T(152) && [0, 1, 2].map((i) => <Tx key={i} x={520 + i * 50} y={GY - 1000 - ((t * 60 + i * 40) % 160)} s={50} c="#7a5aa8" op={0.7}>♪</Tx>)}
-					{!stain && (() => { const [cx, cy] = at('girl', dx, GY + 170, 0.25, -200, 1300); return <g transform={`translate(${cx} ${cy + 10}) rotate(${-brake * 80}) scale(0.5)`}><Cocoa t={t} /></g>; })()}
-					{stain && <g><path d="M 340 1250 Q 400 1180 460 1240 Q 480 1320 430 1360 Q 380 1400 340 1340 Z" fill="#8a5a42" opacity={0.8} /><circle cx={480} cy={1200} r={14} fill="#8a5a42" opacity={0.8} /></g>}
+					{t >= rel && !stain && <g transform={`translate(${cx} ${cy}) rotate(${-ck * 200})`}>{cup(t, {steam: 0})}{[0, 1, 2, 3].map((i) => <circle key={i} cx={-20 - i * 14} cy={-40 + i * 10 - ck * 30} r={6 - i} fill="#8a5a42" />)}</g>}
+					{stain && <g><path d="M 340 1250 Q 400 1180 460 1240 Q 480 1320 430 1360 Q 380 1400 340 1340 Z" fill="#8a5a42" opacity={0.8} /><circle cx={480} cy={1200} r={14} fill="#8a5a42" opacity={0.8} />
+						<g transform={`translate(${kf(t, [[T(152) + 0.3, 430], [T(152) + 0.8, 470]])} ${kf(t, [[T(152) + 0.3, 1290], [T(152) + 0.8, 1380, 'in']])}) rotate(${kf(t, [[T(152) + 0.3, -200], [T(152) + 0.8, -260]])})`}>{cup(t, {steam: 0})}</g>
+						{[0, 1, 2].map((i) => <path key={i} d={`M ${360 + i * 40} 1340 q 4 ${20 + i * 8} 0 ${clamp((t - T(152) - 0.3) * 2) * (40 + i * 20)}`} stroke="#8a5a42" strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.8} />)}</g>}
 					<Splash x={420} y={1250} t={t} at={T(152) + 0.3} s={0.5} />
 					<BusSeats />
 				</g>
@@ -795,14 +825,24 @@ const SHOTS: Shot[] = [
 		t0: T(164) - 0.1,
 		cam: (lt) => [540, 1150, kf(lt, [[0, 1.25], [2.7, 1.32]])],
 		draw: (t) => {
-			const rub = Math.sin(t * 16) * 50;
+			const rub = Math.sin(t * 9) * 60;
 			return (
 				<g>
 					<BusBack t={t} move={0.6} />
 					<Tim x={380} y={GY + 160} t={t} expr="blush" look={1} />
 					<path d="M 340 1250 Q 400 1180 460 1240 Q 480 1320 430 1360 Q 380 1400 340 1340 Z" fill="#8a5a42" opacity={0.8} />
-					<Dasha x={680} y={GY + 170} t={t} expr="blush" look={-1} reachL={[-1000 + rub, 1300]} elbowL={[-500, 1250]} reachR={[-700 + rub, 1350]} elbowR={[200, 1350]} />
-					<path d={`M ${420 + rub * 0.25} 1240 q 60 -30 120 0 q 60 30 160 -10`} stroke="#c9b6ea" strokeWidth={34} fill="none" strokeLinecap="round" />
+					<Dasha x={680} y={GY + 170} t={t} expr="blush" look={-1} reachL={[-1000 + rub, 1300]} elbowL={[-500, 1250]} reachR={[-700 + rub, 1350]} elbowR={[200, 1350]}
+						holdL={{grip: 'fist'}} holdR={{grip: 'fist', node: ({other}) => (
+							<g>
+								{/* the scarf: wadded between the fists, the ends hanging */}
+								<path d={`M 0 0 Q ${other[0] / 2} ${other[1] / 2 + 34} ${other[0]} ${other[1]}`} stroke={OL} strokeWidth={40} fill="none" strokeLinecap="round" />
+								<path d={`M 0 0 Q ${other[0] / 2} ${other[1] / 2 + 34} ${other[0]} ${other[1]}`} stroke="#c9b6ea" strokeWidth={32} fill="none" strokeLinecap="round" />
+								<path d={`M ${other[0] * 0.3} ${other[1] * 0.3 + 20} l 6 18 M ${other[0] * 0.6} ${other[1] * 0.6 + 22} l -4 18`} stroke="#a898cc" strokeWidth={5} strokeLinecap="round" />
+								<path d={`M 4 8 q ${6 + Math.sin(t * 9) * 8} 40 -4 ${74}`} stroke={OL} strokeWidth={30} fill="none" strokeLinecap="round" />
+								<path d={`M 4 8 q ${6 + Math.sin(t * 9) * 8} 40 -4 ${74}`} stroke="#c9b6ea" strokeWidth={22} fill="none" strokeLinecap="round" />
+								{[-8, 0, 8].map((k) => <line key={k} x1={-4 + k} y1={84} x2={-4 + k + Math.sin(t * 9) * 3} y2={98} stroke="#c9b6ea" strokeWidth={4} strokeLinecap="round" />)}
+							</g>
+						)}} />
 					<BusSeats />
 				</g>
 			);
@@ -862,7 +902,7 @@ const SHOTS: Shot[] = [
 			const m = Math.round(kf(t, [[T(190), 0], [T(195), 20]]));
 			const hh = m === 0 ? '7:00' : `6:${String(60 - m).padStart(2, '0')}`;
 			return (
-				<PhoneFrame bg="#3a3460">
+				<PhoneFrame bg="#3a3460" time="22:14" dark c="#c9b6ea">
 					<rect width={708} height={1448} fill="#2a2440" />
 					<Tx x={354} y={200} s={44} c="#c9b6ea">Будильник</Tx>
 					<Tx x={354} y={560} s={230} c="#fffaf2">{hh}</Tx>
@@ -892,9 +932,16 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Stop t={t} bus={t > T(209) ? clamp((t - T(209)) / 4) : -1} />
-				<Dasha x={620} y={GY + 120} t={t} expr={t > T(212) ? 'sad' : 'calm'} mouth={0} look={t > T(209) && t < T(212) ? 1 : -1} reachL={[-260, 1350]} {...(t > T(206) && t < T(209) ? {reachR: [80, 600] as [number, number]} : {})} />
-				{(() => { const [hx, hy] = at('girl', 620, GY + 120, 0.25, -260, 1350); return <g transform={`translate(${hx} ${hy}) scale(0.55)`}><Cocoa t={t} /></g>; })()}
-				{t > T(206) && t < T(209) && (() => { const [hx, hy] = at('girl', 620, GY + 120, 0.25, 80, 600); return <g transform={`translate(${hx} ${hy})`}><rect x={-22} y={-80} width={44} height={80} rx={8} fill="#3a3440" stroke={OL} strokeWidth={4} /><rect x={-16} y={-72} width={32} height={60} rx={4} fill="#c9e2f4" /></g>; })()}
+				{(() => {
+					// the phone comes out of the pocket, is looked at, goes back
+					const pk: [number, number] = [330, 1560];
+					const a = T(206), b = T(209);
+					const r: [number, number] | undefined = t < a ? undefined : t < a + 0.3 ? pk : t < b - 0.35 ? [90, 620] : t < b ? pk : undefined;
+					const has = t > a + 0.25 && t < b - 0.05;
+					return <Dasha x={620} y={GY + 120} t={t} expr={t > T(212) ? 'sad' : 'calm'} mouth={0} look={t > T(209) && t < T(212) ? 1 : t > a + 0.4 && t < b - 0.3 ? 0.4 : -1} tilt={t > a + 0.4 && t < b - 0.3 ? 6 : 0}
+						reachL={[-260, 1350]} reachR={r} holdL={{node: cup(t), grip: 'cup', w: 22, sw: 1}}
+						holdR={has ? {node: <g transform="translate(0 -18) scale(0.8)"><Phone c="#f2b8c8" t={t} /></g>, grip: 'palm', w: 21, rot: 4} : undefined} />;
+				})()}
 				<ellipse cx={360} cy={GY + 40} rx={110} ry={20} fill="#000" opacity={0.08} />
 			</g>
 		),
@@ -997,8 +1044,8 @@ const SHOTS: Shot[] = [
 							<path d="M 900 1040 q 30 -20 58 0 L 958 1100 q -30 10 -58 0 Z" fill="#f9dcca" stroke={OL} strokeWidth={5} />
 						</g>
 					)}
-					<Dasha x={470} y={GY + 120} t={t} expr={t > T(261) ? 'shock' : 'blush'} look={1} reachL={[-200, 1400]} reachR={[260, 1400]} />
-					<Bag x={at('girl', 470, GY + 120, 0.25, 260, 1400)[0] + 20} y={at('girl', 470, GY + 120, 0.25, 260, 1400)[1] + 120} s={0.42} />
+					<Dasha x={470} y={GY + 120} t={t} expr={t > T(261) ? 'shock' : 'blush'} look={1} reachL={[-200, 1400]} reachR={[330, 1480]}
+						holdR={{node: <g transform="translate(0 -8)"><BagHeld sw={Math.sin(t * 2.4)} /></g>, sw: 3 + (t > T(261) && t < T(261) + 0.6 ? 6 * Math.exp(-(t - T(261)) * 4) : 0)}} />
 				</g>
 			);
 		},
@@ -1031,7 +1078,10 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [540, 1100, kf(lt, [[0, 1.1], [6.2, 1.18]])],
 		draw: (t) => {
 			const hide = ramp(t, T(278), T(279) + 0.2);
-			const fall = ramp(t, T(281) - 0.1, T(281) + 0.25);
+			// falls faster and faster, hits the floor and bounces twice
+			const tf = T(281) - 0.1, th = T(281) + 0.22;
+			const ang = t < tf ? 0 : t < th ? 74 * Math.pow((t - tf) / (th - tf), 2) : 74 - 11 * Math.exp(-(t - th) * 6) * Math.abs(Math.sin((t - th) * 13));
+			const fall = ang / 70;
 			return (
 				<g>
 					<rect width={1080} height={1920} fill="#f4e4d0" />
@@ -1039,15 +1089,18 @@ const SHOTS: Shot[] = [
 					<g transform="translate(180 300)"><R x={0} y={0} w={200} h={260} f="#c9e2f4" r={4} /><path d="M 100 60 l 30 60 l -60 0 z" fill="#8ac0a0" /></g>
 					<R x={-10} y={GY} w={1100} h={400} f="#d4a884" />
 					<Tim x={540 + hide * 260} y={GY + 110} t={t} o={{...TIM_WEAR.pajama, pattern: 'dino', accent: '#7fc49a'}} expr="shock" mouth={0} look={-0.4} lean={hide * 8} reachR={t < T(278) ? [200, 180] : [600, 1200]} />
-					{t < T(279) && (() => { const [hx, hy] = at('boy', 540, GY + 110, 0.25, 0, 230); return <rect x={hx - 4} y={hy - 4} width={70} height={12} rx={6} fill="#e8f4fc" stroke={OL} strokeWidth={4} transform={`rotate(10 ${hx} ${hy})`} />; })()}
+					{t < T(279) && (() => { const [hx, hy] = wrapFwd(at('boy', 540 + hide * 260, GY + 110, 0.25, 0, 230), 540 + hide * 260, GY + 110, hide * 8, t, 2.1); return <g transform={`rotate(${10 + hide * 8} ${hx} ${hy})`}><rect x={hx - 4} y={hy - 4} width={70} height={12} rx={6} fill="#e8f4fc" stroke={OL} strokeWidth={4} /><rect x={hx + 46} y={hy - 2} width={20} height={8} rx={4} fill="#e84a5a" /></g>; })()}
 					{/* coat rack */}
-					<g transform={`rotate(${fall * 70} 900 ${GY})`}>
+					<g transform={`rotate(${ang} 900 ${GY})`}>
 						<R x={890} y={700} w={20} h={GY - 700} f="#8a6a52" sw={4} />
 						<path d="M 900 720 l -60 -30 M 900 720 l 60 -30 M 900 760 l -70 10 M 900 760 l 70 10" stroke={OL} strokeWidth={8} />
 						<path d="M 840 690 Q 800 760 820 900 L 880 900 Q 870 780 860 700 Z" fill="#9ac0e8" stroke={OL} strokeWidth={5} />
 						<path d="M 960 690 Q 1000 780 980 880 L 930 880 Q 950 760 940 700 Z" fill="#f2b8c8" stroke={OL} strokeWidth={5} />
-						<circle cx={840} cy={680} r={34} fill="#e8b04a" stroke={OL} strokeWidth={5} />
+						{t < th && <circle cx={840} cy={680} r={34} fill="#e8b04a" stroke={OL} strokeWidth={5} />}
 					</g>
+					{/* the hat flies off and rolls */}
+					{t >= th && (() => { const k = t - th; return <g transform={`translate(${Math.min(1060, 1040 + k * 60)} ${GY - 34 - Math.abs(Math.sin(k * 9)) * 60 * Math.exp(-k * 4)}) rotate(${k * 300})`}><circle r={34} fill="#e8b04a" stroke={OL} strokeWidth={5} /><path d="M -20 -10 q 20 -16 40 0" stroke={OL} strokeWidth={4} fill="none" /></g>; })()}
+					{t >= th && t < th + 0.6 && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={980 + i * 18 + (t - th) * (i - 2) * 160} cy={GY - 10 - (t - th) * 120 + (t - th) * (t - th) * 500} r={6} fill="#d8c4a8" stroke={OL} strokeWidth={2} />)}
 					{/* mom: apron and arm at the left edge, too tall for the frame */}
 					<path d="M -20 700 L 220 700 L 260 1600 L -20 1600 Z" fill="#f2b8c8" stroke={OL} strokeWidth={6} />
 					<path d="M 40 900 L 200 900 L 220 1400 L 30 1400 Z" fill="#fffaf2" stroke={OL} strokeWidth={5} />
@@ -1065,14 +1118,20 @@ const SHOTS: Shot[] = [
 			const push = ramp(t, T(283), T(283) + 0.3);
 			const run = ramp(t, T(286) + 0.2, T(287) + 0.1);
 			const dx = 470 - run * 700;
-			const [hx, hy] = at('girl', dx, GY + 120, 0.25, push > 0.5 && run === 0 ? 700 : 260, 1300);
+			const rel = T(286) + 0.15;
+			const out = t > T(283) + 0.15 && t < rel + 0.05;
+			const pr = palmScreen({who: 'girl', x: 470, y: GY + 120, t: rel, lean: 0}, 1, [700, 1300]);
+			const fall = clamp((t - rel) / 0.28);
+			const by = pr[1] - 8 + fall * fall * (GY + 40 - 108 - (pr[1] - 8));
+			const land = t - rel - 0.28;
 			return (
 				<g>
 					<FlatLanding />
 					<rect x={672} y={702} width={286} height={898} fill="#3a2e3a" />
 					<path d="M 958 702 L 1048 680 L 1048 1620 L 958 1600 Z" fill="#c99c78" stroke={OL} strokeWidth={6} />
-					<Dasha x={dx} y={GY + 120} t={t} expr="blush" look={1} tilt={-8} lean={run * -10} reachR={push > 0.5 && run === 0 ? [700, 1300] : [260, 1300]} />
-					{run === 0 ? <Bag x={hx + 20} y={hy + 120} s={0.42} /> : <Bag x={760} y={GY + 20} s={0.42} />}
+					<Dasha x={dx} y={GY + 120} t={t} expr="blush" look={1} tilt={-8} lean={run * -10} reachR={out ? [700, 1300] : [260, 1300]}
+						holdR={t < rel ? {node: <g transform="translate(0 -8)"><BagHeld sw={push} /></g>, sw: out ? 1 : 3} : undefined} />
+					{t >= rel && <g transform={`translate(${pr[0]} ${by}) ${land > 0 ? `translate(0 108) scale(${1 + 0.12 * Math.exp(-land * 8) * Math.abs(Math.cos(land * 20))} ${1 - 0.12 * Math.exp(-land * 8) * Math.abs(Math.cos(land * 20))}) translate(0 -108)` : ''}`}><BagHeld /></g>}
 				</g>
 			);
 		},
@@ -1113,8 +1172,8 @@ const SHOTS: Shot[] = [
 					<FlatRoom night />
 					<rect width={1080} height={1920} fill="#6a8ad0" opacity={0.18} />
 					<g transform={`rotate(${flop * -70} 760 ${GY})`}>
-						<Tim x={760} y={GY + 110} t={t} o={{...TIM_WEAR.pajama, pattern: 'dino', accent: '#7fc49a'}} expr="blush" look={0.3} {...CHEEKS} reachL={[-120, 1100]} reachR={[120, 1100]} elbowL={[-420, 1250]} elbowR={[420, 1250]} />
-						{(() => { const [hx, hy] = at('boy', 760, GY + 110, 0.25, 0, 1060); return <g transform={`translate(${hx} ${hy}) scale(0.18)`}><Note lines={['Не болей.', 'Д.']} w={600} /></g>; })()}
+						<Tim x={760} y={GY + 110} t={t} o={{...TIM_WEAR.pajama, pattern: 'dino', accent: '#7fc49a'}} expr="blush" look={0.3} reachL={[-170, 1000]} reachR={[170, 1000]} elbowL={[-470, 1250]} elbowR={[470, 1250]}
+							holdL={{grip: 'pinch'}} holdR={{grip: 'pinch', node: span((L) => <g transform={`translate(0 -14) scale(${(L + 30) / 600})`}><Note lines={['Не болей.', 'Д.']} w={600} rot={0} /></g>)}} />
 					</g>
 				</g>
 			);
@@ -1129,7 +1188,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const sel = t > T(317);
 			return (
-				<PhoneFrame bg="#3a3460">
+				<PhoneFrame bg="#3a3460" time="21:40" dark c="#c9b6ea">
 					<rect width={708} height={1448} fill="#1e1a2a" />
 					<Tx x={354} y={110} s={40} c="#fffaf2">Фото</Tx>
 					{Array.from({length: 24}).map((_, i) => {
@@ -1157,20 +1216,23 @@ const SHOTS: Shot[] = [
 			const txt = 'он сегодня в пижаме с динозаврами 😭 и он опять меня рисовал'.slice(0, n);
 			const lines = [txt.slice(0, 22), txt.slice(22, 44), txt.slice(44)].filter((l) => l.length);
 			return (
-				<PhoneFrame bg="#3a3460" tilt={reveal ? Math.sin(t * 30) * 0.6 : 0}>
+				<PhoneFrame bg="#3a3460" tilt={reveal ? Math.sin(t * 30) * 0.6 : 0} c="#c9b6ea">
 					<rect width={708} height={1448} fill="#f4f0ea" />
 					<g transform={reveal ? `translate(${354 * (1 - 1.25)} 0) scale(1.25)` : undefined}>
 						<ChatTop name="Тим" sub={t > T(352) - 0.1 ? 'печатает…' : 'в сети'} c="#9ac0e8" />
 					</g>
-					<Bubble y={260} text={['спасибо за апельсины 🍊']} time="18:12" />
+					<Bubble y={250} text={['спасибо за апельсины 🍊']} time="18:12" av="Т" avC="#9ac0e8" />
 					<Bubble y={400} text={['пожалуйста. это просто', 'домашка']} me time="18:15" read />
 					{sent && <Bubble y={620} text={['он сегодня в пижаме с', 'динозаврами 😭 и он опять', 'меня рисовал']} me read={t > T(346)} time="21:47" />}
 					{!sent && (
 						<g>
-							<R x={20} y={1250} w={560} h={170} f="#fff" r={40} sw={3} />
-							{lines.map((l, i) => <Tx key={i} x={50} y={1300 + i * 44} s={34} a="start">{l}</Tx>)}
-							<circle cx={640} cy={1335} r={50} fill="#9a7ad8" stroke={OL} strokeWidth={4} />
-							<path d="M 620 1310 L 670 1335 L 620 1360 L 630 1335 Z" fill="#fff" />
+							<rect x={0} y={810} width={708} height={200} fill="#efe6f6" />
+							<R x={20} y={830} w={560} h={160} f="#fff" r={40} sw={3} />
+							{lines.map((l, i) => <Tx key={i} x={50} y={880 + i * 44} s={34} a="start">{l}</Tx>)}
+							{n > 0 && n < 62 && Math.floor(t * 3) % 2 === 0 && <rect x={50 + (lines[lines.length - 1]?.length ?? 0) * 17} y={850 + (lines.length - 1) * 44} width={4} height={40} fill="#7a5aa8" />}
+							<circle cx={640} cy={910} r={50} fill="#9a7ad8" stroke={OL} strokeWidth={4} />
+							<path d="M 620 885 L 670 910 L 620 935 L 630 910 Z" fill="#fff" />
+							<Keyboard y={1010} hit={n > 0 && n < 62 ? (n * 7) % 31 : -1} />
 						</g>
 					)}
 					{reveal && <rect x={0} y={0} width={708} height={180} fill="#e84a5a" opacity={0.25 + 0.15 * Math.sin(t * 12)} />}
@@ -1196,7 +1258,7 @@ const SHOTS: Shot[] = [
 		screen: true,
 		cam: [540, 960, 1],
 		draw: (t) => (
-			<PhoneFrame bg="#3a3460">
+			<PhoneFrame bg="#3a3460" c="#c9b6ea">
 				<rect width={708} height={1448} fill="#f4f0ea" />
 				<ChatTop name="Тим" sub="в сети" c="#9ac0e8" />
 				<g transform={`translate(354 900) scale(${kf(t, [[T(346), 1.6], [T(346) + 0.3, 1.25]])}) translate(-354 -900)`}>
@@ -1228,7 +1290,7 @@ const SHOTS: Shot[] = [
 		screen: true,
 		cam: [540, 960, 1],
 		draw: (t) => (
-			<PhoneFrame bg="#3a3460">
+			<PhoneFrame bg="#3a3460" c="#c9b6ea" time="21:48">
 				<rect width={708} height={1448} fill="#f4f0ea" />
 				<ChatTop name="Тим" sub="печатает…" c="#9ac0e8" />
 				<Bubble y={420} text={['он сегодня в пижаме с', 'динозаврами 😭 и он опять', 'меня рисовал']} me read time="21:47" />
