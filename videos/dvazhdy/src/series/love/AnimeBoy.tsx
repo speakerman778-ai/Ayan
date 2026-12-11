@@ -319,6 +319,11 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 					<Brow side={1} y={cfg.brow} tilt={cfg.bt} />
 				</>
 			)}
+			{LK.glasses && <g fill="none" stroke="#4a3426" strokeWidth={14}>
+				{[-1, 1].map((d) => <rect key={d} x={d * 122 - 108} y={-120} width={216} height={180} rx={60} />)}
+				<path d="M -14 -60 Q 0 -76 14 -60" />
+			</g>}
+			{LK.stache && <path d="M 0 116 C -30 96 -90 100 -118 132 C -84 128 -40 140 0 128 C 40 140 84 128 118 132 C 90 100 30 96 0 116 Z" fill={LK.stache} stroke={INK} strokeWidth={8} strokeLinejoin="round" />}
 			{expr === 'blush' && <path d="M 360 -420 q 30 50 0 78 q -30 -28 0 -78 Z" fill="#8ccaf2" stroke={INK} strokeWidth={7} />}
 			{expr === 'angry' && (
 				<g transform="translate(370 -560)" stroke="#e0485e" strokeWidth={13} strokeLinecap="round" fill="none">

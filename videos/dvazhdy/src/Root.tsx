@@ -46,7 +46,7 @@ import {ProbeA} from './series/roul/ProbeA';
 import {AnimeProba} from './series/love/AnimeFace';
 import {AProbeG} from './series/love/AProbeG';
 import {AnimeBodyProbe} from './series/love/AnimeBody';
-import {CastProbe, LoveAvatar, SosedCastProbe} from './series/love/Cast';
+import {CastProbe, LoveAvatar, SosedCastProbe, PeresCastProbe} from './series/love/Cast';
 import {LoveBanner} from './series/love/Brand';
 import {AnimeFigProbe, AnimeWardrobe, AnimeShyProbe, AnimeSitProbe, AnimeWalkProbe} from './series/love/AnimeFig';
 import {AnimeSetsSheet} from './series/love/AnimeSets';
@@ -54,6 +54,7 @@ import {AnimeFlatSheet} from './series/love/AnimeFlat';
 import {Zont1, ZONT1_SECONDS} from './series/love/ZontFilm';
 import {Zont2, ZONT2_SECONDS} from './series/love/Zont2Film';
 import {Sosed1, SOSED1_SECONDS} from './series/love/SosedFilm';
+import {Peres1, PERES1_SECONDS} from './series/love/PeresFilm';
 import {AProbeB} from './series/love/AProbeB';
 import {BlinyProba} from './series/love/Bliny';
 import {ProbeB} from './series/roul/ProbeB';
@@ -97,6 +98,7 @@ export const Root: React.FC = () => (
 			<Composition id="AnimeWardrobe" component={AnimeWardrobe} width={3600} height={2600} fps={30} durationInFrames={60} />
 			<Composition id="AnimeShy" component={AnimeShyProbe} width={1080} height={1920} fps={30} durationInFrames={60} />
 			<Composition id="Cast" component={CastProbe} width={1080} height={1920} fps={30} durationInFrames={30} />
+			<Composition id="PeresCast" component={PeresCastProbe} width={1080} height={1920} fps={30} durationInFrames={30} />
 			<Composition id="SosedCast" component={SosedCastProbe} width={1080} height={1920} fps={30} durationInFrames={30} />
 			<Composition id="LoveAvatar" component={LoveAvatar} width={1080} height={1080} fps={30} durationInFrames={1} />
 			<Composition id="LoveBanner" component={LoveBanner} width={2560} height={1440} fps={30} durationInFrames={1} />
@@ -106,6 +108,7 @@ export const Root: React.FC = () => (
 			<Composition id="Zont1" component={Zont1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT1_SECONDS * 30)} />
 			<Composition id="Zont2" component={Zont2} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT2_SECONDS * 30)} />
 			<Composition id="Sosed1" component={Sosed1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(SOSED1_SECONDS * 30)} />
+			<Composition id="Peres1" component={Peres1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PERES1_SECONDS * 30)} />
 			<Composition id="AnimeFlat" component={AnimeFlatSheet} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{which: "elevator"}} />
 			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="Bliny" component={BlinyProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{shot: 1}} />

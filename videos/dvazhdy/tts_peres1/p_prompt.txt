@@ -1,0 +1,7 @@
+[dry, strict] Ветрова. Ваша защита.
+[long pause]
+[dry, strict] Ветрова, неуд. Пересдача через месяц.
+[long pause]
+[strict] Виноват — отвечай. Проект делаете вдвоём. Не сдадите — неуд обоим.
+[long pause]
+[surprised, approving] Отлично. Обоим.

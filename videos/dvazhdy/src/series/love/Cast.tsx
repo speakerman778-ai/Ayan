@@ -4,7 +4,7 @@ import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG} from './AnimeFig';
 import {CharLook, HAIRS, IRISES} from './Looks';
 
 /* Side characters of «Один зонт»: own looks on the Даша/Тим rigs */
-export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma';
+export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
 	lyova: {who: 'boy', lk: {hair: HAIRS.plum, iris: IRISES.violet}, k: 0.78,
@@ -51,6 +51,29 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 	// баба Тома: седой пучок, очки, халат в цветочек
 	toma: {who: 'girl', lk: {hair: HAIRS.ash, iris: IRISES.brown, style: 'bun', clip: false, glasses: true, adult: true}, k: 0.95,
 		o: {kind: 'dress', top: '#b8a0d0', topSh: '#9c84b8', accent: '#f6e08a', pattern: 'dots', pants: '#b8a0d0', pantsSh: '#9c84b8', shoeKind: 'slipper', shoe: '#8a5a40', shoeSh: '#6c4430'}},
+	/* ===== «Пересдача на двоих» ===== */
+	// Вика Ветрова, 20: длинные пшеничные волосы, янтарные глаза; на защите белая блузка и тёмная юбка
+	vetrova: {who: 'girl', lk: {hair: HAIRS.sand, iris: IRISES.amber, style: 'long', clip: false},
+		o: {kind: 'shirt', top: '#fffdf8', topSh: '#e6e0d6', bottom: 'skirt', pants: '#3e4a6a', pantsSh: '#323c58', tights: '#e8c8b4', shoeKind: 'flat', shoe: '#3a2e2a', shoeSh: '#2a201c'}},
+	// Вика дома: сиреневый свитер, джинсы, тапки
+	vetH: {who: 'girl', lk: {hair: HAIRS.sand, iris: IRISES.amber, style: 'long', clip: false},
+		o: {kind: 'sweater', top: '#c9b6ea', topSh: '#ae98d8', accent: '#fffaf2', bottom: 'jeans', pants: '#8a9cc4', pantsSh: '#7486b0', shoeKind: 'slipper', shoe: '#f6c6d8', shoeSh: '#e4a8bc'}},
+	// Вика в толстовке Кирилла (серая, ей велика)
+	vetK: {who: 'girl', lk: {hair: HAIRS.sand, iris: IRISES.amber, style: 'long', clip: false},
+		o: {kind: 'hoodie', top: '#7a8496', topSh: '#646e80', bottom: 'skirt', pants: '#3e4a6a', pantsSh: '#323c58', tights: '#e8c8b4', shoeKind: 'flat', shoe: '#3a2e2a', shoeSh: '#2a201c'}},
+	// Кирилл, 20: чёрные лохматые волосы, карие глаза, серая толстовка
+	kirH: {who: 'boy', lk: {hair: HAIRS.black, iris: IRISES.brown},
+		o: {kind: 'hoodie', top: '#7a8496', topSh: '#646e80', bottom: 'jeans', pants: '#4a5670', pantsSh: '#3c4660', shoe: '#e8e8e8', shoeSh: '#bcbcbc'}},
+	// Кирилл без толстовки: белая футболка
+	kirT: {who: 'boy', lk: {hair: HAIRS.black, iris: IRISES.brown},
+		o: {kind: 'tee', top: '#f4f1ea', topSh: '#dcd6ca', accent: '#d9483b', bottom: 'jeans', pants: '#4a5670', pantsSh: '#3c4660', shoe: '#e8e8e8', shoeSh: '#bcbcbc'}},
+	// Мишка, брат Вики, 8 лет: пшеничный вихор, оранжевая футболка (на голове шлем космонавта — рисуется отдельно)
+	mishka: {who: 'boy', lk: {hair: HAIRS.sand, iris: IRISES.amber}, k: 0.8,
+		o: {kind: 'tee', top: '#f0a868', topSh: '#d88c4c', accent: '#fffaf2', bottom: 'shorts', pants: '#5a7ab0', pantsSh: '#48669a', shoeKind: 'slipper', shoe: '#5a7ab0', shoeSh: '#48669a'},
+		dims: {hem: 1500, split: 1700, floor: 2500, pHalf: 330, half: 330, waist: 320, hip: 320, up: 440, fore: 400}},
+	// профессор: седой, коричневый пиджак, галстук
+	prof: {who: 'boy', lk: {hair: HAIRS.ash, iris: IRISES.brown, glasses: true, stache: '#a29a92'}, k: 1.04,
+		o: {kind: 'jacket', top: '#8a6a52', topSh: '#725640', inner: '#f4f1ea', tie: '#5a3a6a', pants: '#5a4e48', pantsSh: '#4a3e38', shoeKind: 'flat', shoe: '#3a2a22', shoeSh: '#2a1c16'}},
 };
 
 export const CastProbe: React.FC = () => {
@@ -69,6 +92,19 @@ export const CastProbe: React.FC = () => {
 				<rect x={0} y={940} width={1080} height={40} fill="#d8c8b4" />
 				{row.map((r) => fig(r, 960))}
 				{row2.map((r) => fig(r, 1860))}
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+export const PeresCastProbe: React.FC = () => {
+	const t = useCurrentFrame() / 30;
+	const ids: [CastId, number, number, number][] = [['vetrova', 170, 960, 0.22], ['vetH', 420, 960, 0.22], ['vetK', 670, 960, 0.22], ['mishka', 900, 960, 0.24], ['kirH', 200, 1860, 0.24], ['kirT', 500, 1860, 0.24], ['prof', 820, 1860, 0.24]];
+	return (
+		<AbsoluteFill style={{background: '#efe6da'}}>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<rect x={0} y={940} width={1080} height={40} fill="#d8c8b4" />
+				{ids.map(([id, x, y, s]) => { const c = CAST[id]; return <AnimeFig key={id} who={c.who} x={x} y={y} s={s * (c.k ?? 1)} o={c.o} t={t} expr={id === 'mishka' ? 'happy' : id === 'vetK' ? 'tantrum' : 'calm'} lk={c.lk} dims={c.dims} />; })}
 			</svg>
 		</AbsoluteFill>
 	);

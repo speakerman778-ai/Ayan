@@ -8,7 +8,7 @@ export type CharLook = {
 	hair?: HairPal; iris?: IrisPal;
 	/** girls: long (Даша), pony (high ponytail), bob (to the jaw), bun (adults) */
 	style?: 'long' | 'pony' | 'bob' | 'bun';
-	clip?: boolean; glasses?: boolean; adult?: boolean; scrunchie?: string; skin?: string;
+	clip?: boolean; glasses?: boolean; stache?: string; adult?: boolean; scrunchie?: string; skin?: string;
 };
 export const LookCtx = React.createContext<CharLook>({});
 export const useLook = () => React.useContext(LookCtx);
