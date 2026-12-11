@@ -327,7 +327,7 @@ export const AnimeFig: React.FC<{
 	].join(' ');
 
 	const P = D.pHalf;
-	const Lc = P * 0.53, wT = P * 0.54, wB = P * (girl ? 0.45 : 0.46); // leg centre, half-width at the hip and at the ankle: wide straight columns
+	const Lc = P * 0.53, wT = P * 0.43, wB = P * (girl ? 0.39 : 0.4); // leg centre, half-width at the hip and at the ankle: wide straight columns
 	const bare = bottom === 'skirt' || bottom === 'shorts';
 	const lw2 = bare ? 0.86 : 1;
 	const legTop = D.hem - 60;
@@ -347,7 +347,7 @@ export const AnimeFig: React.FC<{
 			+ ` C ${X(i3)} ${yb - 300} ${X(i2)} ${knee + 300} ${X(i2)} ${knee} C ${X(i2)} ${knee - 300} ${X(i1 + 2)} ${legTop + 500} ${X(i1)} ${legTop} Z`;
 	};
 	const Mh = D.hem;
-	const hips = `M ${-Lc - wT} ${Mh - 200} L ${Lc + wT} ${Mh - 200} L ${Lc + wT} ${Mh + 120} Q ${Lc} ${Mh + 150} ${Lc - wT * 0.6} ${Mh + 150} L 0 ${Mh + 170} L ${-Lc + wT * 0.6} ${Mh + 150} Q ${-Lc} ${Mh + 150} ${-Lc - wT} ${Mh + 120} Z`;
+	const hips = `M ${-Lc - wT} ${Mh - 200} L ${Lc + wT} ${Mh - 200} L ${Lc + wT} ${Mh + 120} Q ${Lc} ${Mh + 150} ${Lc - wT * 0.6} ${Mh + 150} Q 0 ${Mh - 160} ${-Lc + wT * 0.6} ${Mh + 150} Q ${-Lc} ${Mh + 150} ${-Lc - wT} ${Mh + 120} Z`;
 	const legFill = bare ? o.tights ?? SKIN : o.pants;
 	const legSh = bare ? (o.tights ? INK : SKIN_SH) : o.pantsSh;
 	const skirtBot = Mh + (bottom === 'shorts' ? 420 : 720);
