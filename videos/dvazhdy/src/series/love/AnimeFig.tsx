@@ -327,7 +327,7 @@ export const AnimeFig: React.FC<{
 	].join(' ');
 
 	const P = D.pHalf;
-	const Lc = P * 0.53, wT = P * 0.43, wB = P * (girl ? 0.39 : 0.4); // leg centre, half-width at the hip and at the ankle: wide straight columns
+	const Lc = P * 0.53, wT = P * 0.54, wB = P * (girl ? 0.45 : 0.46); // leg centre, half-width at the hip and at the ankle: wide straight columns
 	const bare = bottom === 'skirt' || bottom === 'shorts';
 	const lw2 = bare ? 0.86 : 1;
 	const legTop = D.hem - 60;
@@ -581,12 +581,7 @@ export const AnimeFig: React.FC<{
 					<g transform={`translate(${sd * Lc} ${D.floor})`}>{shoe(sd)}</g>
 				</g>
 			))}
-			{/* drawstring at the waist, just under the top's hem */}
-			{bottom === 'pants' && !coat && K !== 'dress' && <g fill="none" stroke={INK} strokeWidth={LW * 0.5} strokeLinecap="round">
-				<path d={`M -14 ${M - 10} q -14 90 -30 170 M 14 ${M - 10} q 10 90 22 160`} />
-				<path d={`M -14 ${M - 4} q 14 26 28 0`} />
-			</g>}
-			{bottom === 'jeans' && <path d={`M 0 ${Mh + 160} L 0 ${Mh - 120} M ${-Lc - wT + 30} ${Mh - 60} Q ${-Lc} ${Mh + 10} ${-Lc + 40} ${Mh - 120} M ${Lc + wT - 30} ${Mh - 60} Q ${Lc} ${Mh + 10} ${Lc - 40} ${Mh - 120}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />}
+			{bottom === 'jeans' && <path d={`M ${-Lc - wT + 30} ${Mh - 60} Q ${-Lc} ${Mh + 10} ${-Lc + 40} ${Mh - 120} M ${Lc + wT - 30} ${Mh - 60} Q ${Lc} ${Mh + 10} ${Lc - 40} ${Mh - 120}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />}
 			{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
 			{bare && <path d={skirt} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
 			{bottom === 'skirt' && K !== 'dress' && [-0.55, -0.18, 0.18, 0.55].map((f) => <path key={f} d={`M ${f * skirtTopW * 1.6} ${Mh - 100} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.pantsSh} strokeWidth={16} fill="none" />)}
