@@ -147,7 +147,7 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 		const r = 70 + Math.max(0.45, open) * 20, h = r * 1.05;
 		return (
 			<g transform={`translate(0 ${y - 30})`}>
-				<path d={`M ${-r} -10 L ${r} -10 C ${r} ${h * 0.75} ${r * 0.55} ${h} 0 ${h} C ${-r * 0.55} ${h} ${-r} ${h * 0.75} ${-r} -10 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
+				<path d={`M ${-r * 1.4} -10 L ${r * 1.4} -10 C ${r * 1.2} ${h * 0.8} ${r * 0.6} ${h} 0 ${h} C ${-r * 0.6} ${h} ${-r * 1.2} ${h * 0.8} ${-r * 1.4} -10 Z`} fill="#86202c" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
 				<path d={`M ${-r * 0.55} ${h - 6} Q 0 ${h - 46} ${r * 0.55} ${h - 6} Q 0 ${h + 2} ${-r * 0.55} ${h - 6} Z`} fill="#f07a90" />
 			</g>
 		);
