@@ -67,13 +67,15 @@ const GIRL: Dims = {neckEnd: 560, top: 520, half: 274, waist: 252, hip: 280, hem
      bench:  drop = 0.42 * (floor - hem)  -> Tim 647, Dasha 706 units; seat top = seatH units above the soles
              (Tim 941 * s, Dasha 1003 * s px; at Tim s .255 / Dasha s .235 both about 240 px).
      ground: drop = floor + shoeH - hem - 190 -> Tim 1490, Dasha 1620; knees up at the chest, hands can rest on them.
-   Use animeSit(who, kind) for drop, seatH and ready hand targets (lap / knee / bench), all in the body frame. */
+   Use animeSit(who, kind) for drop, seatH and ready hand targets (lap / knee / bench), all in the body frame.
+   ground = cross-legged; for hands on its knees pass elbowsOut so the elbows bend outward. */
 const sitGeom = (D: Dims, ground: boolean) => {
 	const L = D.floor - D.hem, Lc = D.pHalf * 0.53;
 	const sole = D.floor + D.shoeH;
 	if (ground) {
-		const drop = sole - D.hem - 190;
-		return {L, drop, kneeY: D.floor - L * 0.62, kneeX: Lc * 0.84, footX: Lc * 1.22, hipX: Lc * 1.32, seatY: sole};
+		// cross-legged: knees out to the sides just above the floor, shins crossed in front
+		const drop = sole - D.hem - 170;
+		return {L, drop, kneeY: sole - L * 0.19, kneeX: D.hip + D.pHalf * 0.62, footX: Lc * 0.8, hipX: Lc * 0.7, seatY: sole};
 	}
 	const drop = L * 0.42;
 	return {L, drop, kneeY: D.hem + drop + L * 0.08, kneeX: Lc, footX: Lc, hipX: Lc, seatY: D.hem + drop + L * 0.06};
@@ -83,14 +85,17 @@ export const animeSit = (who: 'girl' | 'boy', kind: 'bench' | 'ground' = 'bench'
 	const g = sitGeom(D, kind === 'ground');
 	const Lc = D.pHalf * 0.53, wK = D.pHalf * 0.41;
 	const kY = g.kneeY - g.drop; // knee centre in the body frame
-	const onKnee = kind === 'ground' ? kY - wK * 1.25 - D.fist * 1.3 : D.hem - 10;
+	const onKnee = kind === 'ground' ? kY - wK * 0.75 - D.fist * 0.7 : D.hem - 10;
 	return {
 		drop: g.drop, // figure units the upper body goes down at sit = 1
 		seatH: D.floor + D.shoeH - g.seatY, // seat top above the soles, figure units (multiply by s for px)
 		kneeL: [-g.kneeX, kY] as [number, number], kneeR: [g.kneeX, kY] as [number, number],
 		/** wrist targets (body frame) for reachL / reachR: hand resting on the lap / knee */
-		handKneeL: [-(kind === 'ground' ? g.kneeX : Lc * 0.62), onKnee] as [number, number],
-		handKneeR: [(kind === 'ground' ? g.kneeX : Lc * 0.62), onKnee] as [number, number],
+		handKneeL: [-(kind === 'ground' ? g.kneeX - 20 : Lc * 0.62), onKnee] as [number, number],
+		handKneeR: [(kind === 'ground' ? g.kneeX - 20 : Lc * 0.62), onKnee] as [number, number],
+		/** ground: hands together in the lap, over the crossed shins (default elbows) */
+		handLapL: [-D.pHalf * 0.3, D.hem - 80 - D.fist] as [number, number],
+		handLapR: [D.pHalf * 0.3, D.hem - 80 - D.fist] as [number, number],
 		/** wrist target with the hand flat on the bench beside the hip (bench only) */
 		handBenchL: [-(D.half + 150), g.seatY - g.drop - D.fist * 1.9] as [number, number],
 		handBenchR: [D.half + 150, g.seatY - g.drop - D.fist * 1.9] as [number, number],
@@ -155,7 +160,8 @@ export const AnimeFig: React.FC<{
 	/** put the wrist at this point (figure units, origin between the eyes): the arm bends itself */ reachL?: [number, number]; reachR?: [number, number]; handS?: number;
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
 	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground';
-}> = ({who, x, y, s, o, t = 0, sit = 0, sitKind = 'bench', expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	/** with reach: bend the elbows outward (away from the body) instead of the lower solution, e.g. hands on spread knees */ elbowsOut?: boolean;
+}> = ({who, x, y, s, o, t = 0, sit = 0, sitKind = 'bench', elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -168,7 +174,7 @@ export const AnimeFig: React.FC<{
 	const ground = sitKind === 'ground';
 	const SI = sitGeom(D, ground);
 	const dS = SI.drop * sS; // upper body goes down by this (figure units)
-	const gOrder = ground && sS >= 0.5; // knees up: legs in front of the torso
+	const gOrder = ground && sS >= 0.5; // cross-legged: shins in front of the torso
 	hairLen = hairLen ?? D.hem + 400 - 330 * sS;
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + D.slW / 2 + 16;
@@ -183,7 +189,7 @@ export const AnimeFig: React.FC<{
 		const al = Math.acos(Math.max(-1, Math.min(1, (D.up * D.up + d * d - D.fore * D.fore) / (2 * D.up * d))));
 		// of the two elbow solutions take the lower one: elbows hang, they do not float
 		const b0 = Math.atan2(dx, dy);
-		const a1 = Math.cos(b0 + al) > Math.cos(b0 - al) ? b0 + al : b0 - al;
+		const a1 = elbowsOut ? (sd * Math.sin(b0 + al) > sd * Math.sin(b0 - al) ? b0 + al : b0 - al) : Math.cos(b0 + al) > Math.cos(b0 - al) ? b0 + al : b0 - al;
 		const ex = sx + Math.sin(a1) * D.up, ey = sy + Math.cos(a1) * D.up;
 		const a2 = Math.atan2(tg[0] - ex, tg[1] - ey);
 		return [(a1 * 180) / Math.PI / sd, ((a1 - a2) * 180) / Math.PI / sd];
@@ -600,11 +606,19 @@ export const AnimeFig: React.FC<{
 	const sole = D.floor + D.shoeH;
 	const wTs = wT * lw2 * (1 + 0.1 * sS), wKs = wK * lw2 * (1 + (ground ? 0.12 : 0.16) * sS), wBs = wB * lw2;
 	const ybS = bare ? D.floor : pEnd;
-	const kRy = gOrder ? wKs * 0.86 : Math.max(2, wKs * 0.66 * sS);
+	const kRy = gOrder ? wKs * 0.96 : Math.max(2, wKs * 0.66 * sS);
+	const uX = Math.min(1, (sS - 0.5) * 2); // cross-legged phase
 	const poseOf = (sd: number) => {
-		const hip: V = ground ? [lerp(sd * Lc, sd * SI.hipX), lerp(legTop, sole - wTs * 1.15)] : [sd * Lc, legTop + dS];
-		const kn: V = [lerp(sd * Lc, sd * SI.kneeX), lerp(knee, SI.kneeY)];
-		return {hip, kn, fx: lerp(sd * Lc, sd * SI.footX)};
+		if (gOrder) {
+			// knees spread out to the sides; each shin crosses in front to the other side (the left one in front)
+			const kn: V = [sd * (Lc + (SI.kneeX - Lc) * uX), SI.kneeY - (1 - uX) * 0.3 * SI.L];
+			const hip: V = [sd * SI.hipX, sole - wTs * 1.05];
+			const end: V = [-sd * SI.footX * uX + sd * Lc * (1 - uX), sole - wBs * (sd < 0 ? 1.0 : 1.18)];
+			return {hip, kn, fx: end[0], end};
+		}
+		const hip: V = [sd * Lc, legTop + dS];
+		const kn: V = ground ? [sd * Lc, Math.max(knee, hip[1] + 200)] : [sd * Lc, lerp(knee, SI.kneeY)];
+		return {hip, kn, fx: sd * Lc, end: [sd * Lc, ybS] as V};
 	};
 	const shinD = (sd: number) => {
 		const {kn, fx} = poseOf(sd);
@@ -613,11 +627,12 @@ export const AnimeFig: React.FC<{
 	};
 	const kneeD = (sd: number) => {
 		const {kn} = poseOf(sd);
+		if (gOrder) return circ(kn, wKs * 1.02);
 		return `M ${kn[0] - wKs} ${kn[1]} A ${wKs} ${kRy} 0 1 0 ${kn[0] + wKs} ${kn[1]} A ${wKs} ${kRy} 0 1 0 ${kn[0] - wKs} ${kn[1]} Z`;
 	};
 	const thighD = (sd: number) => {
 		const {hip, kn} = poseOf(sd);
-		if (gOrder) return `${taper(hip, kn, wTs * 1.12, wKs * 1.04)} ${circ(hip, wTs * 1.12)}`;
+		if (gOrder) return `${taper(hip, kn, wTs * 1.08, wKs * 0.98)} ${circ(hip, wTs * 1.08)}`;
 		// slightly rounded outer side: the thigh's flesh
 		const ox = sd * wTs, kx = sd * wKs;
 		return `M ${hip[0] - ox} ${hip[1]} L ${hip[0] + ox} ${hip[1]} Q ${hip[0] + ox * 1.06} ${(hip[1] + kn[1]) / 2} ${kn[0] + kx} ${kn[1]} L ${kn[0] - kx} ${kn[1]} Q ${hip[0] - ox * 1.0} ${(hip[1] + kn[1]) / 2} ${hip[0] - ox} ${hip[1]} Z`;
@@ -703,26 +718,62 @@ export const AnimeFig: React.FC<{
 		{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
 		{skirtEls(Mh + dS, skirtBotS)}
 	</>) : null;
-	const legsGroundBack = gOrder ? (<>{hipsEl}{skirtEls(Mh + dS, skirtBotS)}</>) : null;
-	const legsGroundFront = gOrder ? (<>
-		{[-1, 1].map((sd) => (
-			<g key={sd}>
-				{INKP(thighD(sd))}
-				<path d={thighD(sd)} fill={legFill} />
-				{thighEls(sd)}
-				{footEls(sd)}
-				{INKP(shinD(sd), 'a')}{INKP(kneeD(sd), 'b')}
-				<path d={shinD(sd)} fill={legFill} />
-				<path d={kneeD(sd)} fill={legFill} />
-				<clipPath id={`${cid}s${sd}`}><path d={shinD(sd)} /></clipPath>
-				<g clipPath={`url(#${cid}s${sd})`}>
-					<path d={`M ${poseOf(sd).kn[0] - sd * (wKs + 40)} ${poseOf(sd).kn[1]} L ${poseOf(sd).kn[0] - sd * wKs * 0.4} ${poseOf(sd).kn[1]} L ${poseOf(sd).fx - sd * wBs * 0.45} ${ybS + 20} L ${poseOf(sd).fx - sd * (wBs + 40)} ${ybS + 20} Z`} fill={legSh} opacity={bare && o.tights ? 0.25 : 0.75} />
+	// cross-legged: a tucked foot (shoe seen from the side, sole out), local +x = along the shin
+	const tuckedFoot = (sd: number) => {
+		const {kn, end} = poseOf(sd);
+		const u = nrm([end[0] - kn[0], end[1] - kn[1]]);
+		// while the legs are still folding in (uX < 1) the foot lies flat on the floor, pointing across
+		const ang = ((Math.atan2(u[1], u[0]) * 180) / Math.PI) * uX + (sd < 0 ? 0 : 180) * (1 - uX);
+		const len = D.shoeW * 0.95, h = D.shoeH * 1.45;
+		return (
+			<g transform={`translate(${P2(end)}) rotate(${ang})`}>
+				{ankleH > 0 && <path d={`M -20 ${-wBs * 0.5} L 60 ${-wBs * 0.5} L 60 ${wBs * 0.5} L -20 ${wBs * 0.5} Z`} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
+				<g transform={`translate(${ankleH > 0 ? 40 : 0} 0)`}>
+					<path d={`M 0 ${-h * 0.42} Q ${len * 0.55} ${-h * 0.62} ${len * 0.86} ${-h * 0.3} Q ${len * 1.04} 0 ${len * 0.9} ${h * 0.4} L 0 ${h * 0.5} Q -26 0 0 ${-h * 0.42} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					{/* sole along the floor side, and the band across the top */}
+					<path d={`M 6 ${h * 0.5} L ${len * 0.9} ${h * 0.4}`} stroke={INK} strokeWidth={h * 0.26} strokeLinecap="round" />
+					<path d={`M 6 ${h * 0.5} L ${len * 0.9} ${h * 0.4}`} stroke={o.shoeSh} strokeWidth={h * 0.26 - LW * 1.4} strokeLinecap="round" />
+					<path d={`M ${len * 0.42} ${-h * 0.46} Q ${len * 0.5} 0 ${len * 0.44} ${h * 0.3}`} stroke={o.accent ?? o.shoeSh} strokeWidth={h * 0.13} fill="none" strokeLinecap="round" opacity={0.75} />
+					<path d={`M ${len * 0.6} ${-h * 0.36} q ${len * 0.18} 4 ${len * 0.24} ${h * 0.2}`} stroke="#fff" strokeWidth={9} fill="none" opacity={0.4} strokeLinecap="round" />
 				</g>
-				{kneeEls(sd)}
-				{cuffEls(sd)}
 			</g>
-		))}
-		{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
+		);
+	};
+	const crossShin = (sd: number) => {
+		const {kn, end} = poseOf(sd);
+		const u = nrm([end[0] - kn[0], end[1] - kn[1]]), n: V = [-u[1], u[0]];
+		const d = taper(kn, end, wKs * 0.86, wBs, 0);
+		const sid = `${cid}x${sd}`;
+		const c0 = add(end, u, -cuffH * 0.9);
+		return (<>
+			{tuckedFoot(sd)}
+			{INKP(d)}
+			<path d={d} fill={legFill} />
+			<clipPath id={sid}><path d={d} /></clipPath>
+			<g clipPath={`url(#${sid})`}>
+				{/* the under side of the shin in shade */}
+				<path d={`M ${P2(add(kn, n, wKs))} L ${P2(add(end, n, wBs))}`} stroke={legSh} strokeWidth={wBs * 0.75} strokeLinecap="round" opacity={0.8} />
+			</g>
+			{cuffH > 0 && <path d={taper(c0, end, wBs + 12, wBs + 12, 6)} fill={bottom === 'jeans' ? o.pantsSh : o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
+			{!bare && <path d={`M ${P2(add(add(kn, u, 260), n, -wKs * 0.5))} q ${P2([u[0] * 30 + n[0] * 20, u[1] * 30 + n[1] * 20])} ${P2([u[0] * 70 + n[0] * 50, u[1] * 70 + n[1] * 50])}`} stroke={INK} strokeWidth={LW * 0.5} fill="none" strokeLinecap="round" opacity={0.4} />}
+		</>);
+	};
+	const crossKnee = (sd: number) => (<>
+		{INKP(kneeD(sd))}
+		<path d={kneeD(sd)} fill={legFill} />
+		{kneeEls(sd)}
+	</>);
+	const legsGroundBack = gOrder ? (<>
+		{hipsEl}
+		{[-1, 1].map((sd) => <g key={sd}>{INKP(thighD(sd))}<path d={thighD(sd)} fill={legFill} />{thighEls(sd)}</g>)}
+		{skirtEls(Mh + dS, skirtBotS)}
+	</>) : null;
+	// the right shin (behind) goes first, then the left one in front; the knees last, over the shin roots and the tucked feet
+	const legsGroundFront = gOrder ? (<>
+		<g>{crossShin(1)}</g>
+		<g>{crossShin(-1)}</g>
+		<g>{crossKnee(-1)}</g>
+		<g>{crossKnee(1)}</g>
 	</>) : null;
 
 	return (
@@ -933,8 +984,8 @@ export const AnimeSitProbe: React.FC<{sit?: number}> = ({sit = 1}) => {
 				<AnimeFig who="boy" x={290} y={floor2} s={sm} o={TIM_FIG} t={t} expr="happy" />
 				{lbl(205, 1900, 'standing')}
 				{/* on the ground, knees up */}
-				<AnimeFig who="girl" x={620} y={floor2} s={sm * 0.92 * 1.25} o={DASHA_FIG} t={t} expr="happy" sit={sit} sitKind="ground" reachL={gg.handKneeL} reachR={gg.handKneeR} />
-				<AnimeFig who="boy" x={890} y={floor2} s={sm * 1.25} o={TIM_FIG} t={t} expr="calm" sit={sit} sitKind="ground" reachL={bg.handKneeL} reachR={bg.handKneeR} />
+				<AnimeFig who="girl" x={620} y={floor2} s={sm * 0.92 * 1.25} o={DASHA_FIG} t={t} expr="happy" sit={sit} sitKind="ground" reachL={gg.handLapL} reachR={gg.handLapR} />
+				<AnimeFig who="boy" x={890} y={floor2} s={sm * 1.25} o={TIM_FIG} t={t} expr="calm" sit={sit} sitKind="ground" elbowsOut reachL={bg.handKneeL} reachR={bg.handKneeR} />
 				{lbl(755, 1900, 'ground')}
 			</svg>
 		</AbsoluteFill>
