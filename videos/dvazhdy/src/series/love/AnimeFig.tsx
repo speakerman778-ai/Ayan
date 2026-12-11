@@ -131,7 +131,7 @@ const SKIN_SH = '#efc4ad';
 /* hand as in the author's reference: a simple rounded mitten-like fist, fingers barely indicated, the thumb
    a soft bump on the body side. local frame: wrist at 0,0, fingers point to +y; sd = side */
 const Hand: React.FC<{sd: number; f: number; c: string; pass: 'ink' | 'body'}> = ({sd, f, c, pass}) => {
-	const a = f * 0.6, L = f * 1.4, lw = LW * 0.8;
+	const a = f * 0.72, L = f * 1.8, lw = LW * 0.8;
 	const palm = `M ${-a * 0.92} -12 Q 0 -20 ${a * 0.92} -12 C ${a + 10} ${L * 0.3} ${a + 8} ${L * 0.78} ${a * 0.55} ${L * 0.97} Q 0 ${L + 14} ${-a * 0.55} ${L * 0.97} C ${-a - 8} ${L * 0.78} ${-a - 10} ${L * 0.3} ${-a * 0.92} -12 Z`;
 	const tx = -sd * a * 0.92, ty = L * 0.46;
 	const thumb = `M ${tx + sd * a * 0.12} ${ty - f * 0.34} Q ${tx - sd * f * 0.3} ${ty - f * 0.12} ${tx - sd * f * 0.14} ${ty + f * 0.26} Q ${tx + sd * f * 0.02} ${ty + f * 0.42} ${tx + sd * a * 0.3} ${ty + f * 0.3} Z`;

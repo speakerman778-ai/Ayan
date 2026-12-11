@@ -68,7 +68,7 @@ const elbowOf = (who: 'girl' | 'boy', sd: number, tg: [number, number]): [number
 };
 /* hand sizes as AnimeFig draws them with Fig's handS */
 const INK = '#1e1513', SKIN = '#f9dcca';
-const HAND = {girl: {f: 72 * 1.6, slW: 114}, boy: {f: 80 * 1.5, slW: 142}};
+const HAND = {girl: {f: 72 * 1.6 * 1.2, slW: 114}, boy: {f: 80 * 1.5 * 1.2, slW: 142}};
 const handDims = (who: 'girl' | 'boy', o?: FigOutfit) => {
 	const K = (o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG)).kind;
 	const slW = HAND[who].slW * (K === 'puffer' ? 1.22 : K === 'coat' ? 1.08 : 1);
