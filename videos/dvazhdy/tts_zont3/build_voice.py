@@ -23,7 +23,7 @@ rms = lambda x: float(np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2)) + 1e-9) if np.a
 ref = rms(A['n'])
 out = [np.zeros(int(0.3 * SR), np.float32)]; words = []; lines = []; pos = 0.3; prev = None
 # extra pauses after line i (s)
-EX = {}
+EX = {8: 0.3, 28: 0.3, 49: 0.3, 37: 0.4, 52: 0.4, 6: 0.2, 24: 0.3}
 for li, (spk, text) in enumerate(L):
     if spk == 'n':
         n = cntw(text); g = NW[ni:ni + n]; ni += n

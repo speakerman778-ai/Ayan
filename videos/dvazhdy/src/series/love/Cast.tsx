@@ -1,12 +1,23 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG} from './AnimeFig';
+import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG, DASHA_WEAR, TIM_WEAR} from './AnimeFig';
 import {CharLook, HAIRS, IRISES} from './Looks';
 
 /* Side characters of «Один зонт»: own looks on the Даша/Тим rigs */
-export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof';
+export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
+	/* ===== «Один зонт» 3: деревня ===== */
+	dashaS: {who: 'girl', lk: {}, o: DASHA_WEAR.summer},
+	timS: {who: 'boy', lk: {}, o: TIM_WEAR.summer},
+	dashaPj: {who: 'girl', lk: {}, o: DASHA_WEAR.pajama},
+	timPj: {who: 'boy', lk: {}, o: TIM_WEAR.pajama},
+	// баба Галя: маленькая, круглая, платок с подсолнухами (рисуется поверх), фартук
+	galya: {who: 'girl', lk: {hair: HAIRS.ash, iris: IRISES.brown, style: 'bun', clip: false, adult: true}, k: 0.92,
+		o: {kind: 'dress', top: '#5a86c8', topSh: '#4a72b0', accent: '#fffaf2', pants: '#5a86c8', pantsSh: '#4a72b0', shoeKind: 'slipper', shoe: '#8a5a40', shoeSh: '#6c4430'}},
+	// баба Нина: высокая, очки на цепочке, вязаная кофта
+	nina: {who: 'girl', lk: {hair: HAIRS.ash, iris: IRISES.green, style: 'bun', clip: false, glasses: true, adult: true}, k: 1.06,
+		o: {kind: 'cardigan', top: '#a86a7a', topSh: '#8e5666', inner: '#f4efe6', bottom: 'skirt', pants: '#5a5068', pantsSh: '#4a4058', tights: '#c8b8a8', shoeKind: 'slipper', shoe: '#6a5a50', shoeSh: '#524440'}},
 	lyova: {who: 'boy', lk: {hair: HAIRS.plum, iris: IRISES.violet}, k: 0.78,
 		o: {kind: 'tee', top: '#f6d06a', topSh: '#e4b84a', accent: '#e85a4a', bottom: 'shorts', pants: '#6a9ad0', pantsSh: '#5682bc', shoe: '#e85a4a', shoeSh: '#c4463a'},
 		dims: {hem: 1500, split: 1700, floor: 2500, pHalf: 330, half: 330, waist: 320, hip: 320, up: 440, fore: 400}},
