@@ -60,6 +60,43 @@ type Dims = {
 const BOY: Dims = {neckEnd: 600, top: 570, half: 358, waist: 348, hip: 350, hem: 1930, sh: 378, slW: 142, up: 590, fore: 560, fist: 80, pHalf: 372, split: 2253, floor: 3470, cuff: 150, shoeH: 140, shoeW: 330};
 const GIRL: Dims = {neckEnd: 560, top: 520, half: 274, waist: 252, hip: 280, hem: 1800, sh: 300, slW: 114, up: 610, fore: 570, fist: 72, pHalf: 318, split: 2115, floor: 3480, cuff: 0, shoeH: 130, shoeW: 286};
 
+/* SITTING. sit 0..1 (0 = standing, 1 = seated), sitKind 'bench' | 'ground'. The prop y stays the floor line (shoe soles).
+   The whole upper body (head, back hair, torso, arms) moves down by drop * sit, in figure units: reach / elbow targets
+   are given in the SAME standing body frame and move down with it automatically (the shoulder moves with them), so a
+   target that worked standing still means the same body point seated. Numbers at sit = 1 (default dims):
+     bench:  drop = 0.42 * (floor - hem)  -> Tim 647, Dasha 706 units; seat top = seatH units above the soles
+             (Tim 941 * s, Dasha 1003 * s px; at Tim s .255 / Dasha s .235 both about 240 px).
+     ground: drop = floor + shoeH - hem - 190 -> Tim 1490, Dasha 1620; knees up at the chest, hands can rest on them.
+   Use animeSit(who, kind) for drop, seatH and ready hand targets (lap / knee / bench), all in the body frame. */
+const sitGeom = (D: Dims, ground: boolean) => {
+	const L = D.floor - D.hem, Lc = D.pHalf * 0.53;
+	const sole = D.floor + D.shoeH;
+	if (ground) {
+		const drop = sole - D.hem - 190;
+		return {L, drop, kneeY: D.floor - L * 0.62, kneeX: Lc * 0.84, footX: Lc * 1.22, hipX: Lc * 1.32, seatY: sole};
+	}
+	const drop = L * 0.42;
+	return {L, drop, kneeY: D.hem + drop + L * 0.08, kneeX: Lc, footX: Lc, hipX: Lc, seatY: D.hem + drop + L * 0.06};
+};
+export const animeSit = (who: 'girl' | 'boy', kind: 'bench' | 'ground' = 'bench', dims?: Partial<Dims>) => {
+	const D = {...(who === 'girl' ? GIRL : BOY), ...dims};
+	const g = sitGeom(D, kind === 'ground');
+	const Lc = D.pHalf * 0.53, wK = D.pHalf * 0.41;
+	const kY = g.kneeY - g.drop; // knee centre in the body frame
+	const onKnee = kind === 'ground' ? kY - wK * 1.25 - D.fist * 1.3 : D.hem - 10;
+	return {
+		drop: g.drop, // figure units the upper body goes down at sit = 1
+		seatH: D.floor + D.shoeH - g.seatY, // seat top above the soles, figure units (multiply by s for px)
+		kneeL: [-g.kneeX, kY] as [number, number], kneeR: [g.kneeX, kY] as [number, number],
+		/** wrist targets (body frame) for reachL / reachR: hand resting on the lap / knee */
+		handKneeL: [-(kind === 'ground' ? g.kneeX : Lc * 0.62), onKnee] as [number, number],
+		handKneeR: [(kind === 'ground' ? g.kneeX : Lc * 0.62), onKnee] as [number, number],
+		/** wrist target with the hand flat on the bench beside the hip (bench only) */
+		handBenchL: [-(D.half + 150), g.seatY - g.drop - D.fist * 1.9] as [number, number],
+		handBenchR: [D.half + 150, g.seatY - g.drop - D.fist * 1.9] as [number, number],
+	};
+};
+
 const tube = (d: string, w: number, fill: string, cap: 'round' | 'butt' = 'round') => (
 	<>
 		<path d={d} stroke={INK} strokeWidth={w + 2 * LW} fill="none" strokeLinecap={cap} strokeLinejoin="round" />
@@ -117,7 +154,8 @@ export const AnimeFig: React.FC<{
 	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm;
 	/** put the wrist at this point (figure units, origin between the eyes): the arm bends itself */ reachL?: [number, number]; reachR?: [number, number]; handS?: number;
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-}> = ({who, x, y, s, o, t = 0, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
+	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground';
+}> = ({who, x, y, s, o, t = 0, sit = 0, sitKind = 'bench', expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -126,7 +164,12 @@ export const AnimeFig: React.FC<{
 	const shortSl = K === 'tee' || K === 'dress';
 	const D = {...D0, slW: D0.slW * (puffer ? 1.22 : coat ? 1.08 : 1), sh: D0.sh + (puffer ? 30 : coat ? 12 : 0)};
 	const bottom = K === 'dress' ? 'skirt' : o.bottom ?? 'pants';
-	hairLen = hairLen ?? D.hem + 400;
+	const sS = Math.max(0, Math.min(1, sit));
+	const ground = sitKind === 'ground';
+	const SI = sitGeom(D, ground);
+	const dS = SI.drop * sS; // upper body goes down by this (figure units)
+	const gOrder = ground && sS >= 0.5; // knees up: legs in front of the torso
+	hairLen = hairLen ?? D.hem + 400 - 330 * sS;
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + D.slW / 2 + 16;
 	const cid = `af${who}${Math.round(x)}${Math.round(y)}`;
@@ -299,7 +342,7 @@ export const AnimeFig: React.FC<{
 	const T = T0 - lift;
 	const pf = puffer ? 44 : coat ? 18 : 0;
 	const H = D.half + pf, Hw = D.waist + pf, Hh = D.hip + pf;
-	const M = D.hem + (coat ? 620 : puffer ? 40 : K === 'dress' ? -120 : 0);
+	const M = D.hem + (coat ? 620 - (ground ? 440 : 330) * sS : puffer ? 40 : K === 'dress' ? -120 : 0);
 	const fl = coat ? 90 : puffer ? 20 : girl ? 16 : 6; // flare at the hem
 	const nk = girl ? 118 : 150; // half-width of the collar at the neck
 	const yW = T0 + (M - T0) * (girl ? 0.5 : 0.58);
@@ -353,7 +396,7 @@ export const AnimeFig: React.FC<{
 	const skirtBot = Mh + (bottom === 'shorts' ? 420 : 720);
 	const skirtW = bottom === 'shorts' ? Lc + wT + 30 : Hh + 170;
 	const skirtTopW = Math.max(Hw, Lc + wT * lw2) + 14;
-	const skirt = bottom === 'shorts'
+	const mkSkirt = (Mh: number, skirtBot: number) => bottom === 'shorts'
 		? `M ${-skirtTopW} ${Mh - 220} L ${skirtTopW} ${Mh - 220} L ${skirtW} ${skirtBot} Q ${skirtW * 0.5} ${skirtBot + 14} 18 ${skirtBot} L 0 ${Mh + 160} L -18 ${skirtBot} Q ${-skirtW * 0.5} ${skirtBot + 14} ${-skirtW} ${skirtBot} Z`
 		: `M ${-skirtTopW} ${Mh - 220} L ${skirtTopW} ${Mh - 220} C ${skirtTopW + 60} ${Mh} ${skirtW} ${skirtBot - 200} ${skirtW} ${skirtBot - 20} Q ${skirtW * 0.5} ${skirtBot + 30} 0 ${skirtBot + 20} Q ${-skirtW * 0.5} ${skirtBot + 30} ${-skirtW} ${skirtBot - 20} C ${-skirtW} ${skirtBot - 200} ${-skirtTopW - 60} ${Mh} ${-skirtTopW} ${Mh - 220} Z`;
 
@@ -541,6 +584,147 @@ export const AnimeFig: React.FC<{
 
 	const arms = ([[-1, armL], [1, armR]] as [number, Arm][]).map(([sd, A]) => [sd, armParts(sd, A)] as const);
 
+	const skirtEls = (Mh: number, skirtBot: number) => (<>
+			{bare && <path d={mkSkirt(Mh, skirtBot)} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
+			{bottom === 'skirt' && K !== 'dress' && [-0.55, -0.18, 0.18, 0.55].map((f) => <path key={f} d={`M ${f * skirtTopW * 1.6} ${Mh - 100} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.pantsSh} strokeWidth={16} fill="none" />)}
+			{bottom === 'shorts' && [-1, 1].map((sd) => <path key={sd} d={`M ${sd * (skirtW - 30)} ${skirtBot - 40} L ${sd * 40} ${skirtBot - 40}`} stroke={o.pantsSh} strokeWidth={18} />)}
+			{K === 'dress' && [-0.55, -0.2, 0.2, 0.55].map((f) => <path key={f} d={`M ${f * Hw} ${Mh - 120} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.topSh} strokeWidth={16} fill="none" />)}
+	</>);
+
+	/* ---- seated legs (sit > 0). Front view.
+	   bench: the thigh comes toward the viewer, so it is a short wide block from the hip ending in a round knee cap;
+	   the shin hangs straight down from behind the knee to the foot; feet stay flat on the floor line.
+	   ground: knees up, the thigh is hidden behind the shin (only its round hip / sides peek out), the knee cap
+	   on top of the shin, feet a touch apart in front. */
+	const lerp = (a: number, b: number) => a + (b - a) * sS;
+	const sole = D.floor + D.shoeH;
+	const wTs = wT * lw2 * (1 + 0.1 * sS), wKs = wK * lw2 * (1 + (ground ? 0.12 : 0.16) * sS), wBs = wB * lw2;
+	const ybS = bare ? D.floor : pEnd;
+	const kRy = gOrder ? wKs * 0.86 : Math.max(2, wKs * 0.66 * sS);
+	const poseOf = (sd: number) => {
+		const hip: V = ground ? [lerp(sd * Lc, sd * SI.hipX), lerp(legTop, sole - wTs * 1.15)] : [sd * Lc, legTop + dS];
+		const kn: V = [lerp(sd * Lc, sd * SI.kneeX), lerp(knee, SI.kneeY)];
+		return {hip, kn, fx: lerp(sd * Lc, sd * SI.footX)};
+	};
+	const shinD = (sd: number) => {
+		const {kn, fx} = poseOf(sd);
+		return `M ${kn[0] - wKs * 0.9} ${kn[1]} L ${kn[0] + wKs * 0.9} ${kn[1]} C ${kn[0] + wKs * 0.9} ${kn[1] + 200} ${fx + wBs} ${ybS - 260} ${fx + wBs} ${ybS}`
+			+ (bare ? ` L ${fx - wBs} ${ybS}` : ` Q ${fx} ${ybS + 10} ${fx - wBs} ${ybS}`) + ` C ${fx - wBs} ${ybS - 260} ${kn[0] - wKs * 0.9} ${kn[1] + 200} ${kn[0] - wKs * 0.9} ${kn[1]} Z`;
+	};
+	const kneeD = (sd: number) => {
+		const {kn} = poseOf(sd);
+		return `M ${kn[0] - wKs} ${kn[1]} A ${wKs} ${kRy} 0 1 0 ${kn[0] + wKs} ${kn[1]} A ${wKs} ${kRy} 0 1 0 ${kn[0] - wKs} ${kn[1]} Z`;
+	};
+	const thighD = (sd: number) => {
+		const {hip, kn} = poseOf(sd);
+		if (gOrder) return `${taper(hip, kn, wTs * 1.12, wKs * 1.04)} ${circ(hip, wTs * 1.12)}`;
+		// slightly rounded outer side: the thigh's flesh
+		const ox = sd * wTs, kx = sd * wKs;
+		return `M ${hip[0] - ox} ${hip[1]} L ${hip[0] + ox} ${hip[1]} Q ${hip[0] + ox * 1.06} ${(hip[1] + kn[1]) / 2} ${kn[0] + kx} ${kn[1]} L ${kn[0] - kx} ${kn[1]} Q ${hip[0] - ox * 1.0} ${(hip[1] + kn[1]) / 2} ${hip[0] - ox} ${hip[1]} Z`;
+	};
+	const INKP = (d: string, k?: string | number) => <path key={k} d={d} fill={INK} stroke={INK} strokeWidth={LW * 2} strokeLinejoin="round" />;
+	const footEls = (sd: number) => {
+		const fx = poseOf(sd).fx;
+		return (<>
+			{ankleH > 0 && <path d={`M ${fx - wB * 0.46} ${pEnd - 40} L ${fx + wB * 0.46} ${pEnd - 40} L ${fx + wB * 0.5} ${D.floor + 20} L ${fx - wB * 0.5} ${D.floor + 20} Z`} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
+			{ankleH > 0 && <path d={`M ${fx + sd * wB * 0.1} ${pEnd} L ${fx + sd * wB * 0.36} ${D.floor + 10}`} stroke={SKIN_SH} strokeWidth={22} strokeLinecap="round" />}
+		</>);
+	};
+	const cuffEls = (sd: number) => {
+		const fx = poseOf(sd).fx;
+		return (<>
+			{cuffH > 0 && <path d={`M ${fx - wB - 12} ${pEnd - cuffH} Q ${fx} ${pEnd - cuffH + 12} ${fx + wB + 12} ${pEnd - cuffH} L ${fx + wB + 12} ${pEnd} Q ${fx} ${pEnd + 14} ${fx - wB - 12} ${pEnd} Z`} fill={bottom === 'jeans' ? o.pantsSh : o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
+			{cuffH > 0 && <path d={`M ${fx - wB + 6} ${pEnd - cuffH * 0.55} L ${fx + wB - 6} ${pEnd - cuffH * 0.55}`} stroke={o.pantsSh} strokeWidth={14} strokeLinecap="round" opacity={bottom === 'jeans' ? 0 : 0.9} />}
+			<g transform={`translate(${fx} ${D.floor})`}>{shoe(sd)}</g>
+		</>);
+	};
+	const shinEls = (sd: number) => {
+		const {kn, fx} = poseOf(sd);
+		return (<>
+			<clipPath id={`${cid}s${sd}`}><path d={shinD(sd)} /></clipPath>
+			<path d={shinD(sd)} fill={legFill} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+			<g clipPath={`url(#${cid}s${sd})`}>
+				{/* inner shade band, and the shadow the knee casts on the shin */}
+				<path d={`M ${kn[0] - sd * (wKs + 40)} ${kn[1]} L ${kn[0] - sd * wKs * 0.4} ${kn[1]} L ${fx - sd * wBs * 0.45} ${ybS + 20} L ${fx - sd * (wBs + 40)} ${ybS + 20} Z`} fill={legSh} opacity={bare && o.tights ? 0.25 : 0.75} />
+				<ellipse cx={kn[0]} cy={kn[1] + kRy + 6} rx={wKs * 1.1} ry={Math.max(10, 70 * sS)} fill={legSh} opacity={bare && !o.tights ? 0.6 : 0.95} />
+			</g>
+			{!bare && <g fill="none" stroke={INK} strokeWidth={LW * 0.5} strokeLinecap="round" opacity={0.4}>
+				<path d={`M ${fx - sd * wBs * 0.2} ${(kn[1] + ybS) / 2 + 60} q ${sd * 30} 24 ${sd * 64} 0`} />
+				<path d={`M ${kn[0] + sd * wKs * 0.55} ${kn[1] + kRy + 70} q ${sd * -10} 70 ${sd * 4} 140`} />
+			</g>}
+		</>);
+	};
+	const kneeEls = (sd: number) => {
+		const {kn} = poseOf(sd);
+		const kid = `${cid}k${sd}`;
+		return (<>
+			<clipPath id={kid}><path d={kneeD(sd)} /></clipPath>
+			<g clipPath={`url(#${kid})`}>
+				<ellipse cx={kn[0] - sd * wKs * 0.3} cy={kn[1] + kRy * 0.55} rx={wKs * 0.95} ry={kRy * 0.6} fill={legSh} opacity={0.55} />
+			</g>
+			{/* soft shine on the round of the knee */}
+			<path d={`M ${kn[0] + sd * wKs * 0.05} ${kn[1] - kRy * (gOrder ? 0.62 : 0.05)} q ${sd * wKs * 0.4} ${gOrder ? -10 : 4} ${sd * wKs * 0.62} ${kRy * 0.3}`} stroke="#fff" strokeWidth={12} fill="none" strokeLinecap="round" opacity={0.35 * sS} />
+		</>);
+	};
+	const thighEls = (sd: number) => {
+		const {hip, kn} = poseOf(sd);
+		const tid = `${cid}h${sd}`;
+		return (<>
+			<clipPath id={tid}><path d={thighD(sd)} /></clipPath>
+			<g clipPath={`url(#${tid})`}>
+				<path d={`M ${hip[0] - sd * (wTs + 60)} ${hip[1] - 300} L ${hip[0] - sd * wTs * 0.45} ${hip[1] - 300} L ${kn[0] - sd * wKs * 0.45} ${kn[1] + 300} L ${kn[0] - sd * (wKs + 60)} ${kn[1] + 300} Z`} fill={legSh} opacity={bare && o.tights ? 0.25 : 0.6} />
+			</g>
+			{!bare && !gOrder && <g fill="none" stroke={INK} strokeWidth={LW * 0.5} strokeLinecap="round" opacity={0.4 * sS}>
+				{/* lap creases where the cloth bunches over the bent knee */}
+				<path d={`M ${kn[0] - sd * wKs * 0.7} ${kn[1] - 70} q ${sd * wKs * 0.5} 34 ${sd * wKs * 1.05} 4`} />
+				<path d={`M ${hip[0] - sd * wTs * 0.75} ${(hip[1] + kn[1]) / 2} q ${sd * 30} 10 ${sd * 70} -6`} />
+			</g>}
+		</>);
+	};
+	// trouser seat between the thighs (shifted with the body)
+	const hipsEl = !bare && <path d={hips} transform={`translate(0 ${dS})`} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />;
+	const skirtBotS = lerp(skirtBot, ground ? sole - 30 : SI.kneeY + (bottom === 'shorts' ? -40 : 50));
+	const sitClip = [-1, 1].map((sd) => `${thighD(sd)} ${shinD(sd)} ${kneeD(sd)}`).join(' ');
+	const legsSitBench = sS > 0 && !gOrder ? (<>
+		{hipsEl}
+		{[-1, 1].map((sd) => (
+			<g key={sd}>
+				{footEls(sd)}
+				{shinEls(sd)}
+				{cuffEls(sd)}
+				{/* thigh + knee cap as one shape, in front of the top of the shin */}
+				{INKP(thighD(sd), 'a')}{INKP(kneeD(sd), 'b')}
+				<path d={thighD(sd)} fill={legFill} />
+				<path d={kneeD(sd)} fill={legFill} />
+				{thighEls(sd)}
+				{kneeEls(sd)}
+			</g>
+		))}
+		{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
+		{skirtEls(Mh + dS, skirtBotS)}
+	</>) : null;
+	const legsGroundBack = gOrder ? (<>{hipsEl}{skirtEls(Mh + dS, skirtBotS)}</>) : null;
+	const legsGroundFront = gOrder ? (<>
+		{[-1, 1].map((sd) => (
+			<g key={sd}>
+				{INKP(thighD(sd))}
+				<path d={thighD(sd)} fill={legFill} />
+				{thighEls(sd)}
+				{footEls(sd)}
+				{INKP(shinD(sd), 'a')}{INKP(kneeD(sd), 'b')}
+				<path d={shinD(sd)} fill={legFill} />
+				<path d={kneeD(sd)} fill={legFill} />
+				<clipPath id={`${cid}s${sd}`}><path d={shinD(sd)} /></clipPath>
+				<g clipPath={`url(#${cid}s${sd})`}>
+					<path d={`M ${poseOf(sd).kn[0] - sd * (wKs + 40)} ${poseOf(sd).kn[1]} L ${poseOf(sd).kn[0] - sd * wKs * 0.4} ${poseOf(sd).kn[1]} L ${poseOf(sd).fx - sd * wBs * 0.45} ${ybS + 20} L ${poseOf(sd).fx - sd * (wBs + 40)} ${ybS + 20} Z`} fill={legSh} opacity={bare && o.tights ? 0.25 : 0.75} />
+				</g>
+				{kneeEls(sd)}
+				{cuffEls(sd)}
+			</g>
+		))}
+		{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
+	</>) : null;
+
 	return (
 		<g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-D.floor - D.shoeH})`}>
 			<defs>
@@ -550,11 +734,12 @@ export const AnimeFig: React.FC<{
 					</clipPath>
 				))}
 				<clipPath id={`${cid}t`}><path d={torso} /></clipPath>
-				<clipPath id={`${cid}l`}><path d={`${leg(-1)} ${leg(1)} ${hips}`} /></clipPath>
+				<clipPath id={`${cid}l`}><path d={sS > 0 ? sitClip : `${leg(-1)} ${leg(1)} ${hips}`} /></clipPath>
 			</defs>
-			<ellipse cx={0} cy={D.floor + D.shoeH} rx={D.pHalf + 180} ry={72} fill="#000" opacity={0.16} />
-			{girl && <GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" />}
+			<ellipse cx={0} cy={D.floor + D.shoeH} rx={(D.pHalf + 180) * (1 + 0.25 * sS)} ry={72} fill="#000" opacity={0.16} />
+			{girl && <g transform={`translate(0 ${dS})`}><GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" /></g>}
 			{/* legs */}
+			{sS > 0 ? legsSitBench ?? legsGroundBack : (<>
 			{!bare && <path d={hips} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
 			{[-1, 1].map((sd) => (
 				<g key={sd}>
@@ -583,22 +768,23 @@ export const AnimeFig: React.FC<{
 			))}
 			{bottom === 'jeans' && <path d={`M ${-Lc - wT + 30} ${Mh - 60} Q ${-Lc} ${Mh + 10} ${-Lc + 40} ${Mh - 120} M ${Lc + wT - 30} ${Mh - 60} Q ${Lc} ${Mh + 10} ${Lc - 40} ${Mh - 120}`} stroke={INK} strokeWidth={LW * 0.45} fill="none" opacity={0.5} />}
 			{o.pattern && !bare && <g clipPath={`url(#${cid}l)`} opacity={0.9}>{pat(P * 2, D.floor - Mh, -P, Mh + 80, 'l')}</g>}
-			{bare && <path d={skirt} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
-			{bottom === 'skirt' && K !== 'dress' && [-0.55, -0.18, 0.18, 0.55].map((f) => <path key={f} d={`M ${f * skirtTopW * 1.6} ${Mh - 100} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.pantsSh} strokeWidth={16} fill="none" />)}
-			{bottom === 'shorts' && [-1, 1].map((sd) => <path key={sd} d={`M ${sd * (skirtW - 30)} ${skirtBot - 40} L ${sd * 40} ${skirtBot - 40}`} stroke={o.pantsSh} strokeWidth={18} />)}
-			{K === 'dress' && [-0.55, -0.2, 0.2, 0.55].map((f) => <path key={f} d={`M ${f * Hw} ${Mh - 120} Q ${f * skirtW * 0.9} ${(Mh + skirtBot) / 2} ${f * skirtW * 1.05} ${skirtBot - 10}`} stroke={o.topSh} strokeWidth={16} fill="none" />)}
+			{skirtEls(Mh, skirtBot)}
+			</>)}
 			{/* head (neck tucks into the collar, the long front locks end behind the shoulders) */}
-			<g transform={`translate(0 ${breathe * 0.5})`}>{head}{hat}</g>
+			<g transform={`translate(0 ${dS + breathe * 0.5})`}>{head}{hat}</g>
 			{/* torso */}
-			<g transform={`translate(0 ${breathe * 0.2})`}>
+			<g transform={`translate(0 ${dS + breathe * 0.2})`}>
 				<path d={torso} fill={o.top} stroke={INK} strokeWidth={puffer ? LW * 1.15 : LW} strokeLinejoin="round" />
 				{torsoShade}
 				{o.pattern && <g clipPath={`url(#${cid}t)`} opacity={0.9}>{pat(H * 2 + 100, M - T, -H - 50, T + 200, 't')}</g>}
 				{torsoFolds}
 				{front()}
 				{scarf}
-				{/* each arm whole: hand under the sleeve, sleeve outline, the torso refilled around the shoulder
-				    (sleeve and shirt read as one piece), then the sleeve fill. Two arms that cross keep a line between them. */}
+			</g>
+			{legsGroundFront}
+			{/* each arm whole: hand under the sleeve, sleeve outline, the torso refilled around the shoulder
+			    (sleeve and shirt read as one piece), then the sleeve fill. Two arms that cross keep a line between them. */}
+			<g transform={`translate(0 ${dS + breathe * 0.2})`}>
 				{arms.map(([sd, p]) => (
 					<g key={sd}>
 						{p.under}
@@ -667,6 +853,89 @@ export const AnimeShyProbe: React.FC = () => {
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<AnimeFig who="girl" x={300} y={1800} s={0.24} o={DASHA_WEAR.tee} t={t} expr="blush" reachL={[-130, 330]} reachR={[130, 330]} elbowL={[-250, 1050]} elbowR={[250, 1050]} handS={1.6} />
 				<AnimeFig who="boy" x={790} y={1800} s={0.25} o={TIM_WEAR.hoodie} t={t} expr="blush" reachR={[330, -420]} handS={1.6} armL={[8, 3]} />
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+/* a flat park bench, front view, in the rig's style: wood slats, cast-iron legs, thick dark outline.
+   cx = centre, floorY = floor line (px), seatY = top of the seat (px), w = width (px) */
+export const ParkBench: React.FC<{cx: number; floorY: number; seatY: number; w: number; part?: 'back' | 'front' | 'all'}> = ({cx, floorY, seatY, w, part = 'all'}) => {
+	const ink = '#2b1a10', lw = 5;
+	const wood = '#c98a52', woodSh = '#a86c3c', iron = '#3c3a40', ironHi = '#5a5862';
+	const x0 = cx - w / 2, x1 = cx + w / 2;
+	const backTop = seatY - 260;
+	const legX = [x0 + 46, x1 - 46];
+	const back = (
+		<g>
+			{/* back posts */}
+			{legX.map((lx) => <rect key={lx} x={lx - 13} y={backTop - 10} width={26} height={seatY - backTop + 20} rx={8} fill={iron} stroke={ink} strokeWidth={lw} />)}
+			{[0, 1, 2].map((k) => {
+				const yy = backTop + k * 62;
+				return (
+					<g key={k}>
+						<rect x={x0 + 4} y={yy} width={w - 8} height={46} rx={12} fill={wood} stroke={ink} strokeWidth={lw} />
+						<rect x={x0 + 14} y={yy + 30} width={w - 28} height={9} rx={4} fill={woodSh} />
+						{[0.18, 0.47, 0.81].map((q) => <path key={q} d={`M ${x0 + w * q} ${yy + 14} q 30 -6 60 2`} stroke={woodSh} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+					</g>
+				);
+			})}
+			{/* seat top, seen a little from above */}
+			<rect x={x0 - 6} y={seatY - 26} width={w + 12} height={34} rx={10} fill="#d89c64" stroke={ink} strokeWidth={lw} />
+		</g>
+	);
+	const front = (
+		<g>
+			{/* front edge of the seat */}
+			<rect x={x0 - 10} y={seatY} width={w + 20} height={40} rx={12} fill={wood} stroke={ink} strokeWidth={lw} />
+			<rect x={x0} y={seatY + 26} width={w} height={8} rx={4} fill={woodSh} />
+			{/* cast-iron legs with a curl */}
+			{legX.map((lx, i) => {
+				const sd = i ? 1 : -1;
+				return (
+					<g key={lx}>
+						<path d={`M ${lx - 16} ${seatY + 36} L ${lx + 16} ${seatY + 36} L ${lx + 16 + sd * 8} ${floorY - 18} L ${lx + 26 + sd * 8} ${floorY - 18} L ${lx + 26 + sd * 8} ${floorY} L ${lx - 26 + sd * 8} ${floorY} L ${lx - 26 + sd * 8} ${floorY - 18} L ${lx - 16 + sd * 8} ${floorY - 18} Z`} fill={iron} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+						<path d={`M ${lx - sd * 14} ${seatY + 40} q ${-sd * 46} 10 ${-sd * 46} 46 q 0 26 ${sd * 22} 24`} stroke={ink} strokeWidth={lw + 12} fill="none" strokeLinecap="round" />
+						<path d={`M ${lx - sd * 14} ${seatY + 40} q ${-sd * 46} 10 ${-sd * 46} 46 q 0 26 ${sd * 22} 24`} stroke={iron} strokeWidth={12} fill="none" strokeLinecap="round" />
+						<path d={`M ${lx - 6} ${seatY + 50} L ${lx - 4} ${floorY - 30}`} stroke={ironHi} strokeWidth={5} strokeLinecap="round" />
+					</g>
+				);
+			})}
+		</g>
+	);
+	return <g>{part !== 'front' && back}{part !== 'back' && front}</g>;
+};
+
+export const AnimeSitProbe: React.FC<{sit?: number}> = ({sit = 1}) => {
+	const t = useCurrentFrame() / 30;
+	const gS = 0.205, bS = 0.222;
+	const gi = animeSit('girl'), bo = animeSit('boy');
+	const gg = animeSit('girl', 'ground'), bg = animeSit('boy', 'ground');
+	const floorY = 1010;
+	const seatY = floorY - (gi.seatH * gS + bo.seatH * bS) / 2;
+	const floor2 = 1850, sm = 0.125;
+	const lbl = (x: number, y: number, s: string) => <text x={x} y={y} textAnchor="middle" fontFamily="sans-serif" fontWeight={700} fontSize={30} fill="#6a5444">{s}</text>;
+	return (
+		<AbsoluteFill style={{background: '#efe4d6'}}>
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				{/* park: grass and a path */}
+				<rect x={0} y={0} width={1080} height={floorY - 120} fill="#e8ecd6" />
+				<rect x={0} y={floorY - 120} width={1080} height={150} fill="#c9d6a2" />
+				<rect x={0} y={floorY + 30} width={1080} height={10} fill="#b4c48c" />
+				<rect x={0} y={1100} width={1080} height={820} fill="#efe4d6" />
+				<rect x={0} y={floor2} width={1080} height={70} fill="#d8c6ae" />
+				<ParkBench cx={540} floorY={floorY} seatY={seatY} w={720} />
+				<AnimeFig who="girl" x={392} y={floorY} s={gS} o={DASHA_FIG} t={t} expr="happy" sit={sit} reachL={gi.handBenchL} reachR={gi.handKneeR} />
+				<AnimeFig who="boy" x={700} y={floorY} s={bS} o={TIM_FIG} t={t} expr="calm" sit={sit} reachL={bo.handKneeL} reachR={bo.handKneeR} />
+				{lbl(540, 1080, 'sit = 1, bench')}
+				{/* standing, for comparison */}
+				<AnimeFig who="girl" x={120} y={floor2} s={sm * 0.92} o={DASHA_FIG} t={t} expr="calm" />
+				<AnimeFig who="boy" x={290} y={floor2} s={sm} o={TIM_FIG} t={t} expr="happy" />
+				{lbl(205, 1900, 'standing')}
+				{/* on the ground, knees up */}
+				<AnimeFig who="girl" x={620} y={floor2} s={sm * 0.92 * 1.25} o={DASHA_FIG} t={t} expr="happy" sit={sit} sitKind="ground" reachL={gg.handKneeL} reachR={gg.handKneeR} />
+				<AnimeFig who="boy" x={890} y={floor2} s={sm * 1.25} o={TIM_FIG} t={t} expr="calm" sit={sit} sitKind="ground" reachL={bg.handKneeL} reachR={bg.handKneeR} />
+				{lbl(755, 1900, 'ground')}
 			</svg>
 		</AbsoluteFill>
 	);
