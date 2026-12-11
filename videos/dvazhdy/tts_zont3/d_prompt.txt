@@ -1,0 +1,21 @@
+[relieved, smug] Наконец-то.
+[long pause]
+[shouting, capricious] Ты что, следишь за мной?!
+[long pause]
+[flustered, shouting] Мы не пара! Мы случайные!
+[long pause]
+[bossy] Твоя половина. Моя. Не переходи.
+[long pause]
+[pouting] Я не просила.
+[long pause]
+[embarrassed, annoyed] У тебя сено в голове.
+[long pause]
+[capricious, threatening] Это граница. Перейдёшь — гусю отдам.
+[long pause]
+[softly] Не глупо.
+[long pause]
+[whispering] Ты спишь?
+[long pause]
+[smiling, whispering] Дурак.
+[long pause]
+[whispering, shocked] Не может быть.
