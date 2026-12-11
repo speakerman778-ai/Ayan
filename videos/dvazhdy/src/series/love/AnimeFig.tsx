@@ -78,7 +78,7 @@ const sitGeom = (D: Dims, ground: boolean) => {
 		return {L, drop, kneeY: sole - L * 0.19, kneeX: D.hip + D.pHalf * 0.62, footX: Lc * 0.8, hipX: Lc * 0.7, seatY: sole};
 	}
 	const drop = L * 0.42;
-	return {L, drop, kneeY: D.hem + drop + L * 0.08, kneeX: Lc, footX: Lc, hipX: Lc, seatY: D.hem + drop + L * 0.06};
+	return {L, drop, kneeY: D.hem + drop + L * 0.08, kneeX: Lc * 1.55, footX: Lc * 1.35, hipX: Lc * 0.85, seatY: D.hem + drop + L * 0.06};
 };
 export const animeSit = (who: 'girl' | 'boy', kind: 'bench' | 'ground' = 'bench', dims?: Partial<Dims>) => {
 	const D = {...(who === 'girl' ? GIRL : BOY), ...dims};
@@ -91,8 +91,8 @@ export const animeSit = (who: 'girl' | 'boy', kind: 'bench' | 'ground' = 'bench'
 		seatH: D.floor + D.shoeH - g.seatY, // seat top above the soles, figure units (multiply by s for px)
 		kneeL: [-g.kneeX, kY] as [number, number], kneeR: [g.kneeX, kY] as [number, number],
 		/** wrist targets (body frame) for reachL / reachR: hand resting on the lap / knee */
-		handKneeL: [-(kind === 'ground' ? g.kneeX - 20 : Lc * 0.62), onKnee] as [number, number],
-		handKneeR: [(kind === 'ground' ? g.kneeX - 20 : Lc * 0.62), onKnee] as [number, number],
+		handKneeL: [-(kind === 'ground' ? g.kneeX - 20 : g.kneeX * 0.92), onKnee] as [number, number],
+		handKneeR: [(kind === 'ground' ? g.kneeX - 20 : g.kneeX * 0.92), onKnee] as [number, number],
 		/** ground: hands together in the lap, over the crossed shins (default elbows) */
 		handLapL: [-D.pHalf * 0.3, D.hem - 80 - D.fist] as [number, number],
 		handLapR: [D.pHalf * 0.3, D.hem - 80 - D.fist] as [number, number],
@@ -616,9 +616,10 @@ export const AnimeFig: React.FC<{
 			const end: V = [-sd * SI.footX * uX + sd * Lc * (1 - uX), sole - wBs * (sd < 0 ? 1.0 : 1.18)];
 			return {hip, kn, fx: end[0], end};
 		}
-		const hip: V = [sd * Lc, legTop + dS];
-		const kn: V = ground ? [sd * Lc, Math.max(knee, hip[1] + 200)] : [sd * Lc, lerp(knee, SI.kneeY)];
-		return {hip, kn, fx: sd * Lc, end: [sd * Lc, ybS] as V};
+		const hip: V = [sd * lerp(Lc, SI.hipX), legTop + dS];
+		const kn: V = ground ? [sd * Lc, Math.max(knee, hip[1] + 200)] : [sd * lerp(Lc, SI.kneeX), lerp(knee, SI.kneeY)];
+		const fx = ground ? sd * Lc : sd * lerp(Lc, SI.footX);
+		return {hip, kn, fx, end: [fx, ybS] as V};
 	};
 	const shinD = (sd: number) => {
 		const {kn, fx} = poseOf(sd);
@@ -959,34 +960,20 @@ export const ParkBench: React.FC<{cx: number; floorY: number; seatY: number; w: 
 
 export const AnimeSitProbe: React.FC<{sit?: number}> = ({sit = 1}) => {
 	const t = useCurrentFrame() / 30;
-	const gS = 0.205, bS = 0.222;
+	const gS = 0.3, bS = 0.325;
 	const gi = animeSit('girl'), bo = animeSit('boy');
-	const gg = animeSit('girl', 'ground'), bg = animeSit('boy', 'ground');
-	const floorY = 1010;
+	const floorY = 1560;
 	const seatY = floorY - (gi.seatH * gS + bo.seatH * bS) / 2;
-	const floor2 = 1850, sm = 0.125;
-	const lbl = (x: number, y: number, s: string) => <text x={x} y={y} textAnchor="middle" fontFamily="sans-serif" fontWeight={700} fontSize={30} fill="#6a5444">{s}</text>;
 	return (
-		<AbsoluteFill style={{background: '#efe4d6'}}>
+		<AbsoluteFill style={{background: '#e8ecd6'}}>
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
-				{/* park: grass and a path */}
-				<rect x={0} y={0} width={1080} height={floorY - 120} fill="#e8ecd6" />
-				<rect x={0} y={floorY - 120} width={1080} height={150} fill="#c9d6a2" />
-				<rect x={0} y={floorY + 30} width={1080} height={10} fill="#b4c48c" />
-				<rect x={0} y={1100} width={1080} height={820} fill="#efe4d6" />
-				<rect x={0} y={floor2} width={1080} height={70} fill="#d8c6ae" />
-				<ParkBench cx={540} floorY={floorY} seatY={seatY} w={720} />
-				<AnimeFig who="girl" x={392} y={floorY} s={gS} o={DASHA_FIG} t={t} expr="happy" sit={sit} reachL={gi.handBenchL} reachR={gi.handKneeR} />
-				<AnimeFig who="boy" x={700} y={floorY} s={bS} o={TIM_FIG} t={t} expr="calm" sit={sit} reachL={bo.handKneeL} reachR={bo.handKneeR} />
-				{lbl(540, 1080, 'sit = 1, bench')}
-				{/* standing, for comparison */}
-				<AnimeFig who="girl" x={120} y={floor2} s={sm * 0.92} o={DASHA_FIG} t={t} expr="calm" />
-				<AnimeFig who="boy" x={290} y={floor2} s={sm} o={TIM_FIG} t={t} expr="happy" />
-				{lbl(205, 1900, 'standing')}
-				{/* on the ground, knees up */}
-				<AnimeFig who="girl" x={620} y={floor2} s={sm * 0.92 * 1.25} o={DASHA_FIG} t={t} expr="happy" sit={sit} sitKind="ground" reachL={gg.handLapL} reachR={gg.handLapR} />
-				<AnimeFig who="boy" x={890} y={floor2} s={sm * 1.25} o={TIM_FIG} t={t} expr="calm" sit={sit} sitKind="ground" elbowsOut reachL={bg.handKneeL} reachR={bg.handKneeR} />
-				{lbl(755, 1900, 'ground')}
+				<rect x={0} y={0} width={1080} height={900} fill="#dfe8f0" />
+				{[[120, 520, 150], [930, 480, 180], [520, 600, 120]].map(([x, y, r], i) => <g key={i}><rect x={x - 18} y={y} width={36} height={360} fill="#8a6a52" stroke={INK} strokeWidth={8} /><circle cx={x} cy={y} r={r} fill="#9cc48a" stroke={INK} strokeWidth={8} /></g>)}
+				<rect x={0} y={860} width={1080} height={1060} fill="#c9d6a2" />
+				<path d={`M 0 ${floorY - 90} L 1080 ${floorY - 90} L 1080 ${floorY + 140} L 0 ${floorY + 140} Z`} fill="#e6d8bc" />
+				<ParkBench cx={540} floorY={floorY} seatY={seatY} w={880} />
+				<AnimeFig who="girl" x={340} y={floorY} s={gS} o={DASHA_FIG} t={t} expr="happy" sit={sit} reachL={[-70, 1700]} reachR={[70, 1640]} />
+				<AnimeFig who="boy" x={740} y={floorY} s={bS} o={TIM_FIG} t={t} expr="calm" look={-0.6} sit={sit} reachL={[-90, 1800]} reachR={bo.handBenchR} />
 			</svg>
 		</AbsoluteFill>
 	);
