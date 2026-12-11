@@ -44,7 +44,7 @@ const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: 
    turned by rot (+ follow x the forearm angle). grip = how the fingers close on it (drawn by us, the figure's own
    open hand is hidden on that arm). w = half width of the held thing (palm / cup grips put thumb and fingers on its edges). */
 type Grip = 'fist' | 'palm' | 'cup' | 'pinch';
-type Hold = {node?: React.ReactNode; grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
+type Hold = {node?: React.ReactNode | ((o: {other: [number, number]}) => React.ReactNode); grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
 type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
 	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold};
 const FB = 3880, FG = 3910;
@@ -195,7 +195,12 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 		const ts = Math.abs(ts0) > 0.2 ? Math.sign(ts0) : -q.sd;
 		const ps0 = Math.sin(dl);
 		const ps = Math.abs(ps0) > 0.3 ? Math.sign(ps0) : q.sd;
-		return {q, h, grip, prot, ts, ps, base: `translate(${q.px} ${q.py}) scale(${K4})`};
+		// the other palm, in this prop's space (two-handed things span between the palms)
+		const oq = sides.find((z) => z && z.sd === -q.sd);
+		const ra = (-prot * Math.PI) / 180;
+		const ox = oq ? (oq.px - q.px) / K4 : 0, oy = oq ? (oq.py - q.py) / K4 : 0;
+		const other: [number, number] = [ox * Math.cos(ra) - oy * Math.sin(ra), ox * Math.sin(ra) + oy * Math.cos(ra)];
+		return {q, h, grip, prot, ts, ps, other, base: `translate(${q.px} ${q.py}) scale(${K4})`};
 	});
 	return (
 		<g transform={`translate(${shift} 0) rotate(${wrapAng(lean, t, seed)} ${x} ${y})`}>
@@ -213,7 +218,7 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 				);
 			})}
 			{frames.map(({q, grip, base}) => <g key={`b${q.sd}`} transform={`${base} rotate(${q.deg})`}><HandBack F={F} sd={q.sd} grip={grip} pc={pc} /></g>)}
-			{frames.map(({q, h, prot, base}) => h.node ? <g key={`p${q.sd}`} transform={`${base} rotate(${prot})`}>{h.node}</g> : null)}
+			{frames.map(({q, h, prot, base, other}) => h.node ? <g key={`p${q.sd}`} transform={`${base} rotate(${prot})`}>{typeof h.node === 'function' ? h.node({other}) : h.node}</g> : null)}
 			{frames.map(({q, h, grip, prot, ts, ps, base}) => <g key={`f${q.sd}`} transform={`${base} rotate(${prot})`}><HandFront F={F} grip={grip} w={h.w ?? 6} ts={ts} ps={ps} /></g>)}
 			{/* the sleeve cuff stays over the wrist */}
 			{!D.short && frames.map(({q, base}) => (
@@ -238,32 +243,50 @@ const collect = (n: React.ReactNode, out: El[]) => {
 	else if (isFig(n)) out.push(n);
 	else if (React.isValidElement(n)) collect((n.props as {children?: React.ReactNode}).children, out);
 };
-const resolved = (e: El, sd: number) => {
+const handOf = (e: El, sd: number): {r: [number, number]; el?: [number, number]} => {
 	const p = e.props as FP;
 	const who = e.type === Dasha ? 'girl' : 'boy';
-	const r = (sd < 0 ? p.reachL : p.reachR) ?? rest(who, sd, p.t);
-	const el = (sd < 0 ? p.elbowL : p.elbowR) ?? elbowOf(who, sd, r);
-	return [...r, ...el];
+	return {r: (sd < 0 ? p.reachL : p.reachR) ?? rest(who, sd, p.t), el: sd < 0 ? p.elbowL : p.elbowR};
 };
+/* only the hands are averaged; the elbow follows the blended hand (explicit elbows are eased in by their weight),
+   so going from crossed arms to rest never passes through a crossed "X" of averaged elbows */
 const blendPose = (els: El[][], w: number[]): Partial<FP>[] => {
 	const cur = els[0];
 	return cur.map((e, i) => {
-		const ok = els.map((list) => list[i] && list[i].type === e.type);
+		const who = e.type === Dasha ? 'girl' : 'boy';
 		let W = 0;
-		const acc = {look: 0, tilt: 0, lean: 0, L: [0, 0, 0, 0], R: [0, 0, 0, 0]};
+		const acc = {look: 0, tilt: 0, lean: 0};
+		const H = {[-1]: {r: [0, 0], el: [0, 0], we: 0}, [1]: {r: [0, 0], el: [0, 0], we: 0}} as Record<number, {r: number[]; el: number[]; we: number}>;
 		els.forEach((list, k) => {
-			if (!ok[k]) return;
+			if (!list[i] || list[i].type !== e.type) return;
 			const p = list[i].props as FP;
 			W += w[k];
 			acc.look += (p.look ?? 0) * w[k];
 			acc.tilt += (p.tilt ?? 0) * w[k];
 			acc.lean += (p.lean ?? 0) * w[k];
-			resolved(list[i], -1).forEach((v, j) => (acc.L[j] += v * w[k]));
-			resolved(list[i], 1).forEach((v, j) => (acc.R[j] += v * w[k]));
+			[-1, 1].forEach((sd) => {
+				const h = handOf(list[i], sd);
+				H[sd].r[0] += h.r[0] * w[k];
+				H[sd].r[1] += h.r[1] * w[k];
+				if (h.el) {
+					H[sd].el[0] += h.el[0] * w[k];
+					H[sd].el[1] += h.el[1] * w[k];
+					H[sd].we += w[k];
+				}
+			});
 		});
 		const f = (v: number) => v / W;
-		return {look: f(acc.look), tilt: f(acc.tilt), lean: f(acc.lean),
-			reachL: [f(acc.L[0]), f(acc.L[1])], elbowL: [f(acc.L[2]), f(acc.L[3])], reachR: [f(acc.R[0]), f(acc.R[1])], elbowR: [f(acc.R[2]), f(acc.R[3])]};
+		const arm = (sd: number): [[number, number], [number, number]] => {
+			const r: [number, number] = [f(H[sd].r[0]), f(H[sd].r[1])];
+			const auto = elbowOf(who, sd, r);
+			const k = H[sd].we / W;
+			if (k <= 0) return [r, auto];
+			const ex = [H[sd].el[0] / H[sd].we, H[sd].el[1] / H[sd].we];
+			const kk = k * k * (3 - 2 * k);
+			return [r, [auto[0] + (ex[0] - auto[0]) * kk, auto[1] + (ex[1] - auto[1]) * kk]];
+		};
+		const [rl, el] = arm(-1), [rr, er] = arm(1);
+		return {look: f(acc.look), tilt: f(acc.tilt), lean: f(acc.lean), reachL: rl, elbowL: el, reachR: rr, elbowR: er};
 	});
 };
 const replaceFigs = (n: React.ReactNode, poses: Partial<FP>[], ix: {i: number}): React.ReactNode => {
