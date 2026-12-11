@@ -159,9 +159,9 @@ export const AnimeFig: React.FC<{
 	expr: GirlExpr | BoyExpr; dims?: Partial<Dims>; armL?: Arm; armR?: Arm;
 	/** put the wrist at this point (figure units, origin between the eyes): the arm bends itself */ reachL?: [number, number]; reachR?: [number, number]; handS?: number;
 	/** with reach: the elbow point too (the arm foreshortens, e.g. forearms up in front of the chest) */ elbowL?: [number, number]; elbowR?: [number, number]; look?: number; tilt?: number; mouth?: number; hairLen?: number;
-	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground';
+	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground'; /** bench: knees turned to this side (-1 left, 1 right), thighs seen in length */ sitSide?: -1 | 1;
 	/** with reach: bend the elbows outward (away from the body) instead of the lower solution, e.g. hands on spread knees */ elbowsOut?: boolean;
-}> = ({who, x, y, s, o, t = 0, sit = 0, sitKind = 'bench', elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
+}> = ({who, x, y, s, o, t = 0, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, hairLen, dims}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -616,6 +616,14 @@ export const AnimeFig: React.FC<{
 			const end: V = [-sd * SI.footX * uX + sd * Lc * (1 - uX), sole - wBs * (sd < 0 ? 1.0 : 1.18)];
 			return {hip, kn, fx: end[0], end};
 		}
+		if (!ground) {
+			// bench: both knees turned a little to one side, so the thighs read in length (no squashed front view)
+			const hip: V = [sd * Lc * 0.8, legTop + dS + wTs * 0.4];
+			const near = sd === -sitSide ? 1 : 0; // this leg is in front
+			const kn: V = [lerp(sd * Lc, hip[0] + sitSide * SI.L * 0.3), lerp(knee, hip[1] + SI.L * (0.02 + near * 0.05))];
+			const fx = kn[0] + sitSide * SI.L * 0.05 * sS - sd * 20 * sS;
+			return {hip, kn, fx, end: [fx, ybS] as V};
+		}
 		const hip: V = [sd * lerp(Lc, SI.hipX), legTop + dS];
 		const kn: V = ground ? [sd * Lc, Math.max(knee, hip[1] + 200)] : [sd * lerp(Lc, SI.kneeX), lerp(knee, SI.kneeY)];
 		const fx = ground ? sd * Lc : sd * lerp(Lc, SI.footX);
@@ -628,12 +636,12 @@ export const AnimeFig: React.FC<{
 	};
 	const kneeD = (sd: number) => {
 		const {kn} = poseOf(sd);
-		if (gOrder) return circ(kn, wKs * 1.02);
+		if (gOrder || !ground) return circ(kn, wKs * (gOrder ? 1.02 : 0.98));
 		return `M ${kn[0] - wKs} ${kn[1]} A ${wKs} ${kRy} 0 1 0 ${kn[0] + wKs} ${kn[1]} A ${wKs} ${kRy} 0 1 0 ${kn[0] - wKs} ${kn[1]} Z`;
 	};
 	const thighD = (sd: number) => {
 		const {hip, kn} = poseOf(sd);
-		if (gOrder) return `${taper(hip, kn, wTs * 1.08, wKs * 0.98)} ${circ(hip, wTs * 1.08)}`;
+		if (gOrder || !ground) return `${taper(hip, kn, wTs * 1.08, wKs * 0.98)} ${circ(hip, wTs * 1.08)}`;
 		// slightly rounded outer side: the thigh's flesh
 		const ox = sd * wTs, kx = sd * wKs;
 		return `M ${hip[0] - ox} ${hip[1]} L ${hip[0] + ox} ${hip[1]} Q ${hip[0] + ox * 1.06} ${(hip[1] + kn[1]) / 2} ${kn[0] + kx} ${kn[1]} L ${kn[0] - kx} ${kn[1]} Q ${hip[0] - ox * 1.0} ${(hip[1] + kn[1]) / 2} ${hip[0] - ox} ${hip[1]} Z`;
@@ -703,7 +711,7 @@ export const AnimeFig: React.FC<{
 	const sitClip = [-1, 1].map((sd) => `${thighD(sd)} ${shinD(sd)} ${kneeD(sd)}`).join(' ');
 	const legsSitBench = sS > 0 && !gOrder ? (<>
 		{hipsEl}
-		{[-1, 1].map((sd) => (
+		{[sitSide, -sitSide].map((sd) => (
 			<g key={sd}>
 				{footEls(sd)}
 				{shinEls(sd)}
@@ -972,8 +980,8 @@ export const AnimeSitProbe: React.FC<{sit?: number}> = ({sit = 1}) => {
 				<rect x={0} y={860} width={1080} height={1060} fill="#c9d6a2" />
 				<path d={`M 0 ${floorY - 90} L 1080 ${floorY - 90} L 1080 ${floorY + 140} L 0 ${floorY + 140} Z`} fill="#e6d8bc" />
 				<ParkBench cx={540} floorY={floorY} seatY={seatY} w={880} />
-				<AnimeFig who="girl" x={340} y={floorY} s={gS} o={DASHA_FIG} t={t} expr="happy" sit={sit} reachL={[-70, 1700]} reachR={[70, 1640]} />
-				<AnimeFig who="boy" x={740} y={floorY} s={bS} o={TIM_FIG} t={t} expr="calm" look={-0.6} sit={sit} reachL={[-90, 1800]} reachR={bo.handBenchR} />
+				<AnimeFig who="girl" x={340} y={floorY} s={gS} o={DASHA_FIG} t={t} expr="happy" sit={sit} sitSide={-1} reachL={[-200, 1700]} reachR={[-40, 1720]} />
+				<AnimeFig who="boy" x={740} y={floorY} s={bS} o={TIM_FIG} t={t} expr="calm" look={-0.6} sit={sit} sitSide={1} reachL={bo.handBenchL} reachR={[220, 1780]} />
 			</svg>
 		</AbsoluteFill>
 	);
