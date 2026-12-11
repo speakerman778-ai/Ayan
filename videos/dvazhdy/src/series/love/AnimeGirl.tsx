@@ -64,9 +64,9 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 		);
 	}
 	if (round) {
-		const rx = 92;
-		const ry = 86;
-		const ir = 42 * irisK;
+		const rx = 96;
+		const ry = 94;
+		const ir = 70 * irisK;
 		const ix = cx + look * 18;
 		const iy = 4 + lookY * 14;
 		return (
@@ -193,7 +193,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		[-290, -172], [-222, -110], [-170, -165], [-114, -108], [-60, -188], [0, -106], [60, -188], [114, -108], [170, -165], [222, -110], [290, -172],
 	];
 	return (
-		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s}) rotate(${tilt + sway * 0.15})`}>
+		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s})`}>
 			<defs>
 				<linearGradient id={`${id}hair`} gradientUnits="userSpaceOnUse" x1="0" y1="-790" x2="0" y2="1500">
 					<stop offset="0" stopColor={HAIR_TOP} />
@@ -213,8 +213,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 					<stop offset="1" stopColor="#f2546c" stopOpacity={0} />
 				</radialGradient>
 			</defs>
-			{part !== "front" && <>{/* back hair: tall dome, long straight sides */}
-			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} /></>}
+			{part !== "front" && <g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
+			<path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} /></g>}
 			{part !== "back" && <>
 			{!headOnly && (<>{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
 			<g transform={`translate(0 ${breathe})`}>
@@ -230,6 +230,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			{/* very thin neck */}
 			<path d={headOnly ? `M -60 280 L -60 ${neckEnd} Q 0 ${neckEnd + 30} 60 ${neckEnd} L 60 280 Z` : "M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -55 300 Q 0 380 55 300 L 55 280 L -55 280 Z" fill={SKIN_SH} />
+			<g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>
 			{/* face */}
 			<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			{/* blush, hatch strokes, freckles */}
@@ -283,8 +284,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				return <rect key={a} x={a - 26} y={yy - 9} width={52} height={18} rx={9} fill={HAIR_HI} transform={`rotate(${(a - 30) * 0.12} ${a} ${yy})`} />;
 			})}
 			{/* eyes + brows sit over the fringe like in the reference */}
-			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 0.85 : 1} id={`${id}l`} />
-			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 0.85 : 1} id={`${id}r`} />
+			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}l`} />
+			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}r`} />
 			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
 			<Brow side={1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
 			{expr === 'blush' && <path d="M 330 -470 q 30 50 0 78 q -30 -28 0 -78 Z" fill="#8ccaf2" stroke={INK} strokeWidth={7} />}
@@ -295,6 +296,7 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			)}
 			{/* own accessory: gold star clip (reference has a triangle — we don't copy it) */}
 			<path d="M 150 -690 l 15 32 l 35 4 l -26 23 l 8 35 l -32 -19 l -32 19 l 8 -35 l -26 -23 l 35 -4 Z" fill="#f4c94c" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+			</g>
 		</>}</g>
 	);
 };

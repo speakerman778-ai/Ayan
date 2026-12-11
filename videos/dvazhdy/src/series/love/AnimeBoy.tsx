@@ -100,12 +100,12 @@ const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id})
 			</g>
 		);
 	}
-	const irx = shock ? 40 : 47;
-	const iry = shock ? 52 : 66;
+	const irx = shock ? 50 : 47;
+	const iry = shock ? 68 : 66;
 	const ix = cx + 2 + look * 24;
 	const iy = (arched ? 9 : cy + ry - iry - 4) + lookY * 10;
-	const prx = shock ? 15 : 25;
-	const pry = shock ? 22 : 36;
+	const prx = shock ? 22 : 25;
+	const pry = shock ? 32 : 36;
 	const oval = `M ${cx - rx} ${cy} C ${cx - rx} ${cy - ry * 0.56} ${cx - rx * 0.56} ${cy - ry} ${cx} ${cy - ry} C ${cx + rx * 0.56} ${cy - ry} ${cx + rx} ${cy - ry * 0.56} ${cx + rx} ${cy} C ${cx + rx} ${cy + ry * 0.56} ${cx + rx * 0.56} ${cy + ry} ${cx} ${cy + ry} C ${cx - rx * 0.56} ${cy + ry} ${cx - rx} ${cy + ry * 0.56} ${cx - rx} ${cy} Z`;
 	// lid: arched cap with clubs when open; a straight thick bar when lowered (slant: + = inner end lower)
 	const lidMid = -108 + (1 - open) * 120;
@@ -118,7 +118,7 @@ const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id})
 		: `M ${xo + side * 40} ${yo - 4} L ${xi - side * 40} ${yi - 4} L ${xi - side * 40} 200 L ${xo + side * 40} 200 Z`;
 	const hl = (
 		<g fill="#fff">
-			<circle cx={ix - 25} cy={iy - 36} r={shock ? 15 : 22} />
+			<circle cx={ix - 25} cy={iy - 36} r={shock ? 24 : 22} />
 			<circle cx={ix + 27} cy={iy - 43} r={6} />
 			<circle cx={ix + 17} cy={iy + 39} r={11} opacity={0.85} />
 		</g>
@@ -234,7 +234,7 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 	const jaw = 'M -292 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 292 20';
 	const face = 'M -304 -250 L -304 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 304 20 L 304 -250 Z';
 	return (
-		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s}) rotate(${tilt + sway * 0.15})`}>
+		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s})`}>
 			<defs>
 				<linearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1="0" y1="-690" x2="0" y2="140">
 					<stop offset="0" stopColor={HAIR_TOP} />
@@ -256,12 +256,13 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 				<circle cx={70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
 			</g></>)}
 			{/* back hair: curly scalloped silhouette */}
-			<g transform={`translate(${hb} 0)`}>
+			<g transform={`rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
 				<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			</g>
 			{/* thin neck */}
 			<path d={headOnly ? `M -77 290 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 290 Z` : "M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -72 300 Q 0 380 72 300 L 72 290 L -72 290 Z" fill={SKIN_SH} />
+			<g transform={`rotate(${tilt + sway * 0.15} 0 300)`}>
 			{/* face */}
 			<path d={face} fill={SKIN} />
 			{/* only the jaw is inked: the cheek sides run under the locks, as in the reference */}
@@ -308,6 +309,7 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 					<path d="M -40 -8 q 28 0 28 -28 M 8 -36 q 0 28 28 28 M 36 12 q -28 0 -28 28 M -12 40 q 0 -28 -28 -28" />
 				</g>
 			)}
+			</g>
 		</g>
 	);
 };

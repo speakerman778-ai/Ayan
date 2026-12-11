@@ -41,18 +41,103 @@ const quake = (t: number) => IMPACTS.reduce((a, [t0, k]) => a + k * damp(t, t0, 
 type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
 	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number};
 const FB = 3880, FG = 3910;
-const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean = 0, seed = 0, ...p}) => {
-	const sway = Math.sin(t * 1.3 + seed) * 1.2;
+/* arm geometry (matches AnimeFig) so every pose can be resolved to hand + elbow and blended */
+const GEO = {girl: {sh: 300, shY: 593, up: 610, fore: 570}, boy: {sh: 378, shY: 657, up: 590, fore: 560}};
+const rest = (who: 'girl' | 'boy', sd: number, t: number): [number, number] => {
+	const g = GEO[who];
+	const a1 = (8 * Math.PI) / 180, a2 = ((5 + Math.sin(t * 1.1 + sd) * 2) * Math.PI) / 180;
+	return [sd * (g.sh + g.up * Math.sin(a1) + g.fore * Math.sin(a2)), g.shY + g.up * Math.cos(a1) + g.fore * Math.cos(a2)];
+};
+const elbowOf = (who: 'girl' | 'boy', sd: number, tg: [number, number]): [number, number] => {
+	const g = GEO[who];
+	const sx = sd * g.sh, sy = g.shY, dx = tg[0] - sx, dy = tg[1] - sy;
+	const d = Math.min(Math.hypot(dx, dy), g.up + g.fore - 1);
+	const al = Math.acos(Math.max(-1, Math.min(1, (g.up * g.up + d * d - g.fore * g.fore) / (2 * g.up * d))));
+	const b0 = Math.atan2(dx, dy);
+	const a1 = Math.cos(b0 + al) > Math.cos(b0 - al) ? b0 + al : b0 - al;
+	return [sx + Math.sin(a1) * g.up, sy + Math.cos(a1) * g.up];
+};
+const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean = 0, seed = 0, reachL, reachR, elbowL, elbowR, armL, armR}) => {
 	const m = mouth ?? mouthAt(t, who === 'girl' ? 'd' : 't');
+	const talk = talking(t, who === 'girl' ? 'd' : 't');
 	const ex = (m !== undefined && expr === 'calm' ? 'talk' : expr) as 'calm';
+	// body: slow weight shift; head: its own sway plus nods while speaking
+	const shift = Math.sin(t * 1.1 + seed) * 4;
+	const headTilt = tilt + Math.sin(t * 0.8 + seed) * 2 + (talk ? Math.sin(t * 5.5) * 3 : 0);
+	const rL = armL ? undefined : reachL ?? rest(who, -1, t + seed);
+	const rR = armR ? undefined : reachR ?? rest(who, 1, t + seed);
 	return (
-		<g transform={`rotate(${lean + sway} ${x} ${y})`}>
-			<AnimeFig who={who} x={x} y={y} s={s} o={o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG)} t={t + seed} expr={ex} look={look} tilt={tilt + Math.sin(t * 0.9 + seed) * 1.5} mouth={m} handS={who === 'girl' ? 1.6 : 1.5} {...p} />
+		<g transform={`translate(${shift} 0) rotate(${lean + Math.sin(t * 0.7 + seed) * 0.35} ${x} ${y})`}>
+			<AnimeFig who={who} x={x} y={y} s={s} o={o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG)} t={t + seed} expr={ex} look={look} tilt={headTilt} mouth={m} handS={who === 'girl' ? 1.6 : 1.5}
+				armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={rL ? elbowL ?? elbowOf(who, -1, rL) : undefined} elbowR={rR ? elbowR ?? elbowOf(who, 1, rR) : undefined} />
 		</g>
 	);
 };
 const Dasha: React.FC<FP> = (p) => <Fig who="girl" {...p} seed={p.seed ?? 0.3} />;
 const Tim: React.FC<FP> = (p) => <Fig who="boy" {...p} seed={p.seed ?? 2.1} />;
+/* ---- pose blending: a pose never snaps; it eases over ~0.35 s.
+   The shot is drawn again at a few earlier moments, the figures' poses are read from those trees
+   and averaged (triangular weights), so every change of hand, elbow, gaze, tilt or lean is a smooth move. */
+const LAGS = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35];
+type El = React.ReactElement<Record<string, unknown>>;
+const isFig = (e: unknown): e is El => React.isValidElement(e) && (e.type === Dasha || e.type === Tim);
+const collect = (n: React.ReactNode, out: El[]) => {
+	if (Array.isArray(n)) n.forEach((c) => collect(c, out));
+	else if (isFig(n)) out.push(n);
+	else if (React.isValidElement(n)) collect((n.props as {children?: React.ReactNode}).children, out);
+};
+const resolved = (e: El, sd: number) => {
+	const p = e.props as FP;
+	const who = e.type === Dasha ? 'girl' : 'boy';
+	const r = (sd < 0 ? p.reachL : p.reachR) ?? rest(who, sd, p.t);
+	const el = (sd < 0 ? p.elbowL : p.elbowR) ?? elbowOf(who, sd, r);
+	return [...r, ...el];
+};
+const blendPose = (els: El[][], w: number[]): Partial<FP>[] => {
+	const cur = els[0];
+	return cur.map((e, i) => {
+		const ok = els.map((list) => list[i] && list[i].type === e.type);
+		let W = 0;
+		const acc = {look: 0, tilt: 0, lean: 0, L: [0, 0, 0, 0], R: [0, 0, 0, 0]};
+		els.forEach((list, k) => {
+			if (!ok[k]) return;
+			const p = list[i].props as FP;
+			W += w[k];
+			acc.look += (p.look ?? 0) * w[k];
+			acc.tilt += (p.tilt ?? 0) * w[k];
+			acc.lean += (p.lean ?? 0) * w[k];
+			resolved(list[i], -1).forEach((v, j) => (acc.L[j] += v * w[k]));
+			resolved(list[i], 1).forEach((v, j) => (acc.R[j] += v * w[k]));
+		});
+		const f = (v: number) => v / W;
+		return {look: f(acc.look), tilt: f(acc.tilt), lean: f(acc.lean),
+			reachL: [f(acc.L[0]), f(acc.L[1])], elbowL: [f(acc.L[2]), f(acc.L[3])], reachR: [f(acc.R[0]), f(acc.R[1])], elbowR: [f(acc.R[2]), f(acc.R[3])]};
+	});
+};
+const replaceFigs = (n: React.ReactNode, poses: Partial<FP>[], ix: {i: number}): React.ReactNode => {
+	if (Array.isArray(n)) return n.map((c) => replaceFigs(c, poses, ix));
+	if (isFig(n)) {
+		const p = poses[ix.i++];
+		return p ? React.cloneElement(n, p as Record<string, unknown>) : n;
+	}
+	if (React.isValidElement(n)) {
+		const ch = (n.props as {children?: React.ReactNode}).children;
+		return ch === undefined ? n : React.cloneElement(n, undefined, replaceFigs(ch, poses, ix));
+	}
+	return n;
+};
+const drawSmooth = (shot: Shot, t: number) => {
+	const trees = LAGS.filter((d) => t - d >= shot.t0 - 1e-6).map((d) => shot.draw(t - d, t - d - shot.t0));
+	if (trees.length < 2) return trees[0];
+	const lists = trees.map((tr) => {
+		const out: El[] = [];
+		collect(tr, out);
+		return out;
+	});
+	if (!lists[0].length) return trees[0];
+	const w = trees.map((_, k) => LAGS.length - k);
+	return replaceFigs(trees[0], blendPose(lists, w), {i: 0});
+};
 /* figure units -> screen */
 const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: number): [number, number] => [x + u * s, y + (v - (who === 'girl' ? FG : FB)) * s];
 const CROSS = {reachL: [170, 1250] as [number, number], elbowL: [-330, 1360] as [number, number], reachR: [-170, 1200] as [number, number], elbowR: [330, 1310] as [number, number]};
@@ -1055,7 +1140,7 @@ export const Zont1: React.FC = () => {
 			<CondFont />
 			<Audio src={staticFile('love/zont1.wav')} />
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
-				<g transform={`translate(${540 + q * 16} ${960 + q * 10}) rotate(${q * 0.6}) scale(${z}) translate(${-cx} ${-cy})`}>{shot.draw(t, lt)}</g>
+				<g transform={`translate(${540 + q * 16} ${960 + q * 10}) rotate(${q * 0.6}) scale(${z}) translate(${-cx} ${-cy})`}>{drawSmooth(shot, t)}</g>
 				{!shot.screen && <Vig />}
 				{shot.over?.(t, lt)}
 				<CutFlash t={t} at={shot.t0} />
