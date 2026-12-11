@@ -172,13 +172,6 @@ export const CanteenTable: React.FC<{x: number; y?: number}> = ({x, y = GY + 120
 		<g transform={`translate(${x + 110} ${y - 330})`}><path d="M -18 -70 L 18 -70 L 14 0 L -14 0 Z" fill="#f2c8d8" stroke={OL} strokeWidth={4} /><rect x={-14} y={-50} width={28} height={46} fill="#d65a8a" opacity={0.6} /></g>
 	</g>
 );
-export const Tray: React.FC<{tip?: number}> = ({tip = 0}) => (
-	<g transform={`rotate(${tip})`}>
-		<R x={-150} y={-14} w={300} h={28} f="#e0b8a0" r={8} />
-		<g transform="translate(-70 -14)"><ellipse cx={0} cy={-6} rx={56} ry={12} fill="#fffaf2" stroke={OL} strokeWidth={4} /><ellipse cx={-10} cy={-12} rx={24} ry={8} fill="#c8906a" stroke={OL} strokeWidth={3} /></g>
-		<g transform="translate(80 -14)"><path d="M -24 -90 L 24 -90 L 18 0 L -18 0 Z" fill="#fbe0ea" stroke={OL} strokeWidth={4} /><rect x={-19} y={-64} width={38} height={60} fill="#c84a7a" opacity={0.7} /></g>
-	</g>
-);
 /* her project: a folder with a hand-drawn cover */
 export const Project: React.FC<{wet?: number}> = ({wet = 0}) => (
 	<g>
@@ -421,35 +414,86 @@ export const Desk: React.FC<{x: number; y: number; name?: string; empty?: boolea
 );
 
 /* ---------- small props ---------- */
-export const Umbrella: React.FC<{c?: string; c2?: string; broken?: number; open?: number}> = ({c = '#5a86c8', c2 = '#4a72b0', broken = 0, open = 1}) => {
-	const r = 360 * (0.25 + 0.75 * open);
-	if (broken > 0)
-		return (
-			<g>
-				<line x1={0} y1={0} x2={0} y2={-560} stroke={OL} strokeWidth={10} />
-				<path d={`M ${-r} ${-560 + 80 * broken} Q ${-r * 0.5} ${-560 - 220 * broken} 0 -560 Q ${r * 0.5} ${-560 - 260 * broken} ${r} ${-560 + 60 * broken} L ${r * 0.7} ${-560 - 300 * broken} Q 0 ${-560 - 420 * broken} ${-r * 0.7} ${-560 - 300 * broken} Z`} fill={c} stroke={OL} strokeWidth={LW} strokeLinejoin="round" />
-				{[-0.6, -0.2, 0.2, 0.6].map((f) => <line key={f} x1={0} y1={-560} x2={r * f} y2={-560 - 330 * broken} stroke={OL} strokeWidth={5} />)}
-				<path d="M 0 0 q 0 40 -30 40" stroke={OL} strokeWidth={10} fill="none" />
-			</g>
-		);
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+/* umbrella: origin = bottom of the shaft where the hook starts; shaft goes up (-y).
+   open 0 = furled along the shaft (strap on), 1 = open dome; broken = blown inside out; t = drops sliding off */
+export const Umbrella: React.FC<{c?: string; c2?: string; broken?: number; open?: number; t?: number; drops?: boolean; wet?: boolean}> = ({c = '#5a86c8', c2 = '#4a72b0', broken = 0, open = 1, t = 0, drops = true}) => {
+	const apY = -650;
+	const R0 = lerp(34, 360, open) * (1 + 0.12 * broken);
+	const rimOpen = lerp(-250, -480, open);
+	const rimY = lerp(rimOpen, apY - 230, broken);
+	const N = 6; // visible panels
+	const xs = Array.from({length: N + 1}).map((_, k) => -R0 + (2 * R0 * k) / N);
+	// rim points of a dome: inner ribs sit a bit higher (perspective of a round canopy)
+	const ry = (x: number) => rimY + (broken ? -1 : 1) * (1 - Math.abs(x) / Math.max(R0, 1)) * -18 * open + (broken ? Math.sin(x * 0.05 + t * 9) * 26 * broken : 0);
+	const sag = lerp(0.1, 0.38, open);
+	const rib = (x: number) => `C ${x * 0.5} ${apY - 6 * (1 - broken)} ${x * (1 + 0.06 * broken)} ${lerp(ry(x) - Math.abs(rimY - apY) * sag, ry(x) + 40, broken)} ${x} ${ry(x)}`;
+	const ribBack = (x: number) => `C ${x * (1 + 0.06 * broken)} ${lerp(ry(x) - Math.abs(rimY - apY) * sag, ry(x) + 40, broken)} ${x * 0.5} ${apY - 6 * (1 - broken)} 0 ${apY}`;
+	const scal = (a: number, b2: number) => `Q ${(a + b2) / 2} ${(ry(a) + ry(b2)) / 2 - lerp(4, 26, open) * (broken ? -1 : 1)} ${b2} ${ry(b2)}`;
 	return (
 		<g>
-			<line x1={0} y1={0} x2={0} y2={-600} stroke={OL} strokeWidth={10} />
-			<path d="M 0 0 q 0 44 -34 44" stroke="#7a5a48" strokeWidth={14} fill="none" strokeLinecap="round" />
-			<path d={`M ${-r} -480 Q ${-r} ${-480 - r * 0.55} 0 ${-480 - r * 0.6} Q ${r} ${-480 - r * 0.55} ${r} -480 Q ${r * 0.75} -510 ${r * 0.5} -480 Q ${r * 0.25} -510 0 -480 Q ${-r * 0.25} -510 ${-r * 0.5} -480 Q ${-r * 0.75} -510 ${-r} -480 Z`} fill={c} stroke={OL} strokeWidth={LW} strokeLinejoin="round" />
-			{[-0.5, 0, 0.5].map((f) => <path key={f} d={`M 0 ${-480 - r * 0.6} Q ${r * f * 0.9} ${-480 - r * 0.4} ${r * f} -486`} stroke={c2} strokeWidth={6} fill="none" />)}
-			<path d={`M ${-r * 0.7} ${-480 - r * 0.25} Q ${-r * 0.5} ${-480 - r * 0.5} ${-r * 0.15} ${-480 - r * 0.56}`} stroke="#fff" strokeWidth={10} fill="none" opacity={0.4} strokeLinecap="round" />
-			<circle cx={0} cy={-480 - r * 0.6 - 10} r={10} fill={OL} />
+			{/* shaft: metal, a runner and the wooden hook handle */}
+			<line x1={0} y1={-40} x2={0} y2={apY - 40} stroke={OL} strokeWidth={14} strokeLinecap="round" />
+			<line x1={0} y1={-40} x2={0} y2={apY - 40} stroke="#c8ccd8" strokeWidth={6} strokeLinecap="round" />
+			<rect x={-12} y={rimY + (rimOpen === rimY ? 60 : 120)} width={24} height={36} rx={8} fill="#a8acb8" stroke={OL} strokeWidth={4} />
+			<path d="M 0 -80 L 0 0 Q 0 58 -38 58 Q -66 58 -66 30" stroke={OL} strokeWidth={30} fill="none" strokeLinecap="round" />
+			<path d="M 0 -80 L 0 0 Q 0 58 -38 58 Q -66 58 -66 30" stroke="#9a6a48" strokeWidth={18} fill="none" strokeLinecap="round" />
+			<path d="M 3 -70 L 3 -6" stroke="#c89a74" strokeWidth={5} fill="none" strokeLinecap="round" />
+			<rect x={-12} y={-96} width={24} height={18} rx={4} fill="#c8ccd8" stroke={OL} strokeWidth={4} />
+			{/* canopy panels, every second one in shadow */}
+			{xs.slice(0, N).map((x, k) => (
+				<path key={k} d={`M 0 ${apY} ${rib(x)} ${scal(x, xs[k + 1])} ${ribBack(xs[k + 1])} Z`} fill={k % 2 ? c2 : c} stroke={OL} strokeWidth={LW} strokeLinejoin="round" />
+			))}
+			{/* inner side seen under the rim of the open dome */}
+			{open > 0.6 && !broken && <path d={`M ${xs[0]} ${ry(xs[0])} ${xs.slice(1).map((x, k) => scal(xs[k], x)).join(' ')} Q 0 ${rimY + 40 * open} ${xs[0]} ${ry(xs[0])} Z`} fill={c2} stroke={OL} strokeWidth={4} opacity={0.85} />}
+			{open > 0.6 && !broken && xs.slice(1, N).map((x) => <line key={x} x1={x * 0.98} y1={ry(x) + 4} x2={0} y2={rimY + 120} stroke={OL} strokeWidth={3} opacity={0.6} />)}
+			{/* highlight */}
+			{open > 0.4 && <path d={`M ${-R0 * 0.72} ${lerp(ry(-R0 * 0.72) - 60, ry(-R0 * 0.72) - 60, broken)} Q ${-R0 * 0.55} ${apY + (rimY - apY) * 0.15} ${-R0 * 0.12} ${apY + 26}`} stroke="#fff" strokeWidth={12} fill="none" opacity={0.35} strokeLinecap="round" />}
+			{/* rib tips and the top ferrule */}
+			{xs.map((x) => <circle key={x} cx={x} cy={ry(x)} r={7} fill="#e8e4dc" stroke={OL} strokeWidth={3} />)}
+			<path d={`M -10 ${apY + 4} L 0 ${apY - 46} L 10 ${apY + 4} Z`} fill="#c8ccd8" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+			{/* furled: strap around the folds */}
+			{open < 0.25 && <g opacity={1 - open * 4}>
+				<rect x={-R0 * 0.75 - 6} y={lerp(-250, apY, 0.42)} width={R0 * 1.5 + 12} height={26} rx={8} fill={c2} stroke={OL} strokeWidth={4} />
+				<circle cx={R0 * 0.4} cy={lerp(-250, apY, 0.42) + 13} r={6} fill="#e8e4dc" stroke={OL} strokeWidth={2} />
+			</g>}
+			{/* drops slide to the rib tips and fall */}
+			{drops && open > 0.8 && !broken && xs.map((x, k) => {
+				const ph = (t * 1.1 + rnd(k) * 3) % 1;
+				const yy = ry(x) + (ph < 0.5 ? 0 : (ph - 0.5) * (ph - 0.5) * 900);
+				return <path key={`d${k}`} d={`M ${x} ${yy - 6} q 9 14 0 20 q -9 -6 0 -20 Z`} fill="#d8ecfc" stroke={OL} strokeWidth={2.5} opacity={ph < 0.5 ? ph * 2 : 1 - (ph - 0.5) * 1.6} />;
+			})}
 		</g>
 	);
 };
-export const Cocoa: React.FC<{steam?: number; t?: number}> = ({steam = 1, t = 0}) => (
+/* takeaway cup: origin = bottom centre, ~120 tall */
+export const Cocoa: React.FC<{steam?: number; t?: number; slosh?: number}> = ({steam = 1, t = 0, slosh = 0}) => (
 	<g>
-		{steam > 0 && [0, 1].map((i) => <path key={i} d={`M ${-10 + i * 20} -110 q ${-12 + Math.sin(t * 3 + i) * 6} -24 0 -48 q 12 -24 0 -48`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.6 * steam} strokeLinecap="round" />)}
-		<path d="M -40 -100 L 40 -100 L 32 0 L -32 0 Z" fill="#fffaf2" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
-		<R x={-46} y={-118} w={92} h={22} f="#c88a6a" r={8} sw={5} />
-		<R x={-36} y={-70} w={72} h={36} f="#c88a6a" sw={0} />
-		<path d={HEART} transform="translate(0 -48) scale(0.6)" fill="#fffaf2" />
+		{steam > 0 && [0, 1, 2].map((i) => {
+			const ph = (t * 0.7 + i * 0.33) % 1;
+			return <path key={i} d={`M ${-14 + i * 14} ${-134 - ph * 30} q ${-10 + Math.sin(t * 3 + i) * 6} -20 0 -40 q 10 -20 0 -40`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.6 * steam * (1 - ph)} strokeLinecap="round" />;
+		})}
+		<path d="M -40 -104 L 40 -104 L 31 0 L -31 0 Z" fill="#fffaf2" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+		<path d="M 22 -100 L 30 -100 L 22 -4 L 15 -4 Z" fill="#e8dccc" />
+		{/* cardboard sleeve with a heart */}
+		<path d="M -38 -78 L 38 -78 L 34 -28 L -34 -28 Z" fill="#c88a6a" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+		<path d={HEART} transform="translate(0 -46) scale(0.7)" fill="#fffaf2" />
+		<line x1={-36} y1={-70} x2={36} y2={-70} stroke="#a86a4a" strokeWidth={3} />
+		{/* lid with a rim and a sip hole */}
+		<path d={`M -46 -104 L 46 -104 L 42 -118 Q 0 ${-126 - slosh * 4} -42 -118 Z`} fill="#f4efe8" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
+		<rect x={-30} y={-132} width={60} height={16} rx={7} fill="#fffaf2" stroke={OL} strokeWidth={4} />
+		<ellipse cx={14} cy={-127} rx={8} ry={3} fill={OL} />
+	</g>
+);
+/* canteen tray, origin = its centre; long side 300 */
+export const Tray: React.FC<{tip?: number; spill?: number}> = ({tip = 0, spill = 0}) => (
+	<g transform={`rotate(${tip})`}>
+		<path d="M -160 -16 L 160 -16 L 150 14 L -150 14 Z" fill="#e0b8a0" stroke={OL} strokeWidth={LW} strokeLinejoin="round" />
+		<rect x={-140} y={-12} width={280} height={8} rx={3} fill="#ecccb6" />
+		{[-1, 1].map((sd) => <rect key={sd} x={sd * 140 - 16} y={-6} width={32} height={10} rx={5} fill="#b8907a" />)}
+		<g transform="translate(-70 -16)"><ellipse cx={0} cy={-6} rx={56} ry={12} fill="#fffaf2" stroke={OL} strokeWidth={4} /><ellipse cx={-10} cy={-12} rx={24} ry={8} fill="#c8906a" stroke={OL} strokeWidth={3} /><path d="M 14 -14 q 10 -8 22 -2" stroke="#7fae86" strokeWidth={6} fill="none" strokeLinecap="round" /></g>
+		<g transform={`translate(80 -16) rotate(${spill * 30})`}><path d="M -24 -90 L 24 -90 L 18 0 L -18 0 Z" fill="#fbe0ea" stroke={OL} strokeWidth={4} strokeLinejoin="round" /><rect x={-19} y={-64} width={38} height={60} fill="#c84a7a" opacity={0.7} /><path d="M -14 -80 l 0 60" stroke="#fff" strokeWidth={5} opacity={0.6} strokeLinecap="round" /></g>
+		<path d="M 110 -16 l 30 -6 l 4 6" stroke="#c8ccd8" strokeWidth={6} fill="none" strokeLinecap="round" />
 	</g>
 );
 export const Note: React.FC<{lines: string[]; w?: number; rot?: number}> = ({lines, w = 640, rot = -3}) => {
@@ -479,48 +523,159 @@ export const Orange: React.FC<{x: number; y: number}> = ({x, y}) => (
 		<path d="M 0 -40 q 10 -20 26 -16 q -10 14 -26 16" fill="#7fae86" stroke={OL} strokeWidth={3} />
 	</g>
 );
-export const Bag: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) => (
+export const Bag: React.FC<{x: number; y: number; s?: number; sw?: number}> = ({x, y, s = 1, sw = 0}) => (
 	<g transform={`translate(${x} ${y}) scale(${s})`}>
-		<Orange x={-50} y={-210} />
-		<Orange x={30} y={-230} />
-		<R x={-30} y={-300} w={110} h={130} f="#fffaf2" r={4} sw={4} />
-		<path d="M -120 -180 L 120 -180 L 100 0 L -100 0 Z" fill="#f6efe0" stroke={OL} strokeWidth={LW} strokeLinejoin="round" />
-		<path d="M -60 -180 Q -60 -240 -20 -240 M 60 -180 Q 60 -240 20 -240" stroke={OL} strokeWidth={6} fill="none" />
-		<path d={HEART} transform="translate(0 -90) scale(1.1)" fill="#f08aa8" />
+		{/* handles (loops) above, the bag body hangs from them */}
+		<path d="M -70 -170 Q -78 -262 -14 -262 M 70 -170 Q 78 -262 14 -262" stroke={OL} strokeWidth={16} fill="none" strokeLinecap="round" />
+		<path d="M -70 -170 Q -78 -262 -14 -262 M 70 -170 Q 78 -262 14 -262" stroke="#f6efe0" strokeWidth={8} fill="none" strokeLinecap="round" />
+		<g transform={`rotate(${sw * 0.5} 0 -170)`}>
+			<Orange x={-46} y={-196} />
+			<Orange x={34} y={-214} />
+			<Orange x={-6} y={-232} />
+			{/* folded homework sheets */}
+			<g transform="rotate(8 40 -260)"><R x={10} y={-300} w={90} h={120} f="#fffaf2" r={4} sw={4} />{[0, 1, 2].map((i) => <line key={i} x1={22} y1={-276 + i * 22} x2={88} y2={-276 + i * 22} stroke="#bcd4ec" strokeWidth={4} />)}</g>
+			<path d="M -124 -186 Q 0 -170 124 -186 L 110 -12 Q 104 4 88 4 L -88 4 Q -104 4 -110 -12 Z" fill="#f6efe0" stroke={OL} strokeWidth={LW} strokeLinejoin="round" />
+			{/* crinkles + shade */}
+			<path d="M -96 -150 q 16 40 4 90 M 70 -160 q -10 50 8 110 M -20 -40 q 20 10 44 0" stroke="#d8ccb8" strokeWidth={5} fill="none" strokeLinecap="round" />
+			<path d="M 74 -176 L 120 -184 L 108 -10 Q 100 2 86 4 Z" fill="#e0d6c4" />
+			<path d={HEART} transform="translate(-8 -96) scale(1.5)" fill="#f08aa8" stroke={OL} strokeWidth={3} />
+		</g>
+	</g>
+);
+/* bag held by the handles: origin at the top of the handles */
+export const BagHeld: React.FC<{s?: number; sw?: number}> = ({s = 0.42, sw = 0}) => <g transform={`scale(${s}) translate(0 258)`}><Bag x={0} y={0} sw={sw} /></g>;
+
+/* phone in a hand, screen to the viewer: origin = centre, 52 x 104 */
+export const Phone: React.FC<{c?: string; t?: number; scr?: 'chat' | 'video' | 'off'}> = ({c = '#7f9cc8', t = 0, scr = 'chat'}) => (
+	<g>
+		<rect x={-34} y={-62} width={68} height={124} rx={18} fill="#c8e4ff" opacity={scr === 'off' ? 0 : 0.18 + 0.05 * Math.sin(t * 3)} />
+		<rect x={-26} y={-52} width={52} height={104} rx={11} fill={c} stroke={OL} strokeWidth={4} />
+		<rect x={27} y={-30} width={3} height={14} rx={1.5} fill={OL} />
+		<rect x={-30} y={-34} width={3} height={10} rx={1.5} fill={OL} />
+		<rect x={-30} y={-20} width={3} height={10} rx={1.5} fill={OL} />
+		<rect x={-22} y={-48} width={44} height={96} rx={8} fill="#1e1a24" />
+		<rect x={-20} y={-46} width={40} height={92} rx={7} fill={scr === 'off' ? '#2a2632' : '#eaf2fb'} />
+		{scr === 'chat' && <g>
+			<rect x={-20} y={-46} width={40} height={14} rx={6} fill="#9ac0e8" />
+			<rect x={-17} y={-26} width={22} height={8} rx={4} fill="#fff" stroke="#b8c8dc" strokeWidth={1} />
+			<rect x={-4} y={-14} width={21} height={8} rx={4} fill="#d8ccf4" />
+			<rect x={-17} y={-2} width={26} height={8} rx={4} fill="#fff" stroke="#b8c8dc" strokeWidth={1} />
+			<rect x={-2} y={10} width={19} height={8} rx={4} fill="#d8ccf4" />
+			<rect x={-17} y={34} width={34} height={8} rx={4} fill="#fff" stroke="#b8c8dc" strokeWidth={1} />
+		</g>}
+		{scr === 'video' && <g><rect x={-20} y={-20} width={40} height={30} fill="#f6ead8" /><path d="M -4 -12 L 6 -5 L -4 2 Z" fill="#2a1c28" /></g>}
+		<rect x={-7} y={-43} width={14} height={4} rx={2} fill="#1e1a24" />
+		<path d="M -16 -40 L -6 -40 L -16 -20 Z" fill="#fff" opacity={0.35} />
 	</g>
 );
 
 /* ---------- phone screens (full frame) ---------- */
-export const PhoneFrame: React.FC<{children: React.ReactNode; bg?: string; tilt?: number}> = ({children, bg = '#f6dce6', tilt = 0}) => (
-	<g>
-		<rect width={W} height={H} fill={bg} />
-		{Array.from({length: 18}).map((_, i) => <path key={i} d={HEART} transform={`translate(${rnd(i) * 1080} ${rnd(i + 30) * 1920}) scale(${0.6 + rnd(i + 2)})`} fill="#fff" opacity={0.35} />)}
-		<g transform={`rotate(${tilt} 540 960)`}>
-			<R x={160} y={170} w={760} h={1500} f="#2e2a34" r={70} sw={8} />
-			<rect x={186} y={196} width={708} height={1448} rx={50} fill="#fbf6f2" />
-			<R x={460} y={210} w={160} h={30} f="#2e2a34" r={15} sw={0} />
-			<svg x={186} y={196} width={708} height={1448} viewBox="0 0 708 1448">{children}</svg>
+/* the screen keeps its 708 x 1448 coordinate space; a status bar and the island are drawn over it */
+export const PhoneFrame: React.FC<{children: React.ReactNode; bg?: string; tilt?: number; time?: string; dark?: boolean; c?: string}> = ({children, bg = '#f6dce6', tilt = 0, time = '21:47', dark, c = '#c9b6ea'}) => {
+	const sc = dark ? '#fffaf2' : '#2a2430';
+	return (
+		<g>
+			<rect width={W} height={H} fill={bg} />
+			{Array.from({length: 18}).map((_, i) => <path key={i} d={HEART} transform={`translate(${rnd(i) * 1080} ${rnd(i + 30) * 1920}) scale(${0.6 + rnd(i + 2)})`} fill="#fff" opacity={0.35} />)}
+			<g transform={`rotate(${tilt} 540 960)`}>
+				{/* soft glow of the screen */}
+				<rect x={120} y={130} width={840} height={1580} rx={110} fill="#fff6e8" opacity={0.25} />
+				{/* side buttons */}
+				<R x={148} y={420} w={20} h={80} f="#3a3440" r={6} sw={4} />
+				<R x={148} y={530} w={20} h={130} f="#3a3440" r={6} sw={4} />
+				<R x={148} y={680} w={20} h={130} f="#3a3440" r={6} sw={4} />
+				<R x={912} y={520} w={20} h={190} f="#3a3440" r={6} sw={4} />
+				{/* case + body + bezel */}
+				<rect x={150} y={160} width={780} height={1520} rx={84} fill={c} stroke={OL} strokeWidth={8} />
+				<rect x={166} y={176} width={748} height={1488} rx={70} fill="#1e1a24" />
+				<rect x={186} y={196} width={708} height={1448} rx={52} fill="#fbf6f2" />
+				<svg x={186} y={196} width={708} height={1448} viewBox="0 0 708 1448">
+					{children}
+					{/* status bar */}
+					<g>
+						<text x={64} y={50} fontFamily={F} fontWeight={700} fontSize={30} fill={sc}>{time}</text>
+						{[0, 1, 2, 3].map((i) => <rect key={i} x={540 + i * 11} y={44 - 8 - i * 5} width={7} height={8 + i * 5} rx={2} fill={sc} />)}
+						<path d="M 596 40 q 14 -14 28 0 M 601 46 q 9 -8 18 0" stroke={sc} strokeWidth={4} fill="none" strokeLinecap="round" />
+						<circle cx={610} cy={51} r={3} fill={sc} />
+						<rect x={636} y={28} width={44} height={22} rx={6} fill="none" stroke={sc} strokeWidth={3} />
+						<rect x={640} y={32} width={30} height={14} rx={3} fill={sc} />
+						<rect x={682} y={34} width={4} height={10} rx={2} fill={sc} />
+					</g>
+					{/* home bar */}
+					<rect x={244} y={1420} width={220} height={10} rx={5} fill={sc} opacity={0.55} />
+				</svg>
+				{/* island with the camera */}
+				<rect x={450} y={212} width={180} height={50} rx={25} fill="#0e0c12" />
+				<circle cx={600} cy={237} r={11} fill="#262438" />
+				<circle cx={603} cy={234} r={4} fill="#5a6a9a" />
+				{/* reflection on the glass */}
+				<path d="M 200 220 L 420 220 L 200 700 Z" fill="#fff" opacity={0.07} />
+				<path d="M 860 1100 L 880 1100 L 880 1620 L 640 1620 Z" fill="#fff" opacity={0.05} />
+			</g>
 		</g>
-	</g>
-);
+	);
+};
 export const ChatTop: React.FC<{name: string; sub?: string; c?: string}> = ({name, sub, c = '#c9b6ea'}) => (
 	<g>
-		<rect width={708} height={180} fill="#efe6f6" />
-		<circle cx={100} cy={110} r={48} fill={c} stroke={OL} strokeWidth={4} />
-		<Tx x={100} y={126} s={44} c="#fffaf2">{name[0]}</Tx>
-		<Tx x={170} y={110} s={44} a="start">{name}</Tx>
-		{sub && <Tx x={170} y={152} s={28} a="start" c="#8a7aa0">{sub}</Tx>}
+		<rect width={708} height={200} fill="#efe6f6" />
+		<line x1={0} y1={200} x2={708} y2={200} stroke="#d8cce4" strokeWidth={3} />
+		<path d="M 46 104 L 26 124 L 46 144" stroke="#7a5aa8" strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+		<circle cx={110} cy={124} r={46} fill={c} stroke={OL} strokeWidth={4} />
+		<circle cx={98} cy={110} r={12} fill="#fff" opacity={0.35} />
+		<Tx x={110} y={140} s={42} c="#fffaf2">{name[0]}</Tx>
+		<circle cx={146} cy={158} r={11} fill="#5ad08a" stroke="#efe6f6" strokeWidth={4} />
+		<Tx x={176} y={120} s={42} a="start">{name}</Tx>
+		{sub && <Tx x={176} y={162} s={28} a="start" c="#8a7aa0">{sub}</Tx>}
+		{/* call + menu */}
+		<path d="M 590 106 q -6 18 10 34 q 16 16 34 10 l 4 -12 l -14 -8 l -8 8 q -12 -6 -18 -18 l 8 -8 l -8 -14 Z" fill="#7a5aa8" />
+		<g fill="#7a5aa8">{[0, 1, 2].map((i) => <circle key={i} cx={676} cy={108 + i * 16} r={5} />)}</g>
 	</g>
 );
-export const Bubble: React.FC<{y: number; text: string[]; me?: boolean; time?: string; read?: boolean; op?: number}> = ({y, text, me, time = '21:47', read, op = 1}) => {
-	const w = Math.min(560, Math.max(...text.map((l) => l.length)) * 23 + 80);
+export const Bubble: React.FC<{y: number; text: string[]; me?: boolean; time?: string; read?: boolean; op?: number; av?: string; avC?: string}> = ({y, text, me, time = '21:47', read, op = 1, av, avC = '#f6c6d8'}) => {
+	const w = Math.min(560, Math.max(...text.map((l) => l.length)) * 23 + 110);
 	const h = 40 + text.length * 50 + 30;
-	const x = me ? 708 - w - 30 : 30;
+	const x = me ? 708 - w - 30 : av ? 104 : 30;
+	const fill = me ? '#d8ccf4' : '#ffffff';
+	const tail = me ? `M ${x + w - 36} ${y + h - 3} Q ${x + w + 6} ${y + h + 4} ${x + w + 20} ${y + h + 10} Q ${x + w + 2} ${y + h - 14} ${x + w - 4} ${y + h - 40}` : `M ${x + 36} ${y + h - 3} Q ${x - 6} ${y + h + 4} ${x - 20} ${y + h + 10} Q ${x - 2} ${y + h - 14} ${x + 4} ${y + h - 40}`;
 	return (
 		<g opacity={op}>
-			<R x={x} y={y} w={w} h={h} f={me ? '#d8ccf4' : '#ffffff'} r={30} sw={3} />
+			{av && !me && <g><circle cx={58} cy={y + h - 26} r={32} fill={avC} stroke={OL} strokeWidth={3} /><Tx x={58} y={y + h - 14} s={30} c="#fffaf2">{av}</Tx></g>}
+			<path d={tail} fill={fill} stroke={OL} strokeWidth={3} strokeLinejoin="round" />
+			<R x={x} y={y} w={w} h={h} f={fill} r={30} sw={3} />
+			<path d={tail} fill={fill} />
+			<rect x={me ? x + w - 60 : x + 4} y={y + h - 40} width={56} height={36} fill={fill} />
 			{text.map((l, i) => <Tx key={i} x={x + 30} y={y + 64 + i * 50} s={38} a="start">{l}</Tx>)}
-			<Tx x={x + w - 24} y={y + h - 16} s={24} a="end" c="#8a7aa0">{time}{me ? (read ? ' ✓✓' : ' ✓') : ''}</Tx>
+			<Tx x={x + w - 24} y={y + h - 16} s={24} a="end" c={read ? '#5a8ad0' : '#8a7aa0'}>{time}{me ? (read ? ' ✓✓' : ' ✓') : ''}</Tx>
+		</g>
+	);
+};
+/* on-screen keyboard (bottom of the 708 x 1448 screen); hit = index of the key being pressed */
+export const Keyboard: React.FC<{y?: number; hit?: number}> = ({y = 900, hit = -1}) => {
+	const rows = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю'];
+	let n = 0;
+	return (
+		<g>
+			<rect x={0} y={y} width={708} height={1448 - y} fill="#d8d2e0" />
+			{rows.map((r, ri) => {
+				const kw = 708 / 11;
+				const x0 = (708 - r.length * kw) / 2;
+				return [...r].map((ch, i) => {
+					const k = n++;
+					const on = k === hit;
+					return (
+						<g key={`${ri}${i}`}>
+							<rect x={x0 + i * kw + 4} y={y + 24 + ri * 96} width={kw - 8} height={80} rx={10} fill={on ? '#b8acd0' : '#fffaf2'} stroke="#b8b0c4" strokeWidth={2} />
+							<Tx x={x0 + i * kw + kw / 2} y={y + 78 + ri * 96} s={36} c="#3a3440">{ch}</Tx>
+						</g>
+					);
+				});
+			})}
+			<rect x={160} y={y + 316} width={388} height={80} rx={10} fill="#fffaf2" stroke="#b8b0c4" strokeWidth={2} />
+			<Tx x={354} y={y + 368} s={28} c="#8a8098">пробел</Tx>
+			<rect x={20} y={y + 316} width={124} height={80} rx={10} fill="#c4bccf" />
+			<Tx x={82} y={y + 368} s={30} c="#3a3440">123</Tx>
+			<rect x={564} y={y + 316} width={124} height={80} rx={10} fill="#9a7ad8" />
+			<path d="M 610 356 l 30 0 m -12 -12 l 12 12 l -12 12" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" />
 		</g>
 	);
 };

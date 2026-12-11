@@ -37,9 +37,16 @@ const IMPACTS: [number, number][] = [[2.15, 1.0], [T(59), 0.7], [T(152) + 0.1, 1
 const damp = (t: number, t0: number, f = 26, d = 7) => (t < t0 ? 0 : Math.exp(-(t - t0) * d) * Math.sin((t - t0) * f));
 const quake = (t: number) => IMPACTS.reduce((a, [t0, k]) => a + k * damp(t, t0, 55, 9), 0);
 
+/* figure units -> screen */
+const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: number): [number, number] => [x + u * s, y + (v - (who === 'girl' ? 3910 : 3880)) * s];
 /* ---------- characters ---------- */
+/* a held prop. node is drawn in "prop space": screen px of a figure at s = 0.25, origin = centre of the palm,
+   turned by rot (+ follow x the forearm angle). grip = how the fingers close on it (drawn by us, the figure's own
+   open hand is hidden on that arm). w = half width of the held thing (palm / cup grips put thumb and fingers on its edges). */
+type Grip = 'fist' | 'palm' | 'cup' | 'pinch';
+type Hold = {node?: React.ReactNode; grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
 type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
-	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number};
+	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold};
 const FB = 3880, FG = 3910;
 /* arm geometry (matches AnimeFig) so every pose can be resolved to hand + elbow and blended */
 const GEO = {girl: {sh: 300, shY: 593, up: 610, fore: 570}, boy: {sh: 378, shY: 657, up: 590, fore: 560}};
@@ -57,7 +64,100 @@ const elbowOf = (who: 'girl' | 'boy', sd: number, tg: [number, number]): [number
 	const a1 = Math.cos(b0 + al) > Math.cos(b0 - al) ? b0 + al : b0 - al;
 	return [sx + Math.sin(a1) * g.up, sy + Math.cos(a1) * g.up];
 };
-const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean = 0, seed = 0, reachL, reachR, elbowL, elbowR, armL, armR}) => {
+/* hand sizes as AnimeFig draws them with Fig's handS */
+const INK = '#1e1513', SKIN = '#f9dcca';
+const HAND = {girl: {f: 72 * 1.6, slW: 114}, boy: {f: 80 * 1.5, slW: 142}};
+const handDims = (who: 'girl' | 'boy', o?: FigOutfit) => {
+	const K = (o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG)).kind;
+	const slW = HAND[who].slW * (K === 'puffer' ? 1.22 : K === 'coat' ? 1.08 : 1);
+	const f = HAND[who].f;
+	const short = K === 'tee' || K === 'dress';
+	const hOff = short ? 6 : slW * 0.32;
+	return {f, slW, short, pc: hOff + 0.42 * f};
+};
+/* Fig's own wrapper: sway shift + lean about the feet */
+const wrapAng = (lean: number, t: number, seed: number) => lean + Math.sin(t * 0.7 + seed) * 0.35;
+const wrapFwd = (p: [number, number], x: number, y: number, lean: number, t: number, seed: number): [number, number] => {
+	const a = (wrapAng(lean, t, seed) * Math.PI) / 180, dx = p[0] - x, dy = p[1] - y;
+	return [x + dx * Math.cos(a) - dy * Math.sin(a) + Math.sin(t * 1.1 + seed) * 4, y + dx * Math.sin(a) + dy * Math.cos(a)];
+};
+const wrapInv = (p: [number, number], x: number, y: number, lean: number, t: number, seed: number): [number, number] => {
+	const a = (-wrapAng(lean, t, seed) * Math.PI) / 180, dx = p[0] - Math.sin(t * 1.1 + seed) * 4 - x, dy = p[1] - y;
+	return [x + dx * Math.cos(a) - dy * Math.sin(a), y + dx * Math.sin(a) + dy * Math.cos(a)];
+};
+type FigPos = {who: 'girl' | 'boy'; x: number; y: number; s?: number; t: number; seed?: number; lean?: number; o?: FigOutfit};
+const SEED = {girl: 0.3, boy: 2.1};
+/* centre of the palm on screen, for a wrist at r (figure units) */
+const palmScreen = (F: FigPos, sd: number, r: [number, number], el?: [number, number]): [number, number] => {
+	const s = F.s ?? 0.25, seed = F.seed ?? SEED[F.who];
+	const e = el ?? elbowOf(F.who, sd, r);
+	const a = Math.atan2(r[0] - e[0], r[1] - e[1]);
+	const {pc} = handDims(F.who, F.o);
+	const br = Math.sin((F.t + seed) * 2.3) * 1.2;
+	const p = at(F.who, F.x, F.y, s, r[0] + Math.sin(a) * pc, r[1] + br + Math.cos(a) * pc);
+	return wrapFwd(p, F.x, F.y, F.lean ?? 0, F.t, seed);
+};
+/* the wrist position that puts the palm centre on a screen point */
+const reachTo = (F: FigPos, sd: number, P: [number, number]): [number, number] => {
+	const s = F.s ?? 0.25, seed = F.seed ?? SEED[F.who];
+	const q = wrapInv(P, F.x, F.y, F.lean ?? 0, F.t, seed);
+	const u = (q[0] - F.x) / s, v = (q[1] - F.y) / s + (F.who === 'girl' ? FG : FB) - Math.sin((F.t + seed) * 2.3) * 1.2;
+	const {pc} = handDims(F.who, F.o);
+	let r: [number, number] = [u, v];
+	for (let i = 0; i < 6; i++) {
+		const e = elbowOf(F.who, sd, r);
+		const a = Math.atan2(r[0] - e[0], r[1] - e[1]);
+		r = [u - Math.sin(a) * pc, v - Math.cos(a) * pc];
+	}
+	return r;
+};
+const lw = 3.4; // hand outline, prop px
+/* the parts of a gripping hand. Hand frame: origin = palm centre, +y = toward the finger tips, px units */
+const HandBack: React.FC<{F: number; sd: number; grip: Grip; pc: number}> = ({F, sd, grip, pc}) => {
+	if (grip === 'fist') return <ellipse cx={0} cy={-pc * 0.25} rx={F * 0.56} ry={pc * 0.62 + F * 0.12} fill={SKIN} stroke={INK} strokeWidth={lw} />;
+	// open palm with the fingers bent forward behind the object
+	const fx = [-0.36, -0.12, 0.12, 0.36].map((k) => k * F * 1.25);
+	return (
+		<g>
+			{fx.map((x0, i) => <path key={i} d={`M ${x0} ${F * 0.1} Q ${x0 * 1.05} ${F * 0.55} ${x0 * 1.1 + sd * 2} ${F * (0.62 + (i === 1 || i === 2 ? 0.12 : 0))}`} stroke={INK} strokeWidth={F * 0.3 + lw * 2} fill="none" strokeLinecap="round" />)}
+			<path d={`M ${-F * 0.64} ${-pc * 0.5} Q ${-F * 0.66} ${F * 0.3} 0 ${F * 0.32} Q ${F * 0.66} ${F * 0.3} ${F * 0.64} ${-pc * 0.5} Z`} fill={SKIN} stroke={INK} strokeWidth={lw} />
+			{fx.map((x0, i) => <path key={i} d={`M ${x0} ${F * 0.1} Q ${x0 * 1.05} ${F * 0.55} ${x0 * 1.1 + sd * 2} ${F * (0.62 + (i === 1 || i === 2 ? 0.12 : 0))}`} stroke={SKIN} strokeWidth={F * 0.3} fill="none" strokeLinecap="round" />)}
+		</g>
+	);
+};
+const Roll: React.FC<{x: number; y: number; w: number; h: number; rot?: number}> = ({x, y, w, h, rot = 0}) => (
+	<rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={SKIN} stroke={INK} strokeWidth={lw} transform={rot ? `rotate(${rot} ${x} ${y})` : undefined} />
+);
+/* fingers in front of the object, prop frame. ts = thumb side, ps = side the palm is on */
+const HandFront: React.FC<{F: number; grip: Grip; w: number; ts: number; ps: number}> = ({F, grip, w, ts, ps}) => {
+	if (grip === 'fist') {
+		// four curled fingers wrapped around a handle that runs along y, the thumb across them
+		const rw = F * 0.78, rh = F * 0.27;
+		return (
+			<g>
+				{[0, 1, 2, 3].map((i) => <Roll key={i} x={-ts * F * 0.08} y={-F * 0.34 + i * rh * 0.92} w={rw - (i === 3 ? F * 0.12 : 0)} h={rh} />)}
+				<Roll x={ts * F * 0.08} y={-F * 0.42} w={F * 0.62} h={F * 0.28} rot={ts * -14} />
+				<circle cx={-ts * F * 0.3} cy={-F * 0.36} r={F * 0.05} fill={INK} opacity={0.25} />
+			</g>
+		);
+	}
+	if (grip === 'palm') return (
+		<g>
+			{/* thumb over one edge, finger tips over the other */}
+			<Roll x={ts * (w - F * 0.06)} y={F * 0.05} w={F * 0.26} h={F * 0.62} rot={ts * 12} />
+			{[0, 1, 2].map((i) => <Roll key={i} x={-ts * (w - F * 0.02)} y={-F * 0.22 + i * F * 0.24} w={F * 0.3} h={F * 0.2} />)}
+		</g>
+	);
+	if (grip === 'cup') return (
+		<g>
+			{[0, 1, 2, 3].map((i) => <Roll key={i} x={ps * (w - F * 0.3)} y={-F * 0.3 + i * F * 0.22} w={F * 0.72 - (i === 3 ? F * 0.14 : 0)} h={F * 0.22} />)}
+			<Roll x={ps * (w - F * 0.05)} y={-F * 0.62} w={F * 0.24} h={F * 0.42} rot={ps * 20} />
+		</g>
+	);
+	// pinch: the thumb pressed on the front
+	return <Roll x={-ps * F * 0.12} y={-F * 0.05} w={F * 0.26} h={F * 0.56} rot={ps * 30} />;
+};
+const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean = 0, seed = 0, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
 	const m = mouth ?? mouthAt(t, who === 'girl' ? 'd' : 't');
 	const talk = talking(t, who === 'girl' ? 'd' : 't');
 	const ex = (m !== undefined && expr === 'calm' ? 'talk' : expr) as 'calm';
@@ -66,10 +166,62 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 	const headTilt = tilt + Math.sin(t * 0.8 + seed) * 2 + (talk ? Math.sin(t * 5.5) * 3 : 0);
 	const rL = armL ? undefined : reachL ?? rest(who, -1, t + seed);
 	const rR = armR ? undefined : reachR ?? rest(who, 1, t + seed);
+	const eL = rL ? elbowL ?? elbowOf(who, -1, rL) : undefined;
+	const eR = rR ? elbowR ?? elbowOf(who, 1, rR) : undefined;
+	const oo = o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG);
+	const hs = who === 'girl' ? 1.6 : 1.5;
+	const fig = (handS: number) => (
+		<AnimeFig who={who} x={x} y={y} s={s} o={oo} t={t + seed} expr={ex} look={look} tilt={headTilt} mouth={m} handS={handS}
+			armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={eL} elbowR={eR} />
+	);
+	const D = handDims(who, oo);
+	const br = Math.sin((t + seed) * 2.3) * 1.2;
+	const sides = ([[-1, rL, eL, holdL], [1, rR, eR, holdR]] as [number, [number, number] | undefined, [number, number] | undefined, Hold | undefined][]).map(([sd, r, e, h]) => {
+		if (!r || !e) return null;
+		const a = Math.atan2(r[0] - e[0], r[1] - e[1]);
+		const [wx, wy] = at(who, x, y, s, r[0], r[1] + br);
+		return {sd, h, a, deg: (-a * 180) / Math.PI, px: wx + Math.sin(a) * D.pc * s, py: wy + Math.cos(a) * D.pc * s};
+	});
+	const held = sides.filter((q) => q && q.h) as NonNullable<(typeof sides)[number]>[];
+	const K4 = s / 0.25;
+	const F = D.f / 4, pc = D.pc / 4;
+	const cuffC = oo.kind === 'shirt' ? oo.top : oo.topSh;
+	const frames = held.map((q) => {
+		const h = q.h as Hold;
+		const grip = h.grip ?? 'fist';
+		const prot = (h.follow ?? 0) * q.deg + (h.rot ?? 0) + (h.sw ?? 0) * Math.sin(t * 2.2 + seed + q.sd);
+		const dl = ((q.deg - prot) * Math.PI) / 180;
+		const ts0 = -q.sd * Math.cos(dl);
+		const ts = Math.abs(ts0) > 0.2 ? Math.sign(ts0) : -q.sd;
+		const ps0 = Math.sin(dl);
+		const ps = Math.abs(ps0) > 0.3 ? Math.sign(ps0) : q.sd;
+		return {q, h, grip, prot, ts, ps, base: `translate(${q.px} ${q.py}) scale(${K4})`};
+	});
 	return (
-		<g transform={`translate(${shift} 0) rotate(${lean + Math.sin(t * 0.7 + seed) * 0.35} ${x} ${y})`}>
-			<AnimeFig who={who} x={x} y={y} s={s} o={o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG)} t={t + seed} expr={ex} look={look} tilt={headTilt} mouth={m} handS={who === 'girl' ? 1.6 : 1.5}
-				armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={rL ? elbowL ?? elbowOf(who, -1, rL) : undefined} elbowR={rR ? elbowR ?? elbowOf(who, 1, rR) : undefined} />
+		<g transform={`translate(${shift} 0) rotate(${wrapAng(lean, t, seed)} ${x} ${y})`}>
+			{fig(held.length ? 0.001 : hs)}
+			{/* the free hand keeps the figure's own drawing: a copy of the figure, clipped around that hand */}
+			{held.length > 0 && sides.filter((q) => q && !q.h).map((q) => {
+				const qq = q as NonNullable<typeof q>;
+				const id = `zh${who}${Math.round(x)}_${Math.round(y)}_${qq.sd}`;
+				const cx = qq.px + Math.sin(qq.a) * D.f * 0.45 * s, cy = qq.py + Math.cos(qq.a) * D.f * 0.45 * s;
+				return (
+					<g key={qq.sd}>
+						<defs><clipPath id={id}><circle cx={cx} cy={cy} r={D.f * 1.35 * s} /></clipPath></defs>
+						<g clipPath={`url(#${id})`}>{fig(hs)}</g>
+					</g>
+				);
+			})}
+			{frames.map(({q, grip, base}) => <g key={`b${q.sd}`} transform={`${base} rotate(${q.deg})`}><HandBack F={F} sd={q.sd} grip={grip} pc={pc} /></g>)}
+			{frames.map(({q, h, prot, base}) => h.node ? <g key={`p${q.sd}`} transform={`${base} rotate(${prot})`}>{h.node}</g> : null)}
+			{frames.map(({q, h, grip, prot, ts, ps, base}) => <g key={`f${q.sd}`} transform={`${base} rotate(${prot})`}><HandFront F={F} grip={grip} w={h.w ?? 6} ts={ts} ps={ps} /></g>)}
+			{/* the sleeve cuff stays over the wrist */}
+			{!D.short && frames.map(({q, base}) => (
+				<g key={`c${q.sd}`} transform={`${base} rotate(${q.deg}) translate(0 ${-pc})`}>
+					<path d={`M ${-D.slW / 8} 0 A ${D.slW / 8} ${D.slW / 8} 0 0 0 ${D.slW / 8} 0 L ${D.slW / 8} -6 L ${-D.slW / 8} -6 Z`} fill={cuffC} />
+					<path d={`M ${-D.slW / 8} 0 A ${D.slW / 8} ${D.slW / 8} 0 0 0 ${D.slW / 8} 0`} fill="none" stroke={INK} strokeWidth={4.5} />
+				</g>
+			))}
 		</g>
 	);
 };
@@ -138,8 +290,6 @@ const drawSmooth = (shot: Shot, t: number) => {
 	const w = trees.map((_, k) => LAGS.length - k);
 	return replaceFigs(trees[0], blendPose(lists, w), {i: 0});
 };
-/* figure units -> screen */
-const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: number, v: number): [number, number] => [x + u * s, y + (v - (who === 'girl' ? FG : FB)) * s];
 const CROSS = {reachL: [170, 1250] as [number, number], elbowL: [-330, 1360] as [number, number], reachR: [-170, 1200] as [number, number], elbowR: [330, 1310] as [number, number]};
 const CHEEKS = {reachL: [-250, 260] as [number, number], elbowL: [-420, 1000] as [number, number], reachR: [250, 260] as [number, number], elbowR: [420, 1000] as [number, number]};
 
