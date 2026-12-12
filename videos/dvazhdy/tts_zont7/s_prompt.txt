@@ -1,0 +1,5 @@
+[childlike, scared, shouting] Мама! Тим сломался!
+[long pause]
+[childlike, excited, shouting] Мы не переезжаем! Никуда!
+[long pause]
+[childlike, giggling, teasing] И ещё сказал, что Тима от Даши всё равно не увезёшь.

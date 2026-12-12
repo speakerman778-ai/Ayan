@@ -927,11 +927,11 @@ const SHOTS: Shot[] = [
 		t0: L(11) - 0.15,
 		cam: (lt) => {
 			const t = lt + L(11) - 0.15;
-			const k = ramp(t, WS(11, 5) - 0.4, WS(11, 5) + 0.6);
+			const k = ramp(t, WS(11, 6) - 0.4, WS(11, 6) + 0.6);
 			return [620 - 320 * k, 1150 - 120 * k, 0.92 + 0.6 * k];
 		},
 		draw: (t) => ward(t, {tim: {expr: 'bored', look: 0.2, reachL: [-300, 2500], reachR: [300, 2500]}}),
-		over: (t) => <g>{t > WS(11, 3) - 0.2 && t < WS(11, 5) - 0.3 && <Bang x={880} y={360} t={t} at={WS(11, 3) - 0.2} text="№ 7" c="#c9d8ff" />}</g>,
+		over: (t) => <g>{t > WS(11, 3) - 0.2 && t < WS(11, 6) - 0.3 && <Bang x={880} y={360} t={t} at={WS(11, 3) - 0.2} text="№ 7" c="#c9d8ff" />}</g>,
 	},
 	/* 12. «Зато я теперь точно никуда не убегу.» */
 	{
