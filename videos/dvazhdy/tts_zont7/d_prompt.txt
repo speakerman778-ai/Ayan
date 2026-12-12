@@ -1,0 +1,23 @@
+[angry, shouting] Не ходи за мной!
+[long pause]
+[scared, shouting] Тим!
+[long pause]
+[panicked] Не двигайся! Соня, зови маму!
+[long pause]
+[grumbling, embarrassed] Я мимо шла.
+[long pause]
+[embarrassed, stubborn] Значит, долго шла.
+[long pause]
+[strict, teasing] Ты лежишь, а контрольную никто не отменял.
+[long pause]
+[furious, shouting] Лёва!!!
+[long pause]
+[softly] Последняя страница ещё пустая.
+[long pause]
+[shy, quiet] Какой?
+[long pause]
+[sad, quiet] Тебя выпишут, и вы уедете.
+[long pause]
+[embarrassed, groaning] Да что ж такое…
+[long pause]
+[smiling, warmly] Я теперь всегда мимо иду.
