@@ -19,7 +19,7 @@ BANNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../ads/ares_b
 BD = 5.48 / SPEED                  # длительность баннера в ролике
 FIRST = (10.0, 25.0)
 EVERY, TOL = 60.0, 5.0
-MIN_GAP = 0.45                     # пауза между репликами, куда можно вставить
+MIN_GAP = 0.35                     # пауза между репликами, куда можно вставить
 
 
 def dur(p):
