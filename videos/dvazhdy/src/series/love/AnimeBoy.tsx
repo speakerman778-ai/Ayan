@@ -7,7 +7,7 @@ import {useLook} from './Looks';
    and traced with a 50 % onion overlay:
    hair silhouette 20, face 20, chin 18, neck 10, lid bar 20 with 30-tall clubs, eye contour 7 (12 at the bottom), iris ring 8,
    nose 10, mouth 10, hair strands 10 in a darker hair colour (not ink), shine strokes 20. */
-export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'sleep';
+export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'sleep' | 'evil';
 export type BoyProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1f1410';
@@ -235,6 +235,7 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 		angry: {open: 0.66, slant: 0.8, brow: -142, bt: 0.9, m: 'teeth', look: 0},
 		sad: {open: 0.66, slant: -0.6, brow: -150, bt: -0.8, m: 'frown', look: 0},
 		sleep: {open: 0, slant: 0, brow: null, bt: 0, m: 'smile', look: 0},
+		evil: {open: 0.55, slant: 0.85, brow: -142, bt: 0.9, m: 'grin', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink);
 	const lk = look + cfg.look;
@@ -243,9 +244,9 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 	if (expr === 'calm' && mouth !== undefined && mouth > 0.3) mKind = 'grin';
 	if (expr === 'talk' && mo < 0.25) mKind = 'smile';
 	/* speak: lip sync from the film, any emotion opens the mouth per syllable (brows/eyes keep the emotion) */
-	if (speak && expr !== 'happy' && expr !== 'talk' && expr !== 'calm') mKind = 'o';
+	if (speak && expr !== 'happy' && expr !== 'talk' && expr !== 'calm' && expr !== 'evil') mKind = 'o';
 	if (speak === false && expr === 'shock' && mo < 0.2) mKind = 'o';
-	const blushK = expr === 'blush' ? 1 : expr === 'shock' || expr === 'happy' ? 0.7 : 0.45;
+	const blushK = expr === 'blush' || expr === 'evil' ? 1 : expr === 'shock' || expr === 'happy' ? 0.7 : 0.45;
 
 	const jaw = 'M -292 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 292 20';
 	const face = 'M -304 -250 L -304 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 304 20 L 304 -250 Z';
@@ -286,9 +287,9 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 			{/* blush with hatch strokes */}
 			{[-1, 1].map((d) => (
 				<g key={d}>
-					<ellipse cx={d * 200} cy={104} rx={expr === 'blush' ? 84 : 60} ry={expr === 'blush' ? 46 : 32} fill={`url(#${id}b)`} opacity={blushK} />
+					<ellipse cx={d * 200} cy={104} rx={expr === 'blush' || expr === 'evil' ? 84 : 60} ry={expr === 'blush' || expr === 'evil' ? 46 : 32} fill={`url(#${id}b)`} opacity={blushK} />
 					{[0, 1].map((k) => (
-						<line key={k} x1={d * (226 - k * 40)} y1={124} x2={d * (212 - k * 40)} y2={98} stroke="#b45466" strokeWidth={8} strokeLinecap="round" opacity={expr === 'blush' || expr === 'shock' ? 0.9 : 0.6} />
+						<line key={k} x1={d * (226 - k * 40)} y1={124} x2={d * (212 - k * 40)} y2={98} stroke="#b45466" strokeWidth={8} strokeLinecap="round" opacity={expr === 'blush' || expr === 'shock' || expr === 'evil' ? 0.9 : 0.6} />
 					))}
 				</g>
 			))}

@@ -4,7 +4,7 @@ import {useLook} from './Looks';
 /* Даша — bust in the big-eye webcomic manner (style study of the author's reference, own character).
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
-export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep';
+export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep' | 'evil';
 export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1e1513';
@@ -205,6 +205,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		sleep: {open: 0.04, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'flat', look: 0},
 		tantrum: {open: 0.89, round: false, slant: 1, brow: -182, bt: 0.75, bw: 19, m: 'yell', look: 0},
 		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
+		/* evil grin (author's reference 2026-12-12): brows down to the centre, narrowed eyes, wide open smile, strong blush */
+		evil: {open: 0.62, round: false, slant: 0.9, brow: -178, bt: 0.85, bw: 19, m: 'grin', look: 0},
 	}[expr];
 	const open = cfg.open * (1 - blink) * (LK.adult ? 0.8 : 1);
 	const lk = look + cfg.look;
@@ -213,8 +215,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : speak === undefined ? 0.6 : expr === 'shock' ? 0.4 : 0.05);
 	let mKind = (expr === 'talk' && mo < 0.25 ? 'smile' : cfg.m) as MK;
 	if (speak === false && (expr === 'smug' || expr === 'blush')) mKind = 'smile';
-	if (speak && expr !== 'tantrum' && expr !== 'sleep' && expr !== 'happy') mKind = 'o';
-	const blushK = expr === 'blush' ? 1 : expr === 'shock' || expr === 'happy' ? 0.6 : 0.3;
+	if (speak && expr !== 'tantrum' && expr !== 'sleep' && expr !== 'happy' && expr !== 'evil') mKind = 'o';
+	const blushK = expr === 'blush' || expr === 'evil' ? 1 : expr === 'shock' || expr === 'happy' ? 0.6 : 0.3;
 
 	// traced face: straight cheeks, then a long taper to a soft V chin
 	const face = 'M -292 -230 L -277 -90 L -263 0 L -257 40 Q -250 120 -209 176 Q -150 252 -66 302 Q -27 320 0 320 Q 27 320 66 302 Q 150 252 209 176 Q 250 120 257 40 L 263 0 L 277 -90 L 292 -230 Z';
@@ -277,8 +279,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			{/* blush, hatch strokes, freckles */}
 			{[-1, 1].map((d) => (
 				<g key={d}>
-					<ellipse cx={d * 180} cy={130} rx={expr === 'blush' ? 110 : 70} ry={expr === 'blush' ? 70 : 34} fill={`url(#${id}blush)`} opacity={blushK} />
-					{(expr === 'blush' || expr === 'shock' || expr === 'happy') &&
+					<ellipse cx={d * 180} cy={130} rx={expr === 'blush' || expr === 'evil' ? 110 : 70} ry={expr === 'blush' || expr === 'evil' ? 70 : 34} fill={`url(#${id}blush)`} opacity={blushK} />
+					{(expr === 'blush' || expr === 'shock' || expr === 'happy' || expr === 'evil') &&
 						[0, 1, 2].map((k) => <line key={k} x1={d * (140 + k * 28)} y1={146} x2={d * (152 + k * 28)} y2={120} stroke="#c85a6a" strokeWidth={6} strokeLinecap="round" opacity={0.8} />)}
 					{[[-198, 105], [-165, 125], [-227, 132]].map(([a, b], i) => (
 						<circle key={i} cx={-d * a} cy={b} r={8} fill="#d6927e" opacity={0.85} />
