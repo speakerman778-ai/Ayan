@@ -1,5 +1,6 @@
 import React from 'react';
 import {useLook} from './Looks';
+import {FaceFlush, FlushSteam} from './Flush';
 import {useHeadStyle, GirlHead2} from './HeadV2';
 import {SpecialEye, Fx, EyeKind, FxKind} from './ExprFx';
 
@@ -10,7 +11,7 @@ export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 
 	| 'rage' | 'doom' | 'cringe' | 'dread' | 'bored' | 'meh' | 'cocky' | 'proud' | 'sideeye' | 'panic' | 'stunned' | 'worry' | 'scream'
 	| 'inlove' | 'starry' | 'excited' | 'joy' | 'dreamy' | 'shy' | 'caught' | 'tender' | 'pout' | 'cry' | 'teary' | 'happycry' | 'innocent' | 'kiss'
 	| 'confused' | 'alert' | 'snore' | 'yandere';
-export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
+export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean; flush?: number};
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
@@ -245,7 +246,7 @@ export const GIRL_CFG = {
 };
 export type GIRL_CFG_T = {open: number; round: boolean; slant: number; brow: number; bt: number; bw: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean};
 
-const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all"}) => {
+const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all", flush = 0}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#9a7cb4', HAIR = LK.hair?.base ?? '#8a6ca6', HAIR_DK = LK.hair?.dk ?? '#7c609a', HAIR_FR = LK.hair?.fr ?? '#644a84', HAIR_LINE = LK.hair?.line ?? '#4e3868', HAIR_HI = LK.hair?.hi ?? '#cdb8e6';
 	const style = LK.style ?? 'long';
@@ -346,6 +347,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 					))}
 				</g>
 			))}
+			<FaceFlush face={face} k={flush} id={id} cy={130} w={180} />
 			<Fx fx={fx.filter((k) => k === 'tint' || k === 'blue')} t={t} face={face} ey={-12} id={`${id}t`} />
 			{/* nose: tiny hook */}
 			<path d="M 10 40 Q 2 64 8 90" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
@@ -407,6 +409,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			)}
 			{/* own accessory: gold star clip (reference has a triangle — we don't copy it) */}
 			{LK.clip !== false && <path d="M 150 -690 l 15 32 l 35 4 l -26 23 l 8 35 l -32 -19 l -32 19 l 8 -35 l -26 -23 l 35 -4 Z" fill="#f4c94c" stroke={INK} strokeWidth={10} strokeLinejoin="round" />}
+			<FlushSteam k={flush} t={t} y={-760} ink={INK} />
 			</g>
 		</>}</g>
 	);

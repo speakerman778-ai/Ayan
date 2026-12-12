@@ -65,6 +65,7 @@ import {EyeProba} from './series/love/EyeProba';
 import {StyleProba} from './series/love/StyleProba';
 import {HeadProba, HeadProbaFull} from './series/love/HeadProba';
 import {SosedProba} from './series/love/SosedProba';
+import {Parta1, PARTA1_SECONDS} from './series/love/Parta1Film';
 import {BlinyProba} from './series/love/Bliny';
 import {ProbeB} from './series/roul/ProbeB';
 import {ProbeC} from './series/roul/ProbeC';
@@ -121,15 +122,16 @@ export const Root: React.FC = () => (
 			<Composition id="Zont3" component={Zont3} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT3_SECONDS * 30)} />
 			<Composition id="Zont4" component={Zont4} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT4_SECONDS * 30)} />
 			<Composition id="Zont5" component={Zont5} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT5_SECONDS * 30)} />
-t		<Composition id="Zont6" component={Zont6} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT6_SECONDS * 30)} />
+		<Composition id="Zont6" component={Zont6} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT6_SECONDS * 30)} />
 			<Composition id="AnimeFlat" component={AnimeFlatSheet} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{which: "elevator"}} />
 			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="Bliny" component={BlinyProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{shot: 1}} />
 			<Composition id="EyeProba" component={EyeProba} width={1080} height={1920} fps={30} durationInFrames={60} />
 				<Composition id="StyleProba" component={StyleProba} width={2160} height={1920} fps={30} durationInFrames={60} />
-t		<Composition id="HeadProba" component={HeadProba} width={1080} height={1920} fps={30} durationInFrames={60} />
-t		<Composition id="HeadProbaFull" component={HeadProbaFull} width={1080} height={1920} fps={30} durationInFrames={60} />
-t		<Composition id="SosedProba" component={SosedProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{v: "a" as const}} />
+		<Composition id="HeadProba" component={HeadProba} width={1080} height={1920} fps={30} durationInFrames={60} />
+		<Composition id="HeadProbaFull" component={HeadProbaFull} width={1080} height={1920} fps={30} durationInFrames={60} />
+		<Composition id="Parta1" component={Parta1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA1_SECONDS * 30)} />
+		<Composition id="SosedProba" component={SosedProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{v: "a" as const}} />
 			<Composition id="ExprProba" component={ExprProba} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{who: 'g' as const, page: 0}} />
 			<Composition id="AProbeB" component={AProbeB} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AnimeProba" component={AnimeProba} width={1080} height={1920} fps={30} durationInFrames={120} />
