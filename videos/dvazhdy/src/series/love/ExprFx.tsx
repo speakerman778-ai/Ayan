@@ -30,27 +30,37 @@ export const SpecialEye: React.FC<{kind: EyeKind; cx: number; cy: number; side: 
 			</g>
 		);
 	}
-	if (kind === 'glass') {
-		// shock «glasses» eyes: big white disc, thick ring, inner ring, tiny iris dot
-		const px = cx + look * 10;
-		const sh = Math.sin(t * 40) * 3;
+	if (kind === 'glass' || kind === 'dot') {
+		/* reference shock eye: big white disc, very thick ink ring (heavier on top), lash prongs at the outer top,
+		   coloured iris ≈ 40 % of the disc with a dark ring, pupil and highlight. 'dot' (stunned): same disc, tiny dark iris */
+		const R = 100;
+		const dot = kind === 'dot';
+		const ir = dot ? 22 : 48;
+		const px = cx + look * 14 - side * (dot ? 0 : 6);
+		const py = cy + (dot ? 0 : 8);
+		const sh = dot ? 0 : Math.sin(t * 40) * 2.5;
 		return (
 			<g transform={`translate(${sh} 0)`}>
-				<circle cx={cx} cy={cy} r={100} fill="#fff" stroke={INK} strokeWidth={22} />
-				<circle cx={cx} cy={cy} r={68} fill="none" stroke={INK} strokeWidth={7} />
-				<circle cx={px} cy={cy + 4} r={26} fill={iris} stroke={INK} strokeWidth={6} />
-				<circle cx={px} cy={cy + 4} r={11} fill={INK} />
-				<circle cx={px - 9} cy={cy - 6} r={6} fill="#fff" />
-			</g>
-		);
-	}
-	if (kind === 'dot') {
-		// stunned blank: white oval, dot pupil
-		return (
-			<g>
-				<ellipse cx={cx} cy={cy} rx={84} ry={96} fill="#fff" stroke={INK} strokeWidth={12} />
-				<path d={`M ${cx - 84} ${cy - 20} Q ${cx} ${cy - 132} ${cx + 84} ${cy - 20}`} stroke={INK} strokeWidth={26} fill="none" strokeLinecap="round" />
-				<circle cx={cx + look * 20} cy={cy + 8} r={15} fill={INK} />
+				<circle cx={cx} cy={cy} r={R} fill="#fff" />
+				{dot ? (
+					<g>
+						<circle cx={px} cy={py} r={ir} fill={INK} />
+						<circle cx={px - 7} cy={py - 8} r={6} fill="#fff" />
+					</g>
+				) : (
+					<g>
+						<circle cx={px} cy={py} r={ir} fill={iris} stroke={irisDk} strokeWidth={8} />
+						<circle cx={px} cy={py + 2} r={ir * 0.45} fill={irisDk} />
+						<circle cx={px - ir * 0.36} cy={py - ir * 0.38} r={ir * 0.28} fill="#fff" />
+						<circle cx={px + ir * 0.4} cy={py + ir * 0.42} r={ir * 0.12} fill="#fff" />
+					</g>
+				)}
+				<circle cx={cx} cy={cy} r={R} fill="none" stroke={INK} strokeWidth={24} />
+				<path d={`M ${cx - R * 0.92} ${cy - R * 0.38} A ${R} ${R} 0 0 1 ${cx + R * 0.92} ${cy - R * 0.38}`} stroke={INK} strokeWidth={34} fill="none" strokeLinecap="round" />
+				<g stroke={INK} strokeWidth={14} strokeLinecap="round">
+					<line x1={cx + side * R * 0.78} y1={cy - R * 0.66} x2={cx + side * (R + 34)} y2={cy - R * 0.9} />
+					<line x1={cx + side * R * 0.94} y1={cy - R * 0.36} x2={cx + side * (R + 38)} y2={cy - R * 0.46} />
+				</g>
 			</g>
 		);
 	}
