@@ -5,7 +5,7 @@ import {kf} from '../antarctica/KidRig';
 import {AnimeFig, animeSit, walkPose, DASHA_FIG, FigOutfit, TIM_FIG} from './AnimeFig';
 import {CAST, CastId} from './Cast';
 import data from './zont6_words.json';
-import {Classroom, ClassDesk, Hall, Box} from './Zont2Sets';
+import {Classroom, ClassDesk, Hall, Box, LivingRoom, Sofa, SofaFront} from './Zont2Sets';
 import {GirlBust} from './AnimeGirl';
 import {Bubble, ChatTop, GY, HEART, OL, Phone, PhoneFrame, R, STAR, Tx, Cocoa, Canteen, CanteenTable, Corridor, Yard, Note, BagHeld} from './ZontSets';
 
@@ -781,19 +781,19 @@ const SHOTS: Shot[] = [
 		},
 		over: (t) => <g>{t > WS(2, 2) && t < WS(2, 2) + 1.4 && <Bang x={540} y={420} t={t} at={WS(2, 2)} text="У-У-У!" c="#ffd27a" />}</g>,
 	},
-	/* 3-4. Лёва: «Даш, это судьба. Или радио.» — «Я тебя ненавижу.» */
+	/* 3-4. Дома. Лёва: «Даш, это судьба. Или радио.» — «Я тебя ненавижу.» (Лёва — младший брат, это у них дома) */
 	{
 		t0: L(3) - 0.15,
-		cam: (lt) => [540, 1060, kf(lt, [[0, 1.55], [5, 1.62]])],
+		cam: (lt) => [540, 1150, kf(lt, [[0, 1.3], [5, 1.38]])],
 		draw: (t) => {
 			const hate = t > L(4) - 0.1;
 			return (
 				<g>
-					<Classroom t={t} />
-					<Side id="lyova" x={760} y={G - 40} t={t} spk="l" expr={hate ? 'innocent' : 'cocky'} look={-1} lean={-6} tilt={-8} reachL={[-200, 260]} elbowL={[-400, 900]} />
-					<ClassDesk x={780} y={1420} w={380} />
-					<Side id={D6} x={330} y={G + 60} t={t} spk="d" expr={hate ? 'meh' : 'cringe'} look={hate ? 1.1 : -0.2} tilt={hate ? 8 : 0} {...(hate ? gest('girl', t, 0.6) : {})} />
-					<ClassDesk x={330} y={1470} w={420} items={<g transform="translate(-60 -8)"><Book /></g>} />
+					<LivingRoom evening />
+					<Sofa x={420} seatY={GY + 10} w={620} />
+					<Side id={D6} x={380} y={G} t={t} sit={1} sitSide={1} spk="d" expr={hate ? 'meh' : 'cringe'} look={hate ? 1.1 : -0.2} tilt={hate ? 8 : 0} reachL={[-200, 1700]} {...(hate ? gest('girl', t, 0.6) : {reachR: [200, 1700]})} />
+					<SofaFront x={420} seatY={GY + 10} w={620} />
+					<Side id="lyova" x={820} y={G + 20} t={t} spk="l" expr={hate ? 'innocent' : 'cocky'} look={-1} lean={-6} tilt={-8} reachL={[-200, 260]} elbowL={[-400, 900]} />
 				</g>
 			);
 		},
