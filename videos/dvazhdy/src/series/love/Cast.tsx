@@ -4,7 +4,7 @@ import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG, DASHA_WEAR, TIM_WEAR} from './A
 import {CharLook, HAIRS, IRISES} from './Looks';
 
 /* Side characters of «Один зонт»: own looks on the Даша/Тим rigs */
-export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid';
+export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'dashaSch' | 'timSch';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
 	/* ===== «Один зонт» 3: деревня ===== */
@@ -16,6 +16,11 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 		o: {kind: 'tee', top: '#a9c6ea', topSh: '#8fb0da', accent: '#ffffff', bottom: 'shorts', pants: '#5a6070', pantsSh: '#4a5060', shoe: '#e8e8e8', shoeSh: '#bcbcbc'},
 		dims: {hem: 1500, split: 1700, floor: 2500, pHalf: 330, half: 330, waist: 330, hip: 330, up: 440, fore: 400}},
 	dashaS: {who: 'girl', lk: {}, o: DASHA_WEAR.summer},
+	dashaSch: {who: 'girl', lk: {}, o: DASHA_FIG},
+	timSch: {who: 'boy', lk: {}, o: TIM_FIG, k: 1.1},
+	/* Полина, отличница (серия 5): чёрное каре, очки, строгий жилет */
+	polina: {who: 'girl', lk: {hair: HAIRS.black, iris: IRISES.amber, style: 'bob', clip: false, glasses: true},
+		o: {kind: 'cardigan', top: '#5a6a9a', topSh: '#4a5888', inner: '#fffaf2', bottom: 'skirt', pants: '#3e4a6a', pantsSh: '#323c58', tights: '#e8c8b4', shoeKind: 'flat', shoe: '#3a2e2a', shoeSh: '#2a201c'}},
 	timS: {who: 'boy', lk: {}, o: TIM_WEAR.summer, k: 1.1},
 	dashaPj: {who: 'girl', lk: {}, o: DASHA_WEAR.pajama},
 	timPj: {who: 'boy', lk: {}, o: TIM_WEAR.pajama, k: 1.1},

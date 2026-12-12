@@ -1,0 +1,31 @@
+[excited, cheerful, shouting] Ура-а! Нас уже шесть тысяч шестьсот шестьдесят один! [happy] Спасибо вам огромное, вы лучшие! До десяти тысяч осталось всего три тысячи триста тридцать девять. [excited] Давайте добьём!
+[long pause]
+[flustered, shouting] Нет!
+[long pause]
+[shocked, indignant] Что значит «пока»?!
+[long pause]
+[cold, through teeth] Понятно.
+[long pause]
+[outraged] И эта тоже?!
+[long pause]
+[caught, embarrassed] Я не сижу. Я… изучаю.
+[long pause]
+[suspicious, quietly] Это… Полина?
+[long pause]
+[nervous, serious] Скажи честно. Кто она?
+[long pause]
+[flustered, quickly] Нет. Да. Не знаю!
+[long pause]
+[horrified, quietly] Ты это видел?
+[long pause]
+[stunned, slowly] Подожди. Другая — это…
+[long pause]
+[confused, nervous] Почему за дверью «у-у-у»?
+[long pause]
+[screaming] А-а-а!
+[long pause]
+[pouting, angry] Я тебя ненавижу.
+[long pause]
+[shy, quietly] …Лёву.
+[long pause]
+[happy, warmly] Спасибо, что смотрите! Помогите добить десять тысяч!
