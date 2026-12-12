@@ -1,10 +1,14 @@
 import React from 'react';
 import {useLook} from './Looks';
+import {SpecialEye, Fx, EyeKind, FxKind} from './ExprFx';
 
 /* Даша — bust in the big-eye webcomic manner (style study of the author's reference, own character).
    Geometry traced by onion-skin over the reference close-up. Origin: midpoint between the eyes.
    Face half-width ≈ 262, eye→chin ≈ 320, crown at −790, neck ±60. All sizes/strokes measured from the reference with a PIL scan. */
-export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep' | 'evil';
+export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep' | 'evil'
+	| 'rage' | 'doom' | 'cringe' | 'dread' | 'bored' | 'meh' | 'cocky' | 'proud' | 'sideeye' | 'panic' | 'stunned' | 'worry' | 'scream'
+	| 'inlove' | 'starry' | 'excited' | 'joy' | 'dreamy' | 'shy' | 'caught' | 'tender' | 'pout' | 'cry' | 'teary' | 'happycry' | 'innocent' | 'kiss'
+	| 'confused' | 'alert' | 'snore';
 export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1e1513';
@@ -129,7 +133,7 @@ const Brow: React.FC<{side: -1 | 1; y: number; tilt: number; thick: number}> = (
 	<path d={`M ${side * 12} ${y + tilt * 30} L ${side * 206} ${y - tilt * 22}`} stroke={INK} strokeWidth={thick} fill="none" strokeLinecap="round" />
 );
 
-type MK = 'grin' | 'o' | 'smile' | 'flat' | 'frown' | 'teeth' | 'yell';
+type MK = 'grin' | 'o' | 'smile' | 'flat' | 'frown' | 'teeth' | 'yell' | 'wave' | 'smirk' | 'pucker' | 'pout';
 const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	const y = 212;
 	if (kind === 'grin') {
@@ -177,6 +181,15 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 			</g>
 		);
 	}
+	if (kind === 'wave') return <path d={`M -66 ${y} q 16.5 -18 33 0 q 16.5 18 33 0 q 16.5 -18 33 0 q 16.5 18 33 0`} stroke={INK} strokeWidth={16} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+	if (kind === 'smirk') return <path d={`M -56 ${y - 2} Q 4 ${y + 22} 50 ${y - 6} Q 62 ${y - 14} 70 ${y - 30}`} stroke={INK} strokeWidth={16} fill="none" strokeLinecap="round" />;
+	if (kind === 'pout') return <path d={`M -34 ${y + 8} Q 0 ${y - 14} 34 ${y + 8}`} stroke={INK} strokeWidth={16} fill="none" strokeLinecap="round" />;
+	if (kind === 'pucker')
+		return (
+			<g stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round">
+				<path d={`M -8 ${y - 30} q 30 8 0 26 q 30 8 0 26`} />
+			</g>
+		);
 	if (kind === 'smile') return <path d={`M -44 ${y - 12} Q 0 ${y + 18} 44 ${y - 12}`} stroke={INK} strokeWidth={16} fill="none" strokeLinecap="round" />;
 	if (kind === 'frown') return <path d={`M -64 ${y + 16} Q -40 ${y - 22} 0 ${y - 22} Q 40 ${y - 22} 64 ${y + 16}`} stroke={INK} strokeWidth={18} fill="none" strokeLinecap="round" />;
 	return <path d={`M -30 ${y} L 30 ${y}`} stroke={INK} strokeWidth={16} strokeLinecap="round" />;
@@ -207,7 +220,40 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 		sad: {open: 0.75, round: false, slant: -0.8, brow: -200, bt: -0.8, bw: 15, m: 'frown', look: 0},
 		/* evil grin (author's reference 2026-12-12): brows down to the centre, narrowed eyes, wide open smile, strong blush */
 		evil: {open: 0.62, round: false, slant: 0.9, brow: -178, bt: 0.85, bw: 19, m: 'grin', look: 0},
-	}[expr];
+		/* full set from the reference study (6 episodes): eye = special eye, fx = marks, bl = strong blush, br = right brow raise, ex = keeps its mouth while speaking */
+		rage: {open: 0.8, round: false, slant: 1, brow: -180, bt: 0.9, bw: 20, m: 'frown', look: 0, fx: ['gloom', 'vein']},
+		doom: {open: 0, round: false, slant: 0, brow: -205, bt: -0.6, bw: 15, m: 'wave', look: 0, eye: 'shut', fx: ['gloom']},
+		cringe: {open: 0.5, round: false, slant: -0.2, brow: -205, bt: -0.5, bw: 15, m: 'wave', look: 0, fx: ['tint', 'sweat']},
+		dread: {open: 1, round: false, slant: 0, brow: -245, bt: -0.4, bw: 15, m: 'wave', look: 0, eye: 'glass', fx: ['blue', 'sweat']},
+		bored: {open: 0.45, round: false, slant: 0, brow: -195, bt: 0, bw: 15, m: 'flat', look: 0},
+		meh: {open: 0.5, round: false, slant: 0.1, brow: -192, bt: 0.1, bw: 16, m: 'o', look: 0, br: 46},
+		cocky: {open: 0.5, round: false, slant: 0.2, brow: -190, bt: 0.3, bw: 17, m: 'smirk', look: 0.4},
+		proud: {open: 0, round: false, slant: 0, brow: -215, bt: -0.1, bw: 15, m: 'smile', look: 0, eye: 'shut', fx: ['sparkle']},
+		sideeye: {open: 0.48, round: false, slant: 0.1, brow: -195, bt: 0.1, bw: 16, m: 'flat', look: 1.7},
+		panic: {open: 1, round: false, slant: 0, brow: -248, bt: -0.3, bw: 15, m: 'wave', look: 0, eye: 'glass', fx: ['sweat', 'stress']},
+		stunned: {open: 1, round: false, slant: 0, brow: -240, bt: 0, bw: 15, m: 'flat', look: 0, eye: 'dot'},
+		worry: {open: 1.05, round: false, slant: -0.6, brow: -225, bt: -0.75, bw: 15, m: 'wave', look: 0, fx: ['sweat']},
+		scream: {open: 1.12, round: false, slant: -0.2, brow: -242, bt: -0.4, bw: 16, m: 'yell', look: 0, fx: ['stress'], ex: true},
+		inlove: {open: 1, round: false, slant: 0, brow: -218, bt: -0.3, bw: 15, m: 'grin', look: 0, eye: 'heart', fx: ['hearts'], bl: 1, ex: true},
+		starry: {open: 1, round: false, slant: 0, brow: -228, bt: -0.3, bw: 15, m: 'o', look: 0, eye: 'star', fx: ['sparkle'], bl: 1},
+		excited: {open: 1.1, round: false, slant: -0.1, brow: -232, bt: -0.3, bw: 15, m: 'teeth', look: 0, fx: ['sparkle'], bl: 1, ex: true},
+		joy: {open: 0, round: false, slant: 0, brow: -218, bt: -0.2, bw: 15, m: 'grin', look: 0, fx: ['sparkle'], bl: 1, ex: true},
+		dreamy: {open: 0, round: false, slant: 0, brow: -212, bt: -0.35, bw: 15, m: 'smile', look: 0, eye: 'shut', fx: ['hearts'], bl: 1},
+		shy: {open: 0, round: false, slant: 0, brow: -208, bt: -0.6, bw: 15, m: 'wave', look: 0, eye: 'shut', fx: ['sweat'], bl: 1},
+		caught: {open: 0.5, round: false, slant: -0.3, brow: -200, bt: -0.5, bw: 15, m: 'wave', look: 1.5, fx: ['sweat'], bl: 1},
+		tender: {open: 0.55, round: false, slant: -0.2, brow: -205, bt: -0.4, bw: 15, m: 'smile', look: 0, bl: 1},
+		pout: {open: 0, round: false, slant: 0, brow: -188, bt: 0.45, bw: 17, m: 'pout', look: 0, eye: 'shut', bl: 1},
+		cry: {open: 0, round: false, slant: 0, brow: -205, bt: -0.85, bw: 15, m: 'frown', look: 0, eye: 'shut', fx: ['tears']},
+		teary: {open: 1, round: false, slant: -0.6, brow: -218, bt: -0.8, bw: 15, m: 'o', look: 0, fx: ['teary']},
+		happycry: {open: 0, round: false, slant: 0, brow: -212, bt: -0.45, bw: 15, m: 'grin', look: 0, fx: ['drop'], bl: 1, ex: true},
+		innocent: {open: 1, round: true, slant: 0, brow: -225, bt: -0.25, bw: 15, m: 'o', look: 0, fx: ['sparkle']},
+		kiss: {open: 0, round: false, slant: 0, brow: -212, bt: -0.3, bw: 15, m: 'pucker', look: 0, eye: 'shut', fx: ['hearts'], bl: 1},
+		confused: {open: 0.9, round: false, slant: -0.2, brow: -205, bt: -0.2, bw: 15, m: 'wave', look: 0.6, br: 50, fx: ['q']},
+		alert: {open: 1.12, round: false, slant: -0.1, brow: -240, bt: -0.2, bw: 16, m: 'o', look: 0, fx: ['ex', 'stress']},
+		snore: {open: 0, round: false, slant: 0, brow: -205, bt: -0.1, bw: 15, m: 'o', look: 0, eye: 'shut', fx: ['z']},
+	}[expr] as {open: number; round: boolean; slant: number; brow: number; bt: number; bw: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean};
+	const fx = cfg.fx ?? [];
+	const strong = expr === 'blush' || expr === 'evil' || !!cfg.bl;
 	const open = cfg.open * (1 - blink) * (LK.adult ? 0.8 : 1);
 	const lk = look + cfg.look;
 	/* speak defined: lip sync is driven by the film. Silent → nearly closed (a short shock keeps a small «о»);
@@ -215,8 +261,8 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 	const mo = mouth ?? (expr === 'talk' ? Math.abs(Math.sin(t * 8)) : speak === undefined ? 0.6 : expr === 'shock' ? 0.4 : 0.05);
 	let mKind = (expr === 'talk' && mo < 0.25 ? 'smile' : cfg.m) as MK;
 	if (speak === false && (expr === 'smug' || expr === 'blush')) mKind = 'smile';
-	if (speak && expr !== 'tantrum' && expr !== 'sleep' && expr !== 'happy' && expr !== 'evil') mKind = 'o';
-	const blushK = expr === 'blush' || expr === 'evil' ? 1 : expr === 'shock' || expr === 'happy' ? 0.6 : 0.3;
+	if (speak && expr !== 'tantrum' && expr !== 'sleep' && expr !== 'happy' && expr !== 'evil' && !cfg.ex && expr !== 'snore') mKind = 'o';
+	const blushK = strong ? 1 : expr === 'shock' || expr === 'happy' ? 0.6 : 0.3;
 
 	// traced face: straight cheeks, then a long taper to a soft V chin
 	const face = 'M -292 -230 L -277 -90 L -263 0 L -257 40 Q -250 120 -209 176 Q -150 252 -66 302 Q -27 320 0 320 Q 27 320 66 302 Q 150 252 209 176 Q 250 120 257 40 L 263 0 L 277 -90 L 292 -230 Z';
@@ -279,14 +325,15 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 			{/* blush, hatch strokes, freckles */}
 			{[-1, 1].map((d) => (
 				<g key={d}>
-					<ellipse cx={d * 180} cy={130} rx={expr === 'blush' || expr === 'evil' ? 110 : 70} ry={expr === 'blush' || expr === 'evil' ? 70 : 34} fill={`url(#${id}blush)`} opacity={blushK} />
-					{(expr === 'blush' || expr === 'shock' || expr === 'happy' || expr === 'evil') &&
+					<ellipse cx={d * 180} cy={130} rx={strong ? 110 : 70} ry={strong ? 70 : 34} fill={`url(#${id}blush)`} opacity={blushK} />
+					{(strong || expr === 'shock' || expr === 'happy') &&
 						[0, 1, 2].map((k) => <line key={k} x1={d * (140 + k * 28)} y1={146} x2={d * (152 + k * 28)} y2={120} stroke="#c85a6a" strokeWidth={6} strokeLinecap="round" opacity={0.8} />)}
 					{[[-198, 105], [-165, 125], [-227, 132]].map(([a, b], i) => (
 						<circle key={i} cx={-d * a} cy={b} r={8} fill="#d6927e" opacity={0.85} />
 					))}
 				</g>
 			))}
+			<Fx fx={fx.filter((k) => k === 'tint' || k === 'blue')} t={t} face={face} ey={-12} id={`${id}t`} />
 			{/* nose: tiny hook */}
 			<path d="M 10 40 Q 2 64 8 90" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
 			<Mouth kind={mKind} open={mo} />
@@ -327,10 +374,14 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				return <rect key={a} x={a - 26} y={yy - 9} width={52} height={18} rx={9} fill={HAIR_HI} transform={`rotate(${(a - 30) * 0.12} ${a} ${yy})`} />;
 			})}
 			{/* eyes + brows sit over the fringe like in the reference */}
-			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}l`} />
-			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={1} id={`${id}r`} />
+			{cfg.eye ? ([-1, 1] as const).map((sd) => (
+				<SpecialEye key={sd} kind={cfg.eye!} cx={sd * 123} cy={-12} side={sd} look={lk} iris={LK.iris?.mid ?? IRIS} irisDk={LK.iris?.dk ?? IRIS_DK} blink={blink} t={t} />
+			)) : <>
+			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 1.15 : 1} id={`${id}l`} />
+			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 1.15 : 1} id={`${id}r`} /></>}
 			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
-			<Brow side={1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
+			<Brow side={1} y={cfg.brow - (cfg.br ?? 0)} tilt={cfg.bt - (cfg.br ? 0.3 : 0)} thick={BROW} />
+			<Fx fx={fx.filter((k) => k !== 'tint' && k !== 'blue')} t={t} face={face} ey={-12} id={`${id}f`} />
 			{LK.glasses && <g fill="none" stroke="#5a3a2a" strokeWidth={14}>
 				{[-1, 1].map((d) => <rect key={d} x={d * 130 - 118} y={-150} width={236} height={190} rx={70} />)}
 				<path d="M -12 -90 Q 0 -104 12 -90" />
