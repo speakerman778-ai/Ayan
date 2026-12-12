@@ -862,6 +862,15 @@ export const AnimeFig: React.FC<{
 				{front()}
 				{scarf}
 			</g>
+			{/* shirt tucked into the skirt: the skirt's waistband is drawn over the shirt hem */}
+			{K === 'shirt' && bottom === 'skirt' && <g transform={`translate(0 ${dS})`}>
+				<clipPath id={`${cid}tk`}><rect x={-2000} y={Mh - 260} width={4000} height={300} /></clipPath>
+				<g clipPath={`url(#${cid}tk)`}>
+					<path d={mkSkirt(Mh, skirtBotS - dS)} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					{[-0.55, -0.18, 0.18, 0.55].map((f) => <path key={f} d={`M ${f * skirtTopW * 1.6} ${Mh - 100} Q ${f * skirtW * 0.9} ${(Mh + skirtBotS - dS) / 2} ${f * skirtW * 1.05} ${skirtBotS - dS - 10}`} stroke={o.pantsSh} strokeWidth={16} fill="none" />)}
+				</g>
+				<path d={`M ${-skirtTopW + 8} ${Mh - 170} L ${skirtTopW - 8} ${Mh - 170}`} stroke={o.pantsSh} strokeWidth={14} />
+			</g>}
 			{legsGroundFront}
 			{/* each arm whole: hand under the sleeve, sleeve outline, the torso refilled around the shoulder
 			    (sleeve and shirt read as one piece), then the sleeve fill. Two arms that cross keep a line between them. */}
