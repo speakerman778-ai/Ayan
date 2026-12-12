@@ -877,7 +877,7 @@ const SHOTS: Shot[] = [
 		screen: true,
 		cam: [540, 960, 1],
 		draw: (t) => {
-			const k1 = ramp(t, L(7) + 0.2, WS(7, 6)), k2 = ramp(t, WS(7, 6), LE(7));
+			const k1 = ramp(t, L(7) + 1.0, WS(7, 6)), k2 = ramp(t, WS(7, 6), LE(7));
 			const pen: V2 = k2 > 0 && k2 < 1 ? [300 + 560 * k2, 560] : k1 < 1 ? [300 + 500 * k1, 440] : [860, 560];
 			return (
 				<NotePage t={t}>
@@ -885,7 +885,7 @@ const SHOTS: Shot[] = [
 					<Hand$ x={290} y={560} text="ПОДОЗРЕВАЕМЫЕ:" k={k2} s={60} />
 					<Hand$ x={290} y={680} text="1." k={k2 * 3} s={60} />
 					<Hand$ x={290} y={800} text="2." k={k2 * 2} s={60} />
-					<PenHand x={pen[0]} y={pen[1] + Math.sin(t * 30) * 4} />
+					<PenHand x={pen[0]} y={pen[1] - 40 * (1 - ramp(t, L(7) + 0.6, L(7) + 1.0)) + (k1 > 0 ? Math.sin(t * 30) * 4 : 0)} />
 				</NotePage>
 			);
 		},
