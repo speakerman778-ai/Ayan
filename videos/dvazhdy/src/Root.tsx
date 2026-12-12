@@ -63,6 +63,7 @@ import {AProbeB} from './series/love/AProbeB';
 import {ExprProba} from './series/love/ExprProba';
 import {EyeProba} from './series/love/EyeProba';
 import {StyleProba} from './series/love/StyleProba';
+import {HeadProba, HeadProbaFull} from './series/love/HeadProba';
 import {BlinyProba} from './series/love/Bliny';
 import {ProbeB} from './series/roul/ProbeB';
 import {ProbeC} from './series/roul/ProbeC';
@@ -124,7 +125,9 @@ t		<Composition id="Zont6" component={Zont6} width={1080} height={1920} fps={30}
 			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="Bliny" component={BlinyProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{shot: 1}} />
 			<Composition id="EyeProba" component={EyeProba} width={1080} height={1920} fps={30} durationInFrames={60} />
-t		<Composition id="StyleProba" component={StyleProba} width={2160} height={1920} fps={30} durationInFrames={60} />
+				<Composition id="StyleProba" component={StyleProba} width={2160} height={1920} fps={30} durationInFrames={60} />
+t		<Composition id="HeadProba" component={HeadProba} width={1080} height={1920} fps={30} durationInFrames={60} />
+t		<Composition id="HeadProbaFull" component={HeadProbaFull} width={1080} height={1920} fps={30} durationInFrames={60} />
 			<Composition id="ExprProba" component={ExprProba} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{who: 'g' as const, page: 0}} />
 			<Composition id="AProbeB" component={AProbeB} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AnimeProba" component={AnimeProba} width={1080} height={1920} fps={30} durationInFrames={120} />

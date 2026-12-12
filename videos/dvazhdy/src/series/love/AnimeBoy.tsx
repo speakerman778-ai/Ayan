@@ -1,5 +1,6 @@
 import React from 'react';
 import {useLook} from './Looks';
+import {useHeadStyle, BoyHead2} from './HeadV2';
 import {SpecialEye, Fx, EyeKind, FxKind} from './ExprFx';
 
 /* Тим — bust in the big-eye webcomic manner (style study of the author's reference, own character: sandy hair, blue eyes, hoodie).
@@ -236,7 +237,52 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 	return <path d="M -30 200 L 30 200" stroke={INK} strokeWidth={14} strokeLinecap="round" />;
 };
 
-export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500}) => {
+export const BOY_CFG = {
+	calm: {open: 1, slant: 0, brow: null as number | null, bt: 0, m: 'smile', look: 0},
+	talk: {open: 1, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
+	smug: {open: 0.4, slant: 0, brow: null, bt: 0, m: 'smirk', look: 0},
+	shock: {open: 1, slant: 0, brow: -215, bt: 0.4, m: 'o', look: 0},
+	happy: {open: 0, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
+	blush: {open: 0.55, slant: -0.25, brow: null, bt: 0, m: 'wave', look: 0.7},
+	angry: {open: 0.66, slant: 0.8, brow: -142, bt: 0.9, m: 'teeth', look: 0},
+	sad: {open: 0.66, slant: -0.6, brow: -150, bt: -0.8, m: 'frown', look: 0},
+	sleep: {open: 0, slant: 0, brow: null, bt: 0, m: 'smile', look: 0},
+	evil: {open: 0.55, slant: 0.85, brow: -142, bt: 0.9, m: 'grin', look: 0},
+	/* full set from the reference study; eye 'shut' = his own closed arc, up = happy ^^ arc */
+	rage: {open: 0.6, slant: 0.9, brow: -140, bt: 0.95, m: 'frown', look: 0, fx: ['gloom', 'vein']},
+	doom: {open: 0, slant: 0, brow: -165, bt: -0.6, m: 'wave', look: 0, fx: ['gloom']},
+	cringe: {open: 0.45, slant: -0.2, brow: -165, bt: -0.5, m: 'wave', look: 0, fx: ['tint', 'sweat']},
+	dread: {open: 1, slant: 0, brow: -168, bt: -0.6, m: 'wave', look: 0, eye: 'glass', fx: ['blue', 'sweat']},
+	bored: {open: 0.42, slant: 0, brow: null, bt: 0, m: 'flat', look: 0},
+	meh: {open: 0.45, slant: 0.1, brow: -150, bt: 0.1, m: 'o', look: 0, br: 46},
+	cocky: {open: 0.42, slant: 0.2, brow: -150, bt: 0.3, m: 'smirk', look: 0.4, bl: 1},
+	proud: {open: 0, slant: 0, brow: -175, bt: -0.1, m: 'smile', look: 0, fx: ['sparkle']},
+	sideeye: {open: 0.45, slant: 0.1, brow: -150, bt: 0.1, m: 'flat', look: 1.4},
+	panic: {open: 1, slant: 0, brow: -168, bt: -0.6, m: 'wave', look: 0, eye: 'glass', fx: ['sweat', 'stress']},
+	stunned: {open: 1, slant: 0, brow: -178, bt: -0.15, m: 'flat', look: 0, eye: 'dot'},
+	worry: {open: 1, slant: -0.6, brow: -205, bt: -0.75, m: 'wave', look: 0, fx: ['sweat']},
+	scream: {open: 1, slant: 0, brow: -222, bt: -0.4, m: 'yell', look: 0, fx: ['stress'], ex: true, sh: true},
+	inlove: {open: 1, slant: 0, brow: -200, bt: -0.3, m: 'grin', look: 0, eye: 'heart', fx: ['hearts'], bl: 1, ex: true},
+	starry: {open: 1, slant: 0, brow: -210, bt: -0.3, m: 'o', look: 0, eye: 'star', fx: ['sparkle'], bl: 1},
+	excited: {open: 1, slant: 0, brow: -212, bt: -0.3, m: 'teeth', look: 0, fx: ['sparkle'], bl: 1, ex: true, sh: true},
+	joy: {open: 0, slant: 0, brow: -195, bt: -0.2, m: 'grin', look: 0, fx: ['sparkle'], bl: 1, ex: true, up: true},
+	dreamy: {open: 0, slant: 0, brow: -180, bt: -0.35, m: 'smile', look: 0, fx: ['hearts'], bl: 1},
+	shy: {open: 0, slant: 0, brow: -170, bt: -0.6, m: 'wave', look: 0, fx: ['sweat'], bl: 1},
+	caught: {open: 0.5, slant: -0.3, brow: -165, bt: -0.5, m: 'wave', look: 1.3, fx: ['sweat'], bl: 1},
+	tender: {open: 0.5, slant: -0.2, brow: -170, bt: -0.4, m: 'smile', look: 0, bl: 1},
+	pout: {open: 0, slant: 0, brow: -150, bt: 0.45, m: 'pout', look: 0, bl: 1},
+	cry: {open: 0, slant: 0, brow: -165, bt: -0.85, m: 'frown', look: 0, fx: ['tears']},
+	teary: {open: 1, slant: -0.6, brow: -200, bt: -0.8, m: 'o', look: 0, fx: ['teary']},
+	happycry: {open: 0, slant: 0, brow: -185, bt: -0.45, m: 'grin', look: 0, fx: ['drop'], bl: 1, ex: true, up: true},
+	innocent: {open: 1, slant: 0, brow: -205, bt: -0.25, m: 'o', look: 0, fx: ['sparkle'], sh: true},
+	kiss: {open: 0, slant: 0, brow: -180, bt: -0.3, m: 'pucker', look: 0, fx: ['hearts'], bl: 1},
+	confused: {open: 0.9, slant: -0.2, brow: -170, bt: -0.2, m: 'wave', look: 0.6, br: 50, fx: ['q']},
+	alert: {open: 1, slant: 0, brow: -222, bt: -0.2, m: 'o', look: 0, fx: ['ex', 'stress'], sh: true},
+	snore: {open: 0, slant: 0, brow: null, bt: 0, m: 'o', look: 0, fx: ['z']},
+};
+export type BOY_CFG_T = {open: number; slant: number; brow: number | null; bt: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean; up?: boolean; sh?: boolean};
+
+const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#bb8d4a', HAIR = LK.hair?.base ?? '#a97a3a', HAIR_DK = LK.hair?.dk ?? '#8a5e26', HAIR_BOT = LK.hair?.fr ?? '#6c4618', HAIR_LINE = LK.hair?.line ?? '#5e3c12', HAIR_HI = LK.hair?.hi ?? '#ecc994';
 	const id = React.useMemo(() => `bb${uid++}`, []);
@@ -246,49 +292,7 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 	const breathe = Math.sin(t * 2.2) * 5;
 	const hb = Math.sin(t * 1.4 - 0.6) * 2;
 
-	const cfg = {
-		calm: {open: 1, slant: 0, brow: null as number | null, bt: 0, m: 'smile', look: 0},
-		talk: {open: 1, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
-		smug: {open: 0.4, slant: 0, brow: null, bt: 0, m: 'smirk', look: 0},
-		shock: {open: 1, slant: 0, brow: -215, bt: 0.4, m: 'o', look: 0},
-		happy: {open: 0, slant: 0, brow: null, bt: 0, m: 'grin', look: 0},
-		blush: {open: 0.55, slant: -0.25, brow: null, bt: 0, m: 'wave', look: 0.7},
-		angry: {open: 0.66, slant: 0.8, brow: -142, bt: 0.9, m: 'teeth', look: 0},
-		sad: {open: 0.66, slant: -0.6, brow: -150, bt: -0.8, m: 'frown', look: 0},
-		sleep: {open: 0, slant: 0, brow: null, bt: 0, m: 'smile', look: 0},
-		evil: {open: 0.55, slant: 0.85, brow: -142, bt: 0.9, m: 'grin', look: 0},
-		/* full set from the reference study; eye 'shut' = his own closed arc, up = happy ^^ arc */
-		rage: {open: 0.6, slant: 0.9, brow: -140, bt: 0.95, m: 'frown', look: 0, fx: ['gloom', 'vein']},
-		doom: {open: 0, slant: 0, brow: -165, bt: -0.6, m: 'wave', look: 0, fx: ['gloom']},
-		cringe: {open: 0.45, slant: -0.2, brow: -165, bt: -0.5, m: 'wave', look: 0, fx: ['tint', 'sweat']},
-		dread: {open: 1, slant: 0, brow: -168, bt: -0.6, m: 'wave', look: 0, eye: 'glass', fx: ['blue', 'sweat']},
-		bored: {open: 0.42, slant: 0, brow: null, bt: 0, m: 'flat', look: 0},
-		meh: {open: 0.45, slant: 0.1, brow: -150, bt: 0.1, m: 'o', look: 0, br: 46},
-		cocky: {open: 0.42, slant: 0.2, brow: -150, bt: 0.3, m: 'smirk', look: 0.4, bl: 1},
-		proud: {open: 0, slant: 0, brow: -175, bt: -0.1, m: 'smile', look: 0, fx: ['sparkle']},
-		sideeye: {open: 0.45, slant: 0.1, brow: -150, bt: 0.1, m: 'flat', look: 1.4},
-		panic: {open: 1, slant: 0, brow: -168, bt: -0.6, m: 'wave', look: 0, eye: 'glass', fx: ['sweat', 'stress']},
-		stunned: {open: 1, slant: 0, brow: -178, bt: -0.15, m: 'flat', look: 0, eye: 'dot'},
-		worry: {open: 1, slant: -0.6, brow: -205, bt: -0.75, m: 'wave', look: 0, fx: ['sweat']},
-		scream: {open: 1, slant: 0, brow: -222, bt: -0.4, m: 'yell', look: 0, fx: ['stress'], ex: true, sh: true},
-		inlove: {open: 1, slant: 0, brow: -200, bt: -0.3, m: 'grin', look: 0, eye: 'heart', fx: ['hearts'], bl: 1, ex: true},
-		starry: {open: 1, slant: 0, brow: -210, bt: -0.3, m: 'o', look: 0, eye: 'star', fx: ['sparkle'], bl: 1},
-		excited: {open: 1, slant: 0, brow: -212, bt: -0.3, m: 'teeth', look: 0, fx: ['sparkle'], bl: 1, ex: true, sh: true},
-		joy: {open: 0, slant: 0, brow: -195, bt: -0.2, m: 'grin', look: 0, fx: ['sparkle'], bl: 1, ex: true, up: true},
-		dreamy: {open: 0, slant: 0, brow: -180, bt: -0.35, m: 'smile', look: 0, fx: ['hearts'], bl: 1},
-		shy: {open: 0, slant: 0, brow: -170, bt: -0.6, m: 'wave', look: 0, fx: ['sweat'], bl: 1},
-		caught: {open: 0.5, slant: -0.3, brow: -165, bt: -0.5, m: 'wave', look: 1.3, fx: ['sweat'], bl: 1},
-		tender: {open: 0.5, slant: -0.2, brow: -170, bt: -0.4, m: 'smile', look: 0, bl: 1},
-		pout: {open: 0, slant: 0, brow: -150, bt: 0.45, m: 'pout', look: 0, bl: 1},
-		cry: {open: 0, slant: 0, brow: -165, bt: -0.85, m: 'frown', look: 0, fx: ['tears']},
-		teary: {open: 1, slant: -0.6, brow: -200, bt: -0.8, m: 'o', look: 0, fx: ['teary']},
-		happycry: {open: 0, slant: 0, brow: -185, bt: -0.45, m: 'grin', look: 0, fx: ['drop'], bl: 1, ex: true, up: true},
-		innocent: {open: 1, slant: 0, brow: -205, bt: -0.25, m: 'o', look: 0, fx: ['sparkle'], sh: true},
-		kiss: {open: 0, slant: 0, brow: -180, bt: -0.3, m: 'pucker', look: 0, fx: ['hearts'], bl: 1},
-		confused: {open: 0.9, slant: -0.2, brow: -170, bt: -0.2, m: 'wave', look: 0.6, br: 50, fx: ['q']},
-		alert: {open: 1, slant: 0, brow: -222, bt: -0.2, m: 'o', look: 0, fx: ['ex', 'stress'], sh: true},
-		snore: {open: 0, slant: 0, brow: null, bt: 0, m: 'o', look: 0, fx: ['z']},
-	}[expr] as {open: number; slant: number; brow: number | null; bt: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean; up?: boolean; sh?: boolean};
+	const cfg = BOY_CFG[expr] as {open: number; slant: number; brow: number | null; bt: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean; up?: boolean; sh?: boolean};
 	const fx = cfg.fx ?? [];
 	const strong = expr === 'blush' || expr === 'evil' || !!cfg.bl;
 	const open = cfg.open * (1 - blink);
@@ -394,3 +398,6 @@ export const BoyBust: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0,
 		</g>
 	);
 };
+
+/* v1 = old look (episodes 1–6), v2 = our own head style; chosen by HeadStyleCtx */
+export const BoyBust: React.FC<BoyProps> = (p) => (useHeadStyle() === 'v2' ? <BoyHead2 {...p} /> : <BoyBust1 {...p} />);
