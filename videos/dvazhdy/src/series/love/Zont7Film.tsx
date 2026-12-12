@@ -521,7 +521,7 @@ const DOOR7 = {x: 900, w: 220, h: 400};
 const SLIDE_X = 560;
 const WinterYard: React.FC<{t: number}> = ({t}) => (
 	<g>
-		<rect x={-500} y={-300} width={2100} height={GY} fill="#1d2b4f" />
+		<rect x={-500} y={-300} width={2600} height={GY} fill="#1d2b4f" />
 		{Array.from({length: 24}).map((_, i) => <circle key={i} cx={-400 + rnd7(i + 40) * 1900} cy={-200 + rnd7(i + 80) * 700} r={2 + rnd7(i) * 3} fill="#fffaf2" opacity={0.5 + 0.4 * Math.sin(t * 2 + i)} />)}
 		{/* far blocks */}
 		<rect x={-500} y={560} width={760} height={GY - 560} fill="#2c3a62" />
@@ -550,7 +550,7 @@ const WinterYard: React.FC<{t: number}> = ({t}) => (
 		{/* bare tree */}
 		<path d="M 40 1600 L 50 1100 M 50 1250 L -20 1120 M 50 1180 L 120 1060 M 48 1320 L 130 1240" stroke="#3a2e3a" strokeWidth={16} strokeLinecap="round" />
 		{/* snow ground: thick, uneven edge, drifts */}
-		<path d={`M -500 ${GY - 30} Q -200 ${GY - 70} 100 ${GY - 40} Q 400 ${GY - 10} 700 ${GY - 50} Q 1000 ${GY - 80} 1600 ${GY - 30} L 1600 2300 L -500 2300 Z`} fill="#e8eef8" stroke={OL} strokeWidth={7} />
+		<path d={`M -500 ${GY - 30} Q -200 ${GY - 70} 100 ${GY - 40} Q 400 ${GY - 10} 700 ${GY - 50} Q 1000 ${GY - 80} 1900 ${GY - 30} L 1900 2800 L -500 2800 Z`} fill="#e8eef8" stroke={OL} strokeWidth={7} />
 		{[[-60, 1700, 260], [380, 1880, 200], [1020, 1760, 240]].map(([x, y, w], i) => <path key={i} d={`M ${x - w} ${y} Q ${x} ${y - 90} ${x + w} ${y} Z`} fill="#f6f9ff" stroke={OL} strokeWidth={5} />)}
 		{Array.from({length: 10}).map((_, i) => <ellipse key={i} cx={980 - i * 90} cy={1780 + (i % 2) * 30} rx={18} ry={8} fill="#c8d4ea" />)}
 		{/* the ice slide */}
@@ -768,9 +768,9 @@ const SHOTS: Shot[] = [
 		t0: 0,
 		cam: (lt) => [560, 1180, kf(lt, [[0, 0.95], [3, 1.0]])],
 		draw: (t) => {
-			const dx = 360 - 200 * ramp(t, 0, WS(0, 6));
+			const dx = 380 - 300 * ramp(t, 0, WS(0, 6));
 			const a = 0.2, b = WS(0, 6);
-			const tx = 1010 - 260 * ramp(t, a, b);
+			const tx = 1010 - 420 * ramp(t, a, b);
 			return (
 				<g>
 					<WinterYard t={t} />
@@ -827,7 +827,11 @@ const SHOTS: Shot[] = [
 	/* 4. У горки Тим поскользнулся. Нога подвернулась, раздался хруст. — he slips on the ice slide's run-out and falls back */
 	{
 		t0: L(4) - 0.15,
-		cam: (lt) => [560, 1250, kf(lt, [[0, 1.05], [4, 1.15]])],
+		cam: (lt) => {
+			const t = lt + L(4) - 0.15;
+			const k = ramp(t, WS(4, 3) - 0.1, WS(4, 3) + 0.6);
+			return [700 + 330 * k, 1250 + 100 * k, 1.05 - 0.15 * k];
+		},
 		draw: (t) => {
 			const a = L(4) - 0.15, slip = WS(4, 3), b = slip + 0.1;
 			const tx = 760 - 120 * ramp(t, a, b);
@@ -842,7 +846,7 @@ const SHOTS: Shot[] = [
 				</g>
 			);
 		},
-		over: (t) => <g>{t > WS(4, 7) - 0.05 && t < WS(4, 7) + 1.1 && <Bang x={420} y={1000} t={t} at={WS(4, 7) - 0.05} text="ХРУСТЬ" c="#ffd27a" />}{t > WS(4, 3) && t < WS(4, 3) + 0.4 && <rect width={1080} height={1920} fill="#fff" opacity={0.25 * (1 - (t - WS(4, 3)) / 0.4)} />}</g>,
+		over: (t) => <g>{t > WS(4, 7) - 0.05 && t < WS(4, 7) + 1.1 && <Bang x={230} y={1130} t={t} at={WS(4, 7) - 0.05} text="ХРУСТЬ" c="#ffd27a" />}{t > WS(4, 3) && t < WS(4, 3) + 0.4 && <rect width={1080} height={1920} fill="#fff" opacity={0.25 * (1 - (t - WS(4, 3)) / 0.4)} />}</g>,
 	},
 	/* 5. «А-а… нога…» — sitting in the snow, both hands on the ankle */
 	{
@@ -876,12 +880,12 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [480, 1180, 1.0],
 		draw: (t) => {
 			const a = L(7) - 0.1, b = LE(7);
-			const dx = 160 + 300 * ramp(t, a, b);
+			const dx = 160 + 220 * ramp(t, a, b);
 			return (
 				<g>
 					<WinterYard t={t} />
 					<Side id={S7} x={DOOR7.x + 150} y={G - 120} t={t} o={SONYA_IN} expr="panic" look={-0.8} s={0.22} {...CHEEKS} />
-					<Side id={T7} x={640} y={G + 30} t={t} o={TIM_OUT} sit={1} sitKind="ground" expr="cry" look={-0.6} tilt={-8} reachL={[-380, 2050]} reachR={[-120, 2100]} />
+					<Side id={T7} x={700} y={G + 30} t={t} o={TIM_OUT} sit={1} sitKind="ground" expr="cry" look={-0.6} tilt={-8} reachL={[-380, 2050]} reachR={[-120, 2100]} />
 					<Side id={D7} x={dx} y={G} t={t} o={DW} expr={t > b ? 'worry' : 'panic'} look={1} lean={t < b ? 6 : 10} walk={stepPh(t, a, b, 3)} />
 					<Snow t={t} />
 				</g>
@@ -898,8 +902,8 @@ const SHOTS: Shot[] = [
 				<g>
 					<WinterYard t={t} />
 					<Side id={S7} x={DOOR7.x + 150} y={G - 120} t={t} o={SONYA_IN} expr={call ? 'alert' : 'panic'} look={-0.8} s={0.22} {...CHEEKS} />
-					<Side id={T7} x={640} y={G + 30} t={t} o={TIM_OUT} sit={1} sitKind="ground" expr="cry" look={-1} tilt={-8} reachL={[-380, 2050]} reachR={[-120, 2100]} />
-					<Side id={D7} x={460} y={G} t={t} o={DW} spk="d" expr="panic" look={call ? 1.2 : 0.6} lean={8} reachR={call ? [560, 700] : [300, 1300]} reachL={call ? [-200, 1150] : [-200, 1300]} />
+					<Side id={T7} x={700} y={G + 30} t={t} o={TIM_OUT} sit={1} sitKind="ground" expr="cry" look={-1} tilt={-8} reachL={[-380, 2050]} reachR={[-120, 2100]} />
+					<Side id={D7} x={380} y={G} t={t} o={DW} spk="d" expr="panic" look={call ? 1.2 : 0.6} lean={8} reachR={call ? [560, 700] : [300, 1300]} reachL={call ? [-200, 1150] : [-200, 1300]} />
 					<Snow t={t} />
 				</g>
 			);
@@ -952,7 +956,7 @@ const SHOTS: Shot[] = [
 			return (
 				<g>
 					{ward(t, {open: op, tim: {expr: op > 0.3 ? 'stunned' : 'bored', look: op > 0.3 ? 1 : 0.2}})}
-					<Side id={D7} x={dx} y={G} t={t} o={DASHA_IN} expr="shy" look={-0.9} walk={stepPh(t, a, b, 1.8)} reachL={hand} reachR={[200, 1000]} holdR={{node: <OrBag />, grip: 'fist', w: 12}} />
+					{op > 0.55 && <Side id={D7} x={dx} y={G} t={t} o={DASHA_IN} expr="shy" look={-0.9} walk={stepPh(t, a, b, 1.8)} reachL={[-200, 1100]} reachR={[200, 1000]} holdR={{node: <OrBag />, grip: 'fist', w: 12}} />}
 				</g>
 			);
 		},
@@ -1012,7 +1016,7 @@ const SHOTS: Shot[] = [
 	/* 20. Тим: «Дурак. Выздоравливай». Это самое нежное, что ты мне писала. */
 	{
 		t0: L(20) - 0.15,
-		cam: (lt) => [700, 1100, kf(lt, [[0, 1.2], [5, 1.3]])],
+		cam: (lt) => [840, 1100, kf(lt, [[0, 1.2], [5, 1.3]])],
 		draw: (t) => {
 			const tender = t > WS(20, 2) - 0.1;
 			return ward(t, {oranges: 1, sign: 1, tim: {expr: tender ? 'joy' : 'happy', look: tender ? 1 : -0.6, tilt: tender ? Math.sin(t * 8) * 3 : 0}, dasha: {expr: tender ? 'caught' : 'smug', look: -1, tilt: tender ? 8 : 0, reachL: [-200, 2300], reachR: [200, 2300]}});
@@ -1062,7 +1066,7 @@ const SHOTS: Shot[] = [
 	{
 		t0: L(24) - 0.15,
 		cam: (lt) => [780, 1100, kf(lt, [[0, 1.15], [2.6, 1.22]])],
-		draw: (t) => ward(t, {oranges: 0.4, sign: 1, tim: {expr: 'stunned', look: 1}, dasha: {expr: 'shy', look: -1, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}}),
+		draw: (t) => ward(t, {oranges: 0.4, sign: 1, tim: {expr: 'stunned', look: 1}, dasha: {expr: 'shy', look: -1, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}}),
 		over: (t) => <g><Cap t={t} at={L(24)} until={LE(24) + 0.3} text="ДЕНЬ 7" /></g>,
 	},
 	/* 25. «Последняя страница ещё пустая.» */
@@ -1070,10 +1074,10 @@ const SHOTS: Shot[] = [
 	/* 26-28. «Я жду правильный рисунок.» — «Какой?» — «Где ты не злишься, а улыбаешься. Мне.» */
 	{
 		t0: L(26) - 0.15,
-		cam: (lt) => [800, 1060, kf(lt, [[0, 1.3], [3, 1.38]])],
+		cam: (lt) => [850, 1060, kf(lt, [[0, 1.3], [3, 1.38]])],
 		draw: (t) => {
 			const q = t > L(27) - 0.1;
-			return ward(t, {oranges: 0.4, sign: 1, tim: {expr: q ? 'tender' : 'shy', look: 1, ...(q ? {} : SCRATCH_R)}, dasha: {expr: q ? 'confused' : 'shy', look: -1, tilt: q ? 6 : 0, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={1} /></g>, grip: 'palm', w: 40}}});
+			return ward(t, {oranges: 0.4, sign: 1, tim: {expr: q ? 'tender' : 'shy', look: 1, ...(q ? {} : SCRATCH_R)}, dasha: {expr: q ? 'confused' : 'shy', look: -1, tilt: q ? 6 : 0, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={1} /></g>, grip: 'palm', w: 40}}});
 		},
 	},
 	{
@@ -1085,10 +1089,10 @@ const SHOTS: Shot[] = [
 	/* 29. Даша отвернулась к окну. Но улыбку он всё равно увидел. */
 	{
 		t0: L(29) - 0.15,
-		cam: (lt) => [800, 1080, kf(lt, [[0, 1.3], [3.6, 1.36]])],
+		cam: (lt) => [850, 1080, kf(lt, [[0, 1.3], [3.6, 1.36]])],
 		draw: (t) => {
 			const sm = t > WS(29, 4) - 0.2;
-			return ward(t, {oranges: 0.4, sign: 1, tim: {expr: sm ? 'inlove' : 'tender', look: 1}, dasha: {expr: 'happy', look: -1.3, tilt: -10, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}});
+			return ward(t, {oranges: 0.4, sign: 1, tim: {expr: sm ? 'inlove' : 'tender', look: 1}, dasha: {expr: 'happy', look: -1.3, tilt: -10, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}});
 		},
 		over: (t) => <g>{t > WS(29, 4) && <Hearts x={600} y={760} t={t} at={WS(29, 4)} n={3} />}</g>,
 	},
@@ -1096,7 +1100,7 @@ const SHOTS: Shot[] = [
 	{
 		t0: L(30) - 0.15,
 		cam: (lt) => [1000, 960, kf(lt, [[0, 1.75], [2.6, 1.85]])],
-		draw: (t) => ward(t, {oranges: 0.4, sign: 1, dasha: {expr: 'sad', look: -0.8, tilt: 4, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}}),
+		draw: (t) => ward(t, {oranges: 0.4, sign: 1, dasha: {expr: 'sad', look: -0.8, tilt: 4, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}}),
 	},
 	/* 31. «Восемьсот километров. Я считал.» */
 	{
@@ -1112,7 +1116,7 @@ const SHOTS: Shot[] = [
 			const k = ramp(t, WS(32, 2) - 0.3, WS(32, 2) + 0.9);
 			return [700 - 580 * k, 1100 - 560 * k, 1.0 + 0.9 * k];
 		},
-		draw: (t) => ward(t, {oranges: 0.4, sign: 1, tim: {expr: 'sad', look: -0.6}, dasha: {expr: 'sad', look: -0.6, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}}),
+		draw: (t) => ward(t, {oranges: 0.4, sign: 1, tim: {expr: 'sad', look: -0.6}, dasha: {expr: 'sad', look: -0.6, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}}),
 	},
 	/* 33. Дверь распахнулась. Соня, шапка набекрень. */
 	{
@@ -1123,7 +1127,7 @@ const SHOTS: Shot[] = [
 			const sF = FP_(S7, DOORH.x + 140, G, t, {o: SONYA_W});
 			return (
 				<g>
-					{ward(t, {open: op, oranges: 0.4, sign: 1, tim: {expr: op > 0.5 ? 'stunned' : 'sad', look: 1}, dasha: {expr: op > 0.5 ? 'stunned' : 'sad', look: 1, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}})}
+					{ward(t, {open: op, oranges: 0.4, sign: 1, tim: {expr: op > 0.5 ? 'stunned' : 'sad', look: 1}, dasha: {expr: op > 0.5 ? 'stunned' : 'sad', look: 1, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}})}
 					<g transform={`rotate(-14 ${DOORH.x + 140} ${G - 760})`}><Side id={S7} x={DOORH.x + 140} y={G} t={t} o={SONYA_W} expr="excited" look={-0.8} reachL={op < 1 ? reachTo(sF, -1, [DOORH.x + 60, GY - DOORH.h + 640]) : [-300, 300]} reachR={[300, 300]} /></g>
 				</g>
 			);
@@ -1137,7 +1141,7 @@ const SHOTS: Shot[] = [
 			const hop = Math.abs(Math.sin((t - L(34)) * 7)) * 50 * (t < LE(34) ? 1 : 0);
 			return (
 				<g>
-					{ward(t, {open: 1, oranges: 0.4, sign: 1, dasha: {expr: 'stunned', look: 1, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}})}
+					{ward(t, {open: 1, oranges: 0.4, sign: 1, dasha: {expr: 'stunned', look: 1, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}})}
 					<g transform={`translate(0 ${-hop})`}><g transform={`rotate(-14 ${DOORH.x + 60} ${G - 560})`}><Side id={S7} x={DOORH.x + 60} y={G} t={t} o={SONYA_W} spk="s" expr="joy" look={-0.8} reachL={[-280, 200]} reachR={[280, 200]} /></g></g>
 				</g>
 			);
@@ -1173,7 +1177,7 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [1060, 1150, kf(lt, [[0, 1.4], [4, 1.5]])],
 		draw: (t) => (
 			<g>
-				{ward(t, {open: 1, oranges: 0.4, sign: 1, dasha: {expr: t > WS(37, 6) ? 'caught' : 'happy', look: 1, reachR: [300, 2200], reachL: [-300, 2200], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}})}
+				{ward(t, {open: 1, oranges: 0.4, sign: 1, dasha: {expr: t > WS(37, 6) ? 'caught' : 'happy', look: 1, reachR: [170, 1790], reachL: [-170, 1790], holdR: {node: <g transform="scale(1.3)"><AlbumT open={0} /></g>, grip: 'palm', w: 40}}})}
 				<Side id={S7} x={DOORH.x - 20} y={G} t={t} o={SONYA_IN} spk="s" expr="innocent" look={-1} tilt={Math.sin(t * 3) * 5} reachL={[-140, 120]} elbowL={[-380, 700]} reachR={[200, 1100]} />
 			</g>
 		),
@@ -1187,10 +1191,10 @@ const SHOTS: Shot[] = [
 	/* 39. Даша закрыла лицо руками. А Тим засмеялся впервые за неделю. */
 	{
 		t0: L(39) - 0.15,
-		cam: (lt) => [800, 1080, kf(lt, [[0, 1.25], [4, 1.33]])],
+		cam: (lt) => [850, 1080, kf(lt, [[0, 1.25], [4, 1.33]])],
 		draw: (t) => {
 			const laugh = t > WS(39, 5) - 0.2;
-			return ward(t, {open: 1, oranges: 0.4, sign: 1, tim: {expr: laugh ? 'joy' : 'happy', look: 1, tilt: laugh ? Math.sin(t * 9) * 4 : 0}, dasha: {expr: 'cringe', look: 0, tilt: 8, ...CHEEKS}, extra: <g transform={`translate(${CHX - 120} ${SEATG + 10})`}><AlbumT open={0} /></g>});
+			return ward(t, {open: 1, oranges: 0.4, sign: 1, tim: {expr: laugh ? 'joy' : 'happy', look: 1, tilt: laugh ? Math.sin(t * 9) * 4 : 0}, dasha: {expr: 'cringe', look: 0, tilt: 8, reachL: [-90, 330], elbowL: [-430, 1000], reachR: [90, 330], elbowR: [430, 1000]}, extra: <g transform={`translate(${CHX - 120} ${SEATG + 10})`}><AlbumT open={0} /></g>});
 		},
 	},
 	/* 40. На следующий день Даша снова пришла. Хотя уже было можно не приходить. */
@@ -1227,7 +1231,7 @@ const SHOTS: Shot[] = [
 	/* 43. Тим взял карандаш и открыл последнюю страницу. Рисунок он ей пока не показал. — he draws, the album turned away from her */
 	{
 		t0: L(43) - 0.15,
-		cam: (lt) => [720, 1060, kf(lt, [[0, 1.25], [6, 1.45]])],
+		cam: (lt) => [830, 1060, kf(lt, [[0, 1.25], [6, 1.4]])],
 		draw: (t) => {
 			const open = t > WS(43, 4);
 			const draw = t > WS(43, 6) - 0.1;
