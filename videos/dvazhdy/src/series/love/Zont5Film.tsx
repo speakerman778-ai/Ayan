@@ -621,12 +621,20 @@ const Hand$ = ({x, y, text, k, s = 64, c = '#3a4a9a'}: {x: number; y: number; te
 };
 /* pen in a hand (screen insert): tip at (x, y) */
 const PenHand: React.FC<{x: number; y: number}> = ({x, y}) => (
-	<g transform={`translate(${x} ${y})`}>
-		<path d="M 0 0 L 26 -16 L 230 -260 L 200 -286 L -4 -36 Z" fill="#5a86c8" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
-		<path d="M 0 0 L 26 -16 L 8 -32 Z" fill={OL} />
-		<path d="M 120 -150 C 160 -170 230 -150 260 -100 C 290 -40 260 20 200 30 C 150 40 110 0 100 -40 C 92 -80 100 -130 120 -150 Z" fill={SKIN} stroke={OL} strokeWidth={6} />
-		<path d="M 130 -120 Q 170 -110 190 -80 M 150 -60 Q 180 -50 200 -20" stroke={OL} strokeWidth={4} fill="none" />
-		<path d="M 240 -60 L 420 40 L 380 140 L 200 30 Z" fill="#d8ccf0" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
+	<g transform={`translate(${x} ${y})`} strokeLinejoin="round" strokeLinecap="round">
+		{/* sleeve and back of the hand, below-right of the pen */}
+		<path d="M 150 10 L 420 150 L 380 250 L 110 100 Z" fill="#d8ccf0" stroke={OL} strokeWidth={6} />
+		<path d="M 60 -30 C 80 -80 150 -90 190 -50 C 220 -20 210 40 170 70 C 130 100 70 90 50 50 C 40 25 45 0 60 -30 Z" fill={SKIN} stroke={OL} strokeWidth={6} />
+		{/* curled ring and little fingers resting on the paper */}
+		<path d="M 70 40 C 50 50 50 80 75 88 C 100 94 120 80 118 62" fill={SKIN} stroke={OL} strokeWidth={5} />
+		{/* the pen: tip on the paper, body rising up-right through the grip */}
+		<path d="M 0 0 L 22 -10 L 190 -270 L 166 -286 L -2 -26 Z" fill="#5a86c8" stroke={OL} strokeWidth={6} />
+		<path d="M 0 0 L 22 -10 L 8 -26 Z" fill={OL} />
+		<path d="M 166 -286 L 190 -270 L 206 -294 L 182 -310 Z" fill="#2f4f86" stroke={OL} strokeWidth={5} />
+		{/* index finger lying along the pen, thumb pinching from the side */}
+		<path d="M 128 -96 C 100 -100 60 -76 34 -44 C 24 -30 36 -18 50 -26 C 80 -46 112 -62 140 -66 Z" fill={SKIN} stroke={OL} strokeWidth={5} />
+		<path d="M 92 -40 C 70 -46 50 -40 40 -24 C 34 -12 46 -4 58 -10 C 72 -16 86 -16 98 -14 Z" fill={SKIN} stroke={OL} strokeWidth={5} />
+		<path d="M 150 -40 Q 170 -30 176 -10" stroke={OL} strokeWidth={4} fill="none" />
 	</g>
 );
 /* the drawing: a girl in a puddle by a fallen bike, pencil sketch */
