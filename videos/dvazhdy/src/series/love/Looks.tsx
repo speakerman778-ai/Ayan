@@ -23,6 +23,7 @@ export const HAIRS: Record<string, HairPal> = {
 	auburn: {top: '#c0683e', base: '#a8542e', dk: '#8e4424', fr: '#74361c', line: '#5a2814', hi: '#f0b08a'},
 	navy: {top: '#4a5a8a', base: '#3c4a78', dk: '#303c66', fr: '#262f52', line: '#1a2240', hi: '#9aaad8'},
 	blonde: {top: '#f2d48a', base: '#e6c070', dk: '#d0a656', fr: '#b88c40', line: '#8e6a2a', hi: '#fff0c4'},
+	rose: {top: '#f4b4c8', base: '#e89ab2', dk: '#d6809c', fr: '#bc6684', line: '#8e4460', hi: '#ffe0ea'},
 	mint: {top: '#7cc4b4', base: '#62ae9e', dk: '#4c9686', fr: '#3a7c6e', line: '#2c6256', hi: '#c4eee4'},
 };
 export const IRISES: Record<string, IrisPal> = {
@@ -30,5 +31,7 @@ export const IRISES: Record<string, IrisPal> = {
 	blue: {dk: '#173a6a', mid: '#3c76b6', lt: '#93c8ee'},
 	green: {dk: '#1e5a3a', mid: '#3e9a62', lt: '#a8e2b8'},
 	amber: {dk: '#6a3e12', mid: '#c07c2a', lt: '#f4cc88'},
+	rose: {dk: '#8a1e48', mid: '#e0507e', lt: '#ffb8cc'},
+	grey: {dk: '#2e3440', mid: '#6a7484', lt: '#c4ccd8'},
 	brown: {dk: '#3e2416', mid: '#7a4a2e', lt: '#c89a78'},
 };

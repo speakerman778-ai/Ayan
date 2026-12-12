@@ -4,7 +4,7 @@ import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG, DASHA_WEAR, TIM_WEAR} from './A
 import {CharLook, HAIRS, IRISES} from './Looks';
 
 /* Side characters of «Один зонт»: own looks on the Даша/Тим rigs */
-export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'dashaSch' | 'timSch' | 'sonyaT';
+export type CastId = 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'mira' | 'egor' | 'dashaSch' | 'timSch' | 'sonyaT';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
 	/* ===== «Один зонт» 3: деревня ===== */
@@ -22,6 +22,11 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 		dims: {hem: 1500, split: 1700, floor: 2500, pHalf: 300, half: 300, waist: 300, hip: 300, up: 440, fore: 400}},
 	dashaSch: {who: 'girl', lk: {}, o: DASHA_FIG},
 	timSch: {who: 'boy', lk: {}, o: TIM_FIG, k: 1.1},
+	/* «Сосед по парте»: Мира (яндере) — розовые длинные волосы, розовые глаза, школьная форма; Егор — чёрные волосы, серые глаза, тёмное худи */
+	mira: {who: 'girl', lk: {hair: HAIRS.rose, iris: IRISES.rose, style: 'long', clip: false},
+		o: {kind: 'shirt', top: '#fffaf2', topSh: '#e8e0d4', tie: '#c8304a', bottom: 'skirt', pants: '#4a3e5a', pantsSh: '#3a3048', tights: '#3a3240', shoeKind: 'flat', shoe: '#3a2a2e', shoeSh: '#281c20'}},
+	egor: {who: 'boy', lk: {hair: HAIRS.black, iris: IRISES.grey}, k: 1.1,
+		o: {kind: 'hoodie', top: '#4a5060', topSh: '#3a4050', bottom: 'jeans', pants: '#5a6a86', pantsSh: '#4a5872', shoe: '#e8e8e8', shoeSh: '#bcbcbc'}},
 	/* Полина, отличница (серия 5): чёрное каре, очки, строгий жилет */
 	polina: {who: 'girl', lk: {hair: HAIRS.black, iris: IRISES.amber, style: 'bob', clip: false, glasses: true},
 		o: {kind: 'cardigan', top: '#5a6a9a', topSh: '#4a5888', inner: '#fffaf2', bottom: 'skirt', pants: '#3e4a6a', pantsSh: '#323c58', tights: '#e8c8b4', shoeKind: 'flat', shoe: '#3a2e2a', shoeSh: '#2a201c'}},

@@ -9,7 +9,7 @@ import {SpecialEye, Fx, EyeKind, FxKind} from './ExprFx';
 export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 'angry' | 'sad' | 'tantrum' | 'sleep' | 'evil'
 	| 'rage' | 'doom' | 'cringe' | 'dread' | 'bored' | 'meh' | 'cocky' | 'proud' | 'sideeye' | 'panic' | 'stunned' | 'worry' | 'scream'
 	| 'inlove' | 'starry' | 'excited' | 'joy' | 'dreamy' | 'shy' | 'caught' | 'tender' | 'pout' | 'cry' | 'teary' | 'happycry' | 'innocent' | 'kiss'
-	| 'confused' | 'alert' | 'snore';
+	| 'confused' | 'alert' | 'snore' | 'yandere';
 export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean};
 
 const INK = '#1e1513';
@@ -197,6 +197,8 @@ const Mouth: React.FC<{kind: MK; open: number}> = ({kind, open}) => {
 };
 
 export const GIRL_CFG = {
+	/* яндере: глаза широко, мягкие брови, сладкая улыбка, румянец, тень на лбу */
+	yandere: {open: 1.08, round: false, slant: -0.1, brow: -222, bt: -0.35, bw: 15, m: 'smile', look: 0, fx: ['gloom'], bl: 1},
 	calm: {open: 0.95, round: false, slant: 0, brow: -200, bt: 0, bw: 15, m: 'smile', look: 0},
 	smug: {open: 0.55, round: false, slant: 0.1, brow: -185, bt: 0.1, bw: 17, m: 'o', look: 0},
 	shock: {open: 1.12, round: false, slant: -0.15, brow: -235, bt: -0.25, bw: 16, m: 'o', look: 0},
