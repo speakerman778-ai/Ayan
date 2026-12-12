@@ -1674,7 +1674,7 @@ function field(t: number, o: {d?: Who; t?: Who; dx?: number; open?: number; push
 	const hold = dx < FD + 60 ? reachTo(dF, -1, UP) : [-300, 900] as V2;
 	/* photo handover */
 	const a = WS(30, 0) + 0.1, hOff = WS(30, 2) + 0.2;
-	const PH: V2 = [dx - 40, 1330];
+	const PH: V2 = [dx - 125, 1330];
 	const dHas = o.give ? t < hOff : false, tHas = o.gave || (o.give && t >= hOff);
 	const dReachR = o.give && t > a && t < hOff + 0.3 ? reachTo(dF, 1, t < a + 0.4 ? [dx + 120, 1500] : PH) : undefined;
 	const tHold: V2 = tHas ? (o.give && t < hOff + 0.6 ? PH : [tx + 60, 1230 - 120 * st]) : PH;
@@ -1697,14 +1697,14 @@ function field(t: number, o: {d?: Who; t?: Who; dx?: number; open?: number; push
 /* bus stop in the morning. give: Nina hands the little umbrella to Tim at that time; swap: it goes to his left hand; offer: held out to Dasha; push: her palm pushes it back */
 function stop(t: number, o: {b?: Who; t?: Who; d?: Who; give?: number; swap?: number; offer?: number; push?: number}) {
 	const tF = FP_('timS', BT, G, t), nF = FP_('nina', BN, G - 40, t), dF = FP_('dashaS', BD, G + 10, t);
-	const P1: V2 = [(BT + BN) / 2 + 20, 1300];
+	const P1: V2 = [(BT + BN) / 2 - 10, 1320];
 	const give = o.give, swap = o.swap, offer = o.offer, push = o.push;
 	let nina: Partial<FP> = {}, tim: Partial<FP> = {}, dasha: Partial<FP> = {};
 	const umb = {node: <KidUmb open={0} s={0.45} />, grip: 'fist' as Grip, w: 10, rot: 0};
 	if (give !== undefined && give > 0) {
 		const nHas = t < give;
 		nina = {reachL: t > L(40) + 0.2 ? reachTo(nF, -1, P1) : undefined, holdL: nHas ? umb : undefined};
-		if (t > give - 0.5) tim = {reachR: reachTo(tF, 1, t < give + 0.4 ? P1 : [BT + 140, 1330]), holdR: !nHas ? umb : undefined};
+		if (t > give - 0.5) tim = {reachR: reachTo(tF, 1, t < give + 0.4 ? P1 : [BT + 70, 1360]), holdR: !nHas ? umb : undefined};
 	} else if (give === -1) {
 		const PO: V2 = [BD + 150, 1320], PB: V2 = [BT - 100, 1330];
 		if (swap !== undefined && swap > 0) {
