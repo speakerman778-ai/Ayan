@@ -298,6 +298,13 @@ export const GirlBust: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 
 				<path d="M 430 -520 C 500 -330 490 -90 440 150" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
 				<ellipse cx={250} cy={-640} rx={70} ry={52} transform="rotate(-25 250 -640)" fill={LK.scrunchie ?? '#7fd0b8'} stroke={INK} strokeWidth={14} />
 			</g>}
+			{style === 'pigs' && [-1, 1].map((sd) => (
+				<g key={sd} transform={`rotate(${sway * 1.4 * sd} ${sd * 360} -260)`}>
+					{[0, 1, 2, 3].map((i) => <ellipse key={i} cx={sd * (420 + i * 12)} cy={-150 + i * 150} rx={92 - i * 10} ry={96} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />)}
+					<path d={`M ${sd * 470} 390 l ${sd * -30} 120 M ${sd * 470} 390 l ${sd * 30} 110`} stroke={INK} strokeWidth={LW} fill="none" strokeLinecap="round" />
+					<g transform={`translate(${sd * 400} -280)`}><path d="M 0 0 L -90 -60 L -90 60 Z M 0 0 L 90 -60 L 90 60 Z" fill={LK.scrunchie ?? '#f26a8a'} stroke={INK} strokeWidth={12} strokeLinejoin="round" /><circle r={30} fill={LK.scrunchie ?? '#f26a8a'} stroke={INK} strokeWidth={12} /></g>
+				</g>
+			))}
 			{style === 'bun' && <g>
 				<circle cx={0} cy={-880} r={170} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />
 				<path d="M -100 -920 Q 0 -1010 100 -920 M -120 -850 Q 0 -940 120 -850" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />

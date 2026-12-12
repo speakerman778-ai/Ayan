@@ -7,7 +7,7 @@ export type IrisPal = {dk: string; mid: string; lt: string};
 export type CharLook = {
 	hair?: HairPal; iris?: IrisPal;
 	/** girls: long (Даша), pony (high ponytail), bob (to the jaw), bun (adults) */
-	style?: 'long' | 'pony' | 'bob' | 'bun';
+	style?: 'long' | 'pony' | 'bob' | 'bun' | 'pigs';
 	clip?: boolean; glasses?: boolean; stache?: string; adult?: boolean; scrunchie?: string; skin?: string;
 };
 export const LookCtx = React.createContext<CharLook>({});
