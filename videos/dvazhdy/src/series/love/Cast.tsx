@@ -4,7 +4,7 @@ import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG, DASHA_WEAR, TIM_WEAR} from './A
 import {CharLook, HAIRS, IRISES} from './Looks';
 
 /* Side characters of «Один зонт»: own looks on the Даша/Тим rigs */
-export type CastId = 'katya' | 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'mira' | 'egor' | 'dashaSch' | 'timSch' | 'sonyaT';
+export type CastId = 'katya' | 'miraH' | 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'mira' | 'egor' | 'dashaSch' | 'timSch' | 'sonyaT';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
 	/* ===== «Один зонт» 3: деревня ===== */
@@ -28,6 +28,9 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 	egor: {who: 'boy', lk: {hair: HAIRS.black, iris: IRISES.grey}, k: 1.1,
 		o: {kind: 'hoodie', top: '#4a5060', topSh: '#3a4050', bottom: 'jeans', pants: '#5a6a86', pantsSh: '#4a5872', shoe: '#e8e8e8', shoeSh: '#bcbcbc'}},
 	/* Катя, одноклассница Миры: каштановый хвост с жёлтой резинкой, бежевый кардиган, бордовая юбка */
+	// Мира дома (серия 2): розовый свитер, мягкие брюки, тапочки
+	miraH: {who: 'girl', lk: {hair: HAIRS.rose, iris: IRISES.rose, style: 'long', clip: false},
+		o: {kind: 'sweater', top: '#f6c6d8', topSh: '#e8a8c0', bottom: 'pants', pants: '#fbe0ea', pantsSh: '#f2c4d4', pattern: 'hearts', accent: '#f08aa8', shoeKind: 'slipper', shoe: '#f4b4c8', shoeSh: '#e09ab2'}},
 	katya: {who: 'girl', lk: {hair: HAIRS.chestnut, iris: IRISES.green, style: 'pony', clip: false, scrunchie: '#f4c94c'}, k: 0.97,
 		o: {kind: 'cardigan', top: '#e6d2ae', topSh: '#ccb690', inner: '#eaf2fa', bottom: 'skirt', pants: '#8a3a46', pantsSh: '#722e3a', tights: '#e8c8b4', shoeKind: 'flat', shoe: '#5a3a2a', shoeSh: '#42281c'}},
 	/* Полина, отличница (серия 5): чёрное каре, очки, строгий жилет */
