@@ -135,6 +135,27 @@ const reachTo = (F: FigPos, sd: number, P: [number, number]): [number, number] =
 	}
 	return r;
 };
+/* an arm never stretches: the wrist is kept within reach of the shoulder and the elbow sits where both bones keep
+   their length (of the two possible elbows the one nearest the wanted elbow, else the natural hanging one) */
+let DBG = false; // debug render: a red ring on every hand whose target was out of reach
+const solveArm = (who: 'girl' | 'boy', sd: number, r0?: [number, number], want?: [number, number]): [[number, number] | undefined, [number, number] | undefined, boolean] => {
+	if (!r0) return [undefined, undefined, false];
+	const g = GEO[who];
+	const sx = sd * g.sh, sy = g.shY;
+	let dx = r0[0] - sx, dy = r0[1] - sy;
+	let d = Math.hypot(dx, dy);
+	const max = (g.up + g.fore) * 0.985, min = Math.abs(g.up - g.fore) + 30;
+	const k = d > max ? max / d : d < min ? min / Math.max(d, 1) : 1;
+	const bad = d > max * 1.04 || d < min * 0.9;
+	dx *= k; dy *= k; d = Math.hypot(dx, dy);
+	const r: [number, number] = [sx + dx, sy + dy];
+	if (!want) return [r, elbowOf(who, sd, r), bad];
+	const al = Math.acos(Math.max(-1, Math.min(1, (g.up * g.up + d * d - g.fore * g.fore) / (2 * g.up * d))));
+	const b0 = Math.atan2(dx, dy);
+	const c = [b0 + al, b0 - al].map((a) => [sx + Math.sin(a) * g.up, sy + Math.cos(a) * g.up] as [number, number]);
+	const dist = (e: [number, number]) => Math.hypot(e[0] - want[0], e[1] - want[1]);
+	return [r, dist(c[0]) < dist(c[1]) ? c[0] : c[1], bad];
+};
 const lw = 3.4; // hand outline, prop px
 /* the parts of a gripping hand. Hand frame: origin = palm centre, +y = toward the finger tips, px units */
 const HandBack: React.FC<{F: number; sd: number; grip: Grip; pc: number}> = ({F, sd, grip, pc}) => {
@@ -192,10 +213,8 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 	// body: slow weight shift; head: its own sway plus nods while speaking
 	const shift = Math.sin(t * 1.1 + seed) * 4;
 	const headTilt = tilt + Math.sin(t * 0.8 + seed) * 2 + (talk ? Math.sin(t * 5.5) * 3 : 0);
-	const rL = armL ? undefined : reachL ?? rest(who, -1, t + seed);
-	const rR = armR ? undefined : reachR ?? rest(who, 1, t + seed);
-	const eL = rL ? elbowL ?? elbowOf(who, -1, rL) : undefined;
-	const eR = rR ? elbowR ?? elbowOf(who, 1, rR) : undefined;
+	const [rL, eL, badL] = solveArm(who, -1, armL ? undefined : reachL ?? rest(who, -1, t + seed), elbowL);
+	const [rR, eR, badR] = solveArm(who, 1, armR ? undefined : reachR ?? rest(who, 1, t + seed), elbowR);
 	const oo = o ?? C?.o ?? (who === 'girl' ? DASHA_FIG : TIM_FIG);
 	const hs = who === 'girl' ? 1.6 : 1.5;
 	const fig = (handS: number) => (
@@ -248,9 +267,14 @@ const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr
 					</g>
 				);
 			})}
-			{frames.map(({q, grip, base}) => <g key={`b${q.sd}`} transform={`${base} rotate(${q.deg})`}><HandBack F={F} sd={q.sd} grip={grip} pc={pc} /></g>)}
-			{frames.map(({q, h, prot, base, other}) => h.node ? <g key={`p${q.sd}`} transform={`${base} rotate(${prot})`}>{typeof h.node === 'function' ? h.node({other}) : h.node}</g> : null)}
-			{frames.map(({q, h, grip, prot, ts, ps, base}) => <g key={`f${q.sd}`} transform={`${base} rotate(${prot})`}><HandFront F={F} grip={grip} w={h.w ?? 6} ts={ts} ps={ps} /></g>)}
+			{(frames.length > 1 && frames.every((f) => f.h.node) ? frames.map((f) => [f]) : [frames]).map((grp, gi) => (
+				<g key={gi}>
+					{grp.map(({q, grip, base}) => <g key={`b${q.sd}`} transform={`${base} rotate(${q.deg})`}><HandBack F={F} sd={q.sd} grip={grip} pc={pc} /></g>)}
+					{grp.map(({q, h, prot, base, other}) => h.node ? <g key={`p${q.sd}`} transform={`${base} rotate(${prot})`}>{typeof h.node === 'function' ? h.node({other}) : h.node}</g> : null)}
+					{grp.map(({q, h, grip, prot, ts, ps, base}) => <g key={`f${q.sd}`} transform={`${base} rotate(${prot})`}><HandFront F={F} grip={grip} w={h.w ?? 6} ts={ts} ps={ps} /></g>)}
+				</g>
+			))}
+			{DBG && sides.map((q) => q && (q.sd < 0 ? badL : badR) ? <circle key={`dbg${q.sd}`} cx={q.px} cy={q.py} r={60 * K4} fill="none" stroke="#ff0000" strokeWidth={14 * K4} /> : null)}
 		</g>
 		</g>
 	);
@@ -348,6 +372,8 @@ const drawSmooth = (shot: Shot, t: number) => {
 	return replaceFigs(trees[0], blendPose(lists, w), {i: 0});
 };
 const CROSS = {reachL: [170, 1250] as [number, number], elbowL: [-330, 1360] as [number, number], reachR: [-170, 1200] as [number, number], elbowR: [330, 1310] as [number, number]};
+/* embarrassed: fists together under the chin, elbows down (the mouth stays visible for lip sync) */
+const CHEEKS2 = {reachL: [-70, 640] as [number, number], elbowL: [-380, 1150] as [number, number], reachR: [70, 640] as [number, number], elbowR: [380, 1150] as [number, number]};
 const CHEEKS = {reachL: [-250, 260] as [number, number], elbowL: [-420, 1000] as [number, number], reachR: [250, 260] as [number, number], elbowR: [420, 1000] as [number, number]};
 
 /* ---------- overlays ---------- */
@@ -423,7 +449,7 @@ const Vig: React.FC<{c?: string; k?: number}> = ({c = '#3a2238', k = 0.3}) => (
 );
 /* ---------- shots ---------- */
 type Cam = [number, number, number];
-type Shot = {t0: number; cam: Cam | ((lt: number) => Cam); draw: (t: number, lt: number) => React.ReactNode; over?: (t: number, lt: number) => React.ReactNode; screen?: boolean};
+type Shot = {t0: number; cam: Cam | ((lt: number) => Cam); draw: (t: number, lt: number) => React.ReactNode; over?: (t: number, lt: number) => React.ReactNode; screen?: boolean; noFlash?: boolean};
 /* a thing held between both palms (node of the right hand): el gets the distance between the palms */
 const span = (el: (L: number) => React.ReactNode) => ({other}: {other: [number, number]}) => {
 	const L = Math.hypot(other[0], other[1]);
@@ -520,8 +546,9 @@ const Bowl: React.FC = () => (
 	</g>
 );
 /* tea, honey and lemon on a little tray (two-handed) */
-const SickTray: React.FC<{t: number}> = ({t}) => (
+const SickTray: React.FC<{t: number; termo?: boolean}> = ({t, termo = false}) => (
 	<g strokeLinejoin="round">
+		{termo && <g transform="translate(-128 -30) rotate(-80)"><Termo /></g>}
 		<path d="M -120 -10 L 120 -10 L 108 26 L -108 26 Z" fill="#f2d2dc" stroke={OL} strokeWidth={5} />
 		<path d="M -120 -10 L -128 -26 L 128 -26 L 120 -10" fill="#f8e2ea" stroke={OL} strokeWidth={5} />
 		{/* tea */}
@@ -537,7 +564,7 @@ const SickTray: React.FC<{t: number}> = ({t}) => (
 		<rect x={-20} y={-88} width={40} height={16} rx={4} fill="#c84a5a" stroke={OL} strokeWidth={3.5} />
 		<path d="M -10 -60 l 6 10 l 6 -10" stroke="#fff3c4" strokeWidth={3} fill="none" />
 		{/* lemon slices */}
-		{[[62, -36], [92, -40]].map(([x, y], i) => (
+		{[[60, -46], [92, -50]].map(([x, y], i) => (
 			<g key={i}>
 				<circle cx={x} cy={y} r={20} fill="#ffe46a" stroke={OL} strokeWidth={4} />
 				<circle cx={x} cy={y} r={13} fill="#fff6b0" />
@@ -580,6 +607,7 @@ const Kettle: React.FC<{on?: number; t: number; steam?: number}> = ({on = 0, t, 
 		<rect x={-30} y={-178} width={60} height={14} rx={7} fill="#f08aa8" stroke={OL} strokeWidth={4} />
 		<path d={HEART} transform="translate(0 -80) scale(1.1)" fill="#f6b8cc" />
 		<rect x={-80} y={0} width={160} height={22} rx={6} fill="#d8d0e0" stroke={OL} strokeWidth={5} />
+		<rect x={64} y={on > 0.5 ? -27 : -35} width={22} height={12} rx={4} fill="#f08aa8" stroke={OL} strokeWidth={3} />
 		<circle cx={52} cy={11} r={6} fill={on > 0.5 ? '#ff4a5a' : '#6a6070'} stroke={OL} strokeWidth={2} />
 		{on > 0.5 && <circle cx={52} cy={11} r={14} fill="#ff4a5a" opacity={0.3} />}
 		{steam > 0 && [0, 1, 2].map((i) => {
@@ -591,7 +619,7 @@ const Kettle: React.FC<{on?: number; t: number; steam?: number}> = ({on = 0, t, 
 /* the freezer door: hinge on the right edge of the fridge, opens toward us. k 0..1 */
 const FZ = {x: FRIDGE.x, y: FRIDGE.y, w: FRIDGE.w, h: 400};
 const fzEdge = (k: number) => FZ.x + FZ.w - FZ.w * Math.cos(k * 1.9); // free edge x
-const fzHandle = (k: number): V2 => [fzEdge(k) + 29 * Math.cos(k * 1.9) + (k > 0.83 ? 0 : 0), FZ.y + 220];
+const fzHandle = (k: number): V2 => [fzEdge(k) + 29 * Math.cos(k * 1.9) + (k > 0.83 ? 0 : 0), FZ.y + 300]; // the lower end of the handle bar
 const Freezer: React.FC<{k: number; phone?: boolean; t: number}> = ({k, phone, t}) => {
 	if (k <= 0.001) return null;
 	const xe = fzEdge(k), xh = FZ.x + FZ.w, bulge = Math.sin(k * 1.9) * 60;
@@ -604,7 +632,7 @@ const Freezer: React.FC<{k: number; phone?: boolean; t: number}> = ({k, phone, t
 			<line x1={FZ.x + 24} y1={FZ.y + 210} x2={FZ.x + FZ.w - 24} y2={FZ.y + 210} stroke="#9ac0dc" strokeWidth={6} />
 			{[[60, 120, '#f6c6d8'], [150, 140, '#fff2a8'], [230, 120, '#a8d0e8']].map(([x0, w0, c], i) => <rect key={i} x={FZ.x + (x0 as number) - 30} y={FZ.y + 140} width={(w0 as number) * 0.5} height={66} rx={8} fill={c as string} stroke={OL} strokeWidth={3} />)}
 			{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${FZ.x + 40 + i * 60} ${FZ.y + 34} l 6 14 l 6 -14`} stroke="#fff" strokeWidth={4} fill="none" />)}
-			{phone && <g transform={`translate(${FZ.x + 100} ${FZ.y + 330}) rotate(90) scale(${0.8})`}><Phone c="#4a5060" t={t} scr="off" /></g>}
+			{phone && <g transform={`translate(${FZ.x + 42} ${FZ.y + 300}) scale(1.1)`}><Phone c="#4a5060" t={t} scr="off" /></g>}
 			{phone && [0, 1, 2].map((i) => <circle key={i} cx={FZ.x + 130 + i * 40} cy={FZ.y + 290 - i * 10} r={4} fill="#fff" opacity={0.6 + 0.4 * Math.sin(t * 3 + i)} />)}
 			<rect x={FZ.x + 6} y={FZ.y + FZ.h - 70} width={FZ.w - 12} height={40} fill="#cfe8f6" opacity={0.5} />
 			{/* cold mist */}
@@ -612,7 +640,22 @@ const Freezer: React.FC<{k: number; phone?: boolean; t: number}> = ({k, phone, t
 			{/* the door */}
 			<path d={`M ${xe} ${FZ.y - bulge * 0.4} L ${xh} ${FZ.y} L ${xh} ${FZ.y + FZ.h} L ${xe} ${FZ.y + FZ.h + bulge * 0.4} Z`} fill={inner ? '#eef2f6' : '#f4f6f8'} stroke={OL} strokeWidth={8} />
 			{inner && [0.3, 0.62].map((v) => <line key={v} x1={xe - 6} y1={FZ.y + FZ.h * v} x2={xh - 10} y2={FZ.y + FZ.h * v} stroke="#c8ccd8" strokeWidth={10} />)}
-			{!inner && <R x={fzHandle(k)[0] - 9} y={FZ.y + 120} w={18} h={200} f="#d8dce4" r={9} sw={4} s={OL} />}
+			{!inner && (() => {
+			// the magnets and the photo stay on the door front, squeezed as it turns
+			const sx = (xh - xe) / FZ.w, X = (u: number) => xh - (FZ.x + FZ.w - u) * sx;
+			return (
+				<g>
+					{[[FZ.x + 80, FZ.y + 60, '#f08aa8'], [FZ.x + 250, FZ.y + 90, '#9ad0f4']].map(([mx, my, c], i) => <path key={i} d={HEART} transform={`translate(${X(mx as number)} ${my}) scale(${1.6 * sx} 1.6)`} fill={c as string} stroke={OL} strokeWidth={3} />)}
+					<g transform={`translate(${X(FZ.x + 200)} ${FZ.y + 200}) scale(${sx} 1) rotate(6)`}>
+						<R x={-60} y={-70} w={120} h={140} f="#fff" r={4} sw={4} s={OL} />
+						<rect x={-48} y={-58} width={96} height={90} fill="#f6d8e4" />
+						<circle cx={-20} cy={-10} r={18} fill="#f4b4c8" stroke={OL} strokeWidth={3} />
+						<circle cx={20} cy={-10} r={18} fill="#2a2430" stroke={OL} strokeWidth={3} />
+					</g>
+					<R x={fzHandle(k)[0] - 9} y={FZ.y + 120} w={18} h={200} f="#d8dce4" r={9} sw={4} s={OL} />
+				</g>
+			);
+		})()}
 		</g>
 	);
 };
@@ -670,34 +713,65 @@ const LapPlaid: React.FC<{x0?: number; x1?: number; top?: number}> = ({x0 = 250,
 	);
 };
 /* two more blankets piled over the pink one */
-const MoreBlankets: React.FC<{n: number; x: number; y: number; w: number; bot: number}> = ({n, x, y, w, bot}) => {
-	const x0 = x - w / 2 + 60, x1 = x + w / 2 + 20;
-	const layer = (top: number, c: string, c2: string, k: number) => (
-		<g>
-			<path d={`M ${x0 + k * 20} ${bot} L ${x0 + k * 20} ${top + 60} Q ${x0 + 40 + k * 20} ${top} ${x0 + 160} ${top + 10} Q ${(x0 + x1) / 2} ${top - 30} ${x1 - 120} ${top + 20} Q ${x1} ${top + 20} ${x1} ${top + 90} L ${x1} ${bot} Z`} fill={c} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
-			{[0.25, 0.5, 0.75].map((u) => <path key={u} d={`M ${x0 + (x1 - x0) * u} ${top + 20} q 16 ${(bot - top) / 2} 0 ${bot - top - 20}`} stroke={c2} strokeWidth={6} fill="none" strokeLinecap="round" />)}
-			<path d={`M ${x0 + 60 + k * 20} ${top + 30} Q ${(x0 + x1) / 2} ${top - 4} ${x1 - 60} ${top + 36}`} stroke="#fff" strokeWidth={10} fill="none" opacity={0.4} strokeLinecap="round" />
-		</g>
-	);
+/* a soft quilt draped over someone sitting up in bed: top = the line over the body (left to right), it falls over the
+   mattress front down to bot with a wavy hem. print: hearts / dots / quilted diamonds */
+const smoothPath = (p: V2[]) => p.reduce((d, q, i) => (i === 0 ? `M ${q[0]} ${q[1]}` : i === p.length - 1 ? `${d} L ${q[0]} ${q[1]}` : `${d} Q ${q[0]} ${q[1]} ${(q[0] + p[i + 1][0]) / 2} ${(q[1] + p[i + 1][1]) / 2}`), '');
+const Quilt: React.FC<{top: V2[]; bot: number; c: string; c2: string; c3: string; print?: 'hearts' | 'dots' | 'diamonds'; hem?: boolean; dx?: number; dy?: number}> = ({top, bot, c, c2, c3, print = 'hearts', hem = false, dx = 0, dy = 0}) => {
+	const x0 = top[0][0], x1 = top[top.length - 1][0];
+	const n = Math.round((x1 - x0) / 70);
+	const wave = Array.from({length: n + 1}).map((_, i) => `${x1 - 20 - (i * (x1 - x0 - 40)) / n} ${bot + (i % 2 ? 14 : -4)}`).join(' L ');
+	const d = `${smoothPath(top)} Q ${x1 + 30} ${(top[top.length - 1][1] + bot) / 2} ${x1 - 6} ${bot} L ${wave} Q ${x0 - 30} ${(top[0][1] + bot) / 2} ${x0} ${top[0][1]} Z`;
+	const id = `qc${Math.round(x0)}_${Math.round(top[1][1])}_${c.slice(1)}`;
+	const mY = Math.max(...top.map((q) => q[1])) + 30;
 	return (
-		<g>
-			{n >= 2 && layer(y - 250, '#8ac4e8', '#6aa8d0', 0)}
-			{n >= 3 && layer(y - 200, '#f4d46a', '#d8b04a', 1)}
+		<g transform={`translate(${dx} ${dy})`} strokeLinejoin="round">
+			<defs><clipPath id={id}><path d={d} /></clipPath></defs>
+			<path d={d} fill={c} stroke={OL} strokeWidth={8} />
+			<g clipPath={`url(#${id})`}>
+				{/* the part that hangs over the mattress front is in shade, folds hang straight down */}
+				<path d={`M ${x0 - 40} ${mY + 40} Q ${(x0 + x1) / 2} ${mY + 70} ${x1 + 40} ${mY + 20} L ${x1 + 40} ${bot + 40} L ${x0 - 40} ${bot + 40} Z`} fill={c2} opacity={0.45} />
+				{Array.from({length: 5}).map((_, i) => {
+					const fx = x0 + ((i + 0.7) * (x1 - x0)) / 5.4;
+					return <path key={i} d={`M ${fx} ${mY + 60} q ${i % 2 ? 14 : -14} ${(bot - mY) * 0.5} 0 ${bot - mY - 50}`} stroke={c2} strokeWidth={7} fill="none" strokeLinecap="round" />;
+				})}
+				{/* soft creases over the body */}
+				{top.slice(1, -1).map((q, i) => <path key={i} d={`M ${q[0] - 10} ${q[1] + 30} q 20 40 ${i % 2 ? 30 : -20} 90`} stroke={c2} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.8} />)}
+				{print === 'hearts' && Array.from({length: 9}).map((_, i) => <path key={i} d={HEART} transform={`translate(${x0 + 60 + ((i * 97) % (x1 - x0 - 80))} ${mY - 40 + ((i * 53) % Math.max(60, bot - mY))}) scale(1.1)`} fill={c3} opacity={0.9} />)}
+				{print === 'dots' && Array.from({length: 22}).map((_, i) => <circle key={i} cx={x0 + 30 + ((i * 61) % (x1 - x0 - 40))} cy={mY - 60 + ((i * 37) % Math.max(60, bot - mY + 40))} r={9} fill={c3} opacity={0.85} />)}
+				{print === 'diamonds' && Array.from({length: 14}).map((_, i) => <path key={i} d={`M ${x0 - 200 + i * 70} ${mY - 200} l 360 400 M ${x0 - 100 + i * 70} ${mY - 200} l -360 400`} stroke={c3} strokeWidth={5} strokeDasharray="14 12" fill="none" />)}
+				{/* light along the top */}
+				<path d={smoothPath(top.map((q) => [q[0], q[1] + 18] as V2))} stroke="#fff" strokeWidth={12} fill="none" opacity={0.35} strokeLinecap="round" />
+			</g>
+			<path d={d} fill="none" stroke={OL} strokeWidth={8} />
+			{/* turned-down hem at the chest */}
+			{hem && <path d={`${smoothPath(top.slice(0, 5))} ${smoothPath(top.slice(0, 5).reverse().map((q) => [q[0], q[1] + 34] as V2)).replace('M', 'L')} Z`} fill="#fff6fa" stroke={OL} strokeWidth={6} />}
 		</g>
 	);
 };
+/* the blanket line over Egor sitting up in the pink bed: chest, lap, knees, foot end */
+const QTOP: V2[] = [[-205, 1400], [-120, 1310], [40, 1212], [170, 1196], [290, 1210], [350, 1238], [425, 1222], [495, 1258], [545, 1390]];
+const QBOT = 1668;
+const lift = (p: V2[], dy: number, a: number, b: number): V2[] => p.filter((q) => q[0] >= a && q[0] <= b).map((q) => [q[0], q[1] - dy] as V2);
+/* the pile on Egor: 1 = the pink one, 2 + the blue, 3 + the yellow (k3 = how high the yellow still is, 0 = lying) */
+const Pile: React.FC<{n: number; k3?: number; dx?: number}> = ({n, k3 = 0, dx = 0}) => (
+	<g transform={`translate(${dx} 0)`}>
+		<Quilt top={QTOP} bot={QBOT} c="#f4a6c0" c2="#d884a2" c3="#fff0f6" hem />
+		{n >= 2 && <Quilt top={[[-180, 1380], ...lift(QTOP, 14, -120, 500), [520, 1380]]} bot={QBOT - 30} c="#8ac4e8" c2="#5e9cc8" c3="#e8f6ff" print="dots" />}
+		{n >= 3 && <Quilt top={[[-150, 1340], ...lift(QTOP, 28, -100, 300), [400, 1260]]} bot={QBOT - 70} c="#f6d46a" c2="#d4a83a" c3="#e0b440" print="diamonds" dy={-130 * k3} />}
+	</g>
+);
 /* ---------- layout ---------- */
 /* bedroom: Egor sits up in the pink bed on the left, Mira stands by it */
 const BDX = 160, BDW = 760, BDY = SEATB + 40, EBX = 170, MSX = 620, MSY = G + 30;
 const EB = (t: number, ex: Partial<FigPos> = {}) => FP_(EG, EBX, G, t, {sit: 1, s: ES * 1.1, ...ex});
 const MS = (t: number, x = MSX, ex: Partial<FigPos> = {}) => FP_(MI, x, MSY, t, ex);
-const BedRoom: React.FC<{t: number; n?: number; children?: React.ReactNode; on?: React.ReactNode; front?: React.ReactNode; e?: Partial<FP>; photos?: number; dark?: number}> = ({t, n = 1, children, on, front, e = {}, photos = 1, dark = 0}) => (
+const BedRoom: React.FC<{t: number; n?: number; k3?: number; tray?: boolean; termo?: boolean; children?: React.ReactNode; on?: React.ReactNode; front?: React.ReactNode; e?: Partial<FP>; photos?: number; dark?: number}> = ({t, n = 1, k3 = 0, tray = false, termo = false, children, on, front, e = {}, photos = 1, dark = 0}) => (
 	<g>
 		<MiraRoom t={t} photos={photos} />
 		<PinkBed x={BDX} y={BDY} w={BDW} />
-		<Side id={EG} x={EBX} y={G} s={ES} t={t} sit={1} sitSide={1} expr="sad" flush={0.7} look={0.6} tilt={-4} reachL={[-220, 1500]} reachR={[220, 1500]} {...e} />
-		<PinkBlanket x={BDX} y={BDY} w={BDW} bot={G + 10} />
-		<MoreBlankets n={n} x={BDX} y={BDY} w={BDW} bot={G + 10} />
+		<Side id={EG} x={EBX} y={G} s={ES} t={t} sit={1} sitSide={1} expr="sad" flush={0.7} look={0.6} tilt={-4} reachL={[-110, 1800]} reachR={[110, 1800]} {...e} />
+		<Pile n={n} k3={k3} />
+		{tray && <g transform="translate(400 1199) scale(0.9)"><SickTray t={t} termo={termo} /></g>}
 		{on}
 		{children}
 		{dark > 0 && <Dark k={dark} />}
@@ -706,7 +780,7 @@ const BedRoom: React.FC<{t: number; n?: number; children?: React.ReactNode; on?:
 );
 /* balcony bench, front view */
 const BMX = 455, BEX = 715;
-const BenchFront: React.FC<{t: number; m?: Partial<FP> | null; e?: Partial<FP> | null; dark?: number; mTop?: boolean; children?: React.ReactNode; front?: React.ReactNode}> = ({t, m = {}, e = {}, dark = 0, mTop = false, children, front}) => (
+const BenchFront: React.FC<{t: number; m?: Partial<FP> | null; e?: Partial<FP> | null; dark?: number; mTop?: boolean; children?: React.ReactNode; front?: React.ReactNode}> = ({t, m = {}, e = {}, dark = 0, mTop = true, children, front}) => (
 	<g>
 		<BalconyFront t={t} />
 		<ParkBench x={585} seatY={GY + 10} w={620} />
@@ -722,14 +796,28 @@ const BenchFront: React.FC<{t: number; m?: Partial<FP> | null; e?: Partial<FP> |
 );
 const BM = (t: number, ex: Partial<FigPos> = {}) => FP_(MI, BMX, G, t, {sit: 1, ...ex});
 /* Egor asleep on her shoulder */
-const ESLEEP: Partial<FP> = {expr: 'sleep', mouth: 0, look: -0.3, tilt: -20, lean: -5, y: G + 120};
+const ESLEEP: Partial<FP> = {expr: 'sleep', mouth: 0, look: -0.3, tilt: -18, lean: -4, y: G + 150};
 /* back view on the balcony */
 const BackPair: React.FC<{t: number; kiss?: number; head?: number}> = ({t, kiss = 0, head = 0}) => (
 	<g>
 		<City />
-		<AnimeFig who="boy" x={680} y={2380} s={0.36} o={CAST.egor.o} lk={CAST.egor.lk} t={t} expr="calm" back tilt={5 + (-6 - 5) * kiss - 8 * head} armL={[8, 3]} armR={[8, 3]} />
-		<AnimeFig who="girl" x={450 + 90 * kiss} y={2330 - 80 * kiss} s={0.33} o={CAST.miraH.o} lk={CAST.miraH.lk} t={t} expr="calm" back tilt={6 + 3 * kiss} armL={[8, 3]} armR={[8, 3]} />
+		<AnimeFig who="boy" x={680 - 20 * kiss} y={2380} s={0.36} o={CAST.egor.o} lk={CAST.egor.lk} t={t} expr="calm" back tilt={5 + (-14 - 5) * kiss - 8 * head} armL={[8, 3]} armR={[8, 3]} />
+		<AnimeFig who="girl" x={450 + 45 * kiss} y={2330 - 30 * kiss} s={0.33} o={CAST.miraH.o} lk={CAST.miraH.lk} t={t} expr="calm" back tilt={6 + 3 * kiss} armL={[8, 3]} armR={[8, 3]} />
 		<Plaid />
+		{/* soft folds of the plaid over the shoulders and down the backs */}
+		{['M 230 1360 Q 250 1520 225 1700', 'M 380 1330 Q 360 1520 395 1720', 'M 560 1310 Q 590 1500 560 1700', 'M 690 1300 Q 670 1480 700 1700', 'M 850 1330 Q 880 1520 860 1700'].map((d, i) => <path key={i} d={d} stroke="#8e3a3a" strokeWidth={7} fill="none" strokeLinecap="round" opacity={0.55} />)}
+		<path d="M 200 1440 Q 450 1400 560 1380 Q 700 1370 900 1420" stroke="#f4e2c8" strokeWidth={10} fill="none" opacity={0.25} strokeLinecap="round" />
+		{/* the bench back, seen from behind: they sit on it */}
+		<g strokeLinejoin="round">
+			{[220, 940].map((x) => <rect key={x} x={x - 22} y={1700} width={44} height={420} rx={8} fill="#5e3a26" stroke={OL} strokeWidth={7} />)}
+			{[1730, 1820, 1910].map((y) => (
+				<g key={y}>
+					<rect x={150} y={y} width={860} height={64} rx={14} fill="#8a5a3a" stroke={OL} strokeWidth={7} />
+					<path d={`M 170 ${y + 18} L 990 ${y + 18}`} stroke="#a8744e" strokeWidth={6} />
+					{[300, 520, 760].map((x) => <path key={x} d={`M ${x} ${y + 30} q 30 -8 60 0`} stroke="#6a4430" strokeWidth={4} fill="none" />)}
+				</g>
+			))}
+		</g>
 	</g>
 );
 /* phone at the ear: the palm by the ear (screen), sd = which side of the head */
@@ -743,7 +831,7 @@ const SHOTS: Shot[] = [
 	{
 		t0: 0,
 		cam: (lt) => [560, 950, kf(lt, [[0, 1.55], [4.6, 1.75]])],
-		draw: (t) => <BenchFront t={t} dark={0.25} e={ESLEEP} m={{spk: 'm', expr: 'tender', look: 0.9, tilt: 10, lean: 2, reachR: reachTo(BM(t, {lean: 2}), 1, faceAt(EG, BEX, G, t, 1, ES, [-120, 330]))}} front={<Zz x={760} y={980} t={t} />} />,
+		draw: (t) => <BenchFront t={t} dark={0.25} e={ESLEEP} m={{spk: 'm', expr: 'tender', look: 0.9, tilt: 10, lean: 2}} front={<Zz x={760} y={980} t={t} />} />,
 		over: () => <Vig c="#0a0418" k={0.55} />,
 	},
 	/* 1. Утро. Егор проснулся с температурой. 38,5. */
@@ -756,7 +844,7 @@ const SHOTS: Shot[] = [
 			const eF = EB(t);
 			return (
 				<BedRoom t={t} photos={0.4} e={{expr: up < 0.5 ? 'sleep' : look > 0.5 ? 'worry' : 'sad', mouth: up < 0.5 ? 0 : undefined, flush: 0.5 + 0.4 * up, look: look > 0.5 ? 0.4 : 0, tilt: up < 0.5 ? -10 : -4,
-					reachR: lerp2([220, 1500], reachTo(eF, 1, faceAt(EG, EBX, G, t, 1, ES, [150, 200])), look), elbowR: look > 0.5 ? [460, 1150] : undefined, holdR: {node: <Termo v="38.5" />, grip: 'pinch', rot: -20}}} />
+					reachR: lerp2([110, 1800], reachTo(eF, 1, faceAt(EG, EBX, G, t, 1, ES, [150, 200])), look), elbowR: [460, 1150], holdR: look > 0.3 ? {node: <Termo v="38.5" />, grip: 'pinch', rot: -20} : undefined}} />
 			);
 		},
 		over: (t) => <g><BigCap t={t} at={L(1) - 0.1} until={SW(1, 5) - 0.2} text="УТРО" c="#ffd8a8" /><BigCap t={t} at={SW(1, 5)} until={LE(1) + 0.3} text="38,5°" c="#ff8a8a" /><Drop x={300} y={820} t={t} at={SW(1, 4)} /></g>,
@@ -769,12 +857,12 @@ const SHOTS: Shot[] = [
 			const rise = ramp(t, L(2) - 0.3, L(2) + 0.1) * (1 - ramp(t, SW(2, 1) + 0.1, SW(2, 1) + 0.5));
 			const push = ramp(t, L(2) - 0.05, SW(2, 1));
 			const sh = faceAt(EG, EBX, G, t, 1, ES, [70, 330]);
-			const mF = MS(t, 560);
+			const mF = MS(t, 470);
 			return (
-				<BedRoom t={t} e={{expr: 'worry', look: 0.9, lean: 5 * rise, tilt: 4, reachR: [300, 1400]}}>
-					<Side id={MI} x={560} y={MSY} t={t} expr={t > SW(2, 2) ? 'happy' : 'calm'} look={-0.8} tilt={-6} lean={-3 * push}
-						reachL={push > 0.02 ? lerp2([-200, 1450], reachTo({...mF, lean: -3 * push}, -1, [sh[0] + 10 * rise, sh[1]]), push) : undefined}
-						{...(t > SW(2, 2) ? {reachR: [300, 480 + 30 * Math.sin(t * 6)] as V2, elbowR: [480, 1000] as V2} : {})} />
+				<BedRoom t={t} e={{expr: 'worry', look: 0.9, lean: 5 * rise, tilt: 4, reachR: [300, 1650]}}>
+					<Side id={MI} x={470} y={MSY} t={t} expr={t > SW(2, 2) ? 'happy' : 'calm'} look={-0.8} tilt={-6} lean={-3 * push}
+						reachL={push > 0.02 ? lerp2([-200, 1450], reachTo({...mF, lean: -3 * push}, -1, [sh[0] + 30 + 10 * rise, sh[1] + 10]), push) : undefined}
+						{...(t > SW(2, 2) ? {reachR: [110, 1080 + 20 * Math.sin(t * 6)] as V2, elbowR: [330, 1300] as V2} : {})} />
 				</BedRoom>
 			);
 		},
@@ -795,7 +883,7 @@ const SHOTS: Shot[] = [
 			return (
 				<BedRoom t={t} e={{expr: 'confused', look: 0.8}}>
 					<Side id={MI} x={MSX} y={MSY} t={t} expr={you ? 'yandere' : 'tender'} look={-0.7} tilt={you ? -8 : 6}
-						{...(you ? {reachL: [-330, 640], elbowL: [-470, 1100] as V2} : gest('girl', t, 0.6, -1))} />
+						{...(you ? {reachL: [-760, 980 + 20 * Math.sin(t * 7)] as V2, reachR: [160, 1180] as V2} : {reachL: [-350, 1620 + 20 * Math.sin(t * 3)] as V2, reachR: [110, 1100] as V2, elbowR: [330, 1300] as V2})} />
 				</BedRoom>
 			);
 		},
@@ -807,43 +895,52 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [420, 960, kf(lt, [[0, 1.3], [1.8, 1.36]])],
 		draw: (t) => {
 			const a = L(5) - 0.3, b = SW(5, 1) + 0.1;
-			const mx = 900 - 300 * ramp(t, a, b);
-			const down = ramp(t, SW(5, 2) - 0.1, SW(5, 2) + 0.35);
-			const trayY = 1230 + 60 * down;
-			const placed = t > SW(5, 2) + 0.55;
+			const mx = 790 - 230 * ramp(t, a, b);
+			const down = ramp(t, SW(5, 2) - 0.2, SW(5, 2) + 0.3);
+			const placed = t > SW(5, 2) + 0.45;
 			const mF = MS(t, mx);
-			const TRAY = <g transform="scale(0.9)"><SickTray t={t} /></g>;
-			const tray: V2 = [470, trayY];
+			const TRAY = <g transform="scale(0.9)"><SickTray t={t} termo /></g>;
+			const tray: V2 = [mx - 160, 1160 + 39 * down];
 			return (
-				<BedRoom t={t} e={{expr: 'stunned', look: 1, flush: 0.7}} on={placed ? <g transform={`translate(${tray[0]} ${1290}) scale(${0.9 * (0.25 / 0.25)})`}><SickTray t={t} /></g> : null}>
+				<BedRoom t={t} e={{expr: 'stunned', look: 1, flush: 0.7}} tray={placed} termo>
 					<Side id={MI} x={mx} y={MSY} t={t} expr="happy" look={-1} tilt={4} walk={stepPh(t, a, b, 1.8)}
 						{...(placed ? {reachL: [-200, 1450] as V2, reachR: [200, 1450] as V2} : {
-							reachL: reachTo(mF, -1, [tray[0] - 100, tray[1] - 4]), reachR: reachTo(mF, 1, [tray[0] + 100, tray[1] - 4]),
+							reachL: reachTo(mF, -1, [tray[0] - 100, tray[1] - 16]), reachR: reachTo(mF, 1, [tray[0] + 100, tray[1] - 16]),
 							holdR: {node: span(() => TRAY), grip: 'palm', w: 40}, holdL: {grip: 'palm', w: 40}})} />
 				</BedRoom>
 			);
 		},
 		over: (t) => <g>{['ЧАЙ', 'МЁД', 'ЛИМОН'].map((w, i) => <Cap key={w} t={t} at={SW(5, i)} until={SW(5, 3) - 0.1} text={w} y={600 + i * 100} c={['#ffd8a8', '#ffd27a', '#fff2a8'][i]} />)}</g>,
 	},
-	/* 5b. Три одеяла. И градусник каждые пять минут. */
+	/* 5b. Три одеяла. И градусник каждые пять минут. — she lays the third blanket on him, tucks it, the thermometer under his arm */
 	{
 		t0: SW(5, 3) - 0.12,
-		cam: (lt) => [330, 940, kf(lt, [[0, 1.4], [2.6, 1.5]])],
+		cam: (lt) => [330, 980, kf(lt, [[0, 1.4], [2.6, 1.5]])],
 		draw: (t) => {
-			const mF = MS(t, 560);
-			const ins = ramp(t, SW(5, 6) - 0.2, SW(5, 6) + 0.3);
-			const mouth = faceAt(EG, EBX, G, t, 1, ES, [10, 110]);
-			const pat = t < SW(5, 5);
+			const mx = 500;
+			const mF = MS(t, mx);
+			const k3 = 1 - ramp(t, SW(5, 3), SW(5, 4) + 0.25);
+			const laid = t > SW(5, 4) + 0.4;
+			const tk = SW(5, 5) + 0.1; // takes the thermometer from the tray
+			const pat = laid && t < tk - 0.35;
+			const grab = ramp(t, tk - 0.35, tk);
+			const has = t > tk + 0.12;
+			const ins = ramp(t, tk + 0.15, SW(5, 6) + 0.15);
+			const mouth = faceAt(EG, EBX, G, t, 1, ES, [14, 38]);
+			const TT: V2 = [400 - 128 * 0.9, 1199 - 30 * 0.9];
+			const edge = (x: number): V2 => [x, 1180 - 130 * k3];
 			return (
-				<BedRoom t={t} n={3} e={{expr: ins > 0.5 ? 'worry' : 'stunned', flush: 0.9, look: 0.6, mouth: ins > 0.5 ? 0.2 : undefined, reachL: [-200, 1600], reachR: [200, 1600]}}
-					on={<g transform={`translate(560 ${1290})`}><g transform="scale(0.9)"><SickTray t={t} /></g></g>}>
-					<Side id={MI} x={560} y={MSY} t={t} expr="happy" look={-0.9} tilt={-4} lean={-2}
-						reachL={pat ? reachTo(mF, -1, [330 + 30 * Math.sin(t * 14), 1180 + 20 * Math.abs(Math.sin(t * 14))]) : lerp2([-200, 1300], reachTo(mF, -1, [mouth[0] + 30, mouth[1] + 40]), ins)}
-						holdL={pat ? undefined : {node: <Termo />, grip: 'pinch', rot: -70}} />
+				<BedRoom t={t} n={3} k3={k3} e={{expr: ins > 0.5 ? 'worry' : 'stunned', mouth: ins > 0.8 ? 0.25 : undefined, flush: 0.9, look: 0.6}}
+					tray termo={!has}>
+					<Side id={MI} x={mx} y={MSY} t={t} expr="happy" look={-0.9} tilt={-4} lean={-2}
+						{...(!laid ? {reachL: reachTo(mF, -1, edge(290)), reachR: reachTo(mF, 1, edge(385)), holdL: {grip: 'palm', w: 22}, holdR: {grip: 'palm', w: 22}} as Partial<FP>
+							: pat ? {reachL: reachTo(mF, -1, [220 + 40 * Math.sin(t * 9), 1176 + 8 * Math.abs(Math.sin(t * 9))]), reachR: [180, 1300] as V2}
+							: !has ? {reachL: lerp2(reachTo(mF, -1, [220, 1176]), reachTo(mF, -1, TT), grab), reachR: [180, 1300] as V2}
+							: {reachL: reachTo(mF, -1, lerp2(TT, [mouth[0] + 110, mouth[1] - 20], ins)), reachR: [180, 1300] as V2, holdL: {node: <Termo />, grip: 'pinch', rot: -80 - 20 * ins}})} />
 				</BedRoom>
 			);
 		},
-		over: (t) => <g><Cap t={t} at={SW(5, 3)} until={SW(5, 5)} text="ТРИ ОДЕЯЛА" y={620} c="#a8d4ff" /><Cap t={t} at={SW(5, 7)} text="КАЖДЫЕ 5 МИНУТ" y={620} c="#ffd27a" /></g>,
+		over: (t) => <g><Cap t={t} at={SW(5, 3)} until={SW(5, 5)} text="ТРИ ОДЕЯЛА" y={600} c="#a8d4ff" /><Cap t={t} at={SW(5, 7)} text="КАЖДЫЕ 5 МИНУТ" y={600} c="#ffd27a" /></g>,
 	},
 	/* 6. Егор: «Тридцать восемь и… шесть.» */
 	{
@@ -851,7 +948,7 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [230, 930, kf(lt, [[0, 1.95], [2.4, 2.05]])],
 		draw: (t) => {
 			const eF = EB(t);
-			return <BedRoom t={t} n={3} e={{spk: 'e', expr: t > SW(6, 3) - 0.1 ? 'shock' : 'worry', flush: 1, look: 0.5, tilt: -6, reachL: [-200, 1600], reachR: reachTo(eF, 1, faceAt(EG, EBX, G, t, 1, ES, [150, 190])), elbowR: [470, 1150], holdR: {node: <Termo v="38.6" />, grip: 'pinch', rot: -20}}} />;
+			return <BedRoom t={t} n={3} tray e={{spk: 'e', expr: t > SW(6, 3) - 0.1 ? 'shock' : 'worry', flush: 1, look: 0.5, tilt: -6, reachR: reachTo(eF, 1, faceAt(EG, EBX, G, t, 1, ES, [150, 190])), elbowR: [470, 1150], holdR: {node: <Termo v="38.6" />, grip: 'pinch', rot: -20}}} />;
 		},
 		over: (t) => <g><Cap t={t} at={SW(6, 3)} text="38,6°" y={600} c="#ff6a6a" /><Drop x={130} y={700} t={t} at={L(6)} /></g>,
 	},
@@ -860,8 +957,8 @@ const SHOTS: Shot[] = [
 		t0: L(7) - 0.12,
 		cam: (lt) => [560, 880, kf(lt, [[0, 2.0], [1.4, 2.1]])],
 		draw: (t) => (
-			<BedRoom t={t} n={3} e={{expr: 'caught', look: 0.8}}>
-				<Side id={MI} x={MSX} y={MSY} t={t} expr="angry" look={-0.8} tilt={-6} reachL={[-330, 560 + 50 * Math.sin(t * 16)]} elbowL={[-470, 1050]} reachR={[150, 1150]} elbowR={[420, 1250]} />
+			<BedRoom t={t} n={3} tray e={{expr: 'caught', look: 0.8}}>
+				<Side id={MI} x={MSX} y={MSY} t={t} expr="angry" look={-0.8} tilt={-6} reachL={[-700, 760 + 50 * Math.sin(t * 14)]} reachR={[150, 1150]} elbowR={[420, 1250]} />
 			</BedRoom>
 		),
 		over: (t) => <Anger x={760} y={640} t={t} at={L(7)} s={0.8} />,
@@ -869,17 +966,19 @@ const SHOTS: Shot[] = [
 	/* 8a. Она кормила его с ложки. */
 	{
 		t0: L(8) - 0.25,
-		cam: (lt) => [360, 915, kf(lt, [[0, 1.6], [1.8, 1.7]])],
+		cam: (lt) => [330, 935, kf(lt, [[0, 1.6], [1.8, 1.7]])],
 		draw: (t) => {
-			const mF = MS(t, 560);
-			const mouth = faceAt(EG, EBX, G, t, 1, ES, [0, 105]);
+			const mx = 450;
+			const mF = MS(t, mx);
+			const mouth = faceAt(EG, EBX, G, t, 1, ES, [14, 38]);
 			const k = ramp(t, SW(8, 1) - 0.2, SW(8, 3)) * (1 - ramp(t, SW(8, 4) + 0.3, SW(8, 5)));
-			const bowl: V2 = [560 - 170, 1250];
-			const sp = lerp2([bowl[0] + 10, bowl[1] - 60], [mouth[0] + 60, mouth[1] + 70], k);
+			const bowl: V2 = [mx + 40, 1150];
+			const sp = lerp2([bowl[0] - 50, bowl[1] - 30], [mouth[0] + 80, mouth[1] + 52], k);
 			return (
-				<BedRoom t={t} n={3} e={{expr: k > 0.8 ? 'kiss' : 'shy', flush: 0.9, look: 0.6, tilt: 4, reachL: [-200, 1600], reachR: [200, 1600]}}>
-					<Side id={MI} x={560} y={MSY} t={t} expr="tender" look={-0.9} tilt={-6}
-						reachR={reachTo(mF, 1, [bowl[0] + 230, bowl[1] - 20])} elbowR={[430, 1300]} holdR={{node: <Bowl />, grip: 'cup', w: 44}}
+				<BedRoom t={t} n={3} e={{expr: k > 0.4 ? 'calm' : 'shy', mouth: k > 0.4 ? 0.55 + 0.15 * Math.sin(t * 8) : undefined, flush: 0.9, look: 0.7, tilt: 6}}
+					tray>
+					<Side id={MI} x={mx} y={MSY} t={t} expr="tender" look={-0.9} tilt={-6}
+						reachR={reachTo(mF, 1, bowl)} holdR={{node: <Bowl />, grip: 'cup', w: 44}}
 						reachL={reachTo(mF, -1, sp)} holdL={{node: <Spoon full={1 - ramp(t, SW(8, 3), SW(8, 4))} />, grip: 'pinch', rot: -60}} />
 				</BedRoom>
 			);
@@ -895,10 +994,10 @@ const SHOTS: Shot[] = [
 			const sneeze = t > ach - 0.35 && t < ach + 0.4;
 			const NB: V2 = [580 - 40, 1150];
 			return (
-				<BedRoom t={t} n={3} e={{expr: sneeze ? (t < ach ? 'cringe' : 'scream') : 'worry', flush: 0.9, look: t > ach + 0.4 ? 1 : 0.2, tilt: sneeze ? (t < ach ? 8 : -10) : 0, lean: sneeze && t > ach ? 4 : 0, reachL: [-200, 1600], reachR: [200, 1600]}}>
+				<BedRoom t={t} n={3} tray e={{expr: sneeze ? (t < ach ? 'worry' : 'scream') : 'worry', flush: 0.9, look: t > ach + 0.4 ? 1 : 0.2, tilt: sneeze ? (t < ach ? 8 : -10) : 0, lean: sneeze && t > ach ? 4 : 0, reachL: [-200, 1600], reachR: [200, 1600]}}>
 					<Side id={MI} x={580} y={MSY} t={t} expr="happy" look={t > ach && t < ach + 0.8 ? -0.9 : 0.4} tilt={6}
-						reachL={reachTo(mF, -1, NB)} elbowL={[-420, 1250]} holdL={{node: <g transform="translate(30 0) rotate(8)"><Notebook open={1} /></g>, grip: 'palm', w: 70}}
-						reachR={reachTo(mF, 1, [NB[0] + 40 + 30 * Math.sin(t * 9), NB[1] - 40 + 10 * Math.sin(t * 13)])} holdR={{node: <g transform="rotate(70)"><SnapPencil /></g>, grip: 'pinch', rot: 0}} />
+						reachL={reachTo(mF, -1, [NB[0] - 80, NB[1]])} elbowL={[-420, 1250]} holdL={{node: <g transform="translate(150 0) rotate(8)"><Notebook open={1} /></g>, grip: 'palm', w: 10}}
+						reachR={reachTo(mF, 1, [NB[0] + 60 + 30 * Math.sin(t * 9), NB[1] - 70 + 10 * Math.sin(t * 13)])} holdR={{node: <g transform="rotate(250)"><SnapPencil /></g>, grip: 'pinch', rot: 0}} />
 				</BedRoom>
 			);
 		},
@@ -908,7 +1007,7 @@ const SHOTS: Shot[] = [
 	{
 		t0: L(9) - 0.12,
 		cam: (lt) => [210, 930, kf(lt, [[0, 2.0], [2, 2.1]])],
-		draw: (t) => <BedRoom t={t} n={3} e={{spk: 'e', expr: 'confused', flush: 0.8, look: 0.9, tilt: -8, reachR: [330, 900], elbowR: [480, 1200]}} />,
+		draw: (t) => <BedRoom t={t} n={3} tray e={{spk: 'e', expr: 'confused', flush: 0.8, look: 0.9, tilt: -8, reachR: [330, 900], elbowR: [480, 1200]}} />,
 	},
 	/* 10. Мира прижимает тетрадь: «Для врача. И для себя.» */
 	{
@@ -917,9 +1016,9 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const me = t > SW(10, 2) - 0.1;
 			return (
-				<BedRoom t={t} n={3} e={{expr: 'confused', look: 0.8}}>
+				<BedRoom t={t} n={3} tray e={{expr: 'confused', look: 0.8}}>
 					<Side id={MI} x={MSX} y={MSY} t={t} expr={me ? 'inlove' : 'calm'} flush={me ? 0.6 : 0} look={me ? 0 : -0.6} tilt={me ? 10 : 0}
-						reachL={[-120, 1000]} elbowL={[-420, 1250]} reachR={[120, 1000]} elbowR={[420, 1250]} holdR={{node: span(() => <g transform="scale(1.1)"><Notebook /></g>), grip: 'palm', w: 60}} holdL={{grip: 'palm', w: 60}} />
+						reachL={[-120, 1000]} elbowL={[-420, 1250]} reachR={[120, 1000]} elbowR={[420, 1250]} holdR={{node: span(() => <g transform="scale(1.1)"><Notebook /></g>), grip: 'palm', w: 92}} holdL={{grip: 'palm', w: 92}} />
 				</BedRoom>
 			);
 		},
@@ -930,21 +1029,21 @@ const SHOTS: Shot[] = [
 		t0: L(11) - 0.3,
 		cam: (lt) => [430, 945, kf(lt, [[0, 1.35], [2.9, 1.45]])],
 		draw: (t) => {
-			const mF = MS(t, 640);
-			const ph: V2 = [520, 1310];
+			const mF = MS(t, 600);
+			const ph: V2 = [405, 1180];
 			const grab = ramp(t, SW(11, 3) - 0.2, SW(11, 3) + 0.15);
 			const lift = ramp(t, SW(11, 4), SW(11, 5) + 0.2);
-			const ear = earAt(MI, 640, MSY, t, 1);
+			const ear = earAt(MI, 600, MSY, t, 1);
 			const hold = t > SW(11, 3) + 0.3;
 			const buzz = !hold && t > L(11) + 0.3 ? Math.sin(t * 70) * 4 : 0;
 			return (
 				<BedRoom t={t} n={3} dark={0.12} e={{expr: 'sleep', mouth: 0, look: 0, tilt: -12, flush: 0.7}} front={<Zz x={260} y={930} t={t} />}
-					on={!hold ? <g transform={`translate(${ph[0] + buzz} ${ph[1]}) rotate(80) scale(0.3)`}><Phone c="#4a5060" t={t} scr="chat" /></g> : null}>
-					<Side id={MI} x={640} y={MSY} t={t} expr={hold ? 'sideeye' : 'alert'} look={hold ? -0.5 : -0.9} tilt={-4}
+					on={!hold ? <g transform={`translate(${ph[0] + buzz} ${ph[1]}) rotate(-90) scale(1.1)`}><Phone c="#4a5060" t={t} scr="chat" /></g> : null}>
+					<Side id={MI} x={600} y={MSY} t={t} expr={hold ? 'sideeye' : 'alert'} look={hold ? -0.5 : -0.9} tilt={-4}
 						reachR={[200, 1450]}
 						reachL={hold ? reachTo(mF, -1, lerp2(ph, ear, lift)) : grab > 0 ? lerp2([-200, 1450], reachTo(mF, -1, ph), grab) : undefined}
 						elbowL={lift > 0.6 ? [-420, 900] as V2 : undefined}
-						holdL={hold ? {node: EPH(t), grip: 'palm', w: 40, rot: 20 * lift} : undefined} />
+						holdL={hold ? {node: EPH(t), grip: 'palm', w: 40, rot: -90 + 110 * lift} : undefined} />
 				</BedRoom>
 			);
 		},
@@ -961,7 +1060,7 @@ const SHOTS: Shot[] = [
 					<LivingRoom />
 					<Side id="katya" x={540} y={G} t={t} expr="worry" look={0.2} tilt={-6}
 						reachR={reachTo(kF, 1, earAt('katya', 540, G, t, 1))} elbowR={[420, 900]} holdR={{node: <g transform="scale(1.1)"><Phone c="#f2c94c" t={t} scr="chat" /></g>, grip: 'palm', w: 40, rot: 20}}
-						{...gest('girl', t, 0.4, -1)} />
+						reachL={[-360 + 30 * Math.sin(t * 2.4), 1330 + 30 * Math.sin(t * 3.1)]} />
 				</g>
 			);
 		},
@@ -988,16 +1087,17 @@ const SHOTS: Shot[] = [
 		t0: L(14) - 0.3,
 		cam: (lt) => [800, 960, kf(lt, [[0, 1.25], [3.2, 1.35]])],
 		draw: (t) => {
-			const mx = 760;
-			const mF = MS(t, mx);
+			const mx = 730;
 			const t0 = L(14) - 0.3, tO = t0 + 0.35, tx0 = tO + 0.6, tx1 = tx0 + 0.4, tp1 = tx1 + 0.5, tb1 = tp1 + 0.4, tC = tb1 + 0.45;
-			const OPEN = 0.6;
+			const lean = 3 * ramp(t, t0 - 0.1, tO) * (1 - ramp(t, tC, tC + 0.4)); // she leans to the fridge to reach up
+			const mF = MS(t, mx, {lean});
+			const OPEN = 0.36;
 			const openAt = (tt: number) => OPEN * ramp(tt, tO, tO + 0.55) * (1 - ramp(tt, tb1, tC));
 			const open = openAt(t);
 			const LAG = 0.15; // poses are eased ~0.15 s behind: the door and the phone follow the hand, not the target
-			const H = (k: number) => reachTo(mF, 1, fzHandle(k));
+			const H = (k: number) => reachTo(mF, 1, [fzHandle(k)[0] + 14, fzHandle(k)[1]]);
 			const M: V2 = [mx + 70, 1120];
-			const IN: V2 = [FZ.x + 100, FZ.y + 300];
+			const IN: V2 = [FZ.x + 42, FZ.y + 300];
 			const RR: V2 = [200, 1450], RL: V2 = [-200, 1450];
 			const rR: V2 = t < tO ? lerp2(RR, H(0), ramp(t, t0, tO)) : t < tx0 ? H(open) : t < tx1 ? lerp2(H(OPEN), reachTo(mF, 1, M), ramp(t, tx0, tx1)) : t < tp1 ? reachTo(mF, 1, lerp2(M, IN, ramp(t, tx1 + 0.05, tp1))) : t < tb1 ? lerp2(reachTo(mF, 1, IN), H(OPEN), ramp(t, tp1 + 0.05, tb1)) : t < tC ? H(open) : lerp2(H(0), RR, ramp(t, tC, tC + 0.35));
 			const lHold: V2 = reachTo(mF, -1, [mx - 140, 1240]);
@@ -1007,7 +1107,7 @@ const SHOTS: Shot[] = [
 				<g>
 					<Kitchen2 t={t} plan={false} />
 					<Freezer k={openAt(t - LAG)} phone={placed} t={t} />
-					<Side id={MI} x={mx} y={MSY} t={t} expr={placed ? 'smug' : 'happy'} look={0.9} tilt={4} lean={t > tO && t < tC ? 3 : 0}
+					<Side id={MI} x={mx} y={MSY} t={t} expr={placed ? 'smug' : 'happy'} look={0.9} tilt={4} lean={lean}
 						reachR={rR} holdR={inR ? {node: EPH(t), grip: 'palm', w: 40} : undefined}
 						reachL={rL} holdL={t < tx1 + LAG ? {node: EPH(t), grip: 'palm', w: 40} : undefined} />
 				</g>
@@ -1021,7 +1121,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Kitchen2 t={t} plan={false} />
-				<Side id={EG} x={380} y={G} s={ES} t={t} spk="e" expr="confused" flush={0.8} look={1} tilt={-8} reachL={[-200, 1300]} {...(t > SW(15, 2) - 0.1 ? {reachR: [330, 380] as V2, elbowR: [480, 1000] as V2} : {reachR: [200, 1300] as V2})} />
+				<Side id={EG} x={380} y={G} s={ES} t={t} spk="e" expr="confused" flush={0.8} look={1} tilt={-8} reachL={[-330 + 20 * Math.sin(t * 2), 1400]} {...(t > SW(15, 2) - 0.1 ? {reachR: [650, 700 + 20 * Math.sin(t * 6)] as V2} : {reachR: [120, 1050] as V2, elbowR: [420, 1250] as V2})} />
 			</g>
 		),
 		over: (t) => <Bang x={720} y={640} t={t} at={SW(15, 3)} text="?" c="#a8d4ff" />,
@@ -1031,11 +1131,11 @@ const SHOTS: Shot[] = [
 		t0: L(16) - 0.12,
 		cam: (lt) => [820, 890, kf(lt, [[0, 1.85], [1.8, 2.0]])],
 		draw: (t) => {
-			const mF = MS(t, 690);
+			const mF = MS(t, 800);
 			return (
 				<g>
 					<Kitchen2 t={t} plan={false} />
-					<Side id={MI} x={690} y={MSY} t={t} expr="smug" look={-0.4} tilt={-8} reachR={reachTo(mF, 1, [FZ.x + 120 + 20 * Math.sin(t * 5), FZ.y + 260])} elbowR={[460, 1150]} reachL={[-200, 1450]} />
+					<Side id={MI} x={800} y={MSY} t={t} expr="smug" look={-0.4} tilt={-8} reachR={reachTo(mF, 1, [FZ.x + 70 + 24 * Math.sin(t * 5), FZ.y + 300])} reachL={[-200, 1450]} holdR={{grip: 'palm', w: 4}} />
 				</g>
 			);
 		},
@@ -1044,6 +1144,7 @@ const SHOTS: Shot[] = [
 	/* 17. Вечером они сидели на балконе. Под одним пледом. Внизу светился город. */
 	{
 		t0: L(17) - 0.4,
+		noFlash: true,
 		cam: (lt) => [560, 1150, kf(lt, [[0, 1.0], [5.4, 1.12]])],
 		draw: (t) => <BackPair t={t} />,
 		over: (t) => <g><BigCap t={t} at={L(17) - 0.2} until={SW(17, 5)} text="ВЕЧЕР" c="#c9b6ea" />{black(kf(t, [[L(17) - 0.4, 0.6], [L(17) + 0.2, 0]]))}</g>,
@@ -1058,21 +1159,21 @@ const SHOTS: Shot[] = [
 	/* 19. Мира: «И не будет. Только я.» — she takes his arm */
 	{
 		t0: L(19) - 0.12,
-		cam: (lt) => [480, 925, kf(lt, [[0, 1.9], [2, 2.1]])],
+		cam: (lt) => [560, 925, kf(lt, [[0, 1.75], [2, 1.9]])],
 		draw: (t) => {
 			const k = ramp(t, L(19) - 0.1, SW(19, 2));
-			return <BenchFront t={t} m={{spk: 'm', expr: t > SW(19, 3) - 0.1 ? 'yandere' : 'tender', flush: 0.3, look: 0.9, tilt: 8, reachR: lerp2([160, 1560], reachTo(BM(t), 1, [BEX - 120, G - 520]), k)}} e={{expr: 'shy', look: -0.6, tilt: -4}} />;
+			return <BenchFront t={t} m={{spk: 'm', expr: t > SW(19, 3) - 0.1 ? 'yandere' : 'tender', flush: 0.3, look: 0.9, tilt: 8 + 6 * k, lean: 2 * k}} e={{expr: 'shy', look: -0.6, tilt: -4}} />;
 		},
-		over: (t) => <g><Hearts x={420} y={760} t={t} at={SW(19, 3)} n={4} /><Vig c="#1a0410" k={0.5} /></g>,
+		over: (t) => <g><Hearts x={170} y={820} t={t} at={SW(19, 3)} n={4} /><Vig c="#1a0410" k={0.5} /></g>,
 	},
 	/* 20. Егор уснул у неё на плече. */
 	{
 		t0: L(20) - 0.3,
 		cam: (lt) => [585, 985, kf(lt, [[0, 1.4], [2.4, 1.5]])],
 		draw: (t) => {
-			const d = ramp(t, SW(20, 1) - 0.2, SW(20, 5));
-			return <BenchFront t={t} m={{expr: d > 0.6 ? 'stunned' : 'calm', flush: 0.5 * d, look: 0.4 + 0.5 * d, tilt: 6, reachR: reachTo(BM(t), 1, [BEX - 120, G - 520])}}
-				e={{expr: d > 0.3 ? 'sleep' : 'drowsy', mouth: d > 0.3 ? 0 : undefined, look: -0.3, tilt: -20 * d, lean: -5 * d, y: G + 120 * d}} front={d > 0.8 ? <Zz x={780} y={990} t={t} /> : null} />;
+			const d = ramp(t, L(20) - 0.2, SW(20, 3));
+			return <BenchFront t={t} m={{expr: d > 0.6 ? 'stunned' : 'calm', flush: 0.5 * d, look: 0.4 + 0.5 * d, tilt: 6}}
+				e={{expr: d > 0.3 ? 'sleep' : 'drowsy', mouth: d > 0.3 ? 0 : undefined, look: -0.3, tilt: -18 * d, lean: -4 * d, y: G + 150 * d}} front={d > 0.8 ? <Zz x={780} y={990} t={t} /> : null} />;
 		},
 		over: () => <Vig c="#0a0418" k={0.45} />,
 	},
@@ -1081,8 +1182,8 @@ const SHOTS: Shot[] = [
 		t0: L(21) - 0.4,
 		cam: (lt) => [600, 925, kf(lt, [[0, 1.7], [4.6, 2.1]])],
 		draw: (t) => {
-			const lean = ramp(t, SW(21, 5), SW(21, 6) + 0.8);
-			return <BenchFront t={t} e={ESLEEP} mTop={lean > 0.05} m={{expr: lean > 0.3 ? 'inlove' : 'tender', flush: 0.3 + 0.4 * lean, look: 0.9, tilt: 6 + 10 * lean, lean: 3 * lean, reachR: reachTo(BM(t, {lean: 3 * lean}), 1, [BEX - 120, G - 420])}} />;
+			const lean = ramp(t, SW(21, 5) - 0.2, SW(21, 6) + 0.4);
+			return <BenchFront t={t} e={ESLEEP} m={{expr: lean > 0.3 ? 'inlove' : 'tender', flush: 0.3 + 0.4 * lean, look: 0.9, tilt: 6 + 10 * lean, lean: 4 * lean}} />;
 		},
 		over: () => <Vig c="#0a0418" k={0.5} />,
 	},
@@ -1092,15 +1193,15 @@ const SHOTS: Shot[] = [
 		cam: (lt) => [640, 905, kf(lt, [[0, 2.3], [2.6, 2.45]])],
 		draw: (t) => {
 			const k = ramp(t, SW(22, 1) - 0.1, SW(22, 1) + 0.4) * (1 - ramp(t, SW(22, 3) + 0.4, LE(22) + 0.4));
-			return <BenchFront t={t} mTop e={{...ESLEEP, flush: 0.5 * k}} m={{expr: k > 0.5 ? 'kiss' : 'inlove', flush: 0.8, look: 1, tilt: 16 + 6 * k, lean: 3 + 3 * k, reachR: reachTo(BM(t, {lean: 3 + 3 * k}), 1, [BEX - 120, G - 420])}} />;
+			return <BenchFront t={t} e={{...ESLEEP, lean: -2.5, tilt: -12, flush: 0.5 * k}} m={{expr: k > 0.5 ? 'kiss' : 'inlove', flush: 0.8, look: 1, tilt: 16 - 18 * k, lean: 4 + 4 * k}} />;
 		},
-		over: (t) => <g><Hearts x={640} y={720} t={t} at={SW(22, 1) + 0.2} n={5} /><Vig c="#2a0c1c" k={0.45} /></g>,
+		over: (t) => <g><Hearts x={900} y={760} t={t} at={SW(22, 1) + 0.2} n={5} /><Vig c="#2a0c1c" k={0.45} /></g>,
 	},
 	/* 23. Мира шёпотом: «Спишь?.. Значит, можно ещё.» */
 	{
 		t0: L(23) - 0.15,
 		cam: (lt) => [560, 905, kf(lt, [[0, 2.3], [2.3, 2.45]])],
-		draw: (t) => <BenchFront t={t} e={ESLEEP} m={{spk: 'm', expr: t > SW(23, 1) ? 'smug' : 'blush', flush: 0.9, look: 0.9, tilt: -2, lean: -2, reachR: reachTo(BM(t, {lean: -2}), 1, [BEX - 120, G - 420])}} />,
+		draw: (t) => <BenchFront t={t} e={ESLEEP} m={{spk: 'm', expr: t > SW(23, 1) ? 'smug' : 'blush', flush: 0.9, look: 0.9, tilt: 4, lean: 0}} />,
 		over: () => <Vig c="#2a0c1c" k={0.5} />,
 	},
 	/* 24. И в губы. — the back view */
@@ -1114,34 +1215,37 @@ const SHOTS: Shot[] = [
 	{
 		t0: L(25) - 0.15,
 		cam: (lt) => [470, 910, kf(lt, [[0, 2.2], [1.9, 2.35]])],
-		draw: (t) => <BenchFront t={t} e={ESLEEP} m={{spk: 'm', expr: 'blush', flush: 1, look: 0.2, tilt: -6, ...CHEEKS}} />,
+		draw: (t) => <BenchFront t={t} e={ESLEEP} m={{spk: 'm', expr: 'blush', flush: 1, look: 0.2, tilt: -6, ...CHEEKS2}} />,
 		over: (t) => <g><Vig c="#2a0c1c" k={0.45} /><Drop x={560} y={620} t={t} at={L(25)} /></g>,
 	},
-	/* 26. Она ушла ставить чайник. Красная до ушей. */
-	{
-		t0: L(26) - 0.3,
-		cam: (lt) => [470, 925, kf(lt, [[0, 1.5], [3.4, 1.62]])],
-		draw: (t) => {
-			const mF = MS(t, 580);
-			const kx: V2 = [330, COUNTER_Y - 4];
-			const press = ramp(t, SW(26, 2) - 0.3, SW(26, 2) + 0.05) * (1 - ramp(t, SW(26, 3) + 0.1, SW(26, 4) - 0.1));
-			const on = t > SW(26, 2) + 0.2;
-			const cheeks = t > SW(26, 4) - 0.1;
-			return (
-				<g>
-					<Kitchen2 t={t} plan={false} pan={false}><g transform={`translate(${kx[0]} ${kx[1]})`}><Kettle on={on ? 1 : 0} t={t} steam={ramp(t, SW(26, 4), LE(26))} /></g></Kitchen2>
-					<Dark k={0.35} />
-					<Side id={MI} x={580} y={MSY} t={t} expr={cheeks ? 'blush' : 'shy'} flush={1} look={cheeks ? 0 : -0.7} tilt={cheeks ? 8 : -4}
-						{...(cheeks ? CHEEKS : {reachL: press > 0 ? lerp2([-200, 1450], reachTo(mF, -1, [kx[0] + 52, kx[1] + 4]), press) : [-200, 1450] as V2, reachR: [200, 1450] as V2})} />
-				</g>
-			);
-		},
-		over: (t) => <g>{t > SW(26, 4) && [0, 1, 2].map((i) => {
-			const ph = (t * 0.9 + i / 3) % 1;
-			return <path key={i} d={`M ${560 + (i - 1) * 60} ${720 - ph * 120} q 16 -18 0 -36 q -16 -18 0 -36`} stroke="#fff" strokeWidth={9} fill="none" strokeLinecap="round" opacity={(1 - ph) * 0.8} />;
-		})}</g>,
+	/* 26. Она ушла ставить чайник. Красная до ушей. — she walks to the kettle, presses its switch, then hides her face */
+{
+	t0: L(26) - 0.3,
+	cam: (lt) => [470, 925, kf(lt, [[0, 1.5], [3.4, 1.62]])],
+	draw: (t) => {
+		const a = L(26) - 0.3, b = SW(26, 2) - 0.1;
+		const mx = 860 - 330 * ramp(t, a, b);
+		const mF = MS(t, mx);
+		const kx: V2 = [330, COUNTER_Y - 4];
+		const sw: V2 = [kx[0] + 74, kx[1] - 28];
+		const press = ramp(t, b - 0.05, b + 0.3) * (1 - ramp(t, SW(26, 3) + 0.15, SW(26, 4) - 0.15));
+		const on = t > b + 0.42;
+		const cheeks = t > SW(26, 4) - 0.1;
+		return (
+			<g>
+				<Kitchen2 t={t} plan={false} pan={false}><g transform={`translate(${kx[0]} ${kx[1]})`}><Kettle on={on ? 1 : 0} t={t} steam={ramp(t, SW(26, 4), LE(26))} /></g></Kitchen2>
+				<Dark k={0.35} />
+				<Side id={MI} x={mx} y={MSY} t={t} expr={cheeks ? 'blush' : 'shy'} flush={1} look={cheeks ? 0 : -0.8} tilt={cheeks ? 8 : -4} walk={stepPh(t, a, b, 1.8)}
+					{...(cheeks ? CHEEKS2 : {reachL: press > 0 ? lerp2([-220, 1450], reachTo(mF, -1, [sw[0], sw[1] + 6 * ramp(t, b + 0.25, b + 0.4)]), press) : [-220, 1450] as V2, reachR: [200, 1450] as V2})} />
+			</g>
+		);
 	},
-	/* 27. А Егор открыл глаза. Он не спал. Ни секунды. */
+	over: (t) => <g>{t > SW(26, 4) && [0, 1, 2].map((i) => {
+		const ph = (t * 0.9 + i / 3) % 1;
+		return <path key={i} d={`M ${560 + (i - 1) * 60} ${720 - ph * 120} q 16 -18 0 -36 q -16 -18 0 -36`} stroke="#fff" strokeWidth={9} fill="none" strokeLinecap="round" opacity={(1 - ph) * 0.8} />;
+	})}</g>,
+},
+/* 27. А Егор открыл глаза. Он не спал. Ни секунды. */
 	{
 		t0: L(27) - 0.3,
 		cam: (lt) => [700, 905, kf(lt, [[0, 1.7], [4.2, 2.05]])],
@@ -1164,6 +1268,7 @@ const SHOTS: Shot[] = [
 	/* 29a. Утром Мира проснулась от запаха блинов. */
 	{
 		t0: L(29) - 0.3,
+		noFlash: true,
 		cam: (lt) => [560, 1000, kf(lt, [[0, 1.3], [2.8, 1.4]])],
 		draw: (t) => {
 			const up = ramp(t, SW(29, 2), SW(29, 3) + 0.2);
@@ -1171,8 +1276,8 @@ const SHOTS: Shot[] = [
 				<g>
 					<MiraRoom t={t} photos={1} />
 					<PinkBed x={540} y={BDY} w={760} />
-					<Side id={MI} x={550} y={G} t={t} sit={1} sitSide={1} expr={up < 0.5 ? 'sleep' : 'dreamy'} mouth={up < 0.5 ? 0 : undefined} look={0} tilt={up < 0.5 ? 10 : -6 + 4 * Math.sin(t * 3)} reachL={[-220, 1500]} reachR={[220, 1500]} />
-					<PinkBlanket x={540} y={BDY} w={760} bot={G + 10} />
+					<Side id={MI} x={550} y={G} t={t} sit={1} sitSide={1} expr={up < 0.5 ? 'sleep' : 'meh'} mouth={up < 0.5 ? 0 : undefined} look={0} tilt={up < 0.5 ? 10 : -6 + 4 * Math.sin(t * 3)} reachL={[-110, 1800]} reachR={[110, 1800]} />
+					<Pile n={1} dx={380} />
 				</g>
 			);
 		},
@@ -1185,22 +1290,24 @@ const SHOTS: Shot[] = [
 	/* 29b. Егор стоял у плиты. Здоровый. */
 	{
 		t0: SW(29, 6) - 0.15,
-		cam: (lt) => [560, 920, kf(lt, [[0, 1.4], [2.8, 1.5]])],
+		cam: (lt) => [600, 920, kf(lt, [[0, 1.4], [2.8, 1.5]])],
 		draw: (t) => {
-			const eF = EF(t, 720);
-			const fl = (t - SW(29, 10)) / 0.6;
+			const eF = EF(t, 800);
+			const T0 = SW(29, 10) - 0.25;
+			const toss = kf(t, [[T0, 0], [T0 + 0.15, 1, 'out'], [T0 + 0.45, 0.6], [T0 + 0.8, 0, 'io']]);
+			const fl = (t - T0 - 0.15 - 0.12) / 0.6; // the pancake leaves the pan when the hand jerks up (the drawn hand is ~0.12 s behind)
 			const flip = fl >= 0 && fl <= 1 ? fl : -1;
-			const lift = flip >= 0 ? Math.sin(flip * Math.PI) * 40 : 0;
-			const panAt: V2 = [600, COUNTER_Y - 60 - lift];
+			const shake = t > T0 + 1 ? Math.sin(t * 7) * 10 : 0;
+			const panAt: V2 = [745 + shake, COUNTER_Y - 39 - 70 * toss];
 			return (
 				<g>
-					<Kitchen2 t={t} plan={false} pan={false}><g transform={`translate(200 ${COUNTER_Y - 4})`}><PancakeStack n={5} /></g></Kitchen2>
-					<Side id={EG} x={720} y={G} s={ES} t={t} expr={t > SW(29, 10) - 0.2 ? 'happy' : 'calm'} look={-0.6} tilt={-4}
-						reachL={reachTo(eF, -1, panAt)} holdL={{node: <g transform="rotate(-90)"><Pan t={t} flip={flip} /></g>, grip: 'fist', rot: 90}} reachR={[220, 1400]} />
+					<Kitchen2 t={t} plan={false} pan={false}><g transform={`translate(230 ${COUNTER_Y - 4})`}><PancakeStack n={5} /></g></Kitchen2>
+					<Side id={EG} x={800} y={G} s={ES} t={t} expr={t > T0 ? 'happy' : 'calm'} look={-0.7} tilt={-4 + 3 * Math.sin(t * 2)}
+						reachL={reachTo(eF, -1, panAt)} holdL={{node: <g transform="rotate(-90)"><Pan t={t} flip={flip} /></g>, grip: 'fist', rot: 90 - 8 * toss}} reachR={[160, 1150]} elbowR={[420, 1250]} />
 				</g>
 			);
 		},
-		over: (t) => <Cap t={t} at={SW(29, 10)} text="ЗДОРОВЫЙ" y={620} c="#a8e0b8" />,
+		over: (t) => <Cap t={t} at={SW(29, 10)} text="ЗДОРОВЫЙ" y={600} c="#a8e0b8" />,
 	},
 	/* 30. Мира в дверях, сонная: «Ты… выздоровел?» */
 	{
@@ -1227,7 +1334,7 @@ const SHOTS: Shot[] = [
 				<g>
 					<Kitchen2 t={t} plan={false} pan={false}><g transform={`translate(200 ${COUNTER_Y - 4})`}><PancakeStack n={6} /></g></Kitchen2>
 					<Side id={EG} x={720} y={G} s={ES} t={t} spk="e" expr={fh ? 'smug' : 'calm'} look={-0.8} tilt={fh ? 8 : -4}
-						{...(fh ? {reachR: reachTo(eF, 1, faceAt(EG, 720, G, t, 0, ES, [60, -110])), elbowR: [470, 760] as V2} : gest('boy', t, 0.5))} reachL={[-200, 1400]} />
+						{...(fh ? {reachR: reachTo(eF, 1, faceAt(EG, 720, G, t, 0, ES, [30, -70])), elbowR: [470, 900] as V2, holdR: {grip: 'palm', w: 10, rot: -100}} : {reachR: [330, 1150 + 30 * Math.sin(t * 5)] as V2})} reachL={[-330, 1450]} />
 				</g>
 			);
 		},
@@ -1239,14 +1346,15 @@ const SHOTS: Shot[] = [
 		draw: (t) => {
 			const lean = ramp(t, SW(32, 0), SW(32, 1) + 0.6);
 			const tap = t > SW(32, 3) - 0.2;
-			const eF = EF(t, 600, G, {lean: -6 * lean});
+			const ex = 700;
+			const eF = EF(t, ex, G, {lean: -5 * lean});
 			const LEANK = lean;
 			return (
 				<g>
 					<Kitchen2 t={t} plan={false} />
-					<Side id={MI} x={330} y={MSY} t={t} expr={tap ? 'stunned' : 'confused'} flush={tap ? 0.7 : 0.2} look={0.8} tilt={4} reachL={[-200, 1450]} reachR={[200, 1450]} />
-					<Side id={EG} x={600} y={G} s={ES} t={t} expr="smug" look={-1} tilt={-10 * lean} lean={-6 * lean}
-						reachR={tap ? reachTo(eF, 1, rotAbout(faceAt(EG, 600, G, t, 0, ES, [55, 60]), -6 * LEANK, [600, G])) : [220, 1400]} elbowR={tap ? [470, 1000] as V2 : undefined} reachL={[-200, 1400]} />
+					<Side id={MI} x={330} y={MSY} t={t} expr={tap ? 'stunned' : 'confused'} flush={tap ? 0.7 : 0.2} look={0.8} tilt={4} reachL={[-330, 1450]} reachR={[110, 1120]} elbowR={[330, 1300]} />
+					<Side id={EG} x={ex} y={G} s={ES} t={t} expr="smug" look={-1} tilt={-18 * lean} lean={-5 * lean}
+						reachL={tap ? reachTo(eF, -1, rotAbout(faceAt(EG, ex, G, t, 0, ES, [-60, 60]), -5 * LEANK, [ex, G])) : [-330, 1450]} elbowL={tap ? [-470, 1000] as V2 : undefined} reachR={[330, 1450]} />
 				</g>
 			);
 		},
@@ -1254,18 +1362,18 @@ const SHOTS: Shot[] = [
 	/* 33. Егор: «Лечи.» */
 	{
 		t0: L(33) - 0.15,
-		cam: (lt) => [600, 850, kf(lt, [[0, 2.2], [1.2, 2.35]])],
+		cam: (lt) => [600, 830, kf(lt, [[0, 2.2], [1.2, 2.35]])],
 		draw: (t) => {
-			const eF = EF(t, 600, G, {lean: -6});
+			const eF = EF(t, 600, G, {lean: -5});
 			const LEANK = 1;
 			return (
 				<g>
 					<Kitchen2 t={t} plan={false} />
-					<Side id={EG} x={600} y={G} s={ES} t={t} spk="e" expr="smug" look={-1} tilt={-10} lean={-6} reachR={reachTo(eF, 1, rotAbout(faceAt(EG, 600, G, t, 0, ES, [55, 60]), -6 * LEANK, [600, G]))} elbowR={[470, 1000]} reachL={[-200, 1400]} />
+					<Side id={EG} x={600} y={G} s={ES} t={t} spk="e" expr="smug" look={-1} tilt={-18} lean={-5} reachL={reachTo(eF, -1, rotAbout(faceAt(EG, 600, G, t, 0, ES, [-60, 60]), -5 * LEANK, [600, G]))} elbowL={[-470, 1000]} reachR={[330, 1450]} />
 				</g>
 			);
 		},
-		over: (t) => <Hearts x={620} y={720} t={t} at={L(33)} n={4} />,
+		over: (t) => <Hearts x={930} y={900} t={t} at={L(33)} n={4} />,
 	},
 	/* 34. Мира: «…Ты всё слышал?!» */
 	{
@@ -1274,7 +1382,7 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Kitchen2 t={t} plan={false} />
-				<Side id={MI} x={330} y={MSY} t={t} expr="shock" flush={1} look={0.6} tilt={-4} reachL={[-250, 560]} elbowL={[-470, 1050]} reachR={[250, 560]} elbowR={[470, 1050]} />
+				<Side id={MI} x={330} y={MSY} t={t} expr="shock" flush={1} look={0.6} tilt={-4} {...CHEEKS2} />
 			</g>
 		),
 		over: (t) => <Bang x={720} y={640} t={t} at={L(34) + 0.05} until={LE(34) + 0.4} />,
@@ -1286,11 +1394,11 @@ const SHOTS: Shot[] = [
 		draw: (t) => (
 			<g>
 				<Kitchen2 t={t} plan={false} />
-				<Side id={MI} x={330} y={MSY} t={t} expr="blush" flush={1} look={0.3} tilt={8} {...CHEEKS} />
-				<Side id={EG} x={600} y={G} s={ES} t={t} expr="happy" look={-1} tilt={-8} lean={-3} reachL={[-200, 1400]} reachR={[220, 1400]} />
+				<Side id={MI} x={330} y={MSY} t={t} expr="blush" flush={1} look={0.3} tilt={8 + 4 * Math.sin(t * 2.2)} lean={1.5 * Math.sin(t * 2.2)} {...CHEEKS2} />
+				<Side id={EG} x={660} y={G} s={ES} t={t} expr="happy" look={-1} tilt={-8 + 3 * Math.sin(t * 1.7)} lean={-2} reachL={[-330, 1450]} {...SCRATCH_R} />
 			</g>
 		),
-		over: (t) => <g><Hearts x={460} y={820} t={t} at={L(35)} n={5} /><Cap t={t} at={SW(35, 6)} text="ПРОДОЛЖЕНИЕ СЛЕДУЕТ…" c="#ffb8d2" y={1330} /></g>,
+		over: (t) => <g><Hearts x={585} y={1080} t={t} at={L(35)} n={5} /><Cap t={t} at={SW(35, 6)} text="ПРОДОЛЖЕНИЕ СЛЕДУЕТ…" c="#ffb8d2" y={1730} /></g>,
 	},
 ];
 
@@ -1345,6 +1453,7 @@ const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {
 export const Parta3: React.FC<{dbg?: boolean}> = ({dbg}) => {
 	const frame = useCurrentFrame();
 	const t = frame / 30;
+	DBG = !!dbg;
 	const {s: shot, lt, dur} = shotAt(t);
 	const [cx, cy, z0] = typeof shot.cam === 'function' ? shot.cam(lt) : shot.cam;
 	const z = shot.screen ? 1 : z0 * (1 + 0.04 * kf(lt / dur, [[0, 0], [1, 1, 'io']]));
@@ -1356,8 +1465,8 @@ export const Parta3: React.FC<{dbg?: boolean}> = ({dbg}) => {
 			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
 				<g transform={`translate(${540 + q * 16} ${960 + q * 10}) rotate(${q * 0.6}) scale(${z}) translate(${-cx} ${-cy})`}>{drawSmooth(shot, t)}</g>
 				{!shot.screen && <Vig />}
+				{!shot.noFlash && <CutFlash t={t} at={shot.t0} />}
 				{shot.over?.(t, lt)}
-				<CutFlash t={t} at={shot.t0} />
 				{black(kf(t, [[TOTAL - 0.6, 0], [TOTAL, 1]]))}
 				{dbg && <rect width={1080} height={470} fill="#00ff00" opacity={0.25} />}
 			</svg>
