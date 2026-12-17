@@ -96,7 +96,7 @@ export const AptHall: React.FC<{t?: number; rattle?: number}> = ({t = 0, rattle 
 /* ---------- кухня: окно, шкафчики, плита, холодильник с планом ---------- */
 export const FRIDGE = {x: 880, y: 500, w: 330, h: 1100};
 export const COUNTER_Y = 1230;
-export const Kitchen2: React.FC<{t?: number; plan?: boolean; children?: React.ReactNode}> = ({t = 0, plan = true, children}) => {
+export const Kitchen2: React.FC<{t?: number; plan?: boolean; pan?: boolean; children?: React.ReactNode}> = ({t = 0, plan = true, pan = true, children}) => {
 	const {x, y, w, h} = FRIDGE;
 	return (
 		<g>
@@ -143,9 +143,11 @@ export const Kitchen2: React.FC<{t?: number; plan?: boolean; children?: React.Re
 			<ellipse cx={460} cy={COUNTER_Y - 16} rx={50} ry={8} fill="#5a5260" />
 			<ellipse cx={600} cy={COUNTER_Y - 16} rx={50} ry={8} fill="#5a5260" />
 			{/* a pan with steam */}
-			<path d={`M 410 ${COUNTER_Y - 18} l 10 -50 l 140 0 l 10 50 Z`} fill="#8a8a98" stroke={OL} strokeWidth={5} />
-			<line x1={570} y1={COUNTER_Y - 50} x2={680} y2={COUNTER_Y - 60} stroke={OL} strokeWidth={10} strokeLinecap="round" />
-			{[0, 1, 2].map((i) => <path key={i} d={`M ${450 + i * 40} ${COUNTER_Y - 80 - ((t * 40 + i * 30) % 90)} q 14 -20 0 -40 q -14 -20 0 -40`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.6} strokeLinecap="round" />)}
+			{pan && <g>
+				<path d={`M 410 ${COUNTER_Y - 18} l 10 -50 l 140 0 l 10 50 Z`} fill="#8a8a98" stroke={OL} strokeWidth={5} />
+				<line x1={570} y1={COUNTER_Y - 50} x2={680} y2={COUNTER_Y - 60} stroke={OL} strokeWidth={10} strokeLinecap="round" />
+				{[0, 1, 2].map((i) => <path key={i} d={`M ${450 + i * 40} ${COUNTER_Y - 80 - ((t * 40 + i * 30) % 90)} q 14 -20 0 -40 q -14 -20 0 -40`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.6} strokeLinecap="round" />)}
+			</g>}
 			{children}
 			{/* fridge */}
 			<R x={x} y={y} w={w} h={h} f="#f4f6f8" r={30} sw={8} s={OL} />

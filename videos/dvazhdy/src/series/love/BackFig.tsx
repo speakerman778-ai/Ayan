@@ -142,7 +142,7 @@ const Room: React.FC = () => (
 	</g>
 );
 
-const City: React.FC = () => (
+export const City: React.FC = () => (
 	<g>
 		<defs>
 			<linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1">
@@ -170,7 +170,7 @@ const City: React.FC = () => (
 	</g>
 );
 
-const Plaid: React.FC = () => {
+export const Plaid: React.FC = () => {
 	const d = 'M 150 1920 L 190 1430 Q 205 1320 300 1300 Q 380 1296 450 1318 Q 520 1296 600 1290 Q 700 1280 790 1290 Q 900 1310 915 1440 L 960 1920 Z';
 	return (
 		<g>

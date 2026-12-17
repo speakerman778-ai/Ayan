@@ -1,0 +1,15 @@
+[hoarse, tired] Это просто простуда…
+[long pause]
+[hoarse, reading] Тридцать восемь и… шесть.
+[long pause]
+[hoarse, surprised] Ты… записываешь мои чихи?
+[long pause]
+[hoarse, confused] Мой телефон… в морозилке?
+[long pause]
+[softly, warm] Спасибо. Со мной так никто не возился.
+[long pause]
+[quiet, smiling] Лечение, значит…
+[long pause]
+[playful, sly] Не совсем. Кажется, опять температура.
+[long pause]
+[softly, teasing] Лечи.
