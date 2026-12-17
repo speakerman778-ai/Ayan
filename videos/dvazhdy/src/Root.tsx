@@ -65,6 +65,7 @@ import {ExprProba} from './series/love/ExprProba';
 import {EyeProba} from './series/love/EyeProba';
 import {StyleProba} from './series/love/StyleProba';
 import {HeadProba, HeadProbaFull} from './series/love/HeadProba';
+import {DimaHair} from './series/love/DimaHair';
 import {SosedProba} from './series/love/SosedProba';
 import {BackProba} from './series/love/BackFig';
 import {Parta1, PARTA1_SECONDS} from './series/love/Parta1Film';
@@ -133,6 +134,7 @@ export const Root: React.FC = () => (
 			<Composition id="Bliny" component={BlinyProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{shot: 1}} />
 			<Composition id="EyeProba" component={EyeProba} width={1080} height={1920} fps={30} durationInFrames={60} />
 				<Composition id="StyleProba" component={StyleProba} width={2160} height={1920} fps={30} durationInFrames={60} />
+		<Composition id="DimaHair" component={DimaHair} width={1080} height={1920} fps={30} durationInFrames={60} />
 		<Composition id="HeadProba" component={HeadProba} width={1080} height={1920} fps={30} durationInFrames={60} />
 		<Composition id="HeadProbaFull" component={HeadProbaFull} width={1080} height={1920} fps={30} durationInFrames={60} />
 		<Composition id="Parta2" component={Parta2} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA2_SECONDS * 30)} />

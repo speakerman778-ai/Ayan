@@ -90,6 +90,48 @@ const STRANDS = [
 // peach-light shine strokes on the crown
 const SHINE = ['M -234 -466 Q -170 -512 -92 -534', 'M -40 -564 Q 30 -580 96 -568', 'M 150 -546 Q 214 -520 256 -466'];
 
+
+/* ---------- other boy hairstyles (2026-12-17, own shapes): chosen by look.bstyle; 'curly' = the traced one above ---------- */
+export type BoyHairStyle = 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long';
+type HairSet = {sil: string; fill: string; edge: string; strands: string[]; shine: string[]; hooks: boolean};
+const dome = (rx: number, ry: number, cy: number, f: (k: number) => number, n = 40, sides: Pt[] = [[-312, 136], [-372, 60], [-394, -30]]) => {
+	const pts: Pt[] = [...sides];
+	for (let i = 0; i <= n; i++) {
+		const k = i / n; // 0 = left, 1 = right
+		const a = Math.PI * (1.08 - 1.16 * k);
+		const r = f(k);
+		pts.push([Math.round(Math.cos(a) * rx * r), Math.round(cy - Math.sin(a) * ry * r)]);
+	}
+	return pts.concat(sides.slice().reverse().map(([x, y]) => [-x, y] as Pt));
+};
+const poly = (p: Pt[]) => `M ${p.map(([a, b]) => `${a} ${b}`).join(' L ')}`;
+const mkSet = (sil: string, zig: Pt[], hooks = false): HairSet => {
+	const crown: Pt = [20, -600];
+	const tips = zig.filter((q, i) => i > 0 && i < zig.length - 1 && q[1] > zig[i - 1][1] && q[1] > zig[i + 1][1] && Math.abs(q[0]) < 300);
+	const L = (a: Pt, b: Pt, k: number): Pt => [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k)];
+	return {
+		sil: sil + ' L 292 40 L -292 40 Z',
+		fill: `${poly(zig)} L 330 -260 L 0 -560 L -330 -260 Z`,
+		edge: poly(zig),
+		strands: tips.map((q) => { const a = L(crown, q, 0.3), m = L(crown, q, 0.6), b = L(crown, q, 0.86); return `M ${a[0]} ${a[1]} Q ${m[0] + 14} ${m[1]} ${b[0]} ${b[1]}`; }),
+		shine: ['M -230 -470 Q -150 -530 -60 -548', 'M 40 -560 Q 130 -556 210 -500'],
+		hooks,
+	};
+};
+const HAIRSETS: Record<BoyHairStyle, HairSet> = {
+	curly: {sil: silhouette, fill: fringeFill, edge: fringeEdge, strands: STRANDS, shine: SHINE, hooks: true},
+	// короткая аккуратная: плотный купол, чёлка над бровями
+	short: mkSet(smooth(dome(372, 400, -250, () => 1)), [[-318, 134], [-312, 0], [-306, -160], [-250, -200], [-180, -182], [-110, -212], [-40, -190], [30, -214], [100, -190], [170, -212], [240, -188], [306, -160], [312, 0], [320, 134]]),
+	// косая чёлка: пробор справа, длинная прядь уходит налево на глаз
+	side: mkSet(smooth(dome(400, 430, -240, (k) => 1 + 0.05 * Math.sin(k * Math.PI) + 0.03 * k)), [[-318, 134], [-312, 40], [-306, -40], [-262, -20], [-200, -54], [-130, -96], [-60, -130], [20, -160], [100, -196], [160, -236], [196, -200], [236, -160], [276, -120], [302, -40], [312, 40], [320, 134]]),
+	// ёжик-шипы: острые пряди вверх и в стороны
+	spiky: mkSet(poly(dome(410, 440, -240, (k) => { const q = (k * 11) % 1; return 1 + 0.2 * (1 - Math.abs(q - 0.5) * 2); }, 44)), [[-318, 134], [-306, 40], [-296, -60], [-286, -160], [-240, -60], [-200, -210], [-140, -50], [-86, -220], [-20, -40], [40, -220], [100, -50], [154, -210], [212, -60], [256, -170], [292, -60], [306, 40], [320, 134]]),
+	// лохматая: неровные пучки, чёлка до бровей
+	messy: mkSet(smooth(dome(410, 440, -240, (k) => 1 + 0.07 * Math.sin(k * 37) + 0.05 * Math.sin(k * 13 + 1))), [[-318, 134], [-306, 40], [-296, -50], [-272, -140], [-226, -40], [-182, -170], [-116, -70], [-64, -176], [6, -36], [52, -170], [120, -66], [172, -176], [228, -50], [270, -150], [300, -40], [310, 40], [320, 134]]),
+	// длинная «волчья»: пряди до шеи по бокам
+	long: mkSet(smooth(dome(410, 440, -240, (k) => 1 + 0.04 * Math.sin(k * 29), 40, [[-300, 300], [-360, 250], [-400, 120], [-410, -20]])), [[-318, 230], [-300, 120], [-296, -40], [-270, -130], [-220, -30], [-170, -160], [-100, -50], [-40, -170], [20, -40], [80, -170], [150, -60], [210, -160], [260, -40], [300, -40], [306, 120], [320, 230]]),
+};
+
 /* ---------- eye (traced from the open close-up; smug lid from the half-lid close-up) ---------- */
 type EyeP = {side: -1 | 1; open: number; slant: number; look: number; lookY: number; shock: boolean; happy?: boolean; id: string};
 const Eye: React.FC<EyeP> = ({side, open, slant, look, lookY, shock, happy, id}) => {
@@ -288,6 +330,7 @@ export type BOY_CFG_T = {open: number; slant: number; brow: number | null; bt: n
 const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500, flush = 0, back = false}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#bb8d4a', HAIR = LK.hair?.base ?? '#a97a3a', HAIR_DK = LK.hair?.dk ?? '#8a5e26', HAIR_BOT = LK.hair?.fr ?? '#6c4618', HAIR_LINE = LK.hair?.line ?? '#5e3c12', HAIR_HI = LK.hair?.hi ?? '#ecc994';
+	const HS = HAIRSETS[LK.bstyle ?? 'curly'];
 	const id = React.useMemo(() => `bb${uid++}`, []);
 	const ph = (t + 2.2) % 3.7;
 	const blink = ph < 0.15 ? Math.sin((ph / 0.15) * Math.PI) : 0;
@@ -332,7 +375,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 						<path d={`M ${d * 296} 6 q ${d * 22} 34 0 70`} stroke={SKIN_SH} strokeWidth={14} fill="none" strokeLinecap="round" />
 					</g>)}
 					<path d={nape} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-					<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={HS.sil} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 					<path d="M -290 34 L 290 34" stroke={`url(#${id}h)`} strokeWidth={LW * 1.4} />
 					{/* locks fanning out from the crown whorl at (40, -460) */}
 					{[[-300, -200], [-240, 60], [-150, 200], [-40, 280], [70, 260], [170, 200], [250, 60], [300, -220], [-120, -620], [150, -600]].map(([a, b], i) => (
@@ -340,7 +383,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 					))}
 					<path d="M -210 -470 Q -60 -600 120 -560" stroke={HAIR_HI} strokeWidth={22} fill="none" strokeLinecap="round" opacity={0.85} />
 					<path d="M -240 -380 Q -200 -460 -150 -500" stroke={HAIR_HI} strokeWidth={14} fill="none" strokeLinecap="round" opacity={0.6} />
-					{HOOKS.map(([[a, b], d]) => (
+					{HS.hooks && HOOKS.map(([[a, b], d]) => (
 						<path key={`${a}${b}`} d={`M ${a - d * 6} ${b + 4} q ${d * -36} 6 ${d * -46} -20 q ${d * -4} -16 ${d * 10} -20`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
 					))}
 				</g>
@@ -371,7 +414,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 			</g></>)}
 			{/* back hair: curly scalloped silhouette */}
 			<g transform={`rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
-				<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+				<path d={HS.sil} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			</g>
 			{/* thin neck */}
 			<path d={headOnly ? `M -77 290 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 290 Z` : "M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
@@ -398,15 +441,15 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 			{expr === 'sad' && <path d="M -236 40 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
 			{/* fringe over the face, with the traced zig-zag edge */}
 			<g transform={`translate(${hb * 0.6} 0)`}>
-				<path d={fringeFill} fill={`url(#${id}h)`} />
-				<path d={fringeEdge} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-				{STRANDS.map((d) => (
+				<path d={HS.fill} fill={`url(#${id}h)`} />
+				<path d={HS.edge} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+				{HS.strands.map((d) => (
 					<path key={d} d={d} stroke={HAIR_LINE} strokeWidth={10} fill="none" strokeLinecap="round" />
 				))}
-				{SHINE.map((d) => (
+				{HS.shine.map((d) => (
 					<path key={d} d={d} stroke={HAIR_HI} strokeWidth={20} fill="none" strokeLinecap="butt" />
 				))}
-				{HOOKS.map(([[a, b], d]) => (
+				{HS.hooks && HOOKS.map(([[a, b], d]) => (
 					<path key={`${a}${b}`} d={`M ${a - d * 6} ${b + 4} q ${d * -36} 6 ${d * -46} -20 q ${d * -4} -16 ${d * 10} -20`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
 				))}
 			</g>
