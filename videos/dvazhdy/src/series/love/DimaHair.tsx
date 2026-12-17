@@ -5,12 +5,12 @@ import {CharLook, HAIRS, IRISES, LookCtx} from './Looks';
 
 /* проба причёсок Димы («Ночь звездопада»): 6 вариантов, автор выбирает */
 const V: [string, CharLook][] = [
-	['1 · пышная, каштан', {bstyle: 'fluffy', hair: HAIRS.chestnut, iris: IRISES.brown}],
-	['2 · пышная, чёрная', {bstyle: 'fluffy', hair: HAIRS.black, iris: IRISES.grey}],
-	['3 · пышная, русая', {bstyle: 'fluffy', hair: HAIRS.sand, iris: IRISES.amber}],
-	['4 · пробор, каштан', {bstyle: 'fluffy2', hair: HAIRS.chestnut, iris: IRISES.green}],
-	['5 · пробор, чёрная', {bstyle: 'fluffy2', hair: HAIRS.black, iris: IRISES.blue}],
-	['6 · пышная, пепельная', {bstyle: 'fluffy', hair: HAIRS.ash, iris: IRISES.blue}],
+	['1 · лохматая, чёрная', {bstyle: 'tousled', hair: HAIRS.black, iris: IRISES.blue}],
+	['2 · лохматая, набок', {bstyle: 'tousled2', hair: HAIRS.black, iris: IRISES.blue}],
+	['3 · лохматая, синяя', {bstyle: 'tousled', hair: HAIRS.navy, iris: IRISES.grey}],
+	['4 · набок, синяя', {bstyle: 'tousled2', hair: HAIRS.navy, iris: IRISES.grey}],
+	['5 · лохматая, каштан', {bstyle: 'tousled', hair: HAIRS.chestnut, iris: IRISES.brown}],
+	['6 · набок, каштан', {bstyle: 'tousled2', hair: HAIRS.chestnut, iris: IRISES.green}],
 ];
 export const DimaHair: React.FC = () => {
 	const t = useCurrentFrame() / 30 + 0.6;
