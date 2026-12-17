@@ -1,6 +1,9 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {HAIRS, HairPal} from './Looks';
+import {AnimeFig} from './AnimeFig';
+import {CAST} from './Cast';
+import {LivingRoom} from './Zont2Sets';
 
 /* Вид со спины для героев аниме-серий (Мира, Егор). Экранные px, начало — середина между ступнями.
    part: 'all' — целиком; 'bust' — только голова и плечи (для планов «сидят под пледом»). */
@@ -183,14 +186,21 @@ const Plaid: React.FC = () => {
 	);
 };
 
-export const BackProba: React.FC<{v?: 'stand' | 'balcony' | 'kiss'}> = ({v = 'stand'}) => {
-	const rose = HAIRS.rose, black = HAIRS.black;
-	if (v === 'stand') return (
+const SITE: Record<string, {x: number; s: number}> = {mira: {x: 330, s: 0.25}, egor: {x: 720, s: 0.275}};
+const Pair: React.FC<{back: boolean; t: number}> = ({back, t}) => (
+	<>
+		<AnimeFig who="girl" x={SITE.mira.x} y={1760} s={SITE.mira.s} o={CAST.miraH.o} lk={CAST.miraH.lk} t={t} expr="calm" back={back} armL={[8, 3]} armR={[8, 3]} />
+		<AnimeFig who="boy" x={SITE.egor.x} y={1760} s={SITE.egor.s} o={CAST.egor.o} lk={CAST.egor.lk} t={t + 1} expr="calm" back={back} armL={[8, 3]} armR={[8, 3]} />
+	</>
+);
+
+export const BackProba: React.FC<{v?: 'stand' | 'front' | 'balcony' | 'kiss'}> = ({v = 'stand'}) => {
+	const t = 1.3;
+	if (v === 'stand' || v === 'front') return (
 		<AbsoluteFill>
 			<svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-				<Room />
-				<BackFig who="girl" x={380} y={1850} s={0.92} o={MIRA_H_BACK} hair={rose} hairLen={740} />
-				<BackFig who="boy" x={720} y={1860} s={0.98} o={EGOR_BACK} hair={black} />
+				<LivingRoom evening />
+				<Pair back={v === 'stand'} t={t} />
 			</svg>
 		</AbsoluteFill>
 	);
@@ -199,13 +209,8 @@ export const BackProba: React.FC<{v?: 'stand' | 'balcony' | 'kiss'}> = ({v = 'st
 		<AbsoluteFill>
 			<svg viewBox="0 0 1080 1920" width={1080} height={1920}>
 				<City />
-				{kiss ? <>
-					<BackFig who="boy" x={680} y={2420} s={1.15} o={EGOR_BACK} hair={black} part="bust" headRot={-7} />
-					<BackFig who="girl" x={530} y={2290} s={1.08} o={MIRA_H_BACK} hair={rose} part="bust" headRot={30} hairLen={600} />
-				</> : <>
-					<BackFig who="boy" x={680} y={2420} s={1.15} o={EGOR_BACK} hair={black} part="bust" headRot={4} />
-					<BackFig who="girl" x={410} y={2330} s={1.08} o={MIRA_H_BACK} hair={rose} part="bust" headRot={18} hairLen={600} />
-				</>}
+				<AnimeFig who="boy" x={680} y={2380} s={0.36} o={CAST.egor.o} lk={CAST.egor.lk} t={t} expr="calm" back tilt={kiss ? -6 : 5} armL={[8, 3]} armR={[8, 3]} />
+				<AnimeFig who="girl" x={kiss ? 530 : 410} y={kiss ? 2250 : 2330} s={0.33} o={CAST.miraH.o} lk={CAST.miraH.lk} t={t} expr="calm" back hairLen={520} tilt={kiss ? 18 : 12} armL={[8, 3]} armR={[8, 3]} />
 				<Plaid />
 				{kiss && [[600, 900, 1.2], [660, 840, 0.9], [540, 850, 0.8]].map(([x, y, k], i) => (
 					<path key={i} d={HEART} transform={`translate(${x} ${y}) scale(${k * 1.4})`} fill="#f26a8a" stroke={INK} strokeWidth={4} />

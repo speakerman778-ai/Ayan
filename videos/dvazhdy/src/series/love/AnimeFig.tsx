@@ -173,7 +173,8 @@ export const AnimeFig: React.FC<{
 	/** 0 standing … 1 seated (see sitGeom / animeSit above) */ sit?: number; sitKind?: 'bench' | 'ground'; /** bench: knees turned to this side (-1 left, 1 right), thighs seen in length */ sitSide?: -1 | 1;
 	/** with reach: bend the elbows outward (away from the body) instead of the lower solution, e.g. hands on spread knees */ elbowsOut?: boolean;
 	/** walking in place, front view: step phase (1 = one step). Feet lift in turn, the body bobs and sways */ walk?: number; walkSway?: boolean; lk?: CharLook; /** full-face blush 0..1 */ flush?: number;
-}> = ({who, x, y, s, o, t = 0, walk, walkSway = true, lk, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, speak, hairLen, dims, flush}) => {
+	/** seen from behind: back of the head, hair over the back, no front details */ back?: boolean;
+}> = ({back = false, who, x, y, s, o, t = 0, walk, walkSway = true, lk, sit = 0, sitKind = 'bench', sitSide = 1, elbowsOut = false, expr, armL: armL0 = [8, 3], armR: armR0 = [8, 3], reachL, reachR, elbowL, elbowR, handS = 1, look = 0, tilt = 0, mouth, speak, hairLen, dims, flush}) => {
 	const D0 = {...(who === 'girl' ? GIRL : BOY), ...dims};
 	const girl = who === 'girl';
 	const K = o.kind;
@@ -425,7 +426,9 @@ export const AnimeFig: React.FC<{
 		? `M ${-skirtTopW} ${Mh - 220} L ${skirtTopW} ${Mh - 220} L ${skirtW} ${skirtBot} Q ${skirtW * 0.5} ${skirtBot + 14} 18 ${skirtBot} L 0 ${Mh + 160} L -18 ${skirtBot} Q ${-skirtW * 0.5} ${skirtBot + 14} ${-skirtW} ${skirtBot} Z`
 		: `M ${-skirtTopW} ${Mh - 220} L ${skirtTopW} ${Mh - 220} C ${skirtTopW + 60} ${Mh} ${skirtW} ${skirtBot - 200} ${skirtW} ${skirtBot - 20} Q ${skirtW * 0.5} ${skirtBot + 30} 0 ${skirtBot + 20} Q ${-skirtW * 0.5} ${skirtBot + 30} ${-skirtW} ${skirtBot - 20} C ${-skirtW} ${skirtBot - 200} ${-skirtTopW - 60} ${Mh} ${-skirtTopW} ${Mh - 220} Z`;
 
-	const head = girl
+	const head = back
+		? (girl ? null : <BoyBust x={0} y={0} expr={expr as BoyExpr} t={t} headOnly neckEnd={D.neckEnd} tilt={tilt} back />)
+		: girl
 		? <GirlBust x={0} y={0} expr={expr as GirlExpr} t={t} headOnly neckEnd={D.neckEnd} part="front" lockLen={820} look={look} tilt={tilt} mouth={mouth} speak={speak} flush={flush} />
 		: <BoyBust x={0} y={0} expr={expr as BoyExpr} t={t} headOnly neckEnd={D.neckEnd} look={look} tilt={tilt} mouth={mouth} speak={speak} flush={flush} />;
 	// beanie, in head units
@@ -816,7 +819,7 @@ export const AnimeFig: React.FC<{
 				<clipPath id={`${cid}l`}><path d={sS > 0 ? sitClip : `${leg(-1)} ${leg(1)} ${hips}`} /></clipPath>
 			</defs>
 			<ellipse cx={0} cy={D.floor + D.shoeH} rx={(D.pHalf + 180) * (1 + 0.25 * sS)} ry={72} fill="#000" opacity={0.16} />
-			{girl && <g transform={`translate(0 ${dS})`}><GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" tilt={tilt} look={look} /></g>}
+			{girl && !back && <g transform={`translate(0 ${dS})`}><GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly hairLen={hairLen} part="back" tilt={tilt} look={look} /></g>}
 			{/* legs */}
 			{sS > 0 ? legsSitBench ?? legsGroundBack : (<>
 			{!bare && <path d={hips} fill={o.pants} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />}
@@ -859,7 +862,13 @@ export const AnimeFig: React.FC<{
 				{torsoShade}
 				{o.pattern && <g clipPath={`url(#${cid}t)`} opacity={0.9}>{pat(H * 2 + 100, M - T, -H - 50, T + 200, 't')}</g>}
 				{torsoFolds}
-				{front()}
+				{!back && front()}
+				{back && K === 'hoodie' && <g>
+					{/* the hood lies on the upper back */}
+					<path d={`M -250 ${T - 10} Q -270 ${T + 300} 0 ${T + 360} Q 270 ${T + 300} 250 ${T - 10} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={`M -170 ${T + 10} Q -160 ${T + 220} 0 ${T + 250} Q 160 ${T + 220} 170 ${T + 10}`} stroke={INK} strokeWidth={LW * 0.5} fill="none" opacity={0.5} />
+				</g>}
+				{back && K !== 'hoodie' && <path d={`M -120 ${T + 6} Q 0 ${T + 40} 120 ${T + 6}`} stroke={INK} strokeWidth={LW * 0.6} fill="none" />}
 				{scarf}
 			</g>
 			{/* shirt tucked into the skirt: the skirt's waistband is drawn over the shirt hem */}
@@ -888,6 +897,7 @@ export const AnimeFig: React.FC<{
 					</g>
 				))}
 			</g>
+			{girl && back && <g transform={`translate(0 ${dS})`}><GirlBust x={0} y={breathe * 0.5} expr={expr as GirlExpr} t={t} headOnly neckEnd={D.neckEnd} hairLen={hairLen} part="back" tilt={tilt} back /></g>}
 		</g>
 	</LookCtx.Provider>);
 };

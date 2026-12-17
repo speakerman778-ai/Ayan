@@ -11,7 +11,7 @@ export type GirlExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | 
 	| 'rage' | 'doom' | 'cringe' | 'dread' | 'bored' | 'meh' | 'cocky' | 'proud' | 'sideeye' | 'panic' | 'stunned' | 'worry' | 'scream'
 	| 'inlove' | 'starry' | 'excited' | 'joy' | 'dreamy' | 'shy' | 'caught' | 'tender' | 'pout' | 'cry' | 'teary' | 'happycry' | 'innocent' | 'kiss'
 	| 'confused' | 'alert' | 'snore' | 'yandere';
-export type GirlProps = { headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean; flush?: number};
+export type GirlProps = { /** seen from behind: no face, the hair falls down the back */ back?: boolean; headOnly?: boolean; hairLen?: number; lockLen?: number; neckEnd?: number; part?: "all" | "back" | "front";x: number; y: number; s?: number; expr: GirlExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean; flush?: number};
 
 const INK = '#1e1513';
 const SKIN = '#f9dcca';
@@ -246,7 +246,7 @@ export const GIRL_CFG = {
 };
 export type GIRL_CFG_T = {open: number; round: boolean; slant: number; brow: number; bt: number; bw: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean};
 
-const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all", flush = 0}) => {
+const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all", flush = 0, back = false}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#9a7cb4', HAIR = LK.hair?.base ?? '#8a6ca6', HAIR_DK = LK.hair?.dk ?? '#7c609a', HAIR_FR = LK.hair?.fr ?? '#644a84', HAIR_LINE = LK.hair?.line ?? '#4e3868', HAIR_HI = LK.hair?.hi ?? '#cdb8e6';
 	const style = LK.style ?? 'long';
@@ -299,6 +299,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 					<stop offset="1" stopColor="#f2546c" stopOpacity={0} />
 				</radialGradient>
 			</defs>
+			{back && <path d={`M -66 250 L -66 ${headOnly ? neckEnd : 520} Q 0 ${(headOnly ? neckEnd : 520) + 24} 66 ${headOnly ? neckEnd : 520} L 66 250 Z`} fill="#f9dcca" stroke={INK} strokeWidth={9} />}
 			{part !== "front" && <g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
 			{style === 'pony' && <g transform={`rotate(${sway * 1.6} 250 -600)`}>
 				<path d={`M 170 -690 C 470 -760 600 -420 560 -60 C 540 160 470 360 400 470 L 380 330 L 330 420 C 370 200 420 -60 380 -300 C 350 -470 280 -560 170 -560 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
@@ -318,7 +319,17 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			</g>}
 			{style !== 'long' && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 396 ${hairLen - 260} 392 ${hairLen - 90} ${340 + sway} ${hairLen} Q ${sway} ${hairLen + 50} ${-340 + sway} ${hairLen} C -392 ${hairLen - 90} -396 ${hairLen - 260} -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}
 			{style === 'long' && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}</g>}
-			{part !== "back" && <>
+			{back && <g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>
+				{/* seen from behind: the crown with its shine ring and locks running down the back */}
+				{[-300, -200, -100, 0, 100, 200, 300].map((a, i) => (
+					<path key={a} d={`M ${a * 0.3} -720 C ${a * 1.05} -420 ${a * 1.08 + (i % 2 ? 14 : -14)} 200 ${a * 1.12 + sway} ${hairLen - 140 - (i % 2) * 60}`} stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.75} />
+				))}
+				{[-230, -130, -30, 70, 170].map((a, i) => {
+					const yy = -560 + Math.pow(Math.abs(a + 30) / 230, 2) * 90;
+					return <path key={a} d={`M ${a - 48} ${yy + 8} Q ${a} ${yy - 24} ${a + 48} ${yy - 8} Q ${a} ${yy + 16} ${a - 48} ${yy + 8} Z`} fill={HAIR_HI} opacity={i % 2 ? 0.7 : 0.9} transform={`rotate(${(a + 30) * 0.14} ${a} ${yy})`} />;
+				})}
+			</g>}
+			{part !== "back" && !back && <>
 			{!headOnly && (<>{/* body: own outfit — cream blouse with red ribbon under a lavender cardigan */}
 			<g transform={`translate(0 ${breathe})`}>
 				<path d="M -330 1500 Q -330 560 -150 500 L 150 500 Q 330 560 330 1500 Z" fill="#b8a4d8" stroke={INK} strokeWidth={LW} />

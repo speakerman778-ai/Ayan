@@ -14,7 +14,7 @@ export type BoyExpr = 'calm' | 'smug' | 'shock' | 'happy' | 'blush' | 'talk' | '
 	| 'rage' | 'doom' | 'cringe' | 'dread' | 'bored' | 'meh' | 'cocky' | 'proud' | 'sideeye' | 'panic' | 'stunned' | 'worry' | 'scream'
 	| 'inlove' | 'starry' | 'excited' | 'joy' | 'dreamy' | 'shy' | 'caught' | 'tender' | 'pout' | 'cry' | 'teary' | 'happycry' | 'innocent' | 'kiss'
 	| 'confused' | 'alert' | 'snore' | 'drowsy';
-export type BoyProps = { headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean; flush?: number};
+export type BoyProps = { /** seen from behind: no face, back of the head */ back?: boolean; headOnly?: boolean; hairLen?: number; neckEnd?: number;x: number; y: number; s?: number; expr: BoyExpr; t?: number; look?: number; lookY?: number; mouth?: number; tilt?: number; speak?: boolean; flush?: number};
 
 const INK = '#1f1410';
 const SKIN = '#fadccb';
@@ -285,7 +285,7 @@ export const BOY_CFG = {
 };
 export type BOY_CFG_T = {open: number; slant: number; brow: number | null; bt: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean; up?: boolean; sh?: boolean};
 
-const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500, flush = 0}) => {
+const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500, flush = 0, back = false}) => {
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#bb8d4a', HAIR = LK.hair?.base ?? '#a97a3a', HAIR_DK = LK.hair?.dk ?? '#8a5e26', HAIR_BOT = LK.hair?.fr ?? '#6c4618', HAIR_LINE = LK.hair?.line ?? '#5e3c12', HAIR_HI = LK.hair?.hi ?? '#ecc994';
 	const id = React.useMemo(() => `bb${uid++}`, []);
@@ -311,6 +311,42 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 
 	const jaw = 'M -292 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 292 20';
 	const face = 'M -304 -250 L -304 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 304 20 L 304 -250 Z';
+	if (back) {
+		// back of the head: the same curly silhouette, closed down to the nape (little curls), ears peeking out
+		const nape = 'M -292 30 Q -300 150 -230 220 L -200 196 L -170 262 L -130 228 L -96 300 L -50 262 L 0 318 L 50 262 L 96 300 L 130 228 L 170 262 L 200 196 L 230 220 Q 300 150 292 30 Z';
+		return (
+			<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s})`}>
+				<defs>
+					<linearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1="0" y1="-690" x2="0" y2="320">
+						<stop offset="0" stopColor={HAIR_TOP} />
+						<stop offset="0.35" stopColor={HAIR} />
+						<stop offset="0.7" stopColor={HAIR_DK} />
+						<stop offset="1" stopColor={HAIR_BOT} />
+					</linearGradient>
+				</defs>
+				<path d={headOnly ? `M -77 250 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 250 Z` : 'M -77 250 L -77 580 Q 0 594 77 580 L 77 250 Z'} fill={SKIN} stroke={INK} strokeWidth={10} />
+				<path d="M -74 290 Q 0 330 74 290" stroke={SKIN_SH} strokeWidth={26} fill="none" />
+				<g transform={`rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
+					{([-1, 1] as const).map((d) => <g key={d}>
+						<ellipse cx={d * 300} cy={40} rx={48} ry={82} fill={SKIN} stroke={INK} strokeWidth={LW} />
+						<path d={`M ${d * 296} 6 q ${d * 22} 34 0 70`} stroke={SKIN_SH} strokeWidth={14} fill="none" strokeLinecap="round" />
+					</g>)}
+					<path d={nape} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={silhouette} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d="M -290 34 L 290 34" stroke={`url(#${id}h)`} strokeWidth={LW * 1.4} />
+					{/* locks fanning out from the crown whorl at (40, -460) */}
+					{[[-300, -200], [-240, 60], [-150, 200], [-40, 280], [70, 260], [170, 200], [250, 60], [300, -220], [-120, -620], [150, -600]].map(([a, b], i) => (
+						<path key={i} d={`M ${40 + (a - 40) * 0.12} ${-460 + (b + 460) * 0.12} Q ${40 + (a - 40) * 0.55 + (i % 2 ? 30 : -30)} ${-460 + (b + 460) * 0.5} ${40 + (a - 40) * 0.9} ${-460 + (b + 460) * 0.9}`} stroke={HAIR_LINE} strokeWidth={10} fill="none" strokeLinecap="round" />
+					))}
+					<path d="M -210 -470 Q -60 -600 120 -560" stroke={HAIR_HI} strokeWidth={22} fill="none" strokeLinecap="round" opacity={0.85} />
+					<path d="M -240 -380 Q -200 -460 -150 -500" stroke={HAIR_HI} strokeWidth={14} fill="none" strokeLinecap="round" opacity={0.6} />
+					{HOOKS.map(([[a, b], d]) => (
+						<path key={`${a}${b}`} d={`M ${a - d * 6} ${b + 4} q ${d * -36} 6 ${d * -46} -20 q ${d * -4} -16 ${d * 10} -20`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
+					))}
+				</g>
+			</g>
+		);
+	}
 	return (
 		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s})`}>
 			<defs>
