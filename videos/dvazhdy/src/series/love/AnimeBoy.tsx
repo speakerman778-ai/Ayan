@@ -92,8 +92,9 @@ const SHINE = ['M -234 -466 Q -170 -512 -92 -534', 'M -40 -564 Q 30 -580 96 -568
 
 
 /* ---------- other boy hairstyles (2026-12-17, own shapes): chosen by look.bstyle; 'curly' = the traced one above ---------- */
-export type BoyHairStyle = 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2';
-type HairSet = {sil: string; fill: string; edge: string; strands: string[]; shine: string[]; hooks: boolean};
+export type BoyHairStyle = 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2' | 'shag' | 'shag2';
+/** front: extra filled + inked locks over the cheeks (drawn under the fringe) */
+type HairSet = {sil: string; fill: string; edge: string; strands: string[]; shine: string[]; hooks: boolean; front?: string[]; frontEdge?: string[]};
 const dome = (rx: number, ry: number, cy: number, f: (k: number) => number, n = 40, sides: Pt[] = [[-312, 136], [-372, 60], [-394, -30]]) => {
 	const pts: Pt[] = [...sides];
 	for (let i = 0; i <= n; i++) {
@@ -139,6 +140,68 @@ const jag = (swept: boolean): HairSet => {
 	]);
 	return set;
 };
+/* «шлем»-шэгги (2026-12-17, по типу референса автора): гладкая круглая макушка с бликом-полосой,
+   к скулам силуэт шире головы и расклёшен рваными клочьями; толстые пряди чёлки до глаз, длинная прядь между глаз;
+   боковые пряди поверх щёк свисают ниже челюсти острыми кончиками наружу. */
+// кривая через точки: каждый отрезок — квадратичная дуга, контрольная точка сдвинута функцией off (изгиб прядей)
+const cq = (pts: Pt[], off: (m: Pt, a: Pt, b: Pt) => Pt, close = false) => {
+	let d = `M ${pts[0][0]} ${pts[0][1]}`;
+	const all = close ? [...pts, pts[0]] : pts;
+	for (let i = 1; i < all.length; i++) {
+		const a = all[i - 1], b = all[i];
+		const m: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+		const o = off(m, a, b);
+		d += ` Q ${Math.round(m[0] + o[0])} ${Math.round(m[1] + o[1])} ${b[0]} ${b[1]}`;
+	}
+	return close ? d + ' Z' : d;
+};
+const shag = (swept: boolean): HairSet => {
+	const spike = (k: number, c: number, h: number) => (Math.abs(k - c) < 0.013 ? h : 0);
+	// гладкий купол + пара выбившихся прядок на макушке
+	const top = dome(468, 456, -250, (k) => 1 + 0.01 * Math.sin(k * 21) + spike(k, 0.425, 0.07) + spike(k, 0.6, 0.05), 40, []);
+	// левый бок сверху вниз: от макушки расширяется колоколом, клочья всё длиннее наружу и вниз
+	const Ld: Pt[] = [[-470, -90], [-500, -40], [-584, -46], [-506, 0], [-496, 18], [-604, 100], [-528, 112], [-596, 214], [-500, 190], [-520, 300], [-440, 248], [-416, 372], [-356, 272], [-318, 384], [-286, 280], [-250, 250]];
+	const Rd: Pt[] = [[470, -90], [490, -40], [560, 0], [506, 26], [604, 92], [646, 104], [610, 120], [520, 126], [580, 236], [494, 206], [500, 330], [426, 254], [392, 380], [346, 270], [300, 360], [250, 250]];
+	const silPts: Pt[] = [...Ld.slice().reverse(), ...top.slice(3, -3), ...Rd];
+	// края клочьев слегка выгнуты наружу-вниз, макушка гладкая
+	const sil = cq(silPts, (m, a, b) => (m[1] < -150 ? [0, 0] : [Math.sign(m[0]) * 10, 10]), false);
+	const fr: Pt[] = swept
+		? [[-312, 60], [-300, -70], [-268, 54], [-250, -110], [-232, -40], [-200, -150], [-150, 0], [-132, -176], [-36, 96], [-14, -184], [30, -40], [60, -200], [92, -120], [124, -64], [156, -216], [220, -80], [250, -196], [290, -30], [302, -120], [312, 60]]
+		: [[-312, 60], [-298, -96], [-258, 46], [-236, -160], [-214, -96], [-166, -24], [-148, -178], [-112, -90], [-92, -54], [-66, -188], [8, 100], [62, -180], [116, -50], [146, -186], [170, -110], [204, -30], [232, -158], [268, 34], [292, -100], [312, 60]];
+	// пряди чёлки: у чёлки набок все гнутся влево, иначе веером от центра
+	const fb = (m: Pt): Pt => (swept ? [-22, 0] : [Math.sign(m[0] - 8) * 20 * Math.min(1, Math.abs(m[0] - 8) / 120), 0]);
+	const edge = cq(fr, (m) => fb(m));
+	const fill = `${edge} L 340 -260 L 0 -580 L -340 -260 Z`;
+	// боковые пряди поверх щёк (внутренний край не заходит дальше x ±236), кончики ниже челюсти наружу
+	const side = (d: number, v: number): Pt[] => [[d * 300, -300], [d * 286, -110], [d * 262, 30], [d * (240 + v), 150], [d * 226, 270], [d * (236 + v), 388], [d * 270, 290], [d * (300 - v), 420], [d * 318, 300], [d * (372 + v), 408], [d * 368, 250], [d * (430 + v), 316], [d * 392, 120], [d * 372, -130], [d * 330, -300]];
+	const sOff = (d: number) => (m: Pt): Pt => [d * (m[1] > 200 ? 12 : -10), 0];
+	const front = ([-1, 1] as const).map((d) => cq(side(d, d < 0 ? 0 : 10), sOff(d), true));
+	// обводка без верхней «крышки»: прядь сливается с макушкой
+	const frontEdge = ([-1, 1] as const).map((d) => cq(side(d, d < 0 ? 0 : 10).slice(1, -1), sOff(d)));
+	const tips = fr.filter((q, i) => i > 0 && i < fr.length - 1 && q[1] > fr[i - 1][1] && q[1] > fr[i + 1][1]);
+	const strands: string[] = [];
+	tips.forEach((q) => {
+		const i = fr.indexOf(q), a = fr[i - 1], b = fr[i + 1];
+		// длинная линия от макушки в середину пряди, кончается внутри пряди
+		const top0: Pt = [(a[0] + b[0]) / 2 * 0.85, Math.min(a[1], b[1]) - 150];
+		const e: Pt = [top0[0] + (q[0] - top0[0]) * 0.8, top0[1] + (q[1] - top0[1]) * 0.8];
+		const o = fb(top0);
+		strands.push(`M ${Math.round(top0[0])} ${Math.round(top0[1])} Q ${Math.round((top0[0] + e[0]) / 2 + o[0])} ${Math.round((top0[1] + e[1]) / 2)} ${Math.round(e[0])} ${Math.round(e[1])}`);
+	});
+	strands.push(
+		// макушка: пряди сходятся к затылку
+		'M -60 -660 Q -170 -520 -230 -330', 'M 60 -662 Q 150 -540 200 -330', 'M -200 -610 Q -320 -460 -360 -280', 'M 200 -606 Q 320 -470 370 -290', 'M 0 -600 Q -20 -480 -30 -320',
+		// бока колокола
+		'M -420 -160 Q -470 -40 -520 70', 'M -400 0 Q -430 120 -470 220', 'M 420 -150 Q 480 -30 530 80', 'M 410 20 Q 440 140 460 240',
+		// боковые пряди на щеках
+		'M -320 -60 Q -300 120 -300 300', 'M -350 60 Q -360 200 -390 320', 'M 330 -60 Q 316 120 316 310', 'M 360 60 Q 380 200 404 320',
+	);
+	return {
+		sil: sil + ' L 292 40 L -292 40 Z', fill, edge, strands, hooks: false, front, frontEdge,
+		// поперечная светлая полоса по макушке + короткий блик
+		shine: ['M -340 -420 Q -170 -496 0 -502 Q 170 -496 340 -420'],
+	};
+};
 const HAIRSETS: Record<BoyHairStyle, HairSet> = {
 	curly: {sil: silhouette, fill: fringeFill, edge: fringeEdge, strands: STRANDS, shine: SHINE, hooks: true},
 	// короткая аккуратная: плотный купол, чёлка над бровями
@@ -158,6 +221,8 @@ const HAIRSETS: Record<BoyHairStyle, HairSet> = {
 	jagged: jag(false),
 	// то же, чёлка сметена налево, длинная прядь у левого глаза
 	jagged2: jag(true),
+	shag: shag(false),
+	shag2: shag(true),
 	medium: mkSet(smooth(dome(420, 450, -250, (k) => 1 + 0.02 * Math.sin(k * 19), 40, [[-330, 180], [-380, 90], [-350, 110], [-410, 0], [-372, 20], [-428, -100]])) , [[-318, 180], [-290, 80], [-296, -20], [-270, -110], [-236, 10], [-206, -150], [-150, 40], [-110, -170], [-50, 30], [-10, -190], [40, 50], [90, -170], [150, 30], [196, -150], [236, 10], [270, -110], [296, -20], [292, 80], [320, 180]]),
 	// то же, чёлка разобрана на пробор набок, пряди длиннее с одной стороны
 	medium2: mkSet(smooth(dome(420, 450, -250, (k) => 1 + 0.02 * Math.sin(k * 17), 40, [[-330, 180], [-380, 90], [-350, 110], [-410, 0], [-372, 20], [-428, -100]])), [[-318, 180], [-290, 80], [-296, 0], [-262, 60], [-230, -60], [-176, 70], [-140, -100], [-80, 60], [-40, -130], [20, 30], [60, -160], [110, -40], [140, -200], [196, -120], [236, -10], [270, -110], [296, -20], [292, 80], [320, 180]]),
@@ -478,6 +543,12 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 			{expr === 'sad' && <path d="M -236 40 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
 			{/* fringe over the face, with the traced zig-zag edge */}
 			<g transform={`translate(${hb * 0.6} 0)`}>
+				{HS.front?.map((d) => (
+					<path key={d} d={d} fill={`url(#${id}h)`} />
+				))}
+				{HS.frontEdge?.map((d) => (
+					<path key={d} d={d} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+				))}
 				<path d={HS.fill} fill={`url(#${id}h)`} />
 				<path d={HS.edge} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
 				{HS.strands.map((d) => (
