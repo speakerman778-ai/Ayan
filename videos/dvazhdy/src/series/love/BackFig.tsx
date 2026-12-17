@@ -210,7 +210,7 @@ export const BackProba: React.FC<{v?: 'stand' | 'front' | 'balcony' | 'kiss'}> =
 			<svg viewBox="0 0 1080 1920" width={1080} height={1920}>
 				<City />
 				<AnimeFig who="boy" x={680} y={2380} s={0.36} o={CAST.egor.o} lk={CAST.egor.lk} t={t} expr="calm" back tilt={kiss ? -6 : 5} armL={[8, 3]} armR={[8, 3]} />
-				<AnimeFig who="girl" x={kiss ? 530 : 410} y={kiss ? 2250 : 2330} s={0.33} o={CAST.miraH.o} lk={CAST.miraH.lk} t={t} expr="calm" back hairLen={520} tilt={kiss ? 18 : 12} armL={[8, 3]} armR={[8, 3]} />
+				<AnimeFig who="girl" x={kiss ? 540 : 450} y={kiss ? 2250 : 2330} s={0.33} o={CAST.miraH.o} lk={CAST.miraH.lk} t={t} expr="calm" back tilt={kiss ? 9 : 6} armL={[8, 3]} armR={[8, 3]} />
 				<Plaid />
 				{kiss && [[600, 900, 1.2], [660, 840, 0.9], [540, 850, 0.8]].map(([x, y, k], i) => (
 					<path key={i} d={HEART} transform={`translate(${x} ${y}) scale(${k * 1.4})`} fill="#f26a8a" stroke={INK} strokeWidth={4} />
