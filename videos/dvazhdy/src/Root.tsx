@@ -66,6 +66,7 @@ import {EyeProba} from './series/love/EyeProba';
 import {StyleProba} from './series/love/StyleProba';
 import {HeadProba, HeadProbaFull} from './series/love/HeadProba';
 import {SosedProba} from './series/love/SosedProba';
+import {BackProba} from './series/love/BackFig';
 import {Parta1, PARTA1_SECONDS} from './series/love/Parta1Film';
 import {Parta2, PARTA2_SECONDS} from './series/love/Parta2Film';
 import {BlinyProba} from './series/love/Bliny';
@@ -136,6 +137,7 @@ export const Root: React.FC = () => (
 		<Composition id="Parta2" component={Parta2} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA2_SECONDS * 30)} />
 		<Composition id="Parta1" component={Parta1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA1_SECONDS * 30)} />
 		<Composition id="SosedProba" component={SosedProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{v: "a" as const}} />
+		<Composition id="BackProba" component={BackProba} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{v: "stand" as const}} />
 			<Composition id="ExprProba" component={ExprProba} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{who: 'g' as const, page: 0}} />
 			<Composition id="AProbeB" component={AProbeB} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="AnimeProba" component={AnimeProba} width={1080} height={1920} fps={30} durationInFrames={120} />
