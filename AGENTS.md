@@ -57,15 +57,15 @@ cd videos/dvazhdy && npm ci
    npx remotion render src/index.ts <Comp> out/<серия>_raw.mp4 --concurrency=$(nproc)
    ```
 8. **Проверка готового видео** по чек-листу: кадры раз в 1–1,5 с, серии кадров на каждой реплике. Нашёл ошибку — исправить и перерендерить.
-9. **Баннеры Ares** — только скриптом, из корня репозитория:
+9. **Баннеры LAVESHKA** (Ares VPN больше не рекламируем) — только скриптом, из корня репозитория:
    ```
-   python3 videos/love/ares_banners.py videos/dvazhdy/out/<серия>_raw.mp4 videos/dvazhdy/src/series/love/<серия>_words.json videos/love/<имя>.mp4
+   python3 videos/love/laveshka_banners.py videos/dvazhdy/out/<серия>_raw.mp4 videos/dvazhdy/src/series/love/<серия>_words.json videos/love/<имя>.mp4
    rm -rf videos/love/__pycache__
    ```
 10. **Коммит и пуш, видео и описание автору.** Формат описания:
-    1) `@Aress_vpn_bot`
-    2) тизер
-    3) хэштеги, первым `#AresVPN`
+    1) тизер
+    2) хэштеги
+    Напомнить автору: закреп-опрос «Купить или продать криптовалюту можно в @laveshka — ищи в телеграмме», ссылка https://t.me/laveshka?startapp=ad_tiktok в профиле.
 
 ## Запрещено
 - копировать чужих персонажей, сюжеты, известные аниме;
