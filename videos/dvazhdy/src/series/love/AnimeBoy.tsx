@@ -92,9 +92,9 @@ const SHINE = ['M -234 -466 Q -170 -512 -92 -534', 'M -40 -564 Q 30 -580 96 -568
 
 
 /* ---------- other boy hairstyles (2026-12-17, own shapes): chosen by look.bstyle; 'curly' = the traced one above ---------- */
-export type BoyHairStyle = 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2' | 'shag' | 'shag2';
+export type BoyHairStyle = 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2' | 'helmet' | 'helmet2' | 'shag' | 'shag2';
 /** front: extra filled + inked locks over the cheeks (drawn under the fringe) */
-type HairSet = {sil: string; fill: string; edge: string; strands: string[]; shine: string[]; hooks: boolean; front?: string[]; frontEdge?: string[]};
+type HairSet = {sil: string; fill: string; edge: string; strands: string[]; shine: string[]; hooks: boolean; front?: string[]; frontEdge?: string[]; /** fringe drawn over the eyes and brows (locks cover them) */ over?: boolean};
 const dome = (rx: number, ry: number, cy: number, f: (k: number) => number, n = 40, sides: Pt[] = [[-312, 136], [-372, 60], [-394, -30]]) => {
 	const pts: Pt[] = [...sides];
 	for (let i = 0; i <= n; i++) {
@@ -202,6 +202,32 @@ const shag = (swept: boolean): HairSet => {
 		shine: ['M -340 -420 Q -170 -496 0 -502 Q 170 -496 340 -420'],
 	};
 };
+
+/* шлем: сплошная тёмная масса почти без линий, широкий купол с одной полосой-бликом,
+   на уровне глаз бока торчат «крыльями» наружу, снизу крупные треугольные клочья у челюсти;
+   чёлка низкая, закрывает брови и верх глаз, одна толстая прядь падает между глаз поверх них */
+const helmet = (swept: boolean): HairSet => {
+	const top = dome(480, 470, -250, (k) => 1 + 0.012 * Math.sin(k * 15), 40, []);
+	const Ld: Pt[] = [[-250, 280], [-292, 340], [-318, 262], [-372, 330], [-382, 236], [-458, 260], [-430, 150], [-508, 120], [-470, 52], [-570, 14], [-486, -30], [-492, -110]];
+	const Rd: Pt[] = [[492, -110], [494, -20], [586, 40], [488, 70], [520, 150], [436, 160], [470, 266], [384, 240], [380, 340], [324, 264], [296, 338], [250, 280]];
+	const sil = cq([...Ld, ...top.slice(2, -2), ...Rd], (m) => (m[1] < -150 ? [0, 0] : [Math.sign(m[0]) * 8, 8]));
+	const fr: Pt[] = swept
+		? [[-312, 80], [-300, -40], [-276, 40], [-240, -110], [-196, -60], [-160, -126], [-110, -70], [-80, -140], [-10, 40], [10, 70], [0, -120], [60, -80], [96, -146], [150, -76], [190, -136], [236, -50], [262, -120], [286, 20], [300, -40], [312, 80]]
+		: [[-312, 80], [-300, -40], [-272, 34], [-236, -110], [-192, -70], [-156, -130], [-120, -80], [-96, -150], [30, 134], [86, -130], [120, -72], [150, -132], [200, -62], [232, -112], [276, 26], [300, -40], [312, 80]];
+	const edge = cq(fr, (m, a, b) => (b[1] > a[1] ? [-12, 0] : [12, 0]));
+	const fill = `${edge} L 340 -260 L 0 -580 L -340 -260 Z`;
+	// пряди по бокам лица, поверх щёк до челюсти
+	const side = (d: number): Pt[] => [[d * 300, -300], [d * 282, -60], [d * 256, 80], [d * 238, 210], [d * 254, 306], [d * 288, 236], [d * 300, 340], [d * 338, 250], [d * 372, 304], [d * 380, 100], [d * 362, -200]];
+	const sOff = (d: number) => (m: Pt): Pt => [d * (m[1] > 180 ? 8 : -8), 0];
+	const front = ([-1, 1] as const).map((d) => cq(side(d), sOff(d), true));
+	const frontEdge = ([-1, 1] as const).map((d) => cq(side(d).slice(1, -1), sOff(d)));
+	return {
+		sil: sil + ' L 292 40 L -292 40 Z', fill, edge, hooks: false, front, frontEdge, over: true,
+		// всего пара линий: масса волос сплошная, как в примере
+		strands: swept ? ['M -40 -330 Q -10 -150 2 20', 'M -300 -330 Q -330 -160 -340 0', 'M 300 -330 Q 330 -160 340 0'] : ['M -50 -330 Q -10 -120 16 70', 'M -300 -330 Q -330 -160 -340 0', 'M 300 -330 Q 330 -160 340 0'],
+		shine: ['M -340 -440 Q 0 -530 340 -440'],
+	};
+};
 const HAIRSETS: Record<BoyHairStyle, HairSet> = {
 	curly: {sil: silhouette, fill: fringeFill, edge: fringeEdge, strands: STRANDS, shine: SHINE, hooks: true},
 	// короткая аккуратная: плотный купол, чёлка над бровями
@@ -221,6 +247,8 @@ const HAIRSETS: Record<BoyHairStyle, HairSet> = {
 	jagged: jag(false),
 	// то же, чёлка сметена налево, длинная прядь у левого глаза
 	jagged2: jag(true),
+	helmet: helmet(false),
+	helmet2: helmet(true),
 	shag: shag(false),
 	shag2: shag(true),
 	medium: mkSet(smooth(dome(420, 450, -250, (k) => 1 + 0.02 * Math.sin(k * 19), 40, [[-330, 180], [-380, 90], [-350, 110], [-410, 0], [-372, 20], [-428, -100]])) , [[-318, 180], [-290, 80], [-296, -20], [-270, -110], [-236, 10], [-206, -150], [-150, 40], [-110, -170], [-50, 30], [-10, -190], [40, 50], [90, -170], [150, 30], [196, -150], [236, 10], [270, -110], [296, -20], [292, 80], [320, 180]]),
@@ -454,6 +482,27 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 	if (speak === false && expr === 'shock' && mo < 0.2) mKind = 'o';
 	const blushK = strong ? 1 : expr === 'shock' || expr === 'happy' ? 0.7 : 0.45;
 
+	const fringeG = (<>
+			<g transform={`translate(${hb * 0.6} 0)`}>
+				{HS.front?.map((d) => (
+					<path key={d} d={d} fill={`url(#${id}h)`} />
+				))}
+				{HS.frontEdge?.map((d) => (
+					<path key={d} d={d} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+				))}
+				<path d={HS.fill} fill={`url(#${id}h)`} />
+				<path d={HS.edge} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+				{HS.strands.map((d) => (
+					<path key={d} d={d} stroke={HAIR_LINE} strokeWidth={10} fill="none" strokeLinecap="round" />
+				))}
+				{HS.shine.map((d) => (
+					<path key={d} d={d} stroke={HAIR_HI} strokeWidth={20} fill="none" strokeLinecap="butt" />
+				))}
+				{HS.hooks && HOOKS.map(([[a, b], d]) => (
+					<path key={`${a}${b}`} d={`M ${a - d * 6} ${b + 4} q ${d * -36} 6 ${d * -46} -20 q ${d * -4} -16 ${d * 10} -20`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
+				))}
+			</g>
+		</>);
 	const jaw = 'M -292 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 292 20';
 	const face = 'M -304 -250 L -304 20 L -290 40 C -285 90 -255 150 -213 200 C -170 250 -90 312 0 326 C 90 312 170 250 213 200 C 255 150 285 90 290 40 L 304 20 L 304 -250 Z';
 	if (back) {
@@ -541,26 +590,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 			<path d="M 10 50 Q -6 82 -2 100 Q 2 113 16 112" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
 			<Mouth kind={mKind} open={mo} />
 			{expr === 'sad' && <path d="M -236 40 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
-			{/* fringe over the face, with the traced zig-zag edge */}
-			<g transform={`translate(${hb * 0.6} 0)`}>
-				{HS.front?.map((d) => (
-					<path key={d} d={d} fill={`url(#${id}h)`} />
-				))}
-				{HS.frontEdge?.map((d) => (
-					<path key={d} d={d} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-				))}
-				<path d={HS.fill} fill={`url(#${id}h)`} />
-				<path d={HS.edge} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-				{HS.strands.map((d) => (
-					<path key={d} d={d} stroke={HAIR_LINE} strokeWidth={10} fill="none" strokeLinecap="round" />
-				))}
-				{HS.shine.map((d) => (
-					<path key={d} d={d} stroke={HAIR_HI} strokeWidth={20} fill="none" strokeLinecap="butt" />
-				))}
-				{HS.hooks && HOOKS.map(([[a, b], d]) => (
-					<path key={`${a}${b}`} d={`M ${a - d * 6} ${b + 4} q ${d * -36} 6 ${d * -46} -20 q ${d * -4} -16 ${d * 10} -20`} stroke={INK} strokeWidth={12} fill="none" strokeLinecap="round" />
-				))}
-			</g>
+			{!HS.over && fringeG}
 			{/* eyes and brows sit over the fringe, as in the reference */}
 			{cfg.eye ? ([-1, 1] as const).map((sd) => (
 				<SpecialEye key={sd} kind={cfg.eye!} cx={sd * 122} cy={-14} side={sd} look={lk} iris={LK.iris?.mid ?? IRIS} irisDk={LK.iris?.dk ?? IRIS_DK} blink={blink} t={t} />
@@ -573,6 +603,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 					<Brow side={1} y={cfg.brow - (cfg.br ?? 0)} tilt={cfg.bt - (cfg.br ? 0.3 : 0)} />
 				</>
 			)}
+			{HS.over && fringeG}
 			<Fx fx={fx.filter((k) => k !== 'tint' && k !== 'blue')} t={t} face={face} ey={-14} id={`${id}f`} />
 			{LK.glasses && <g fill="none" stroke="#4a3426" strokeWidth={14}>
 				{[-1, 1].map((d) => <rect key={d} x={d * 122 - 108} y={-120} width={216} height={180} rx={60} />)}
