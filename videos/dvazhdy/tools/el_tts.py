@@ -26,7 +26,10 @@ req = urllib.request.Request(
     f'https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128',
     data=json.dumps({'text': text, 'model_id': model}).encode(),
     headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'], 'Content-Type': 'application/json'})
-r = json.load(urllib.request.urlopen(req, timeout=600))
+try:
+    r = json.load(urllib.request.urlopen(req, timeout=600))
+except urllib.error.HTTPError as e:
+    sys.exit(f'HTTP {e.code}: {e.read().decode(errors="replace")[:400]}')
 open(out_mp3, 'wb').write(base64.b64decode(r['audio_base64']))
 al = r.get('normalized_alignment') or r['alignment']
 ch, st, en = al['characters'], al['character_start_times_seconds'], al['character_end_times_seconds']
