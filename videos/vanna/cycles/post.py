@@ -6,12 +6,7 @@ WD=[w for w in json.load(open(H+'/../src/words.json')) if 2.6<w['s']<8.2]; F=Ima
 GR=[];i=0
 for n in (2,2,1,2,2,2,2): GR.append(WD[i:i+n]); i+=n
 def smooth(a,b,x): k=np.clip((x-a)/(b-a),0,1); return k*k*(3-2*k)
-CX=[0,.133,.225,.275,.31,.34,.376,.421,.492,.682,.75,.826,1]; CY=[0,.063,.123,.171,.213,.256,.305,.376,.535,.707,.778,.848,1]  # быстрый рендер -> тон Cycles
-def fast(im):
-    if not os.environ.get('FASTGL'): return im
-    a=np.interp(np.asarray(im.convert('RGB'),np.float32)/255,CX,CY); l=(a@np.array([.25,.65,.1]))[...,None]; return Image.fromarray((np.clip(l+(a-l)*.86,0,1)*255+.5).astype('uint8'))
 def grade(im):
-    im=fast(im)
     a=np.asarray(im.convert('RGB').resize((1080,1920),Image.LANCZOS),np.float32)/255
     l=a@np.array([.25,.65,.1],np.float32); m=smooth(.80,.99,l)[...,None]*smooth(.0,.25,a[...,:1]-a[...,2:]+.12)
     g=np.zeros_like(a); sm=Image.fromarray((a*m*255).astype('uint8')).resize((270,480),Image.BOX)
