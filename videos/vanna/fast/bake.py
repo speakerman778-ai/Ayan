@@ -5,7 +5,8 @@ H=os.path.dirname(os.path.abspath(__file__)); OUT=sys.argv[1]; Q=float(sys.argv[
 P=H+'/../cycles/scene.py'; sys.path.insert(0,H+'/../cycles'); exec(compile(open(P).read().replace("if __name__=='__main__'","if 0").replace('os.path.abspath(__file__)','P'),P,'exec'),globals())
 from PIL import Image
 INK=D.materials['INK']  # в lib он создаётся позже импорта
-say=lambda *a: print('BAKE',round(time.time()-T0),*a,flush=True); NF=170; SC=.2
+say=lambda *a: print('BAKE',round(time.time()-T0),*a,flush=True); NF=170; SC=.2; RE=os.environ.get('REUSE','').split(',') if os.environ.get('REUSE') else None  # REUSE=tub,front — перепечь только их
+if RE: OLD={(i['n'],i['k']):i for i in json.load(open(OUT+'/scene.json'))['items']}; OLDB=open(OUT+'/geo.bin','rb').read()
 def enc(a,k): return (np.clip(a*k,0,1)**(1/2.2)*255+.5).astype('uint8')
 # ---------- 1. анимация: матрицы всех, у кого что-то меняется
 OB=[o for o in S.objects if o.type in('MESH','EMPTY')]; base={}; moving=set(); track=[]
@@ -69,7 +70,7 @@ for m in D.materials:
 CARDN={'leaves','g1','g2','g3','g4','g5','pet','sl','cab','ger','gerf','fallen','peb','stg','lf','cloth','ground','curt','label','towel'}
 import bmesh
 for o,m in new.items(): # нормали наружу: запекание, в отличие от рендера, видит только лицевую сторону
-    if o.name.split('.')[0] in CARDN or (o.data.materials and o.data.materials[0] is INK) or o in GINK or o in FC or o in FLASH or o is WATER: continue
+    if o.name.startswith('tub_') or o.name.split('.')[0] in CARDN or (o.data.materials and o.data.materials[0] is INK) or o in GINK or o in FC or o in FLASH or o is WATER: continue
     b=bmesh.new(); b.from_mesh(m); n0=[f.normal.copy() for f in b.faces]; bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(m); b.free()
     if o.name in arms: # нормали поз — в ту же сторону
         n=np.empty(len(m.vertices)*3); m.vertices.foreach_get('normal',n); n=n.reshape(-1,3); arms[o.name]=[(co_,no_*(1 if (no_*n).sum()>0 else -1)) for co_,no_ in arms[o.name]]
@@ -128,7 +129,7 @@ def target(js,img):
         for m in j.data.materials:
             t=m.node_tree; n=t.nodes.get('BKT') or t.nodes.new('ShaderNodeTexImage'); n.name='BKT'; n.image=img; t.nodes.active=n
 def tex(name,js,ca,cl,sp,planar=None):
-    done=planar and os.path.exists(f'{OUT}/{name}_l.png')
+    done=planar and os.path.exists(f'{OUT}/{name}_l.png') or RE and name not in RE
     vis=[(j,j.hide_render) for j in js]; sel(js)
     for j in js:
         u=j.data.uv_layers.new(name='BK'); j.data.uv_layers.active=u
@@ -152,7 +153,7 @@ def T(p): return [j for (n,k),j in J.items() if k.split('|')[0]==p or k.startswi
 tex('world',T('tex:world'),4096,2048,40); tex('tub',T('tex:tub'),2048,1024,64); tex('front',T('tex:front'),2048,512,64)
 tex('torso',T('tex:torso'),1024,512,64); tex('armR',T('tex:armR'),1024,512,64); tex('armL',T('tex:armL'),1024,512,64); tex('cap',T('tex:cap'),2048,512,64); tex('eng',T('tex:eng'),2048,0,0); tex('ground',T('tex:ground'),4096,2048,40,(-4,4,-4,4))
 for (n,k),j in J.items():
-    if not k.startswith(('vc','metal')): continue
+    if RE or not k.startswith(('vc','metal')): continue
     h=j.hide_render; sel([j]); a=j.data.color_attributes.new('Col','FLOAT_COLOR','POINT'); j.data.color_attributes.active_color=a; target([j],None); c.samples=int(96*Q) if k=='vc' else 6
     bpy.ops.object.bake(type='COMBINED' if k=='vc' else 'DIFFUSE',pass_filter={'DIFFUSE','TRANSMISSION','EMIT','DIRECT','INDIRECT','COLOR'} if k=='vc' else {'COLOR'},target='VERTEX_COLORS'); j.hide_render=h
 say('вершины')
@@ -166,6 +167,10 @@ def dump(m,n,k,mor=None):
     cols=[vi[L][:,None].astype('f'),np.round(no[L],2),np.round(uv[L],5)]; key=np.concatenate(cols,1); _,first,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); s=L[first]
     it=dict(n=n,k=k,p=put(co[vi[s]].astype('f')),nr=put((no[s]*127).round().astype('i1')),uv=put(uv[s].astype('f')),i=put(inv.ravel().astype('u4')))
     if 'Col' in m.color_attributes: q=np.empty(len(m.vertices)*4,'f'); m.color_attributes['Col'].data.foreach_get('color',q); it['c']=put(enc(q.reshape(-1,4)[vi[s]][:,:3],SC if k=='vc' else 1))
+    if RE and 'c' in OLD.get((n,k),{}):
+        q=OLD[(n,k)]; ok=q['p'][1]==it['p'][1]; 
+        if not ok: say('НЕ СОВПАЛО',n,k)
+        it['c']=put(np.frombuffer(OLDB[q['c'][0]:q['c'][0]+q['c'][1]],'u1'))
     if mor: it['mp']=[put((mc[vi[s]]-co[vi[s]]).astype('f')) for mc,_ in mor]; it['mn']=[put(((mnn[vi[s]])*127).round().astype('i1')) for _,mnn in mor]
     items.append(it); return len(first)
 tot=0

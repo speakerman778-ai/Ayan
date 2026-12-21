@@ -34,29 +34,33 @@ void main(){
  out_(vec3(.267,1.,.238)*2.6,pow(nv,3.6)); return;
 #endif
 #ifdef DUST
- vec3 q=vec3(vO.x,vO.z,0.); float r=length(q),n=0.,a=.5; vec3 x=vec3(q.xy*2.2,seed*50.); for(int i=0;i<5;i++){ n+=ns(x)*a; a*=.6; x*=2.03; } n/=1.15; float k=min(max(1.-r+n*.9-.62,0.)*1.3,1.)*da*min(1.,max(0.,(1.-r)*4.)); out_(vec3(.66,.42,.22)*.85,min(1.,k*1.9)); return;
+ vec3 q=vec3(vO.x,vO.z,0.); float r=length(q),n=0.,a=.5; vec3 x=vec3(q.xy*2.2,seed*50.); for(int i=0;i<5;i++){ n+=ns(x)*a; a*=.6; x*=2.03; } n/=1.15; float k=min(max(1.-r+n*.9-.62,0.)*1.3,1.)*da*min(1.,max(0.,(1.-r)*4.)); out_(vec3(.66,.42,.22)*.85,min(1.,k*2.6)); return;
 #endif
  float fre=.04+.96*pow(1.-nv,5.);
 #ifdef DROP
  out_(E(R,1.)*(fre+.1)+vec3(.35,.45,.45)*.5,.35+.6*fre); return;
 #endif
 #ifdef WATER
- float top=smoothstep(.6,.95,abs(N.z)); out_(mix(vec3(.10,.19,.155),E(R,1.)*.5+vec3(.05,.08,.07),top*.6)+E(R,0.)*fre*.6,mix(.5,.55,top)); return;
+ float top=smoothstep(.6,.95,abs(N.z)); gl_FragColor=vec4(mix(vec3(.80,.89,.84),vec3(.74,.9,.88),top)+fre*.15,1.); return;
 #endif
 #ifdef TEX
- alb=pow(texture2D(ma,vU).rgb,vec3(2.2)); c=alb*pow(texture2D(ml,vU).rgb,vec3(2.2))/sc;
+ alb=pow(texture2D(ma,vU).rgb,vec3(2.2)); vec3 li=pow(texture2D(ml,vU).rgb,vec3(2.2))/sc;
+#ifdef MORPH
+ li=max(li,vec3(.62,.55,.48));
+#endif
+ c=alb*li;
 #else
  c=pow(vC,vec3(2.2))/sc; alb=c/max(max(c.r,max(c.g,c.b)),.4)*.7;
 #endif
 #ifdef METAL
 #ifndef TEX
- alb=pow(vC,vec3(2.2));
+ alb=fc1;
 #endif
- alb=pow(alb,vec3(1.3))*1.15; vec3 Hh=normalize(Ls+V); float al=rough*rough,nh=max(dot(N,Hh),0.),dn=nh*nh*(al*al-1.)+1.; float D=al*al/(3.14159*dn*dn); float occ=1.;
+ alb=pow(alb,vec3(1.15))*1.1; vec3 Hh=normalize(Ls+V); float al=rough*rough,nh=max(dot(N,Hh),0.),dn=nh*nh*(al*al-1.)+1.; float D=al*al/(3.14159*dn*dn); float occ=1.;
 #ifdef ENG
  occ=mix(1.,.35+.65*smoothstep(-.05,-.4,vO.z),smoothstep(.62,.7,ep.z)*step(ep.z,.72)*step(length(ep.xy),.1));
 #endif
- c=(alb+(1.-alb)*pow(1.-nv,5.)*.6)*(mix(E(R,1.+rough*6.),E(vec3(0.,-.95,.3),7.),.2)*1.05*occ+vec3(1.,.63,.29)*min(D*.3,4.)*max(dot(N,Ls),0.)*occ);
+ c=(alb+(1.-alb)*pow(1.-nv,5.)*.6)*(mix(E(R,2.+rough*6.),E(vec3(0.,-.95,.3),7.),.12)*1.2*occ+vec3(1.,.63,.29)*min(D*.12,2.)*max(dot(N,Ls),0.)*occ);
 #else
  c+=E(R,rough*6.)*(.04+(max(1.-rough,.04)-.04)*pow(1.-nv,5.))*spec;
 #endif
@@ -91,9 +95,9 @@ window.init = async () => {
     if (k === 'ink' || k === 'gink') m = mat([...X, 'FLAT'], {fc0: new T.Vector4(...(k === 'ink' ? lin('#170d0a') : lin('#7dff8e')), 1), fst: k === 'ink' ? 1 : 1.6}, {side: T.FrontSide});
     else if (k.startsWith('emit')) m = mat(['FLAT'], {fc0: new T.Vector4(...lin(k.endsWith('mint') ? '#a8ffd8' : '#ffffff'), 1), fst: k.endsWith('mint') ? 2.2 : 1.4});
     else if (k.startsWith('flame')) { const i = +k[5], f = FC[i]; m = mat(['FLAME'], {fc0: new T.Vector4(...lin(f[0]), f[3]), fc1: new T.Vector3(...lin(f[1])), fst: f[2]}, {...tr, side: T.FrontSide}); ro = 20 + i; }
-    else if (k === 'flash') { m = mat(['FLASH'], {}, tr); ro = 30; } else if (k === 'drop') { m = mat(['DROP'], {}, tr); ro = 15; } else if (k === 'water') { m = mat(['WATER'], {}, {...tr, side: T.FrontSide}); ro = 10; }
+    else if (k === 'flash') { m = mat(['FLASH'], {}, tr); ro = 30; } else if (k === 'drop') { m = mat(['DROP'], {}, tr); ro = 15; } else if (k === 'water') { m = mat(['WATER'], {}, {...tr, side: T.FrontSide, blending: T.MultiplyBlending, premultipliedAlpha: true}); ro = 10; }
     else if (p[0] === 'tex') { const e = p[1] === 'eng', d = [...X, 'TEX']; if (e) d.push('METAL', 'ENG'); if (p[1] === 'ground') d.push('GROUND'); if (p[1] === 'front') d.push('FRONT'); const q = e ? [+p[2], 1] : TP[p[1]]; m = mat(d, {ma: await tex(p[1] + '_a'), ml: await tex(p[1] + '_l'), rough: q[0], spec: q[1]}); }
-    else if (p[0] === 'metal') m = mat(['METAL'], {rough: +p[1]}); else m = mat(X, {rough: .5, spec: .35});
+    else if (p[0] === 'metal') { const a = g.attributes.col.array, q = [0, 0, 0]; for (let i = 0; i < a.length; i++) q[i % 3] += (a[i] / 255) ** 2.2; m = mat(['METAL'], {rough: +p[1], fc1: new T.Vector3(...q.map((x) => x * 3 / a.length))}); } else m = mat(X, {rough: .5, spec: .35});
     const add = (name) => { const o = new T.Mesh(g, m); o.matrixAutoUpdate = false; o.frustumCulled = false; o.renderOrder = ro; S.add(o); if (name) (nodes[name] = nodes[name] || []).push(o); return o; };
     if (k === 'drop') J.drops.forEach(add); else add(it.n);
   }
