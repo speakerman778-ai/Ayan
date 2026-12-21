@@ -353,7 +353,7 @@ def set_frame(f):
 if __name__=='__main__':
     import time; a=sys.argv; out=a[1]; fr=eval(a[2]); sc=int(a[3]); c.samples=int(a[4]); r.resolution_percentage=sc; r.image_settings.file_format='PNG'; r.image_settings.color_depth='16' if len(a)>5 else '8'
     if os.environ.get('FAST'): c.max_bounces=4; c.diffuse_bounces=1; c.glossy_bounces=2; c.transmission_bounces=4; c.transparent_max_bounces=8; c.adaptive_threshold=.08   # втрое быстрее, на глаз почти то же
-    if os.environ.get('FAST')=='2': S.world.light_settings.distance=1.5; S.world.light_settings.ao_factor=.55; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; c.max_bounces=2; c.diffuse_bounces=0; c.glossy_bounces=1; c.transmission_bounces=2; c.transparent_max_bounces=6; c.adaptive_threshold=.1   # почти без трассировки: выбор автора
+    if os.environ.get('FAST')=='2': S.world.light_settings.distance=1.5; S.world.light_settings.ao_factor=.55; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; c.max_bounces=2; c.diffuse_bounces=0; c.glossy_bounces=1; c.transmission_bounces=2; c.transparent_max_bounces=20; c.adaptive_threshold=.1   # почти без трассировки: выбор автора
     for f in fr:
         p=f'{out}/{f:04d}.png'
         if os.path.exists(p): continue

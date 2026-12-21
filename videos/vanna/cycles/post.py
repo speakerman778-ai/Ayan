@@ -20,7 +20,7 @@ def subs(im,f):
     if not g: return im
     g=g[-1]
     if t>g[-1]['e']+.25: return im
-    act=max((i for i,w in enumerate(g) if w['s']-.03<=t),default=0); ws=[w['w'].upper().strip('.,') for w in g]; sp=22; L=[F.getlength(w) for w in ws]; x=540-(sum(L)+sp*(len(L)-1))/2; i=GR.index(g); y=1555 if i<2 or i>4 else 300
+    act=max((i for i,w in enumerate(g) if w['s']-.03<=t),default=0); ws=[w['w'].upper().strip('.,') for w in g]; sp=22; L=[F.getlength(w) for w in ws]; x=540-(sum(L)+sp*(len(L)-1))/2; i=GR.index(g); y=1660 if i==2 else 1555 if i<2 or i>4 else 300
     sh=Image.new('L',im.size,0); d=ImageDraw.Draw(sh); xx=x
     for w,l in zip(ws,L): d.text((xx,y+6),w,font=F,fill=210,anchor='lm',stroke_width=8,stroke_fill=210); xx+=l+sp
     im.paste((10,6,4),(0,0),sh.filter(ImageFilter.GaussianBlur(7))); d=ImageDraw.Draw(im)
