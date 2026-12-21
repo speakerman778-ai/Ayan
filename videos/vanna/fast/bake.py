@@ -132,8 +132,11 @@ def tex(name,js,ca,cl,sp,planar=None):
     for kind,w,s in (('a',ca,3),('l',cl,sp)):
         if not w: continue
         img=D.images.new(name+kind,w,w,float_buffer=True); img.colorspace_settings.name='Non-Color'; target(js,img); c.samples=max(1,int(s*Q)) if kind=='l' else s
-        bpy.ops.object.bake(type='DIFFUSE',pass_filter={'COLOR'} if kind=='a' else {'DIRECT','INDIRECT'},uv_layer='BK',margin=6,use_clear=True)
-        a=np.empty(w*w*4,'f'); img.pixels.foreach_get(a); a=a.reshape(w,w,4)[::-1,:,:3]; say(name,kind,'макс',float(a.max())); Image.fromarray(enc(a,1 if kind=='a' else SC)).save(f'{OUT}/{name}_{kind}.png'); D.images.remove(img)
+        for _ in range(3): # первое запекание в запуске бывает пустым
+            bpy.ops.object.bake(type='DIFFUSE',pass_filter={'COLOR'} if kind=='a' else {'DIRECT','INDIRECT'},uv_layer='BK',margin=6,use_clear=True)
+            a=np.empty(w*w*4,'f'); img.pixels.foreach_get(a); a=a.reshape(w,w,4)[::-1,:,:3]
+            if a.max()>.01: break
+        say(name,kind,'макс',float(a.max())); Image.fromarray(enc(a,1 if kind=='a' else SC)).save(f'{OUT}/{name}_{kind}.png'); D.images.remove(img)
     for j,h in vis: j.hide_render=h
     say('текстура',name)
 def T(p): return [j for (n,k),j in J.items() if k.split('|')[0]==p or k.startswith(p+':')]
