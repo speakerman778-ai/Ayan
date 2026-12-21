@@ -6,7 +6,12 @@ WD=[w for w in json.load(open(H+'/../src/words.json')) if 2.6<w['s']<8.2]; F=Ima
 GR=[];i=0
 for n in (2,2,1,2,2,2,2): GR.append(WD[i:i+n]); i+=n
 def smooth(a,b,x): k=np.clip((x-a)/(b-a),0,1); return k*k*(3-2*k)
+CX=[0,.133,.225,.275,.31,.34,.376,.421,.492,.682,.75,.826,1]; CY=[0,.063,.123,.171,.213,.256,.305,.376,.535,.707,.778,.848,1]  # быстрый рендер -> тон Cycles
+def fast(im):
+    if not os.environ.get('FASTGL'): return im
+    a=np.interp(np.asarray(im.convert('RGB'),np.float32)/255,CX,CY); l=(a@np.array([.25,.65,.1]))[...,None]; return Image.fromarray((np.clip(l+(a-l)*.86,0,1)*255+.5).astype('uint8'))
 def grade(im):
+    im=fast(im)
     a=np.asarray(im.convert('RGB').resize((1080,1920),Image.LANCZOS),np.float32)/255
     l=a@np.array([.25,.65,.1],np.float32); m=smooth(.80,.99,l)[...,None]*smooth(.0,.25,a[...,:1]-a[...,2:]+.12)
     g=np.zeros_like(a); sm=Image.fromarray((a*m*255).astype('uint8')).resize((270,480),Image.BOX)
@@ -51,7 +56,7 @@ def audio(p):
     v=np.frombuffer(subprocess.run(f'ffmpeg -v error -ss {W0} -t {NF/30} -i {H}/../tts/voice_fit.wav -f f32le -ac 1 -ar {SR} -',shell=True,capture_output=True,check=True).stdout,np.float32); vo=np.zeros(N); vo[:len(v)]=v[:N]; vo[int(5.6*SR):]*=np.linspace(1,0,N-int(5.6*SR))
     e=np.repeat(np.clip(np.convolve(abs(vo[::48]),np.ones(180)/180,'same')/.05,0,1),48)[:N]; e=np.pad(e,(0,N-len(e)))
     o=vo+s*.62*(1-.4*e); o[-2400:]*=np.linspace(1,0,2400); o=np.tanh(o); (o/abs(o).max()*30000).astype('<i2').tofile(p+'.s16'); subprocess.run(f'ffmpeg -v error -y -f s16le -ar {SR} -ac 1 -i {p}.s16 -af loudnorm=I=-14.5:TP=-1.3:LRA=9 -ar {SR} -ac 2 {p}',shell=True,check=True); os.remove(p+'.s16')
-if len(sys.argv)>3: f=int(sys.argv[3]); subs(grade(Image.open(f'{FR}/{f:04d}.png')),f).save(OUT); sys.exit()
+if len(sys.argv)>3: f=int(sys.argv[3]); subs(grade(Image.open(f'{FR}/{f:04d}.'+('jpg' if os.environ.get('FASTGL') else 'png'))),f).save(OUT); sys.exit()
 audio(OUT+'.wav'); p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i {OUT}.wav -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -vf scale=out_color_matrix=bt709 -c:a aac -b:a 256k -movflags +faststart {OUT}',shell=True,stdin=subprocess.PIPE)
-for f in range(NF): p.stdin.write(subs(grade(Image.open(f'{FR}/{f:04d}.png')),f).tobytes())
+for f in range(NF): p.stdin.write(subs(grade(Image.open(f'{FR}/{f:04d}.'+('jpg' if os.environ.get('FASTGL') else 'png'))),f).tobytes())
 p.stdin.close(); p.wait(); os.remove(OUT+'.wav')

@@ -34,14 +34,14 @@ void main(){
  out_(vec3(.267,1.,.238)*2.6,pow(nv,3.6)); return;
 #endif
 #ifdef DUST
- vec3 q=vec3(vO.x,vO.z,0.); float r=length(q),n=0.,a=.5; vec3 x=vec3(q.xy*2.2,seed*50.); for(int i=0;i<5;i++){ n+=ns(x)*a; a*=.6; x*=2.03; } n/=1.15; float k=min(max(1.-r+n*.9-.62,0.)*1.3,1.)*da*min(1.,max(0.,(1.-r)*4.)); out_(vec3(.62,.43,.25)*.75,k); return;
+ vec3 q=vec3(vO.x,vO.z,0.); float r=length(q),n=0.,a=.5; vec3 x=vec3(q.xy*2.2,seed*50.); for(int i=0;i<5;i++){ n+=ns(x)*a; a*=.6; x*=2.03; } n/=1.15; float k=min(max(1.-r+n*.9-.62,0.)*1.3,1.)*da*min(1.,max(0.,(1.-r)*4.)); out_(vec3(.66,.42,.22)*.85,min(1.,k*1.9)); return;
 #endif
  float fre=.04+.96*pow(1.-nv,5.);
 #ifdef DROP
  out_(E(R,1.)*(fre+.1)+vec3(.35,.45,.45)*.5,.35+.6*fre); return;
 #endif
 #ifdef WATER
- float top=smoothstep(.6,.95,abs(N.z)); out_(mix(vec3(.17,.255,.215),E(R,1.)*.5+vec3(.05,.08,.07),top*.6)+E(R,0.)*fre*.6,mix(.42,.5,top)); return;
+ float top=smoothstep(.6,.95,abs(N.z)); out_(mix(vec3(.10,.19,.155),E(R,1.)*.5+vec3(.05,.08,.07),top*.6)+E(R,0.)*fre*.6,mix(.5,.55,top)); return;
 #endif
 #ifdef TEX
  alb=pow(texture2D(ma,vU).rgb,vec3(2.2)); c=alb*pow(texture2D(ml,vU).rgb,vec3(2.2))/sc;
@@ -52,18 +52,18 @@ void main(){
 #ifndef TEX
  alb=pow(vC,vec3(2.2));
 #endif
- vec3 Hh=normalize(Ls+V); float al=rough*rough,nh=max(dot(N,Hh),0.),dn=nh*nh*(al*al-1.)+1.; float D=al*al/(3.14159*dn*dn); float occ=1.;
+ alb=pow(alb,vec3(1.3))*1.15; vec3 Hh=normalize(Ls+V); float al=rough*rough,nh=max(dot(N,Hh),0.),dn=nh*nh*(al*al-1.)+1.; float D=al*al/(3.14159*dn*dn); float occ=1.;
 #ifdef ENG
  occ=mix(1.,.35+.65*smoothstep(-.05,-.4,vO.z),smoothstep(.62,.7,ep.z)*step(ep.z,.72)*step(length(ep.xy),.1));
 #endif
- c=(alb+(1.-alb)*pow(1.-nv,5.)*.6)*(E(R,rough*7.)*1.15*occ+vec3(1.,.63,.29)*min(D*.12,3.)*max(dot(N,Ls),0.)*occ);
+ c=(alb+(1.-alb)*pow(1.-nv,5.)*.6)*(mix(E(R,1.+rough*6.),E(vec3(0.,-.95,.3),7.),.2)*1.05*occ+vec3(1.,.63,.29)*min(D*.3,4.)*max(dot(N,Ls),0.)*occ);
 #else
  c+=E(R,rough*6.)*(.04+(max(1.-rough,.04)-.04)*pow(1.-nv,5.))*spec;
 #endif
 #ifdef GROUND
  { vec3 e=ep+vec3(0.,0.,-.2)-vP; float t=dot(e,Ls); float ds=length(e-Ls*t)-.27; float s=(1.-smoothstep(-.09,.1+.05*t,ds))*step(0.,t); s*=1.-smoothstep(3.,5.,t); float ao=.45*(1.-smoothstep(.2,.55,length(e.xy)))*(1.-smoothstep(.2,.7,ep.z-.44)); c*=1.-max(s*.62,ao); }
 #endif
- { vec3 l=fp-vP; float d2=dot(l,l); c+=alb*vec3(1.,.262,.033)*fl*max(dot(N,l)/sqrt(d2),0.)/(39.5*max(d2,.03)); }
+ { vec3 l=fp-vP; float d2=dot(l,l); c+=alb*vec3(1.,.262,.033)*fl*.7*max(dot(N,l)/sqrt(d2),0.)/(39.5*max(d2,.03)); }
 #ifdef FRONT
  float w=vO.z*.8+vO.x-th; if(w<-.013) discard; if(abs(w)<.013) c=vec3(.39,1.,.69)*5.;
 #endif
@@ -81,7 +81,7 @@ window.init = async () => {
   const tx = {}, tex = async (n) => tx[n] || (tx[n] = await load(n + '.png'));
   const mat = (def, u = {}, o = {}) => new T.ShaderMaterial({vertexShader: VS, fragmentShader: FS, defines: Object.fromEntries(def.map((d) => [d, 1])), uniforms: {...U, ma: v(null), ml: v(null), rough: v(.6), spec: v(.5), da: v(0), seed: v(0), fc0: v(new T.Vector4()), fc1: v(new T.Vector3()), fst: v(1), ...Object.fromEntries(Object.entries(u).map(([k, x]) => [k, v(x)]))}, side: T.DoubleSide, toneMapped: false, ...o});
   const tr = {transparent: true, depthWrite: false}, lin = (h) => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
-  const FC = [['#ff8a1e', '#ff4a08', 2.2, .55], ['#ffc04a', '#ff7a18', 4, .8], ['#fff0c8', '#ffc258', 9, .95]];
+  const FC = [['#ff8a1e', '#ff4a08', 1.5, .8], ['#ffc04a', '#ff7a18', 2.6, .85], ['#fff0c8', '#ffc258', 6, .95]];
   const TP = {ground: [.9, 0], world: [.7, .35], tub: [.16, 1.15], front: [.16, 1.15], torso: [.9, .3], armR: [.9, .3], armL: [.9, .3], cap: [.3, 1]};
   const at = (g, n, C, [o, l], s, nn) => g.setAttribute(n, new T.BufferAttribute(new C(buf, o, l), s, nn));
   for (const it of J.items) {

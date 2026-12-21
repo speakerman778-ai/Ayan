@@ -4,6 +4,7 @@ import sys, os, json, time
 H=os.path.dirname(os.path.abspath(__file__)); OUT=sys.argv[1]; Q=float(sys.argv[2]) if len(sys.argv)>2 else 1; os.makedirs(OUT,exist_ok=True); T0=time.time()
 P=H+'/../cycles/scene.py'; sys.path.insert(0,H+'/../cycles'); exec(compile(open(P).read().replace("if __name__=='__main__'","if 0").replace('os.path.abspath(__file__)','P'),P,'exec'),globals())
 from PIL import Image
+INK=D.materials['INK']  # в lib он создаётся позже импорта
 say=lambda *a: print('BAKE',round(time.time()-T0),*a,flush=True); NF=170; SC=.2
 def enc(a,k): return (np.clip(a*k,0,1)**(1/2.2)*255+.5).astype('uint8')
 # ---------- 1. анимация: матрицы всех, у кого что-то меняется
@@ -65,6 +66,13 @@ for m in D.materials:
         if out and nd.outputs[out].links:
             a=t.nodes.new('ShaderNodeAttribute'); a.attribute_name='oco' if out=='Object' else 'orand'
             for l in list(nd.outputs[out].links): t.links.new(a.outputs['Vector' if out=='Object' else 'Fac'],l.to_socket)
+CARDN={'leaves','g1','g2','g3','g4','g5','pet','sl','cab','ger','gerf','fallen','peb','stg','lf','cloth','ground','curt','label','towel'}
+import bmesh
+for o,m in new.items(): # нормали наружу: запекание, в отличие от рендера, видит только лицевую сторону
+    if o.name.split('.')[0] in CARDN or (o.data.materials and o.data.materials[0] is INK) or o in GINK or o in FC or o in FLASH or o is WATER: continue
+    b=bmesh.new(); b.from_mesh(m); n0=[f.normal.copy() for f in b.faces]; bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(m); b.free()
+    if o.name in arms: # нормали поз — в ту же сторону
+        n=np.empty(len(m.vertices)*3); m.vertices.foreach_get('normal',n); n=n.reshape(-1,3); arms[o.name]=[(co_,no_*(1 if (no_*n).sum()>0 else -1)) for co_,no_ in arms[o.name]]
 def base_name(o): return (o.data.materials[0].name if o.data.materials and o.data.materials[0] else '').split('.')[0]
 for m in D.materials:
     if m.name.split('.')[0] in METAL|{'roof'}:
@@ -120,6 +128,7 @@ def target(js,img):
         for m in j.data.materials:
             t=m.node_tree; n=t.nodes.get('BKT') or t.nodes.new('ShaderNodeTexImage'); n.name='BKT'; n.image=img; t.nodes.active=n
 def tex(name,js,ca,cl,sp,planar=None):
+    done=planar and os.path.exists(f'{OUT}/{name}_l.png')
     vis=[(j,j.hide_render) for j in js]; sel(js)
     for j in js:
         u=j.data.uv_layers.new(name='BK'); j.data.uv_layers.active=u
@@ -130,7 +139,7 @@ def tex(name,js,ca,cl,sp,planar=None):
     else:
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.0012); bpy.ops.object.mode_set(mode='OBJECT')
     for kind,w,s in (('a',ca,3),('l',cl,sp)):
-        if not w: continue
+        if not w or done: continue
         img=D.images.new(name+kind,w,w,float_buffer=True); img.colorspace_settings.name='Non-Color'; target(js,img); c.samples=max(1,int(s*Q)) if kind=='l' else s
         for _ in range(3): # первое запекание в запуске бывает пустым
             bpy.ops.object.bake(type='DIFFUSE',pass_filter={'COLOR'} if kind=='a' else {'DIRECT','INDIRECT'},uv_layer='BK',margin=6,use_clear=True)
@@ -141,7 +150,7 @@ def tex(name,js,ca,cl,sp,planar=None):
     say('текстура',name)
 def T(p): return [j for (n,k),j in J.items() if k.split('|')[0]==p or k.startswith(p+':')]
 tex('world',T('tex:world'),4096,2048,40); tex('tub',T('tex:tub'),2048,1024,64); tex('front',T('tex:front'),2048,512,64)
-tex('torso',T('tex:torso'),1024,512,64); tex('armR',T('tex:armR'),1024,512,64); tex('armL',T('tex:armL'),1024,512,64); tex('cap',T('tex:cap'),2048,512,64); tex('eng',T('tex:eng'),2048,1024,48); tex('ground',T('tex:ground'),4096,2048,40,(-4,4,-4,4))
+tex('torso',T('tex:torso'),1024,512,64); tex('armR',T('tex:armR'),1024,512,64); tex('armL',T('tex:armL'),1024,512,64); tex('cap',T('tex:cap'),2048,512,64); tex('eng',T('tex:eng'),2048,0,0); tex('ground',T('tex:ground'),4096,2048,40,(-4,4,-4,4))
 for (n,k),j in J.items():
     if not k.startswith(('vc','metal')): continue
     h=j.hide_render; sel([j]); a=j.data.color_attributes.new('Col','FLOAT_COLOR','POINT'); j.data.color_attributes.active_color=a; target([j],None); c.samples=int(96*Q) if k=='vc' else 6
