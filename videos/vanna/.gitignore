@@ -2,3 +2,4 @@ node_modules
 out
 public/mix.wav
 tts/voice_fit.wav
+__pycache__
