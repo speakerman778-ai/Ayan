@@ -352,6 +352,7 @@ def set_frame(f):
     bpy.context.view_layer.update()
 if __name__=='__main__':
     import time; a=sys.argv; out=a[1]; fr=eval(a[2]); sc=int(a[3]); c.samples=int(a[4]); r.resolution_percentage=sc; r.image_settings.file_format='PNG'; r.image_settings.color_depth='16' if len(a)>5 else '8'
+    if os.environ.get('FAST'): c.max_bounces=4; c.diffuse_bounces=1; c.glossy_bounces=2; c.transmission_bounces=4; c.transparent_max_bounces=8; c.adaptive_threshold=.08   # втрое быстрее, на глаз почти то же
     for f in fr:
         p=f'{out}/{f:04d}.png'
         if os.path.exists(p): continue
