@@ -7,7 +7,7 @@
 npm i
 python3 build_voice.py   # tts/voice.mp3 -> паузы вырезаны, тайминги в src/words.json
 python3 build_audio.py   # голос + SFX + музыка -> public/mix.wav
-npm run render           # out/vanna.mp4
+./render.sh                # out/vanna.mp4 (4 процесса, ~9 мин)
 S=/tmp node stills.mjs /tmp/list.jpg 5.4 24.1 79   # пробные кадры
 ```
 - `src/film.js` — режиссура: `SNAP` (моменты защёлкивания деталей), `SHOTS` (планы и камера), позы, частицы
