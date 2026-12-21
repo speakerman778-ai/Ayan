@@ -20,7 +20,7 @@ model = os.environ.get('EL_MODEL', 'eleven_v4')
 out_mp3 = os.path.join(d, f'{k}.mp3')
 if os.path.exists(out_mp3):
     sys.exit(f'{out_mp3} уже есть — повторная генерация запрещена')
-lines = [l.split('|', 1)[1] for l in open(os.path.join(d, 'lines.txt'), encoding='utf-8').read().strip().split('\n') if l.split('|', 1)[0] == k]
+lines = [l.split('|', 1)[1] for l in open(os.path.join(d, os.environ.get('EL_LINES', 'lines.txt')), encoding='utf-8').read().strip().split('\n') if l.split('|', 1)[0] == k]
 text = ' [long pause] '.join(lines)
 req = urllib.request.Request(
     f'https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128',

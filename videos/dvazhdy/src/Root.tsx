@@ -60,6 +60,7 @@ import {Zont4, ZONT4_SECONDS} from './series/love/Zont4Film';
 import {Zont5, ZONT5_SECONDS} from './series/love/Zont5Film';
 import {Zont6, ZONT6_SECONDS} from './series/love/Zont6Film';
 import {Zont7, ZONT7_SECONDS} from './series/love/Zont7Film';
+import {Zont9Proba} from './series/love/Zont9Film';
 import {AProbeB} from './series/love/AProbeB';
 import {ExprProba} from './series/love/ExprProba';
 import {EyeProba} from './series/love/EyeProba';
@@ -129,6 +130,7 @@ export const Root: React.FC = () => (
 			<Composition id="Zont5" component={Zont5} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT5_SECONDS * 30)} />
 			<Composition id="Zont6" component={Zont6} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT6_SECONDS * 30)} />
 			<Composition id="Zont7" component={Zont7} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(ZONT7_SECONDS * 30)} />
+			<Composition id="Zont9Proba" component={Zont9Proba} width={1080} height={1920} fps={30} durationInFrames={2} />
 			<Composition id="AnimeFlat" component={AnimeFlatSheet} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{which: "elevator"}} />
 			<Composition id="AProbeG" component={AProbeG} width={1080} height={1920} fps={30} durationInFrames={150} />
 			<Composition id="Bliny" component={BlinyProba} width={1080} height={1920} fps={30} durationInFrames={60} defaultProps={{shot: 1}} />

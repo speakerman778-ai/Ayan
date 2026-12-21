@@ -4,7 +4,7 @@ import {AnimeFig, FigOutfit, DASHA_FIG, TIM_FIG, DASHA_WEAR, TIM_WEAR} from './A
 import {CharLook, HAIRS, IRISES} from './Looks';
 
 /* Side characters of «Один зонт»: own looks on the Даша/Тим rigs */
-export type CastId = 'katya' | 'miraH' | 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'mira' | 'egor' | 'dashaSch' | 'timSch' | 'sonyaT';
+export type CastId = 'katya' | 'miraH' | 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'mira' | 'egor' | 'dashaSch' | 'timSch' | 'sonyaT' | 'artem';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	// Лёва, брат Даши, 6 лет: сливовый вихор, футболка с ракетой
 	/* ===== «Один зонт» 3: деревня ===== */
@@ -21,6 +21,9 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 		o: {kind: 'tee', top: '#f6c6d8', topSh: '#e8a8c0', accent: '#ffffff', bottom: 'shorts', pants: '#f4e08a', pantsSh: '#e0c86a', shoeKind: 'slipper', shoe: '#f8f0f4', shoeSh: '#e0d0dc'},
 		dims: {hem: 1500, split: 1700, floor: 2500, pHalf: 300, half: 300, waist: 300, hip: 300, up: 440, fore: 400}},
 	dashaSch: {who: 'girl', lk: {}, o: DASHA_FIG},
+	/* Артём (серия 9): высокий, песочный зачёс набок, янтарные глаза, красная спортивная куртка, белые коньки */
+	artem: {who: 'boy', lk: {hair: HAIRS.sand, iris: IRISES.amber, bstyle: 'side'}, k: 1.16,
+		o: {kind: 'jacket', top: '#d8463a', topSh: '#b8362c', inner: '#fffaf2', scarf: '#f2f0ea', bottom: 'pants', pants: '#3e465c', pantsSh: '#323a4e', shoeKind: 'skate', shoe: '#f6f2ea', shoeSh: '#d8d0c4'}},
 	timSch: {who: 'boy', lk: {}, o: TIM_FIG, k: 1.1},
 	/* «Сосед по парте»: Мира (яндере) — розовые длинные волосы, розовые глаза, школьная форма; Егор — чёрные волосы, серые глаза, тёмное худи */
 	mira: {who: 'girl', lk: {hair: HAIRS.rose, iris: IRISES.rose, style: 'long', clip: false},

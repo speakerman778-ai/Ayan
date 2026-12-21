@@ -19,7 +19,7 @@ export type FigOutfit = {
 	kind: TopKind; top: string; topSh: string;
 	inner?: string; // shirt under an open cardigan / jacket / coat
 	bottom?: 'pants' | 'jeans' | 'skirt' | 'shorts'; pants: string; pantsSh: string; tights?: string;
-	shoeKind?: 'sneaker' | 'boot' | 'slipper' | 'flat'; shoe: string; shoeSh: string;
+	shoeKind?: 'sneaker' | 'boot' | 'slipper' | 'flat' | 'skate'; shoe: string; shoeSh: string;
 	scarf?: string; hat?: string; mitt?: string; tie?: string; accent?: string; pattern?: 'hearts' | 'stars' | 'dots' | 'dino' | 'cats';
 };
 export const DASHA_FIG: FigOutfit = {kind: 'cardigan', top: '#d8ccf0', topSh: '#bcaedc', inner: '#fffaf2', pants: '#a99cc6', pantsSh: '#9286b2', shoe: '#f4f0ea', shoeSh: '#cfc8bc'};
@@ -459,6 +459,22 @@ export const AnimeFig: React.FC<{
 				{puffer && <path d={`M ${-wb - 30} ${-190} L ${wb + 30} ${-190} L ${wb + 30} -120 Q 0 -96 ${-wb - 30} -120 Z`} fill="#f6efe4" stroke={INK} strokeWidth={LW * 0.8} strokeLinejoin="round" />}
 			</g>
 		);
+		if (k === 'skate') {
+			// lace-up skate boot standing on a steel blade: boot top above the ankle, the blade takes the lowest 64 units
+			const bh = 64, b = h - bh;
+			return (
+				<g>
+					<path d={`M ${X(-wb - 22)} ${-230} L ${X(wb + 22)} ${-230} L ${X(wb + 26)} ${b * 0.1} Q ${X(w / 2 + 30)} ${b * 0.1} ${X(w / 2 + 30)} ${b * 0.7} L ${X(w / 2 + 30)} ${b} L ${X(-w / 2 + 10)} ${b} L ${X(-w / 2 + 10)} ${b * 0.2} Q ${X(-w / 2 + 10)} ${-60} ${X(-wb - 22)} ${-120} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+					<path d={`M ${X(-wb - 30)} ${-236} L ${X(wb + 30)} ${-236} L ${X(wb + 30)} ${-186} L ${X(-wb - 30)} ${-186} Z`} fill={o.shoeSh} stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
+					{[-150, -100, -50, 0].map((yy) => <path key={yy} d={`M ${X(-wb * 0.5)} ${yy} L ${X(wb * 0.5)} ${yy + 20} M ${X(wb * 0.5)} ${yy} L ${X(-wb * 0.5)} ${yy + 20}`} stroke={o.shoeSh} strokeWidth={9} strokeLinecap="round" />)}
+					<path d={`M ${X(-w / 2 + 10)} ${b - 22} L ${X(w / 2 + 30)} ${b - 22} L ${X(w / 2 + 30)} ${b} L ${X(-w / 2 + 10)} ${b} Z`} fill={o.shoeSh} stroke={INK} strokeWidth={LW * 0.6} strokeLinejoin="round" />
+					{[-w / 2 + 50, w / 2 - 20].map((xx) => <rect key={xx} x={Math.min(X(xx - 14), X(xx + 14))} y={b} width={28} height={bh * 0.55} fill="#9aa4b4" stroke={INK} strokeWidth={LW * 0.5} />)}
+					<path d={`M ${X(-w / 2 - 10)} ${h - 22} L ${X(w / 2 + 40)} ${h - 22} Q ${X(w / 2 + 80)} ${h - 22} ${X(w / 2 + 70)} ${h - 50} L ${X(w / 2 + 74)} ${h} L ${X(-w / 2 - 10)} ${h} Z`} fill="#dfe6f0" stroke={INK} strokeWidth={LW * 0.7} strokeLinejoin="round" />
+					<path d={`M ${X(-w / 2)} ${h - 12} L ${X(w / 2 + 40)} ${h - 12}`} stroke="#ffffff" strokeWidth={6} opacity={0.8} />
+					<path d={`M ${X(wb * 0.2)} ${b * 0.2} Q ${X(w / 2)} ${b * 0.15} ${X(w / 2 + 16)} ${b * 0.6}`} stroke="#fff" strokeWidth={10} fill="none" opacity={0.35} strokeLinecap="round" />
+				</g>
+			);
+		}
 		if (k === 'slipper') return (
 			<g>
 				<path d={`M ${X(-w / 2 - 10)} ${h} Q ${X(-w / 2 - 24)} ${-14} ${X(10)} ${-24} Q ${X(w / 2 + 40)} ${-10} ${X(w / 2 + 26)} ${h} Z`} fill={o.shoe} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
