@@ -292,13 +292,14 @@ S.view_settings.view_transform='Filmic' if False else 'AgX'; S.view_settings.loo
 
 # ---------- анимация
 ss=lambda a,b,x:(lambda k:k*k*(3-2*k))(min(1,max(0,(x-a)/(b-a))))
-CK=[(0,(-1.35,-4.0,.62),(0,0,1.0),47,-1.5),(12,(-1.2,-3.8,.6),(0,0,.98),47,-1),(36,(-.62,-2.6,.36),(0,0,.74),50,2.5),(50,(-.45,-2.5,.38),(0,0,.74),50,2.5),(66,(.12,-2.75,1.62),(-.08,0,1.17),43,0),(86,(.22,-2.55,1.58),(-.06,0,1.19),43,0),(101,(.7,-4.5,.62),(.1,0,1.25),54,-1.5),(117,(.6,-4.4,.6),(.08,0,1.62),56,-1.5),(126,(.5,-4.3,.65),(.05,0,1.5),55,-1),(142,(-.25,-2.45,1.62),(-.2,0,1.3),42,0),(170,(-.35,-2.1,1.58),(-.24,0,1.33),41,0)]
+CK=[(0,(-1.35,-4.0,.62),(0,0,1.0),47,-1.5),(5,(-1.3,-3.85,.6),(0,0,.98),47,-1),(30,(-.62,-2.6,.36),(0,0,.74),50,2.5),(50,(-.45,-2.5,.38),(0,0,.74),50,2.5),(66,(.12,-2.75,1.62),(-.08,0,1.17),43,0),(86,(.22,-2.55,1.58),(-.06,0,1.19),43,0),(101,(.7,-4.5,.62),(.1,0,1.25),54,-1.5),(117,(.6,-4.4,.6),(.08,0,1.62),56,-1.5),(126,(.5,-4.3,.65),(.05,0,1.5),55,-1),(142,(-.25,-2.45,1.62),(-.2,0,1.3),42,0),(170,(-.35,-2.1,1.58),(-.24,0,1.33),41,0)]
 def cam(f):
-    i=max(k for k in range(len(CK)-1) if CK[k][0]<=f); a,b=CK[i],CK[i+1]; k=ss(a[0],b[0],f) if b[0]-a[0] in (24,16,15) else (f-a[0])/(b[0]-a[0]); L=lambda p,q:Vector(p).lerp(Vector(q),k); return L(a[1],b[1]),L(a[2],b[2]),a[3]+(b[3]-a[3])*k,a[4]+(b[4]-a[4])*k
-DOCK,ZEL,PRESS,IGN,RIP=46,28,84,86,98
+    i=max(k for k in range(len(CK)-1) if CK[k][0]<=f); a,b=CK[i],CK[i+1]; k=ss(a[0],b[0],f) if b[0]-a[0] in (25,16,15) else (f-a[0])/(b[0]-a[0]); L=lambda p,q:Vector(p).lerp(Vector(q),k); return L(a[1],b[1]),L(a[2],b[2]),a[3]+(b[3]-a[3])*k,a[4]+(b[4]-a[4])*k
+DOCK,ZEL,PRESS,IGN,RIP=46,24,84,86,98; HIT=156
+FALL=lathe('fall',[(0,.052),(.02,.062),(.05,.05),(.065,.012),(.052,-.04),(.02,-.056),(0,-.05)],APP,28); tubes('fs',[[(0,0,.05),(.004,0,.075),(.012,0,.095)]],.004,HAIR,FALL); CAPS=CAP.scale.copy()
 def epath(f):
     if f<DOCK: # въезжает слева уже настоящим, потом зеленеет и заходит снизу
-        k=ss(6,34,f); a=Vector((-2.3,-1.0,.52)); b=Vector((-.12,-.75,.50)); p=a.lerp(b,k); q=ss(33,DOCK,f); p=p.lerp(Vector((0,0,.5)),ss(33,41,f)); p.z=.5+.165*ss(40,DOCK,f); return p,Euler((.10*(1-q),-.35*(1-k),(1-q)*1.6))
+        k=ss(-3,27,f); a=Vector((-2.3,-1.0,.52)); b=Vector((-.12,-.75,.50)); p=a.lerp(b,k); q=ss(33,DOCK,f); p=p.lerp(Vector((0,0,.5)),ss(33,41,f)); p.z=.5+.165*ss(40,DOCK,f); return p,Euler((.10*(1-q),-.35*(1-k),(1-q)*1.6))
     if f<RIP: j=(ss(IGN,IGN+4,f))*.006; return Vector((j*math.sin(f*2.9),j*math.cos(f*3.7),.665)),Euler((0,0,0))
     k=(f-RIP)/30*2.0; pts=[(0,0,.665),(.10,-.5,.56),(.55,-1.0,.75),(.78,-1.0,1.35),(.45,-.6,2.1),(.05,.6,3.2),(.35,3.5,5.6),(.9,9,10)]; C=bez(pts,121); u=min(119,(k**1.25)*62); i=int(u); p=C[i]*(1-u+i)+C[i+1]*(u-i); d=C[i+1]-C[i]; d=Vector(d).normalized(); mix=ss(.05,.5,k)*.85; d=Vector((0,0,1)).lerp(d,mix).normalized(); return Vector(p),d.to_track_quat('Z','Y').to_euler()
 def set_frame(f):
@@ -328,11 +329,13 @@ def set_frame(f):
     a=ss(70,79,f)*(1-ss(90,97,f)); b=ss(PRESS-3,PRESS,f)*(1-ss(PRESS+4,PRESS+6,f)); w=[1-a,a*(1-b),a*b]; setarm(AR,w); setarm(AL,[1])
     s=1+.008*math.sin(f*.2); BOD.scale=(s,s,1); sc=ss(IGN,IGN+4,f)*(1-ss(126,131,f)); BOD.rotation_euler=(.1*a-.10*sc,0,.0)
     yaw,pit,ro=-.62,.0,0.; yaw+=.25*ss(2,9,f)*(1-ss(50,60,f)); pit+=.38*ss(5,12,f)*(1-ss(50,60,f)); lk=ss(66,74,f)*(1-ss(PRESS+2,PRESS+6,f)); yaw+=.22*lk; pit+=.30*lk; yaw+=.35*sc*math.sin(f*.5)*.3; pit-=.12*sc
-    up=ss(RIP+2,RIP+9,f)*(1-ss(124,132,f)); yaw+=.95*up; pit-=.3*up; dn=ss(138,143,f)*(1-ss(150,154,f)); pit+=.36*dn; yaw+=.2*dn; HEAD.rotation_euler=(pit,ro+.02*math.sin(f*.11)+.09*ss(152,157,f),yaw)
-    bl=any(abs(f-c)<=1 for c in (16,62,135,147,159)) ; wide=1+.2*sc
+    up=ss(RIP+2,RIP+9,f)*(1-ss(124,132,f)); yaw+=.95*up; pit-=.3*up; dn=ss(138,143,f)*(1-ss(148,153,f)); pit+=.36*dn; yaw+=.2*dn; HEAD.rotation_euler=(pit,ro+.02*math.sin(f*.11)+.07*ss(159,164,f),yaw)
+    hq=(f-HIT)/30; hb=math.exp(-max(0,hq)*9)*(hq>=0); HEAD.rotation_euler.x+=.24*hb; HEAD.location=(0,0,.4-.022*hb); CAP.scale=(CAPS[0]*(1+.10*hb),CAPS[1]*(1+.10*hb),CAPS[2]*(1-.26*hb*math.cos(hq*26))); FALL.hide_render=f<HIT-18
+    FALL.location=(-.43,.0,1.855+4.9*hq*hq) if hq<0 else (-.43-.55*hq,-1.15*hq,1.855+1.9*hq-4.9*hq*hq); FALL.rotation_euler=(max(0,hq)*9+.3,hq*5,0)
+    bl=any(abs(f-c)<=1 for c in (14,62,135,157)) ; wide=1+.2*sc
     for e_,l in zip(EYE,LID): e_.scale=(1,1,.001) if bl else (wide,1,wide); e_.hide_render=bl; [setattr(k,'hide_render',bl) for k in e_.children]; l.hide_render=not bl
     fr=.9*ss(66,72,f)*(1-ss(IGN,IGN+3,f)); br=sc*1.0+.35*ss(5,12,f)*(1-ss(50,58,f)); flat=ss(130,136,f)
-    for bb,r0,l0,s in BROW: bb.location=l0+Vector((-s*.006*fr,0,.016*br-.008*fr+(.010*ss(153,157,f) if s>0 else 0))); bb.rotation_euler=(r0[0],r0[1]+s*(.34*fr-.22*br)*1,r0[2])
+    for bb,r0,l0,s in BROW: bb.location=l0+Vector((-s*.006*fr,0,.016*br-.008*fr+(.010*ss(159,163,f) if s>0 else 0))); bb.rotation_euler=(r0[0],r0[1]+s*(.34*fr-.22*br)*1,r0[2])
     MOUTH.hide_render=sc<.25; LINE.hide_render=sc>=.25; MOUTH.scale=(1,1,.5+.9*sc)
     # капли, пыль, щепки, листья
     for i,o in enumerate(DR):
