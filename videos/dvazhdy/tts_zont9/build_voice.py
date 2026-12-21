@@ -8,12 +8,14 @@ def load(p):
     raw = subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 L = [l.split('|', 1) for l in open('lines.txt').read().strip().split('\n')]
+L_ALL = L
+L = L[:27]  # lines 27-28 cut: Sonya is 7, no teen romance with a child
 NW = json.load(open('n_words.json'))
 SP = 'dtlsa'
 RAW = {k: [[w, float(a), float(b)] for w, a, b in (l.split('|') for l in open(f'raw_{k}.txt').read().strip().split('\n'))] for k in SP}
 cntw = lambda t: len([w for w in t.split() if any(c.isalnum() for c in w)])
 CW = {k: [] for k in SP}; pos_ = {k: 0 for k in SP}
-for spk, text in L:
+for spk, text in L_ALL:
     if spk == 'n': continue
     n = len(text.split()); CW[spk].append(RAW[spk][pos_[spk]:pos_[spk] + n]); pos_[spk] += n
 for k in SP: assert pos_[k] == len(RAW[k]), (k, pos_[k], len(RAW[k]))
@@ -40,9 +42,9 @@ for li, (spk, text) in enumerate(L):
     for w in g: words.append([w[0], round(pos + w[1] - a, 3), round(pos + w[2] - a, 3), spk, li])
     lines.append([spk, text, round(pos + g[0][1] - a, 3), round(pos + g[-1][2] - a, 3)])
     out.append(clip); pos += len(clip) / SR; prev = spk
-assert ni == len(NW), (ni, len(NW))
+
 v = np.concatenate(out)
 wavfile.write('voice48.wav', SR, (np.clip(v, -1, 1) * 32767).astype(np.int16))
-json.dump({'total': round(pos + 1.2, 2), 'words': words, 'lines': lines}, open('../src/series/love/zont9_words.json', 'w'), ensure_ascii=False)
+json.dump({'total': round(pos + 2.6, 2), 'words': words, 'lines': lines}, open('../src/series/love/zont9_words.json', 'w'), ensure_ascii=False)
 print('total', round(pos, 2), 'words', len(words))
 for i, l in enumerate(lines): print(i, l[0], l[2], l[3], l[1][:50])

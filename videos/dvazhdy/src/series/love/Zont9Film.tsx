@@ -492,6 +492,51 @@ const TIM_W: FigOutfit = TIM_WEAR.winter;
 const SONYA_W: FigOutfit = {kind: 'puffer', top: '#f6a8c0', topSh: '#e48aa6', scarf: '#fff2b8', hat: '#fff2b8', mitt: '#fff2b8', pants: '#f4e08a', pantsSh: '#e0c86a', shoeKind: 'boot', shoe: '#c8384a', shoeSh: '#a82a3a'};
 const LYOVA_W: FigOutfit = {kind: 'puffer', top: '#f6d06a', topSh: '#e4b84a', scarf: '#e85a4a', hat: '#e85a4a', mitt: '#e85a4a', pants: '#6a9ad0', pantsSh: '#5682bc', shoeKind: 'boot', shoe: '#e85a4a', shoeSh: '#c4463a'};
 
+/* evening yard in winter (from ep. 7): block with the entrance (right), a lamp, an ice slide, snow */
+const DOOR7 = {x: 900, w: 220, h: 400};
+const SLIDE_X = 560;
+const WinterYard: React.FC<{t: number}> = ({t}) => (
+	<g>
+		<rect x={-500} y={-300} width={2600} height={GY} fill="#1d2b4f" />
+		{Array.from({length: 24}).map((_, i) => <circle key={i} cx={-400 + rnd9(i + 40) * 1900} cy={-200 + rnd9(i + 80) * 700} r={2 + rnd9(i) * 3} fill="#fffaf2" opacity={0.5 + 0.4 * Math.sin(t * 2 + i)} />)}
+		{/* far blocks */}
+		<rect x={-500} y={560} width={760} height={GY - 560} fill="#2c3a62" />
+		{Array.from({length: 18}).map((_, i) => <rect key={i} x={-460 + (i % 6) * 120} y={620 + Math.floor(i / 6) * 160} width={60} height={80} fill={rnd9(i + 5) > 0.45 ? '#f4d27a' : '#3a4a74'} />)}
+		{/* Tim's block */}
+		<rect x={640} y={140} width={960} height={GY - 140} fill="#c8b4a0" stroke={OL} strokeWidth={8} />
+		{Array.from({length: 12}).map((_, i) => {
+			const x = 700 + (i % 4) * 200, y = 220 + Math.floor(i / 4) * 300;
+			const lit = rnd9(i + 21) > 0.35;
+			return <g key={i}><R x={x} y={y} w={120} h={170} f={lit ? '#f8dc8a' : '#4a5a80'} r={4} sw={6} s={OL} /><line x1={x + 60} y1={y} x2={x + 60} y2={y + 170} stroke={OL} strokeWidth={4} />{lit && <path d={`M ${x + 8} ${y + 8} q 30 60 0 150`} fill="#e8a8b8" opacity={0.7} />}</g>;
+		})}
+		{/* entrance with a canopy and a lamp */}
+		<rect x={DOOR7.x - 20} y={GY - DOOR7.h - 20} width={DOOR7.w + 40} height={DOOR7.h + 20} fill="#8a6a58" stroke={OL} strokeWidth={7} />
+		<rect x={DOOR7.x} y={GY - DOOR7.h} width={DOOR7.w} height={DOOR7.h} fill="#f6e0a8" />
+		<rect x={DOOR7.x} y={GY - DOOR7.h} width={DOOR7.w} height={DOOR7.h} fill="none" stroke={OL} strokeWidth={6} />
+		<path d={`M ${DOOR7.x - 50} ${GY - DOOR7.h - 30} L ${DOOR7.x + DOOR7.w + 50} ${GY - DOOR7.h - 30} L ${DOOR7.x + DOOR7.w + 20} ${GY - DOOR7.h - 80} L ${DOOR7.x - 20} ${GY - DOOR7.h - 80} Z`} fill="#6a5448" stroke={OL} strokeWidth={6} />
+		<path d={`M ${DOOR7.x - 56} ${GY - DOOR7.h - 34} q ${DOOR7.w / 2 + 56} -40 ${DOOR7.w + 112} 0`} fill="#ffffff" stroke={OL} strokeWidth={4} />
+		<circle cx={DOOR7.x + DOOR7.w / 2} cy={GY - DOOR7.h - 6} r={14} fill="#ffe8a0" stroke={OL} strokeWidth={4} />
+		{/* the door itself stands open against the wall */}
+		<path d={`M ${DOOR7.x + DOOR7.w} ${GY - DOOR7.h} L ${DOOR7.x + DOOR7.w + 70} ${GY - DOOR7.h + 30} L ${DOOR7.x + DOOR7.w + 70} ${GY - 10} L ${DOOR7.x + DOOR7.w} ${GY} Z`} fill="#5a6a8a" stroke={OL} strokeWidth={6} />
+		{/* lamp post */}
+		<rect x={196} y={760} width={18} height={GY - 760} fill="#3a3a4a" stroke={OL} strokeWidth={4} />
+		<path d="M 205 770 q 0 -60 70 -60" fill="none" stroke="#3a3a4a" strokeWidth={14} />
+		<path d={`M 275 720 L 140 ${GY} L 420 ${GY} Z`} fill="#fff2b8" opacity={0.13 + 0.03 * Math.sin(t * 3)} />
+		<R x={250} y={700} w={56} h={36} f="#ffe8a0" r={10} sw={5} s={OL} />
+		{/* bare tree */}
+		<path d="M 40 1600 L 50 1100 M 50 1250 L -20 1120 M 50 1180 L 120 1060 M 48 1320 L 130 1240" stroke="#3a2e3a" strokeWidth={16} strokeLinecap="round" />
+		{/* snow ground: thick, uneven edge, drifts */}
+		<path d={`M -500 ${GY - 30} Q -200 ${GY - 70} 100 ${GY - 40} Q 400 ${GY - 10} 700 ${GY - 50} Q 1000 ${GY - 80} 1900 ${GY - 30} L 1900 2800 L -500 2800 Z`} fill="#e8eef8" stroke={OL} strokeWidth={7} />
+		{[[-60, 1700, 260], [380, 1880, 200], [1020, 1760, 240]].map(([x, y, w], i) => <path key={i} d={`M ${x - w} ${y} Q ${x} ${y - 90} ${x + w} ${y} Z`} fill="#f6f9ff" stroke={OL} strokeWidth={5} />)}
+		{Array.from({length: 10}).map((_, i) => <ellipse key={i} cx={980 - i * 90} cy={1780 + (i % 2) * 30} rx={18} ry={8} fill="#c8d4ea" />)}
+		{/* the ice slide */}
+		<g transform={`translate(${SLIDE_X} ${GY})`}>
+			<path d="M -40 40 Q 120 40 230 -150 L 300 -150 L 300 40 Z" fill="#b8d8f0" stroke={OL} strokeWidth={7} strokeLinejoin="round" />
+			<path d="M -10 30 Q 120 25 220 -140" stroke="#ffffff" strokeWidth={10} fill="none" opacity={0.8} />
+			<rect x={290} y={-170} width={70} height={210} fill="#e8eef8" stroke={OL} strokeWidth={6} />
+		</g>
+	</g>
+);
 /* a crutch (forearm crutch), drawn upright, top at 0,0, length len */
 const Crutch: React.FC<{len?: number}> = ({len = 560}) => (
 	<g>
@@ -660,6 +705,609 @@ export const Zont9Proba: React.FC = () => {
 				<rect x={0} y={0} width={1080} height={470} fill="#000" opacity={0.35} />
 				<Tx x={540} y={250} s={40} c="#fffaf2">ЗОНА БАННЕРА</Tx>
 			</svg>
+		</AbsoluteFill>
+	);
+};
+
+/* ================= «Один зонт» 9: the film ================= */
+const AY: FigOutfit = {...CAST[A9].o, shoeKind: 'boot', shoe: '#5a4a44', shoeSh: '#463832'}; // Artyom in the yard: boots, skates over the shoulder
+/* Tim on two crutches: the palms on the grips, the crutches stand on the ground */
+const CR = (len = 470): Hold => ({node: <g transform="translate(0 -96)"><Crutch len={len} /></g>, grip: 'fist', w: 10});
+const crutches = (sw = 0): Partial<FP> => ({reachL: [-470, 1900 + sw], reachR: [470, 1900 - sw], holdL: CR(), holdR: CR()});
+/* skates tied by the laces, hanging from a hand */
+const SkatesHeld: React.FC = () => (
+	<g transform="translate(0 10)">
+		<path d="M -6 0 Q -30 40 -40 80 M 6 0 Q 30 40 40 80" stroke="#fffaf2" strokeWidth={4} fill="none" />
+		{[-1, 1].map((sd) => (
+			<g key={sd} transform={`translate(${sd * 40} 80) rotate(${sd * 10})`}>
+				<path d="M -22 0 L 18 0 L 20 40 Q 46 42 46 58 L -24 58 Z" fill="#f6f2ea" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+				<path d="M -30 66 L 52 66" stroke="#9aa4b4" strokeWidth={6} strokeLinecap="round" />
+				<path d="M -20 58 L -20 66 M 40 58 L 40 66" stroke={OL} strokeWidth={4} />
+			</g>
+		))}
+	</g>
+);
+/* a ring made of a candy wrapper (thought bubble) */
+const WrapRing: React.FC<{x: number; y: number; k: number; t: number}> = ({x, y, k, t}) => k <= 0 ? null : (
+	<g transform={`translate(${x} ${y}) scale(${0.6 + 0.4 * k})`} opacity={k}>
+		{[[-150, 170, 16], [-120, 120, 24]].map(([dx, dy, r], i) => <circle key={i} cx={dx} cy={dy} r={r} fill="#fffaf2" stroke={OL} strokeWidth={5} />)}
+		<ellipse cx={0} cy={0} rx={170} ry={130} fill="#fffaf2" stroke={OL} strokeWidth={7} />
+		<g transform={`rotate(${Math.sin(t * 2) * 6})`}>
+			<ellipse cx={0} cy={20} rx={70} ry={36} fill="none" stroke="#f2c230" strokeWidth={18} />
+			<ellipse cx={0} cy={20} rx={70} ry={36} fill="none" stroke={OL} strokeWidth={4} />
+			<path d="M -40 -30 L -10 -10 L -40 10 Z M 40 -30 L 10 -10 L 40 10 Z" fill="#e85a6a" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+			<rect x={-14} y={-24} width={28} height={28} rx={6} fill="#ff8aa8" stroke={OL} strokeWidth={4} />
+		</g>
+		<Tx x={0} y={100} s={26} c="#7a6a70">5 ЛЕТ</Tx>
+	</g>
+);
+/* the big snowdrift with the war council behind it */
+const Drift: React.FC<{t: number; x: number}> = ({t, x}) => (
+	<g>
+		<path d={`M ${x - 420} ${G + 40} Q ${x - 360} ${G - 300} ${x - 120} ${G - 330} Q ${x + 80} ${G - 420} ${x + 260} ${G - 300} Q ${x + 440} ${G - 240} ${x + 460} ${G + 40} Z`} fill="#f6f9ff" stroke={OL} strokeWidth={8} strokeLinejoin="round" />
+		<path d={`M ${x - 300} ${G - 200} Q ${x - 100} ${G - 260} ${x + 60} ${G - 220}`} stroke="#c8d4ea" strokeWidth={10} fill="none" strokeLinecap="round" />
+		<path d={`M ${x + 120} ${G - 120} Q ${x + 260} ${G - 160} ${x + 360} ${G - 90}`} stroke="#c8d4ea" strokeWidth={10} fill="none" strokeLinecap="round" />
+		{Array.from({length: 6}).map((_, i) => <circle key={i} cx={x - 300 + i * 120} cy={G - 260 + Math.sin(i * 2) * 40 - ((t * 30 + i * 40) % 80)} r={4} fill="#fff" opacity={0.6} />)}
+	</g>
+);
+const PhoneT: React.FC<{on: number}> = ({on}) => (
+	<g>
+		<R x={-30} y={-56} w={60} h={112} f="#3a3a4a" r={10} sw={4} s={OL} />
+		<rect x={-24} y={-48} width={48} height={92} rx={6} fill={on > 0.5 ? '#9fd8ff' : '#1a1a24'} />
+		{on > 0.5 && <circle cx={0} cy={-6} r={10} fill="#ff4a5a" />}
+	</g>
+);
+/* sparkle trail behind a skater */
+const Trail: React.FC<{x: number; t: number; dir: number}> = ({x, t, dir}) => (
+	<g>
+		{Array.from({length: 7}).map((_, i) => <path key={i} d={`M ${x - dir * (60 + i * 50)} ${G + 6 + (i % 2) * 10} q ${-dir * 30} -6 ${-dir * 60} 0`} stroke="#ffffff" strokeWidth={6 - i * 0.6} opacity={0.8 - i * 0.1} fill="none" strokeLinecap="round" />)}
+		{Array.from({length: 5}).map((_, i) => <path key={i} d={STAR} transform={`translate(${x - dir * (80 + i * 70)} ${G - 60 - ((t * 120 + i * 37) % 120)}) scale(0.5)`} fill="#fff2a8" opacity={0.7} />)}
+	</g>
+);
+const OUTRO = LE(26);
+const benchKids = (t: number, ex: {tim?: Partial<FP> | null; lyova?: Partial<FP>; sonya?: Partial<FP>; crutch?: number; phoneOn?: number} = {}) => (
+	<g>
+		{(ex.crutch ?? 1) > 0 && <g transform={`translate(${BENCH9.x0 + 30} ${SEATT - 560}) rotate(-12)`}><Crutch /></g>}
+		{ex.tim !== null && <Side id={T9} x={1120} y={G} t={t} o={TIM_W} sit={1} sitSide={-1} expr="sad" look={-1} tilt={-6} reachR={[200, 2100]} reachL={[-150, 2050]} {...ex.tim} />}
+		<Side id={L9} x={1270} y={G} t={t} o={LYOVA_W} spk="l" expr="smug" look={-1} reachL={[-150, 1250]} holdL={{node: <TeaCup t={t} />, grip: 'cup', w: 24}} reachR={[230, 950]} holdR={{node: <PhoneT on={ex.phoneOn ?? 1} />, grip: 'fist', w: 30}} {...ex.lyova} />
+		<Side id={S9} x={1385} y={G} t={t} o={SONYA_W} spk="s" expr="happy" look={-1} reachL={[-140, 1200]} holdL={{node: <TeaCup t={t} />, grip: 'cup', w: 24}} {...ex.sonya} />
+	</g>
+);
+const SHOTS: Shot[] = [
+	/* 0. У Тима появился соперник. Высокий, на коньках и с обещанием из садика. — the yard: Tim on crutches with Dasha, Artyom walks in from the left */
+	{
+		t0: 0,
+		cam: (lt) => [560, 890, kf(lt, [[0, 0.92], [5.5, 0.98]])],
+		draw: (t) => {
+			const a = 0.3, b = WS(0, 4);
+			const ax = -250 + 420 * ramp(t, a, b);
+			return (
+				<g>
+					<WinterYard t={t} />
+					<Side id={T9} x={880} y={G + 10} t={t} o={TIM_W} expr={t > WS(0, 3) ? 'worry' : 'happy'} look={t > WS(0, 3) ? -1 : 0.6} {...crutches(Math.sin(t * 2) * 20)} />
+					<Side id={D9} x={640} y={G} t={t} o={DW} expr={t > WS(0, 3) ? 'shock' : 'happy'} look={t > WS(0, 3) ? -1 : 1} reachL={[-200, 1150]} reachR={[200, 1150]} />
+					<Side id={A9} x={ax} y={G} t={t} o={AY} expr="cocky" look={1} walk={stepPh(t, a, b, 1.7)} reachL={[-300, 900]} holdL={{node: <SkatesHeld />, grip: 'fist', w: 8}} reachR={[200, 1300]} />
+					<Snow t={t} />
+				</g>
+			);
+		},
+		over: (t) => <g><Plate t={t} at={WS(0, 4)} until={LE(0)} name="АРТЁМ" sub="соперник" x={60} y={1330} c="#d8463a" /></g>,
+	},
+	/* 1. «Даша, помнишь? Ты мне кольцо из фантика подарила!» */
+	{
+		t0: L(1) - 0.15,
+		cam: (lt) => [300, 690, kf(lt, [[0, 1.55], [3.4, 1.65]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={D9} x={640} y={G} t={t} o={DW} expr="shock" look={-1} reachL={[-200, 1150]} reachR={[200, 1150]} />
+				<Side id={A9} x={190} y={G} t={t} o={AY} spk="a" expr="happy" look={1} tilt={4} reachR={t > WS(1, 2) ? [460, 900 + Math.sin(t * 5) * 60] : [200, 1300]} reachL={[-300, 900]} holdL={{node: <SkatesHeld />, grip: 'fist', w: 8}} />
+				<Snow t={t} />
+			</g>
+		),
+		over: (t) => <WrapRing x={790} y={700} k={ramp(t, WS(1, 4), WS(1, 4) + 0.3)} t={t} />,
+	},
+	/* 2. «Мне было пять…» — Dasha, embarrassed, scratching her cheek */
+	{
+		t0: L(2) - 0.15,
+		cam: (lt) => [640, 780, kf(lt, [[0, 1.85], [1.8, 1.95]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={D9} x={640} y={G} t={t} o={DW} spk="d" expr="shy" look={-0.6} tilt={-7} reachR={[220, 260]} elbowR={[460, 760]} reachL={[-200, 1150]} />
+				<Snow t={t} />
+			</g>
+		),
+		over: (t) => <Drop x={760} y={560} t={t} at={L(2) + 0.2} />,
+	},
+	/* 3. «Обещания срока не имеют. Завтра каток. В шесть.» — he points at her, Tim behind looks down */
+	{
+		t0: L(3) - 0.15,
+		cam: (lt) => [520, 810, kf(lt, [[0, 1.12], [3.6, 1.2]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={T9} x={900} y={G + 10} t={t} o={TIM_W} expr="sad" look={-0.2} tilt={-8} {...crutches()} />
+				<Side id={D9} x={620} y={G} t={t} o={DW} expr="worry" look={-1} reachL={[-200, 1150]} reachR={[200, 1150]} />
+				<Side id={A9} x={250} y={G} t={t} o={AY} spk="a" expr="cocky" look={1} tilt={5} reachR={t > WS(3, 4) ? [600, 700] : [200, 1300]} reachL={[-300, 900]} holdL={{node: <SkatesHeld />, grip: 'fist', w: 8}} />
+				<Snow t={t} />
+			</g>
+		),
+		over: (t) => <g><Cap t={t} at={WS(3, 4)} until={LE(3) + 0.3} text="ЗАВТРА · 18:00" y={560} c="#ffd27a" /></g>,
+	},
+	/* 4. Даша посмотрела на Тима. Тим смотрел в снег. */
+	{
+		t0: L(4) - 0.15,
+		cam: (lt) => [760, 790, kf(lt, [[0, 1.45], [3.4, 1.52]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={D9} x={620} y={G} t={t} o={DW} expr="worry" look={1} tilt={4} reachL={[-200, 1150]} reachR={[200, 1150]} />
+				<Side id={T9} x={900} y={G + 10} t={t} o={TIM_W} expr="sad" look={t > WS(4, 4) ? 0 : -0.3} tilt={t > WS(4, 4) ? -12 : -6} {...crutches()} />
+				<Snow t={t} />
+			</g>
+		),
+	},
+	/* 5. «Иди, конечно. Я всё равно на костылях.» — close on Tim */
+	{
+		t0: L(5) - 0.15,
+		cam: (lt) => [900, 760, kf(lt, [[0, 1.9], [3, 2.0]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={T9} x={900} y={G + 10} t={t} o={TIM_W} spk="t" expr="sad" look={t > WS(5, 2) ? 0.3 : -0.8} tilt={-8} {...crutches(Math.sin(t * 3) * 30)} />
+				<Snow t={t} />
+			</g>
+		),
+	},
+	/* 6. А в сугробе шёл военный совет. — Lyova and Sonya peep over a snowdrift */
+	{
+		t0: L(6) - 0.15,
+		cam: (lt) => [540, 1150, kf(lt, [[0, 1.2], [2.4, 1.3]])],
+		draw: (t) => {
+			const up = ramp(t, L(6), L(6) + 0.5);
+			return (
+				<g>
+					<WinterYard t={t} />
+					<g transform={`translate(0 ${260 * (1 - up)})`}>
+						<Side id={L9} x={440} y={G - 60} t={t} o={LYOVA_W} expr="sideeye" look={1} reachL={[-200, 1100]} reachR={[300, 700]} />
+						<Side id={S9} x={650} y={G - 60} t={t} o={SONYA_W} expr="sideeye" look={-0.4} reachL={[-200, 1100]} reachR={[200, 1100]} />
+					</g>
+					<Drift t={t} x={540} />
+					<Snow t={t} />
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={WS(6, 3)} until={LE(6) + 0.3} text="ВОЕННЫЙ СОВЕТ" y={560} c="#a8d4ff" /></g>,
+	},
+	/* 7. «Он сдался?» */
+	{
+		t0: L(7) - 0.15,
+		cam: (lt) => [440, 1100, kf(lt, [[0, 2.0], [1.2, 2.05]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={L9} x={440} y={G - 60} t={t} o={LYOVA_W} spk="l" expr="worry" look={0.6} tilt={6} reachL={[-200, 1100]} reachR={[160, 230]} elbowR={[420, 700]} />
+				<Drift t={t} x={540} />
+				<Snow t={t} />
+			</g>
+		),
+	},
+	/* 8. «Нет. Он просто дурак.» */
+	{
+		t0: L(8) - 0.15,
+		cam: (lt) => [650, 1120, kf(lt, [[0, 2.0], [2, 2.1]])],
+		draw: (t) => (
+			<g>
+				<WinterYard t={t} />
+				<Side id={S9} x={650} y={G - 60} t={t} o={SONYA_W} spk="s" expr="pout" look={-0.6} tilt={-6} reachL={[-200, 1100]} reachR={[200, 1100]} />
+				<Drift t={t} x={540} />
+				<Snow t={t} />
+			</g>
+		),
+		over: (t) => <Anger x={780} y={640} t={t} at={WS(8, 3)} />,
+	},
+	/* 9. «Тогда план «Костыль». Мы идём на каток.» — Lyova jumps up with a fist */
+	{
+		t0: L(9) - 0.15,
+		cam: (lt) => [540, 1080, kf(lt, [[0, 1.35], [3, 1.45]])],
+		draw: (t) => {
+			const jump = Math.max(0, Math.sin(Math.PI * clamp((t - WS(9, 3)) / 0.45))) * 90;
+			return (
+				<g>
+					<WinterYard t={t} />
+					<g transform={`translate(0 ${-jump})`}><Side id={L9} x={440} y={G - 60} t={t} o={LYOVA_W} spk="l" expr="cocky" look={0.6} tilt={4} reachL={[-200, 1100]} reachR={t > WS(9, 1) ? [300, -200] : [200, 1100]} /></g>
+					<Side id={S9} x={650} y={G - 60} t={t} o={SONYA_W} expr={t > WS(9, 3) ? 'excited' : 'happy'} look={-0.8} reachL={[-200, 1100]} reachR={t > WS(9, 3) ? [260, -100] : [200, 1100]} />
+					<Drift t={t} x={540} />
+					<Snow t={t} />
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={WS(9, 1)} until={LE(9) + 0.3} text="ПЛАН «КОСТЫЛЬ»" y={560} c="#ffd27a" /></g>,
+	},
+	/* 10. Вечер. Каток. Артём катался как в кино. — the rink; Artyom glides across */
+	{
+		t0: L(10) - 0.2,
+		cam: (lt) => [620, 1090, kf(lt, [[0, 0.8], [3.6, 0.86]])],
+		draw: (t) => {
+			const a = WS(10, 2), b = LE(10) + 0.4;
+			const ax = -200 + 900 * ramp(t, a, b);
+			return (
+				<g>
+					<Rink t={t} />
+					<Trail x={ax} t={t} dir={1} />
+					<Side id={A9} x={ax} y={G} t={t} expr="cocky" look={1} lean={10} reachL={[-560, 900]} reachR={[300, 1700]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={L(10)} until={WS(10, 2) + 0.6} text="ВЕЧЕР · КАТОК" y={560} /></g>,
+	},
+	/* 11. Даша — как корова на льду. — she wobbles, arms windmilling */
+	{
+		t0: L(11) - 0.15,
+		cam: (lt) => [540, 850, kf(lt, [[0, 1.25], [2.2, 1.32]])],
+		draw: (t) => {
+			const w = Math.sin(t * 7);
+			return (
+				<g>
+					<Rink t={t} />
+					<Side id={D9} x={540 + w * 30} y={G} t={t} o={DASHA_SK} expr="panic" look={w * 0.6} lean={w * 12} tilt={-w * 8} reachL={[-480, 500 + 300 * Math.sin(t * 9)]} reachR={[480, 500 - 300 * Math.sin(t * 9)]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+		over: (t) => <g><Bang x={850} y={700} t={t} at={WS(11, 2)} text="МУ!" c="#ffd27a" /></g>,
+	},
+	/* 12. «Держись за меня!» — he glides up and holds out his hand */
+	{
+		t0: L(12) - 0.15,
+		cam: (lt) => [420, 815, kf(lt, [[0, 1.4], [1.3, 1.5]])],
+		draw: (t) => {
+			const ax = 80 + 140 * ramp(t, L(12) - 0.15, L(12) + 0.4);
+			const w = Math.sin(t * 7);
+			return (
+				<g>
+					<Rink t={t} />
+					<Side id={A9} x={ax} y={G} t={t} spk="a" expr="happy" look={1} lean={4} reachR={[560, 1100]} reachL={[-300, 1600]} />
+					<Side id={D9} x={620 + w * 20} y={G} t={t} o={DASHA_SK} expr="worry" look={-1} lean={w * 8} reachL={[-480, 700]} reachR={[480, 600]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+	},
+	/* 13. Артём ловил её каждый раз. Красиво. Но Даша всё время оглядывалась на скамейку. — hand in hand; she keeps looking right */
+	{
+		t0: L(13) - 0.15,
+		cam: (lt) => [770, 940, kf(lt, [[0, 0.78], [5.6, 0.84]])],
+		draw: (t) => {
+			const glide = 60 * ramp(t, L(13), L(13) + 3);
+			const back = t > WS(13, 8) - 0.1;
+			const aF = FP_(A9, 180 + glide, G, t, {lean: 6});
+			const dF = FP_(D9, 660 + glide, G, t, {lean: back ? -4 : -9, o: DASHA_SK});
+			const hand: V2 = [430 + glide, G - 470];
+			const catchK = Math.abs(Math.sin(t * 2.4));
+			return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {tim: {expr: 'sad', look: -1}})}
+					<Side id={A9} x={180 + glide} y={G} t={t} lean={6} expr={t > WS(13, 5) - 0.1 ? 'happy' : 'cocky'} look={0.8} tilt={4} reachR={reachTo(aF, 1, hand)} reachL={[-420, 1500]} />
+					<Side id={D9} x={660 + glide} y={G} t={t} o={DASHA_SK} lean={back ? -4 : -9 + 4 * catchK} expr={back ? 'worry' : 'panic'} look={back ? 1.3 : -0.4} tilt={back ? 8 : -5} reachL={reachTo(dF, -1, hand)} reachR={[460, 700 + 200 * catchK]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+		over: (t) => <g>{t > WS(13, 5) && t < WS(13, 6) + 0.4 && <Hearts x={300} y={700} t={t} at={WS(13, 5)} n={3} />}</g>,
+	},
+	/* 14. «Ты кого-то ждёшь?» */
+	{
+		t0: L(14) - 0.15,
+		cam: (lt) => [300, 725, kf(lt, [[0, 1.8], [1.4, 1.88]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				<Side id={D9} x={660} y={G} t={t} o={DASHA_SK} expr="caught" look={-1} lean={-4} reachL={[-460, 1500]} reachR={[300, 1300]} />
+				<Side id={A9} x={260} y={G} t={t} spk="a" expr="sideeye" look={1} tilt={8} reachR={[480, 1500]} reachL={[-300, 1600]} />
+				<Snow t={t} n={40} k={0.6} />
+			</g>
+		),
+	},
+	/* 15. А на скамейке сидели Тим, Лёва и Соня. Делали вид, что пришли за чаем. */
+	{
+		t0: L(15) - 0.15,
+		cam: (lt) => [1220, 960, kf(lt, [[0, 1.15], [5, 1.25]])],
+		draw: (t) => {
+			const fake = t > WS(15, 7) - 0.1;
+			const sip = (k: number) => fake ? [-60 + k, 700] as [number, number] : [-150, 1250] as [number, number];
+			return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {
+						tim: {expr: fake ? 'sideeye' : 'sad', look: fake ? 1 : -1, tilt: fake ? 8 : -6},
+						lyova: {expr: fake ? 'innocent' : 'smug', look: fake ? 1 : -1, tilt: fake ? 10 : 0, reachL: sip(0)},
+						sonya: {expr: fake ? 'innocent' : 'happy', look: fake ? 1 : -1, tilt: fake ? -10 : 0, reachL: sip(20)},
+					})}
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+		over: (t) => <g>{t > WS(15, 9) && <g opacity={0.8}>{[0, 1, 2].map((i) => <path key={i} d={`M ${720 + i * 40} ${700 - ((t * 60 + i * 30) % 90)} q 10 -10 20 0`} stroke="#fffaf2" strokeWidth={5} fill="none" />)}</g>}</g>,
+	},
+	/* 16. «Чай очень вкусный!» — Sonya */
+	{
+		t0: L(16) - 0.15,
+		cam: (lt) => [1385, 1180, kf(lt, [[0, 2.1], [1.6, 2.2]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				{benchKids(t, {sonya: {expr: 'joy', look: -0.3, tilt: 8, reachL: [-60, 650]}})}
+				<Snow t={t} n={40} k={0.6} />
+			</g>
+		),
+	},
+	/* 17. Даша поехала к ним. А коньки поехали быстрее неё. — she slides to the right, faster and faster */
+	{
+		t0: L(17) - 0.15,
+		cam: (lt) => {
+			const t = lt + L(17) - 0.15;
+			return [340 + 420 * kf(t, [[L(17), 0], [LE(17) + 0.3, 1, 'in']]), 890, 0.95];
+		},
+		draw: (t) => {
+			const k = kf(t, [[L(17), 0], [LE(17) + 0.4, 1, 'in']]);
+			const dx = 200 + 640 * k;
+			const fast = t > WS(17, 4) - 0.1;
+			return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {tim: {expr: fast ? 'shock' : 'sad', look: -1}, lyova: {expr: fast ? 'shock' : 'innocent'}, sonya: {expr: fast ? 'shock' : 'innocent'}})}
+					{fast && <Trail x={dx} t={t} dir={1} />}
+					<Side id={D9} x={dx} y={G} t={t} o={DASHA_SK} expr={fast ? 'panic' : 'shy'} look={1} lean={fast ? -14 : 2} reachL={fast ? [-480, 300] : [-200, 1300]} reachR={fast ? [480, 300] : [200, 1300]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+	},
+	/* 18. «А-а-а! Тим!» */
+	{
+		t0: L(18) - 0.15,
+		cam: (lt) => [840, 850, kf(lt, [[0, 1.8], [1.4, 1.95]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				<Side id={D9} x={840 + Math.sin(t * 30) * 4} y={G} t={t} o={DASHA_SK} spk="d" expr="scream" look={1} lean={-14} reachL={[-500, 260]} reachR={[500, 260]} />
+				<Snow t={t} n={40} k={0.6} />
+			</g>
+		),
+	},
+	/* 19. Тим вскочил. Без костыля. Поймал её. И оба грохнулись на лёд. */
+	{
+		t0: L(19) - 0.15,
+		cam: (lt) => {
+			const t = lt + L(19) - 0.15;
+			const f0 = WS(19, 7) - 0.1;
+			const k = ramp(t, f0 + 0.15, f0 + 0.45);
+			const p = ramp(t, WS(19, 2) - 0.1, WS(19, 4));
+			return [1000 - 200 * p - 60 * k, 720 + 520 * k, 0.95 + 0.15 * k];
+		},
+		draw: (t) => {
+			const up = ramp(t, L(19), L(19) + 0.35);
+			const tx = 1120 - 260 * ramp(t, WS(19, 2) - 0.1, WS(19, 4));
+			const dx = 560 + 260 * ramp(t, L(19) - 0.2, WS(19, 4));
+			const fall = WS(19, 7) - 0.1;
+			const down = t > fall + 0.25;
+			if (down) return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {tim: null, lyova: {expr: 'shock', look: -1}, sonya: {expr: 'shock', look: -1}})}
+					<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} sit={1} sitKind="ground" expr="shock" look={0.6} tilt={6} reachL={[-380, 1500]} reachR={[300, 1700]} />
+					<Side id={D9} x={900} y={G + 120} t={t} o={DASHA_SK} sit={1} sitKind="ground" lean={-6} expr="stunned" look={-1} tilt={-8} reachL={[-380, 1300]} reachR={[420, 2200]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+			return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {tim: {sit: 1 - up, x: tx, expr: 'panic', look: -1, reachL: t > WS(19, 4) ? [-520, 900] : [-300, 1500], reachR: [200, 1500]}, lyova: {expr: 'shock', look: -1}, sonya: {expr: 'shock', look: -1}, crutch: 1})}
+					<Side id={D9} x={dx} y={G} t={t} o={DASHA_SK} expr="scream" look={1} lean={-14 + 30 * ramp(t, fall - 0.2, fall + 0.2)} reachL={[-480, 300]} reachR={[480, 300]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+		over: (t) => <g>{t > WS(19, 7) && <Bang x={880} y={660} t={t} at={WS(19, 7)} until={WS(19, 7) + 1.2} text="БУХ!" c="#ffd27a" />}{t > WS(19, 7) && t < WS(19, 7) + 0.3 && <rect width={1080} height={1920} fill="#fff" opacity={0.3 * (1 - (t - WS(19, 7)) / 0.3)} />}</g>,
+	},
+	/* 20. «Ты же на костылях!» — on the ice, she laughs */
+	{
+		t0: L(20) - 0.15,
+		cam: (lt) => [790, 1240, kf(lt, [[0, 1.1], [1.4, 1.18]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				{benchKids(t, {tim: null, lyova: {expr: 'shock', look: -1}, sonya: {expr: 'shock', look: -1}})}
+				<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} sit={1} sitKind="ground" expr="shock" look={0.6} tilt={6} reachL={[-380, 1500]} reachR={[300, 1700]} />
+				<Side id={D9} x={900} y={G + 120} t={t} o={DASHA_SK} spk="d" sit={1} sitKind="ground" lean={-6} expr="joy" look={-1} tilt={-8 + Math.sin(t * 9) * 3} reachL={[-380, 1300]} reachR={[420, 2200]} />
+				<Snow t={t} n={40} k={0.6} />
+			</g>
+		),
+	},
+	/* 21. «…Забыл.» */
+	{
+		t0: L(21) - 0.15,
+		cam: (lt) => [680, 1180, kf(lt, [[0, 2.0], [1, 2.06]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} spk="t" sit={1} sitKind="ground" expr={t > LE(21) - 0.2 ? 'happy' : 'stunned'} look={0.2} tilt={6} reachL={[-380, 1500]} reachR={[260, 260]} elbowR={[520, 760]} />
+				<Snow t={t} n={40} k={0.6} />
+			</g>
+		),
+	},
+	/* 22. Тишина. Даже Лёва выключил телефон. — at the bench Lyova lowers the phone, taps it off */
+	{
+		t0: L(22) - 0.15,
+		cam: (lt) => [1300, 1080, kf(lt, [[0, 1.55], [3.4, 1.62]])],
+		draw: (t) => {
+			const off = t > WS(22, 3) + 0.2;
+			return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {tim: null, crutch: 1,
+						phoneOn: off ? 0 : 1, lyova: {expr: off ? 'innocent' : 'smug', look: -0.8, reachR: off ? [200, 1250] : [230, 950]},
+						sonya: {expr: 'shy', look: -1, reachL: [-60, 300], elbowL: [-300, 800], reachR: [60, 300], elbowR: [300, 800]}})}
+					<Snow t={t} n={20} k={0.4} />
+				</g>
+			);
+		},
+		over: (t) => <g><Cap t={t} at={L(22)} until={WS(22, 1)} text="…" y={560} /></g>,
+	},
+	/* 23. «Даша. Ты мне нравишься. Давно.» */
+	{
+		t0: L(23) - 0.15,
+		cam: (lt) => [790, 1150, kf(lt, [[0, 1.4], [3.2, 1.55]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} spk="t" sit={1} sitKind="ground" expr="blush" look={1} tilt={8} reachL={[-380, 1500]} reachR={[300, 1700]} />
+				<Side id={D9} x={900} y={G + 120} t={t} o={DASHA_SK} sit={1} sitKind="ground" lean={-4} expr={t > WS(23, 3) ? 'shy' : 'calm'} look={-1} tilt={-6} reachL={[-380, 1300]} reachR={[420, 2200]} />
+				<Snow t={t} n={20} k={0.4} />
+			</g>
+		),
+	},
+	/* 24. «Я знаю. Я две недели мимо шла. К тебе.» */
+	{
+		t0: L(24) - 0.15,
+		cam: (lt) => [900, 1120, kf(lt, [[0, 1.85], [3.6, 1.98]])],
+		draw: (t) => (
+			<g>
+				<Rink t={t} />
+				<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} sit={1} sitKind="ground" expr="blush" look={1} tilt={8} reachL={[-380, 1500]} reachR={[300, 1700]} />
+				<Side id={D9} x={900} y={G + 120} t={t} o={DASHA_SK} spk="d" sit={1} sitKind="ground" lean={-6} expr={t > WS(24, 7) - 0.1 ? 'inlove' : 'tender'} look={-1} tilt={-10} reachL={[-380, 1300]} reachR={[420, 2200]} />
+				<Snow t={t} n={20} k={0.4} />
+			</g>
+		),
+		over: (t) => <g>{t > WS(24, 7) && <Hearts x={540} y={760} t={t} at={WS(24, 7)} n={5} />}</g>,
+	},
+	/* 25. Подъехал Артём. Посмотрел на них. И улыбнулся. */
+	{
+		t0: L(25) - 0.15,
+		cam: (lt) => [620, 920, kf(lt, [[0, 0.95], [4, 1.02]])],
+		draw: (t) => {
+			const ax = 0 + 330 * kf(t, [[L(25) - 0.1, 0], [WS(25, 1) + 0.3, 1, 'out']]);
+			const smile = t > WS(25, 5) - 0.1;
+			return (
+				<g>
+					<Rink t={t} />
+					<Trail x={ax} t={t} dir={1} />
+					<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} sit={1} sitKind="ground" expr="blush" look={t > WS(25, 2) ? -1 : 1} tilt={8} reachL={[-380, 1500]} reachR={[300, 1700]} />
+					<Side id={D9} x={900} y={G + 120} t={t} o={DASHA_SK} sit={1} sitKind="ground" lean={-6} expr="inlove" look={-1} tilt={-10} reachL={[-380, 1300]} reachR={[420, 2200]} />
+					<Side id={A9} x={ax} y={G} t={t} expr={smile ? 'happy' : 'calm'} look={1} tilt={smile ? 6 : 10} lean={ax < 320 ? 6 : 0} reachL={[-300, 1600]} reachR={[300, 1600]} />
+					<Snow t={t} n={30} k={0.5} />
+				</g>
+			);
+		},
+	},
+	/* 26. «В садике ты так на меня не смотрела. Ладно. Подожду до весны.» — then he skates away, waving */
+	{
+		t0: L(26) - 0.15,
+		cam: (lt) => [380, 750, kf(lt, [[0, 1.7], [3.6, 1.8]])],
+		draw: (t) => {
+			const ok = t > WS(26, 7) - 0.1;
+			return (
+				<g>
+					<Rink t={t} />
+					<Side id={A9} x={330} y={G} t={t} spk="a" expr={ok ? 'happy' : 'smug'} look={0.8} tilt={ok ? -8 : 6} reachR={ok ? [420, 200 + Math.sin(t * 5) * 40] : [300, 1600]} reachL={ok ? [-420, 700] : [-300, 1600]} />
+					<Snow t={t} n={30} k={0.5} />
+				</g>
+			);
+		},
+	},
+	/* outro: wide, Artyom skates off waving, the two on the ice, the kids cheer */
+	{
+		t0: OUTRO + 0.1,
+		cam: (lt) => [770, 1090, kf(lt, [[0, 0.8], [2.5, 0.84]])],
+		draw: (t) => {
+			const ax = 330 - 700 * ramp(t, OUTRO + 0.1, OUTRO + 2.5);
+			return (
+				<g>
+					<Rink t={t} />
+					{benchKids(t, {tim: null, phoneOn: 0, lyova: {expr: 'proud', look: -1, reachR: [300, -100]}, sonya: {expr: 'joy', look: -1, reachR: [260, -100]}})}
+					<Side id={T9} x={680} y={G + 60} t={t} o={TIM_W} sit={1} sitKind="ground" expr="happy" look={1} tilt={8} reachL={[-380, 1500]} reachR={[300, 1700]} />
+					<Side id={D9} x={900} y={G + 120} t={t} o={DASHA_SK} sit={1} sitKind="ground" lean={-6} expr="inlove" look={-1} tilt={-10} reachL={[-380, 1300]} reachR={[420, 2200]} />
+					<Side id={A9} x={ax} y={G} t={t} expr="happy" look={1} lean={-8} reachR={[420, 200 + Math.sin(t * 6) * 60]} reachL={[-420, 1300]} />
+					<Snow t={t} n={40} k={0.6} />
+				</g>
+			);
+		},
+		over: (t) => <g><Hearts x={600} y={900} t={t} at={OUTRO + 0.4} n={5} /></g>,
+	},
+];
+
+const shotAt = (t: number) => {
+	let i = 0;
+	for (let k = 0; k < SHOTS.length; k++) if (t >= SHOTS[k].t0) i = k;
+	const s = SHOTS[i];
+	return {s, lt: t - s.t0, dur: (SHOTS[i + 1]?.t0 ?? TOTAL) - s.t0};
+};
+
+/* subtitles: narrator white, Dasha pink, Tim light blue, Lyova yellow, Sonya peach */
+type SW = {text: string; start: number; end: number; c: string};
+const SPK_C: Record<string, string> = {d: '#ffb8d2', t: '#a8d4ff', l: '#ffe08a', s: '#ffc8a0', a: '#ff9a8a', n: '#fffbee'};
+const PHRASES: SW[][] = (() => {
+	const out: SW[][] = [];
+	let cur: SW[] = [];
+	WORDS.forEach(([w, a, b, spk], i) => {
+		const c = SPK_C[spk] ?? '#fffbee';
+		const prev = WORDS[i - 1];
+		if (cur.length && prev && prev[3] !== spk) {
+			out.push(cur);
+			cur = [];
+		}
+		cur.push({text: w.replace(/[«»—]/g, ''), start: a, end: b, c});
+		if (i === WORDS.length - 1 || /[.?!:…»]$/.test(w) || cur.length >= 4) {
+			out.push(cur);
+			cur = [];
+		}
+	});
+	return out;
+})();
+const HOT: Record<string, string> = {соперник: '#ff8a8a', фантика: '#ffd27a', каток: '#a8d4ff', костыль: '#ffd27a', корова: '#ffd27a', чаем: '#ffb060', вкусный: '#ffb060', грохнулись: '#ff8a8a', забыл: '#ffd27a', нравишься: '#ff8aa8', тебе: '#ff8aa8', весны: '#7fe0a0'};
+const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {
+	let idx = -1;
+	for (let i = 0; i < PHRASES.length; i++) if (t >= PHRASES[i][0].start - 0.1) idx = i;
+	if (idx < 0) return null;
+	const ph = PHRASES[idx];
+	if (t > ph[ph.length - 1].end + 0.5) return null;
+	return (
+		<div style={{position: 'absolute', left: 60, right: 60, top: y - 46, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 16px', fontFamily: COND, fontWeight: 700, fontSize: 76, lineHeight: 1.12}}>
+			{ph.map((w, i) => {
+				const key = w.text.replace(/[^А-Яа-яЁё]/g, '').toLowerCase();
+				return w.text.trim() ? (
+					<span key={i} style={{color: HOT[key] ?? w.c, opacity: t >= w.start ? 1 : 0.6, WebkitTextStroke: '10px #2a1424', paintOrder: 'stroke fill'}}>
+						{w.text.toUpperCase()}
+					</span>
+				) : null;
+			})}
+		</div>
+	);
+};
+
+export const Zont9: React.FC = () => {
+	const frame = useCurrentFrame();
+	const t = frame / 30;
+	const {s: shot, lt, dur} = shotAt(t);
+	const [cx, cy, z0] = typeof shot.cam === 'function' ? shot.cam(lt) : shot.cam;
+	const z = shot.screen ? 1 : z0 * (1 + 0.04 * kf(lt / dur, [[0, 0], [1, 1, 'io']]));
+	const q = quake(t);
+	return (
+		<AbsoluteFill style={{background: '#2a1c28'}}>
+			<CondFont />
+			<Audio src={staticFile('love/zont9.wav')} />
+			<svg width={1080} height={1920} viewBox="0 0 1080 1920">
+				<g transform={`translate(${540 + q * 16} ${960 + q * 10}) rotate(${q * 0.6}) scale(${z}) translate(${-cx} ${-cy})`}>{drawSmooth(shot, t)}</g>
+				{!shot.screen && <Vig />}
+				{shot.over?.(t, lt)}
+				<CutFlash t={t} at={shot.t0} />
+			</svg>
+			<Subs t={t} y={shot.screen ? 1640 : 1500} />
 		</AbsoluteFill>
 	);
 };
