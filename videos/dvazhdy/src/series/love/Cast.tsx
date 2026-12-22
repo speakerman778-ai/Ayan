@@ -32,7 +32,7 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 		o: {kind: 'hoodie', top: '#4a5060', topSh: '#3a4050', bottom: 'jeans', pants: '#5a6a86', pantsSh: '#4a5872', shoe: '#e8e8e8', shoeSh: '#bcbcbc'}},
 	/* ===== «Я уже умирал 47 раз» ===== */
 	// Юна, 18: нежно-розовые прямые волосы до пояса с тёмными кончиками, бирюзовые глаза, заколка-полумесяц, белый свитер, чёрная юбка
-	yuna: {who: 'girl', lk: {hair: HAIRS.blush, iris: IRISES.turq, style: 'long', clip: false, moon: true, eyes: 'yan', tips: '#4a2c48', hairLen: 1560},
+	yuna: {who: 'girl', lk: {hair: HAIRS.blush, iris: IRISES.turq, style: 'long', clip: false, moon: true, eyes: 'yan', eyeK: {top: 78, bot: 80, w: 90, lash: 22, drop: 34, iris: 0.94, lashes: 1}, neat: true, tips: '#4a2c48', hairLen: 1560},
 		o: {kind: 'sweater', top: '#fffcf8', topSh: '#e2dae0', bottom: 'skirt', pants: '#3a3642', pantsSh: '#28242e', tights: '#322e3a', shoeKind: 'flat', shoe: '#2a262e', shoeSh: '#1a161e', neck: 'moon'}},
 	// Юки, 18: растрёпанные тёмно-русые волосы, серо-голубые глаза, шрам над правой бровью, чёрное худи, белая футболка, серые широкие штаны
 	yuki: {who: 'boy', lk: {hair: HAIRS.darkbrown, iris: IRISES.greyblue, scar: true}, k: 1.04,

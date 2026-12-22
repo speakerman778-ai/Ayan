@@ -3,6 +3,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {COND, CondFont} from '../antarctica/Dusk';
 import {AnimeFig} from './AnimeFig';
 import {CAST} from './Cast';
+import {CharLook} from './Looks';
 import {FigPos, Side, Vig, reachTo, setDbg, span} from './FigKit';
 import {BedBack, BedQuilt, Bedroom47, Kitchen47, LAP, LaptopView, MoonBook, Mug, Omelette, QuiltGrab, ChairBack, Table47} from './Raz47Sets';
 
@@ -10,6 +11,12 @@ import {BedBack, BedQuilt, Bedroom47, Kitchen47, LAP, LaptopView, MoonBook, Mug,
 const Sub: React.FC<{a: string; b?: string; c: string; y?: number}> = ({a, b, c, y = 1500}) => (
 	<div style={{position: 'absolute', left: 60, right: 60, top: y - 46, textAlign: 'center', fontFamily: COND, fontWeight: 700, fontSize: 76, lineHeight: 1.12, color: c, WebkitTextStroke: '10px #15101c', paintOrder: 'stroke fill'}}>{a} <span style={{color: '#ffd84a'}}>{b}</span></div>
 );
+const EYEV: CharLook[] = [
+	{neat: true, eyes: undefined},
+	{neat: true, eyes: 'yan', eyeK: {top: 92, bot: 78, w: 84, lash: 18, iris: 0.92, lashes: 1}},
+	{neat: true, eyes: 'yan', eyeK: {top: 78, bot: 80, w: 90, lash: 22, drop: 34, iris: 0.94, lashes: 1}},
+	{neat: true, eyes: 'yan', eyeK: {top: 58, bot: 66, w: 96, lash: 22, drop: -14, iris: 0.9, lashes: 2}},
+];
 export const Raz47Proba: React.FC<{k: number; dbg?: boolean}> = ({k, dbg}) => {
 	const t = useCurrentFrame() / 30 + 0.7;
 	setDbg(!!dbg);
@@ -53,6 +60,11 @@ export const Raz47Proba: React.FC<{k: number; dbg?: boolean}> = ({k, dbg}) => {
 						<text x={ox + 270} y={oy + 610} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={40} fill="#fff" stroke="#2a1c28" strokeWidth={9} paintOrder="stroke">{l}</text>
 					</g>; })}
 				</g>}
+				{k === 4 && <g>{EYEV.map((v, i) => (['calm', 'yandere'] as const).map((ex, q) => { const ox = q * 540, oy = i * 480; return <g key={ex + i}>
+					<clipPath id={`ev${i}${q}`}><rect x={ox} y={oy} width={540} height={480} /></clipPath>
+					<g clipPath={`url(#ev${i}${q})`}><rect x={ox} y={oy} width={540} height={480} fill={q ? '#4a4878' : i % 2 ? '#dfe6f0' : '#f2e8e2'} /><AnimeFig who="girl" x={ox + 270} y={oy + 262 + 3610 * 0.47} s={0.47} o={CAST.yuna.o} lk={{...CAST.yuna.lk, eyeK: undefined, ...v}} t={t} expr={ex} speak={false} mouth={0.05} /></g>
+					{q === 0 && <g><circle cx={62} cy={oy + 62} r={42} fill="#2a1c28" /><text x={62} y={oy + 82} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={58} fill="#fff">{i + 1}</text></g>}
+				</g>; }))}</g>}
 				<Vig c={k === 2 ? '#05060f' : '#2a2038'} k={k === 2 ? 0.7 : 0.34} />
 				{dbg && <rect width={1080} height={470} fill="#00ff00" opacity={0.25} />}
 			</svg>

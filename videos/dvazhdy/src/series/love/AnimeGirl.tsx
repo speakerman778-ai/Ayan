@@ -147,9 +147,10 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00
 			</g>
 		);
 	}
-	const a = -108 + (1 - open) * 122, e = -20 + (1 - open) * 40, c = 2 * a - e; // lid apex, lid ends, control point
-	const xi = cx - side * 92, xo = cx + side * 100, yi = e + slant * 24, yo = e - 4 - slant * 14;
-	const low = `C ${xo - side * 2} 66 ${cx + side * 52} 92 ${cx} 92 C ${cx - side * 52} 92 ${xi} 60 ${xi} ${yi}`;
+	const K = {top: 108, bot: 92, w: 96, lash: 46, drop: 0, iris: 1, lashes: 2, ...LK.eyeK};
+	const B = K.bot, a = -K.top + (1 - open) * (K.top + 14), e = -20 + (1 - open) * 40, c = 2 * a - e; // lid apex, lid ends, control point
+	const xi = cx - side * (K.w - 4), xo = cx + side * (K.w + 4), yi = e + slant * 24 - K.drop * 0.4, yo = e - 4 - slant * 14 + K.drop;
+	const low = `C ${xo - side * 2} ${B * 0.72} ${cx + side * K.w * 0.54} ${B} ${cx} ${B} C ${cx - side * K.w * 0.54} ${B} ${xi} ${B * 0.65} ${xi} ${yi}`;
 	const shape = `M ${xi} ${yi} Q ${cx} ${c} ${xo} ${yo} ${low} Z`;
 	const ix = cx + look * 20 - side * 6, iy = -4 + (1 - open) * 26 + lookY * 12;
 	const tw = 1 + 0.07 * Math.sin(t * 3.1 + side);
@@ -162,11 +163,12 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00
 			</defs>
 			<path d={shape} fill="#fff" />
 			<g clipPath={`url(#${id}sc)`}>
+				<g transform={`translate(${ix} ${iy}) scale(${K.iris}) translate(${-ix} ${-iy})`}>
 				{void_ ? <g>
 					{/* the empty stare: a small dim iris floating in the white, no gloss, a trembling pupil */}
-					<ellipse cx={ix} cy={iy + 2} rx={58} ry={70} fill={I.dk} /><ellipse cx={ix} cy={iy + 12} rx={52} ry={56} fill={I.mid} opacity={0.75} /><ellipse cx={ix} cy={iy + 6} rx={42} ry={48} fill={I.dk} />
+					<ellipse cx={ix} cy={iy + 2} rx={66} ry={78} fill={I.dk} /><ellipse cx={ix} cy={iy + 14} rx={58} ry={62} fill={I.mid} opacity={0.7} /><ellipse cx={ix} cy={iy + 6} rx={50} ry={56} fill={I.dk} />
 					<ellipse cx={ix} cy={iy + 2} rx={26 + 1.5 * Math.sin(t * 13)} ry={32 + 1.5 * Math.sin(t * 13)} fill="#04161c" />
-					<ellipse cx={ix} cy={iy + 2} rx={57} ry={69} fill="none" stroke="#07303a" strokeWidth={8} />
+					<ellipse cx={ix} cy={iy + 2} rx={65} ry={77} fill="none" stroke="#07303a" strokeWidth={8} />
 					<path d={`M ${ix - 34} ${iy + 30} A 44 52 0 0 0 ${ix + 34} ${iy + 30} A 50 40 0 0 1 ${ix - 34} ${iy + 30} Z`} fill={I.lt} opacity={0.9} />
 				</g> : <>
 				<ellipse cx={ix} cy={iy} rx={74} ry={90} fill={`url(#${id}sg)`} />
@@ -182,16 +184,18 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00
 				{yan ? <><ellipse cx={ix - 28} cy={iy - 40} rx={27} ry={22} fill="#fff" transform={`rotate(-24 ${ix - 28} ${iy - 40})`} /><path d={`M ${ix - 44} ${iy + 48} A 60 66 0 0 0 ${ix + 44} ${iy + 48} A 58 48 0 0 1 ${ix - 44} ${iy + 48} Z`} fill="#fff" opacity={0.65} /></> : <ellipse cx={ix - 42} cy={iy - 48} rx={17} ry={14} fill="#fff" opacity={cold ? 0.6 : 1} />}
 				<circle cx={ix + 42} cy={iy + 44} r={10} fill="#fff" opacity={cold ? 0.4 : 0.95} /><circle cx={ix + 26} cy={iy + 62} r={5} fill="#fff" opacity={0.8} />
 				</>}
+				</g>
 				{/* shade of the lid */}
 				<path d={`M ${xi} ${yi - 6} Q ${cx} ${c} ${xo} ${yo - 6} L ${xo} ${yo + 14} Q ${cx} ${c + 56} ${xi} ${yi + 14} Z`} fill="#4a3a7a" opacity={0.26} />
 			</g>
-			{void_ && <g><path d={`M ${xi + side * 4} 84 Q ${cx} 132 ${xo - side * 6} 82 Q ${cx} 108 ${xi + side * 4} 84 Z`} fill="#6a4a8a" opacity={0.42} /><path d={`M ${xi} ${yi + 10} C ${xi} 60 ${cx - side * 52} 92 ${cx} 92`} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /><path d={`M ${cx - side * 50} 116 L ${cx + side * 40} 120`} stroke="#6a4a6a" strokeWidth={6} strokeLinecap="round" opacity={0.7} /></g>}
+			{void_ && <g><path d={`M ${xi + side * 4} ${B - 8} Q ${cx} ${B + 40} ${xo - side * 6} ${B - 10} Q ${cx} ${B + 16} ${xi + side * 4} ${B - 8} Z`} fill="#6a4a8a" opacity={0.42} /><path d={`M ${xi} ${yi + 10} C ${xi} ${B * 0.65} ${cx - side * K.w * 0.54} ${B} ${cx} ${B}`} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /><path d={`M ${cx - side * 50} ${B + 26} L ${cx + side * 40} ${B + 30}`} stroke="#6a4a6a" strokeWidth={6} strokeLinecap="round" opacity={0.7} /></g>}
 			{/* lower lash line: only the outer half, thin */}
-			<path d={`M ${xo - side * 4} ${yo + 16} C ${xo - side * 6} 62 ${cx + side * 54} 92 ${cx - side * 10} 92`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
-			<path d={`M ${cx + side * 76} 66 l ${side * 20} 13`} stroke={INK} strokeWidth={9} strokeLinecap="round" />
+			<path d={`M ${xo - side * 4} ${yo + 16} C ${xo - side * 6} ${B * 0.68} ${cx + side * K.w * 0.56} ${B} ${cx - side * 10} ${B}`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+			{K.lashes > 1 && <path d={`M ${cx + side * 76} ${B - 26} l ${side * 20} 13`} stroke={INK} strokeWidth={9} strokeLinecap="round" />}
 			{/* upper lash line: thin at the nose, thick at the outer corner, with a wing */}
-			<path d={`M ${xi - side * 6} ${yi + 6} Q ${cx - side * 10} ${c - 46} ${xo + side * 10} ${yo - 28} L ${xo + side * 40} ${yo - 34} Q ${xo + side * 22} ${yo + 2} ${xo - side * 2} ${yo + 20} Q ${cx} ${c + 14} ${xi - side * 6} ${yi + 6} Z`} fill={INK} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
-			<path d={`M ${xo - side * 14} ${yo - 42} L ${xo + side * 22} ${yo - 66} M ${xo - side * 44} ${yo - 62} L ${xo - side * 18} ${yo - 92}`} stroke={INK} strokeWidth={13} strokeLinecap="round" />
+			<path d={`M ${xi - side * 6} ${yi + 6} Q ${cx - side * 10} ${c - K.lash} ${xo + side * 6} ${yo - K.lash * 0.55} L ${xo + side * (12 + K.lash * 0.6)} ${yo - K.lash * 0.5} Q ${xo + side * 14} ${yo + 2} ${xo - side * 2} ${yo + 12} Q ${cx} ${c + 14} ${xi - side * 6} ${yi + 6} Z`} fill={INK} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+			{K.lashes > 0 && K.lash < 40 && <path d={`M ${xo - side * 6} ${yo - K.lash * 0.6} l ${side * 26} -18${K.lashes > 1 ? ` M ${xo - side * 30} ${yo - K.lash * 0.6 - 22} l ${side * 20} -22` : ''}`} stroke={INK} strokeWidth={10} strokeLinecap="round" />}
+			{K.lash >= 40 && <path d={`M ${xo - side * 14} ${yo - 42} L ${xo + side * 22} ${yo - 66} M ${xo - side * 44} ${yo - 62} L ${xo - side * 18} ${yo - 92}`} stroke={INK} strokeWidth={13} strokeLinecap="round" />}
 		</g>
 	);
 };
@@ -343,6 +347,10 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 	const zig: [number, number][] = [
 		[-290, -172], [-222, -110], [-170, -165], [-114, -108], [-60, -188], [0, -106], [60, -188], [114, -108], [170, -165], [222, -110], [290, -172],
 	];
+	// neat fringe: a straight, slightly arched cut with a few thin slits, longer at the temples
+	const SL: [number, number][] = [[-196, 46], [-92, 74], [34, 58], [112, 34], [206, 62]];
+	const cut = (xx: number) => -122 + Math.pow(Math.abs(xx) / 290, 3) * 34;
+	const neat = `M -290 -172 L -282 ${cut(-282)} ` + SL.map(([sx, h]) => `L ${sx - 11} ${cut(sx) + 3} Q ${sx - 2} ${cut(sx) - h * 0.4} ${sx + (sx < 0 ? 5 : -5)} ${cut(sx) - h} Q ${sx + 6} ${cut(sx) - h * 0.4} ${sx + 11} ${cut(sx) - 3}`).join(' ') + ` L 282 ${cut(282)} L 290 -172`;
 	return (
 		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s})`}>
 			<defs>
@@ -356,8 +364,8 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 					<stop offset="0" stopColor={HAIR_TOP} />
 					<stop offset="0.35" stopColor={HAIR} />
 					<stop offset="0.62" stopColor={HAIR_DK} />
-					<stop offset="0.8" stopColor={HAIR_FR} />
-					<stop offset="1" stopColor={HAIR_LINE} />
+					<stop offset="0.8" stopColor={LK.neat ? HAIR_DK : HAIR_FR} />
+					<stop offset="1" stopColor={LK.neat ? HAIR_FR : HAIR_LINE} />
 				</linearGradient>
 				<radialGradient id={`${id}blush`}>
 					<stop offset="0" stopColor="#f2546c" stopOpacity={0.75} />
@@ -443,7 +451,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			))}
 			{/* crown + fringe with zig-zag edge */}
 			<path
-				d={`M -300 -330 C -306 -570 -190 -704 0 -704 C 190 -704 306 -570 300 -330 L 290 -172 ${zig
+				d={LK.neat ? `${neat} L 300 -330 C 306 -570 190 -704 0 -704 C -190 -704 -306 -570 -300 -330 Z` : `M -300 -330 C -306 -570 -190 -704 0 -704 C 190 -704 306 -570 300 -330 L 290 -172 ${zig
 					.slice()
 					.reverse()
 					.slice(1)
@@ -452,7 +460,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 				fill={`url(#${id}bang)`}
 			/>
 			{/* zig-zag edge: medium ink */}
-			<path d={`M ${zig.map(([a, b]) => `${a} ${b}`).join(' L ')}`} stroke={INK} strokeWidth={ZW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+			<path d={LK.neat ? neat : `M ${zig.map(([a, b]) => `${a} ${b}`).join(' L ')}`} stroke={INK} strokeWidth={LK.neat ? 14 : ZW} fill="none" strokeLinejoin="round" strokeLinecap="round" />
 			{/* thin hairline arc between crown and fringe */}
 			<path d="M -300 -330 C -306 -570 -190 -704 0 -704 C 190 -704 306 -570 300 -330" stroke={INK} strokeWidth={7} fill="none" />
 			{/* fringe strand lines */}
