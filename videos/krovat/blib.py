@@ -39,7 +39,7 @@ def bolt(p,n,r=.009,mt='zinc',parent=None):
     q=Vector(n).to_track_quat('Z','Y').to_euler(); a=lat([(0,.004),(r*1.7,.004),(r*1.8,.002),(r*1.8,0),(0,0)],mt,p,q,18,parent=parent); b=lat([(0,.012),(r*.85,.012),(r,.010),(r,0)],mt,p,q,6,parent=parent); return [a,b]
 # ---------- выгрузка: Y вверх, вперёд +Z, масштаб 1.8
 KK=1.8; buf=bytearray(); items=[]; META={}
-VC={'nail','skin','hair','blk','mouth','gloss','glint','matte','lips'}; UVC={'quilt','pj','carpet'}
+VC={'nail','sockv','skin','hair','blk','mouth','gloss','glint','matte','lips'}; UVC={'quilt','pj','carpet'}
 def put(a): o=len(buf); buf.extend(a.tobytes()); buf.extend(b'\0'*(-len(buf)%4)); return [o,int(a.size)]
 Y=lambda a: np.c_[a[:,0],a[:,2],-a[:,1]]
 def export(name,objs,origin=None,occ=(),col=None,ao=40):

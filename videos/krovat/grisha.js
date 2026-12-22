@@ -14,7 +14,7 @@ export const makeGrisha = () => { const PJ = fuzz(tile('pj'), '#e8fff4', .5);
   const eyes = F.eye.map((e) => { const q = setM(kpart('eye'), e); head.add(q); return q; }), lids = F.eye.map((e) => { const q = setM(kpart('lid'), e); head.add(q); return q; }), brows = F.brow.map((e, i) => { const q = setM(kpart('brow' + 'LR'[i]), e); head.add(q); return q; });
   const hands = [], arms = [-1, 1].map((s, i) => { const o = kpart('handopen', 1), g = kpart('handgrip', 1), c = kpart('cuff', 1), f = kpart('handphone', 1), h = group(o, g, c, f); if (!i) h.scale.x = -1; hands.push([o, g, h, f]); const a = limb([.094, .094, .086, .078, .066], PJ, .0068, h, .36, .345); body.add(a); return a; });
   const uvA = arms.map((a) => a.children[0].geometry.attributes.uv); uvA.forEach((u) => { for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 2); });
-  const legs = [-1, 1].map((s, i) => { const f = kpart('foot'), h = group(f); if (i) h.scale.x = -1; const a = limb([.13, .125, .112, .105, .095, .092], PJ, .007, h, .38, .37); body.add(a); a.userData.f = h; return a; });
+  const legs = [-1, 1].map((s, i) => { const f = kpart('sock', 1), h = group(f); if (i) h.scale.x = -1; const a = limb([.13, .125, .112, .105, .095, .092], PJ, .007, h, .38, .37); body.add(a); a.userData.f = h; return a; });
   const Z = V(0, 0, 1), q1 = new THREE.Quaternion(), M = new THREE.Matrix4(), bx = V(), by = V(), bz = V(), GR = V(...META.grip), GP = V(...META.phone), belt = kpart('belt'), wm = waterMat(), sweat = [0, 1, 2].map(() => { const d = mesh(sph(.022, 14), wm, {shadow: false}); head.add(d); return d; });
   // hold: {p — точка предмета, ax — ось предмета, k — куда смотрят костяшки} в осях тела
   G0.userData.pose = (o = {}) => {
