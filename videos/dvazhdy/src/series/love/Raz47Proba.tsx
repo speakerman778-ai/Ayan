@@ -7,6 +7,8 @@ import {CharLook} from './Looks';
 import {FigPos, Side, Vig, reachTo, setDbg, span} from './FigKit';
 import {BedBack, BedQuilt, Bedroom47, Kitchen47, LAP, LaptopView, MoonBook, Mug, Omelette, QuiltGrab, ChairBack, Table47} from './Raz47Sets';
 
+import {Corridor47, FileList, PhonePhotos, RoadNight, SecretDesk, SecretRoom, Shards, TallyPage} from './Raz47Sets2';
+
 /* проба «47 раз»: 0 — спальня, 1 — кухня, 2 — ноутбук */
 const Sub: React.FC<{a: string; b?: string; c: string; y?: number}> = ({a, b, c, y = 1500}) => (
 	<div style={{position: 'absolute', left: 60, right: 60, top: y - 46, textAlign: 'center', fontFamily: COND, fontWeight: 700, fontSize: 76, lineHeight: 1.12, color: c, WebkitTextStroke: '10px #15101c', paintOrder: 'stroke fill'}}>{a} <span style={{color: '#ffd84a'}}>{b}</span></div>
@@ -65,6 +67,13 @@ export const Raz47Proba: React.FC<{k: number; dbg?: boolean}> = ({k, dbg}) => {
 					<g clipPath={`url(#ev${i}${q})`}><rect x={ox} y={oy} width={540} height={480} fill={q ? '#4a4878' : i % 2 ? '#dfe6f0' : '#f2e8e2'} /><AnimeFig who="girl" x={ox + 270} y={oy + 262 + 3610 * 0.47} s={0.47} o={CAST.yuna.o} lk={{...CAST.yuna.lk, eyeK: undefined, ...v}} t={t} expr={ex} speak={false} mouth={0.05} /></g>
 					{q === 0 && <g><circle cx={62} cy={oy + 62} r={42} fill="#2a1c28" /><text x={62} y={oy + 82} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={58} fill="#fff">{i + 1}</text></g>}
 				</g>; }))}</g>}
+				{k === 5 && <Corridor47 t={t} open={0.3} />}
+				{k === 6 && <g transform={cam(560, 960, 1)}><SecretRoom t={t} /><SecretDesk /></g>}
+				{k === 7 && <TallyPage k={0.6} />}
+				{k === 8 && <g><rect width={1080} height={1920} fill="#5f76a8" /><PhonePhotos p={0.2} t={t} /></g>}
+				{k === 9 && <g><RoadNight t={t} k={0.5} /><Shards k={0.4} /></g>}
+				{k === 10 && <LaptopView><FileList x={LAP.x} y={LAP.y} w={LAP.w} h={LAP.h} stage="folder" sel={1} cur={[600, 800]} /></LaptopView>}
+				{k === 11 && <LaptopView><FileList x={LAP.x} y={LAP.y} w={LAP.w} h={LAP.h} stage="files" sel={1} scroll={39.6} cur={[600, 1100]} /></LaptopView>}
 				<Vig c={k === 2 ? '#05060f' : '#2a2038'} k={k === 2 ? 0.7 : 0.34} />
 				{dbg && <rect width={1080} height={470} fill="#00ff00" opacity={0.25} />}
 			</svg>
