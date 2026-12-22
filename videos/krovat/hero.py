@@ -4,7 +4,13 @@ OUT=sys.argv[1]; r_=np.random.default_rng(5)
 SK=m('skin'); HD=empty('HEAD')
 # голова: вытянутый мальчишеский овал, вздёрнутый нос, острый подбородок
 hd=blob('head',[((0,.004,.165),(.142,.138,.138)),((0,-.004,.122),(.137,.130,.108)),((0,-.012,.094),(.124,.122,.088)),((0,-.018,.076),(.108,.112,.074)),((0,-.129,.104),(.0175,.0265,.0150)),('c',(0,.006,-.05),(0,.006,.05),.034,.042)],SK,HD,.0036,40)
-ears=[blob('ear',[((s*.140,.014,.115),(.014,.028,.040)),((s*.154,.006,.130),(.011,.020,.022)),((s*.149,.008,.088),(.009,.013,.014))],SK,HD,.0036,4) for s in (-1,1)]
+def ear(s):
+    P=[((s*.143,.018,.116),(.010,.026,.038)),((s*.151,.004,.086),(.0085,.012,.014))]; rim=[(s*(.153+.006*math.sin(k/9*math.pi)),.014-.027*math.cos(a)*(1 if math.cos(a)>0 else .95),.120+.036*math.sin(a)) for k,a in enumerate(np.radians(np.linspace(-15,235,10)))]
+    for a,b in zip(rim,rim[1:]): P.append(('c',a,b,.0062,.0062))
+    anti=[(s*.1535,.012-.013*math.cos(a),.117+.020*math.sin(a)) for a in np.radians(np.linspace(60,275,7))]
+    for a,b in zip(anti,anti[1:]): P.append(('c',a,b,.0042,.0040))
+    P.append(((s*.153,-.008,.108),(.005,.0055,.008))); return blob('ear',P,SK,HD,.0022,4)
+ears=[ear(s) for s in (-1,1)]
 bvh=BVHTree.FromPolygons([v.co for v in hd.data.vertices],[p.vertices for p in hd.data.polygons])
 def face(x,z,off=0): h=bvh.ray_cast(Vector((x,-.5,z)),Vector((0,1,0))); return h[0]+h[1]*off,h[1]
 FR=[]
@@ -15,7 +21,7 @@ def skin(k,co):
     if k!='skin': return COL(k,co)
     c=np.repeat(hx('#e8b08a')[None],len(co),0); mix=lambda c,h,w: c+(hx(h)-c)*w[:,None]; g=lambda p,s: np.exp(-(((co-np.array(p))**2).sum(1))/(2*s*s))
     fr=co[:,1]<.03
-    for s in (-1,1): c=mix(c,'#e07a62',g((s*.080,-.098,.090),.017)*.26); c=mix(c,'#d9705c',g((s*.158,.0,.115),.03)*.5); c=mix(c,'#c98a78',g((s*.052,-.12,.118),.012)*.25)
+    for s in (-1,1): c=mix(c,'#e07a62',g((s*.080,-.098,.090),.017)*.26); c=mix(c,'#d9705c',g((s*.158,.0,.115),.03)*.42); c=mix(c,'#8f3f2c',g((s*.149,.004,.112),.0085)*.75); c=mix(c,'#c98a78',g((s*.052,-.12,.118),.012)*.25)
     c=mix(c,'#df7660',g((0,-.146,.105),.013)*.45); c=mix(c,'#c56a58',g((0,-.12,.035),.014)*.35)
     for x,y,z,q in FR: d=np.sqrt(((co-np.array((x,y,z)))**2).sum(1)); c=mix(c,'#a85a30',np.clip(1.6-d/q*1.1,0,1)*.62)
     return c
@@ -98,21 +104,57 @@ export('torso',[to,pl,*bt,*co],occ=[nk]); export('neck',[nk],col=lambda k,c: np.
 # ---------- кисти. Хват: пальцы кольцом вокруг оси X в точке GR, радиус предмета .0125
 GR=(0,-.070,-.024); RR=.0232
 def hand(mode,s=1):
+    NL=[]
     P=[((0,-.026,.002),(.032,.036,.0185)),((s*.018,-.018,-.004),(.019,.026,.017)),('c',(0,.034,0),(0,-.008,0),.022,.025)]
+    for k in range(4): P.append((((k-1.5)*.0172,-.050,.0085),(.0072,.0085,.0060)))
     for k in range(4):
         x=(k-1.5)*.0172; L=[.90,1.0,.97,.84][k]; r0=.0108-.0006*abs(k-1.2)
         if mode=='grip':
             pts=[Vector((x,GR[1]+RR*math.cos(a),GR[2]+RR*math.sin(a))) for a in np.radians(np.linspace(112,-168*L,9))]
             pts=[Vector((x,-.044,.004))]+pts
+        elif mode=='phone': pts=[Vector(q) for q in ((x,-.044,.004),(x,-.080,.001),(x,-.1015,-.010),(x,-.1035,-.026),(x,-.092-.004*L,-.0375))]
         else: c=.30; a=Vector((x,-.052,.002)); d=Vector((x*4.2,-1,-.05)).normalized(); l=.036*L; b=a+d*l; e=b+Vector((x*3*l,-math.cos(c)*l,-math.sin(c)*l))*.95; pts=[a,b,e]
         for i in range(len(pts)-1): P.append(('c',pts[i],pts[i+1],r0-.0008*i/len(pts)*2,r0-.0008*(i+1)/len(pts)*2))
+        t_=(pts[-1]-pts[-2]).normalized(); up=Vector((1,0,0)).cross(t_).normalized(); up=-up if (up.dot(Vector((0,-1,.35))) <0 if mode=='open' else up.dot(pts[-1]-Vector((x,GR[1] if mode=='grip' else -.06,GR[2])))<0) else up; NL.append((pts[-1]+up*(r0*.80),t_,up,.0056))
     if mode=='grip': T=[(.026,-.020,-.006),(.040,-.046,-.022),(.030,-.066,-.050),(.008,-.076,-.058)]
+    elif mode=='phone': T=[(.020,-.004,-.004),(.036,.0095,-.013),(.034,.0085,-.032),(.020,-.006,-.0395)]
     else: T=[(.022,-.016,-.004),(.046,-.040,-.010),(.054,-.066,-.012)]
     for i in range(len(T)-1): P.append(('c',Vector((s*T[i][0],*T[i][1:])),Vector((s*T[i+1][0],*T[i+1][1:])),.0128-.0009*i,.0119-.0009*i))
-    return blob('h'+mode,P,SK,None,.0032,4)
-nail=lambda k,c: (lambda q: q+(hx('#dd8a72')-q)*np.clip(-(c[:,1]+.05)/.05,0,1)[:,None]*.35)(np.repeat(hx('#e6ad86')[None],len(c),0))
-for md in ('open','grip'): export('hand'+md,[hand(md)],col=nail)
+    a,b=[Vector((s*q[0],*q[1:])) for q in T[-2:]]; t_=(b-a).normalized(); o_=Vector((0,0,1)) if mode=='open' else (b-Vector(GR if mode=='grip' else (b.x,b.y,0))); o_=(o_-t_*o_.dot(t_)).normalized(); NL.append((b+o_*.0092,t_,o_,.0066)); N_=[]
+    for p,t_,u_,w in NL:
+        q=blob('nl',[((0,0,0),(w,w*1.35,.0021))],m('nail'),None,.0010,3); x_=t_.cross(u_); q.matrix_world=Matrix.Translation(p+t_*.0015)@Matrix((x_,t_,u_)).transposed().to_4x4(); N_.append(q)
+    return [blob('h'+mode,P,SK,None,.0024,4),*N_]
+nail=lambda k,c: COL(k,c) if k!='skin' else (lambda q: q+(hx('#dd8a72')-q)*np.clip(-(c[:,1]+.05)/.05,0,1)[:,None]*.35+(hx('#b9684c')-q)*(np.clip(1-np.abs(np.abs(c[:,1]+.066)-.0)/.0028,0,1)*.35+np.clip(noise_(c*260),0,1)*.10)[:,None])(np.repeat(hx('#e6ad86')[None],len(c),0))
+noise_=lambda c: np.array([noise.noise(Vector(q)) for q in c])
+for md in ('open','grip','phone'): export('hand'+md,hand(md),col=nail)
+META['phone']=Yv((0,-.046,-.027))
 META['grip']=Yv(GR)
 cf=lathe('cuff',[(.036,.0),(.042,.004),(.043,.030),(.040,.034),(.034,.030),(.033,.004)],m('pj'),40,None,close=True); cf.rotation_euler=(-math.pi/2,0,0); cf.location=(0,.002,0); finish(cf,cell=0,ang=45); export('cuff',[cf])
-ft=blob('foot',[('c',(0,0,.07),(0,-.01,0),.036,.036),((0,-.042,-.022),(.040,.070,.030)),*[((.026-.0155*k,-.108+.006*k,-.028),(.0125-.0012*k,.019,.013)) for k in range(5)]],SK,None,.0045,5); export('foot',[ft],col=nail)
+# стопа: пятка, свод, подушечки, пять пальцев с ногтями, косточки
+P=[('c',(0,.006,.085),(0,.004,.0),.031,.030),((0,.030,-.026),(.026,.030,.024)),('c',(0,.0,-.004),(.004,-.060,-.022),.029,.026),((.018,-.080,-.033),(.020,.026,.0165)),((-.014,-.076,-.034),(.020,.028,.0150)),((-.018,-.030,-.036),(.012,.040,.013)),((.028,.006,.004),(.009,.010,.011)),((-.028,.010,-.001),(.009,.010,.011))]; TN=[]
+for k in range(5):
+    x=.0285-.0145*k-(.004 if k else 0); y0=-.094+.0055*k+(.004 if k==4 else 0); l=(.038,.033,.030,.027,.023)[k]; r0=(.0128,.0088,.0083,.0079,.0074)[k]; a=Vector((x*.95,y0+.016,-.028)); b=Vector((x*1.02,y0-l*.45,-.0265 if k else -.031)); c_=Vector((x*1.05,y0-l,-.0375+r0*.25)); P+=[('c',a,b,r0*.95,r0*.92),('c',b,c_,r0*.92,r0),((c_.x,c_.y-.001,c_.z),(r0*1.05,r0*1.1,r0*.95))]; TN.append((c_+Vector((0,-.004,r0*.86)),r0*.70))
+ft=[blob('foot',P,SK,None,.0024,4)]
+for p,w in TN: q=blob('tn',[((0,0,0),(w,w*1.05,.0018))],m('nail'),None,.0010,3); q.location=p; q.rotation_euler=(.42,0,0); ft.append(q)
+def footc(k,c):
+    if k!='skin': return COL(k,c)
+    q=np.repeat(hx('#e6ad86')[None],len(c),0); f=np.clip(-(c[:,1]+.095)/.025,0,1)*.40+np.clip((c[:,1]-.030)/.02,0,1)*.35+np.clip(-(c[:,2]+.040)/.01,0,1)*.3; q=q+(hx('#d9785e')-q)*np.clip(f,0,.6)[:,None]; return q*(1-.05*np.clip(noise_(c*240),0,1))[:,None]
+export('foot',ft,col=footc)
+# ---------- ремни: пояс вокруг талии, две лямки через плечи, пряжка
+def ribbon(pts,nrm,w,mt='strap',th=.0045):
+    v=[];f=[]; n=len(pts)
+    for i in range(n):
+        t_=(pts[min(n-1,i+1)]-pts[max(0,i-1)]).normalized(); b=t_.cross(nrm[i]).normalized()*w/2; v+=[pts[i]-b,pts[i]-b*.5+nrm[i]*.0008,pts[i]+b*.5+nrm[i]*.0008,pts[i]+b]
+        if i<n-1: f+=[(i*4+j,i*4+j+1,i*4+j+5,i*4+j+4) for j in range(3)]
+    o=obj('rb',v,f,m(mt)); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=th; q.offset=0; o=bake(o,m(mt)); finish(o,cell=0,ang=50); return o
+def rad(a,z,o=.006): d=Vector((math.sin(a),-math.cos(a),0)); h=tv.ray_cast(Vector((0,.006,z))+d*.5,-d); return h[0]+d*o,d
+q=[rad(a,.085) for a in np.linspace(-math.pi,math.pi,80)]; BB=[ribbon([p for p,_ in q],[n for _,n in q],.030)]
+for s in (-1,1):
+    P=[];N=[]
+    for i in range(26): z=.085+.235*i/25; x=s*(.012+.062*(i/25)**1.1); p=fr(x,z,.0072); P.append(p); N.append(Vector((s*.12,-1,.25)).normalized())
+    for y,z in ((-.045,.349),(-.02,.360),(.01,.360),(.04,.349),(.065,.325),(.085,.29),(.095,.25)): P.append(Vector((s*.078,y,z))); N.append(Vector((0,y*9,1)).normalized())
+    BB.append(ribbon(P,N,.027))
+    k=11; BB.append(bx((.036,.006,.020),P[k]+N[k]*.004,(.15,0,-s*.24),'zinc',.0025,.05)); BB.append(bx((.026,.007,.008),P[k]+N[k]*.0045,(.15,0,-s*.24),'pbk',.002,.05))
+p=fr(0,.087,.012); BB+=[bx((.060,.012,.044),p,mt='zinc',bev=.005,cell=.02),bx((.030,.010,.020),p+Vector((0,-.004,.0)),mt='carR',bev=.003,cell=.02)]
+export('belt',BB,occ=[to,*co])
 save(OUT,'hero')

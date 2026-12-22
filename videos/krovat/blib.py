@@ -39,7 +39,7 @@ def bolt(p,n,r=.009,mt='zinc',parent=None):
     q=Vector(n).to_track_quat('Z','Y').to_euler(); a=lat([(0,.004),(r*1.7,.004),(r*1.8,.002),(r*1.8,0),(0,0)],mt,p,q,18,parent=parent); b=lat([(0,.012),(r*.85,.012),(r,.010),(r,0)],mt,p,q,6,parent=parent); return [a,b]
 # ---------- выгрузка: Y вверх, вперёд +Z, масштаб 1.8
 KK=1.8; buf=bytearray(); items=[]; META={}
-VC={'skin','hair','blk','mouth','gloss','glint','matte','lips'}; UVC={'quilt','pj','carpet'}
+VC={'nail','skin','hair','blk','mouth','gloss','glint','matte','lips'}; UVC={'quilt','pj','carpet'}
 def put(a): o=len(buf); buf.extend(a.tobytes()); buf.extend(b'\0'*(-len(buf)%4)); return [o,int(a.size)]
 Y=lambda a: np.c_[a[:,0],a[:,2],-a[:,1]]
 def export(name,objs,origin=None,occ=(),col=None,ao=40):
@@ -87,7 +87,7 @@ def export(name,objs,origin=None,occ=(),col=None,ao=40):
         items.append(it); say(name,k,len(first),'AO',round(float(oc.mean()),2))
     for _,j in J: D.objects.remove(j)
 hx=lambda h: np.array([int(h.lstrip('#')[i:i+2],16)/255 for i in (0,2,4)])
-FLAT=dict(hair='#7a3416',blk='#0a0706',mouth='#3a0c0a',gloss='#f2f2f2',glint='#ffffff',matte='#dddddd',lips='#b8604e',skin='#e6ad86')
+FLAT=dict(hair='#7a3416',blk='#0a0706',mouth='#3a0c0a',gloss='#f2f2f2',glint='#ffffff',matte='#dddddd',lips='#b8604e',skin='#e6ad86',nail='#f3c4ac')
 def COL(k,co): return np.repeat(hx(FLAT[k])[None],len(co),0)
 def save(out,name): open(f'{out}/{name}.bin','wb').write(buf); json.dump(dict(items=items,meta=META),open(f'{out}/{name}.json','w')); say('ГОТОВО',len(buf)//1024,'КБ')
 Yv=lambda v:[v[0]*KK,v[2]*KK,-v[1]*KK]

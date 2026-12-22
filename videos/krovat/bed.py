@@ -50,7 +50,7 @@ def pil(p):
 PL=soft((.60,.12,.36),(0,.245,.125),'pilw',pil,corner=.03); PL.rotation_euler=(.10,0,0); finish(PL,cell=0,ang=180)
 bpy.context.view_layer.update()
 # ---------- одеяло: симуляция ткани поверх ног и матраса
-def drape(name,base_z,cols,y0,y1,w,frames=46):
+def drape(name,base_z,cols,y0,y1,w,frames=46,zc=-.10,xc=.30):
     NX,NY=int(w/.0165),int((y1-y0)/.0165); v=[];uv=[]
     for j in range(NY+1):
         for i in range(NX+1): x=-w/2+w*i/NX; y=y0+(y1-y0)*j/NY; v.append((x,y,base_z+.26+.02*math.sin(x*9+y*4))); uv.append((x+1,y+1.7))
@@ -64,13 +64,16 @@ def drape(name,base_z,cols,y0,y1,w,frames=46):
     for k,p in enumerate(me.vertices): a,b=up[k]/.2; q=(abs(math.sin(math.pi*a))*abs(math.sin(math.pi*b)))**.42; p.co+=no[k]*(.004+.017*q)*(1 if no[k].z>-.2 else 1)
     if sum(q.z for q in no)<0: say('нормали вниз')
     for p in me.vertices: # не входить в раму и матрас
-        if p.co.z<-.10 and abs(p.co.x)>.30: k=min(1,(-.10-p.co.z)/.07); p.co.x=math.copysign(max(abs(p.co.x),.412+.046*k*k*(3-2*k)+.014),p.co.x)
+        if p.co.z<zc and abs(p.co.x)>xc: k=min(1,(zc-p.co.z)/.07); p.co.x=math.copysign(max(abs(p.co.x),.412+.046*k*k*(3-2*k)+.014),p.co.x)
     sd=o.modifiers.new('s','SOLIDIFY'); sd.thickness=.013; sd.offset=-1; sb=o.modifiers.new('u','SUBSURF'); sb.levels=1; o=bake(o,m('quilt')); return o
 cap_=lambda pts,r: blob('cg',[('c',pts[i],pts[i+1],r[i],r[i+1]) for i in range(len(pts)-1)],None,None,.012,3)
 LG=[cap_([(s*.075,.0,.005),(s*.092,-.26,.075),(s*.098,-.50,.0)],[.075,.064,.05]) for s in (-1,1)]+[cap_([(s*.10,-.505,.0),(s*.112,-.535,.085)],[.045,.034]) for s in (-1,1)]
 cm=bx((MX+.03,MY,MZ),MC,bev=.05,cell=.05); cr=bx((HW*2+.066,YB-YF,.19),(0,(YF+YB)/2,-.265),bev=.02,cell=.05); cf=bx((HW*2+.06,.05,.36),(0,YF,-.18),bev=.02,cell=.05)
 QA=drape('quilt',.05,[cm,cf,cr]+LG,-1.03,-.10,1.42); say('одеяло',len(QA.data.vertices),'z',min(p.co.z for p in QA.data.vertices),max(p.co.z for p in QA.data.vertices))
-for q in LG+[cm,cf,cr]: D.objects.remove(q)
+for q in LG: q.location.z-=.158
+cm.location.z=-3; cf.location.z=-3; sl=bx((HW*2+.05,YB-YF-.02,.12),(0,(YF+YB)/2,-.270),bev=.02,cell=.05); bpy.context.view_layer.update()
+QB=drape('quiltB',-.12,[sl,cr]+LG,-1.00,-.10,1.34,zc=-.215); say('одеяло 2',min(p.co.z for p in QB.data.vertices),max(p.co.z for p in QB.data.vertices))
+for q in LG+[cm,cf,cr,sl]: D.objects.remove(q)
 bpy.context.view_layer.update()
 # ---------- воздуходувка: ось вдоль +Y (выхлоп назад), улитка, мотор, решётка, ручка, труба
 def blower():
@@ -137,8 +140,22 @@ YS=YF+.14; ZS=-.415; PLK=[bx((1.06,.105,.030),(0,0,0),mt='pined',bev=.006),lat([
 for s in (-1,1): PLK.append(lat([(.009,-.005),(.014,-.005),(.015,0),(.014,.005),(.009,.005)],'zinc',(s*.50,-.02,.022),(math.pi/2,0,0),20)); 
 SB=[lat([(0,0),(.040,0),(.040,-.085),(0,-.085)],'zinc',(0,YS,-.350),seg=30),bx((HW*2-.01,.10,.055),(0,YS,-.350),mt='pined',bev=.006),lat([(0,.0),(.040,0),(.042,-.004),(.042,-.018),(0,-.018)],'zinc',(0,YS,-.3765),seg=32)]
 for s in (-1,1): SB+=bolt((s*.33,YS-.025,-.3225),(0,0,1),.008)
-META['pt']=dict(blow=[Yv(p) for p in BP],caster=[Yv(p) for p in ((-HW,YF,-.505),(HW,YF,-.505),(-HW,YB,-.505),(HW,YB,-.505))],axle=Yv((0,YA,ZA)),steer=Yv((0,YS,ZS)),wheelR=R2*KK,casterR=.05*KK,casterC=Yv((0,.030,-.066)))
+# ---------- боковые ремни к раме, с матрасом и без
+def bst(pts,s): return pipe([(s*x,y,z) for x,y,z in pts],[.0032,.0032],'strap',10,40,flat=5.5)
+def clip(s): return [bx((.012,.050,.040),(s*.4445,.045,-.235),mt='zinc',bev=.003,cell=.05)]+bolt((s*.450,.045,-.235),(s,0,0),.007)
+BSA=[];BSB=[]
+for s_ in (-1,1): BSA+=[bst([(.128,.010,.085),(.200,.018,.045),(.330,.035,-.052),(.418,.044,-.080),(.4365,.045,-.150),(.4385,.045,-.225)],s_)]+clip(s_); BSB+=[bst([(.128,.010,-.073),(.210,.018,-.105),(.350,.038,-.182),(.428,.045,-.197),(.4385,.045,-.225)],s_)]+clip(s_)
+# ---------- тормоз: рычаг на шкворне, две доски-колодки перед задними колёсами. Ноль — ось рычага
+PY,PZ=-.045,-.445; BK=[rod((-.565,0,0),(.565,0,0),.012,'zinc',18)]; BKF=[]
+for s_ in (-1,1):
+    BKF.append(bx((.008,.050,.250),(s_*(HW+.024),PY,-.350),mt='zinc',bev=.003)); BKF+=bolt((s_*(HW+.028),PY,-.255),(s_,0,0),.008); BKF.append(lat([(.012,-.010),(.021,-.010),(.022,-.007),(.022,.007),(.021,.010),(.012,.010)],'zinc',(s_*(HW+.024),PY,PZ),(0,math.pi/2,0),24))
+    BK.append(bx((.105,.030,.175),(s_*.514,.088,.022),(-.10,0,0),'pine',.006,.05)); BK.append(bx((.070,.012,.110),(s_*.514,.109,.022),(-.10,0,0),'rub',.003,.05))
+    for d in (-.030,.030): BK.append(rod((s_*.514+d,0,0),(s_*.514+d,.080,.030),.0085,'zinc',12)); BK+=bolt((s_*.514+d,.071,.055),(0,-1,.1),.0065)
+hp=[(.565,0,0),(.585,-.02,.10),(.590,-.045,.36),(.560,-.066,.50),(.445,-.078,.585),(.375,-.082,.640),(.350,-.085,.70)]; BK.append(pipe(hp,[.0115,.0115],'zinc',16,70)); BK.append(rod((.3575,-.0843,.672),(.330,-.088,.765),.0150,'pined',20))
+BPT=dict(brake=Yv((0,PY,PZ)),brkA=Yv((.345,-.0865,.715)),brkD=Yv((-.0275,-.0037,.093)))
+META['pt']=dict(**BPT,blow=[Yv(p) for p in BP],caster=[Yv(p) for p in ((-HW,YF,-.505),(HW,YF,-.505),(-HW,YB,-.505),(HW,YB,-.505))],axle=Yv((0,YA,ZA)),steer=Yv((0,YS,ZS)),wheelR=R2*KK,casterR=.05*KK,casterC=Yv((0,.030,-.066)))
 export('frame',fr,occ=[MT,*HB,*FB]); export('hboard',HB,occ=[PL,MT]); export('fboard',FB,occ=[MT,QA]); export('legF',legF,occ=fr); export('legR',legR,occ=fr)
 export('mattress',[MT,*PT],occ=[QA,*fr,PL]); export('pillow',[PL],occ=[MT,*HB]); export('quilt',[QA],occ=[MT,*FB])
 export('blower',BL,ao=30); export('rack',RK+hose,occ=HB); export('cwheel',CW,occ=CF); export('cfork',CF,occ=CW); export('bwheel',TW); export('axle',AX); export('plank',PLK); export('sbase',SB)
+export('bstA',BSA,occ=[MT]); export('bstB',BSB,occ=fr); export('brk',BK,ao=30); export('brkF',BKF,ao=30); export('quiltB',[QB],occ=fr)
 save(OUT,'bed')

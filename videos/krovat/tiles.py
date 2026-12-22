@@ -56,13 +56,15 @@ def strap(n,col):
     t,v,x=base(n); w=weave(t,x[0],x[1],150); r=M(t,'SINE',M(t,'MULTIPLY',x[0],TAU*60)); t.pbr(var(t,v,col,9,.75,1.1),.7,0,t.bump(M(t,'ADD',w,M(t,'MULTIPLY',r,.5)),.7,.003)); return t.m
 def carp(n,col):             # автоэмаль с пылью
     t,v,x=base(n); d=t.ramp(t.noise(v,3,8,.7),[(.45,0.0),(.8,.25)]); t.pbr(t.mix(d,col,'#a79a86'),M(t,'ADD',.16,M(t,'MULTIPLY',d,1.2)),0); return t.m
+def track(n):
+    t,v,x=base(n); vo=t.add('TexVoronoi',{'Vector':v,'Scale':150}); cc=t.add('SeparateColor',{0:vo.outputs[1]}).outputs[0]; col=var(t,v,t.mix(cc,'#8e3420','#c4583a'),2,.82,1.1,8); t.pbr(col,.92,0,t.bump(t.ramp(vo.outputs[0],[(.1,1.0),(.55,0.0)]),.6,.004)); return t.m
 def denim(n): return cotton(n,'#33507c',170,.8)
 TL=dict(pine=(pine('pine','#a8682f','#dca25e'),.6,0),pined=(pine('pined','#5a2f16','#9a5a2c'),.6,0),tick=(ticking('tick'),.5,0),quilt=(quilt('quilt'),1.0,1),pj=(plaid('pj'),.208,1),pilw=(cotton('pilw','#f3ecdc'),.5,0),sheet=(cotton('sheet','#dfe6ee'),.5,0),por=(plast('por','#e0561a'),.3,0),pbk=(plast('pbk','#1d1e22',.5),.3,0),pgr=(plast('pgr','#b9b4a8',.45),.3,0),rub=(rubber('rub'),.3,0),
  asph=(asphalt('asph'),1.6,0),pav=(brickw('pav',.2,.1,'#8d7f74','#a39a90','#3b352f',.004),1.0,0),curb=(concrete('curb','#8f8a82','#b8b2a6',2),.8,0),panel=(concrete('panel','#b9ad97','#d8cdb6',.7,.8),1.6,0),panel2=(brickw('panel2',.125,.0625,'#a5533a','#bd6a48','#c9bfae',.004,.88,.008),1.0,0),plas=(concrete('plas','#dcc58d','#ecdcae',.8,.7),1.6,0),grass=(grass('grass'),1.4,0),wallp=(wallp('wallp'),.6,0),parq=(parquet('parq'),1.2,0),carpet=(carpet('carpet'),1,1),bark=(bark('bark'),.5,0),strap=(strap('strap','#c8361f'),.2,0),rope=(strap('rope','#c9a266'),.2,0),
- carR=(carp('carR','#a51f1a'),1,0),carW=(carp('carW','#d8d6cf'),1,0),carG=(carp('carG','#3f6f6a'),1,0),denim=(denim('denim'),.4,0),zinc=(m_metal('zinc','#a9adb0','#7f8487',.36),.5,1),navy=(cotton('navy','#1f2c55',200,.8),.3,0),tred=(cotton('tred','#b8261d',200,1),.4,0))
+ carR=(carp('carR','#a51f1a'),1,0),carW=(carp('carW','#d8d6cf'),1,0),carG=(carp('carG','#3f6f6a'),1,0),denim=(denim('denim'),.4,0),zinc=(m_metal('zinc','#a9adb0','#7f8487',.36),.5,1),navy=(cotton('navy','#1f2c55',200,.8),.3,0),tred=(cotton('tred','#b8261d',200,1),.4,0),track=(track('track'),1.2,0),suit=(cotton('suit','#23407e',300,.7),.3,0))
 for n,(m,sz,uvm) in TL.items():
     if ONLY and n not in ONLY: continue
-    R=1024; w=sz; o=obj('T',[(0,0,0),(w,0,0),(w,w,0),(0,w,0)],[(0,1,2,3)],m,[(0,0),(w,0),(w,w),(0,w)],smooth=False); u=o.data.uv_layers.new(name='BK'); u.data.foreach_set('uv',[0,0,1,0,1,1,0,1]); o.data.uv_layers.active=u; o.data.uv_layers['UVMap'].active_render=True
+    R=2048 if n in ('asph','quilt','pav') else 1024; w=sz; o=obj('T',[(0,0,0),(w,0,0),(w,w,0),(0,w,0)],[(0,1,2,3)],m,[(0,0),(w,0),(w,w),(0,w)],smooth=False); u=o.data.uv_layers.new(name='BK'); u.data.foreach_set('uv',[0,0,1,0,1,1,0,1]); o.data.uv_layers.active=u; o.data.uv_layers['UVMap'].active_render=True
     bpy.context.view_layer.update()
     o.select_set(True); bpy.context.view_layer.objects.active=o; t=m.node_tree; nd=t.nodes.new('ShaderNodeTexImage'); t.nodes.active=nd; nd.select=True
     for q in t.nodes:
