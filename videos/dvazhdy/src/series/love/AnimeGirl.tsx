@@ -281,11 +281,11 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 	return (
 		<g transform={`translate(${x} ${y + breathe * 0.2 * s}) scale(${s})`}>
 			<defs>
-				<linearGradient id={`${id}hair`} gradientUnits="userSpaceOnUse" x1="0" y1="-790" x2="0" y2="1500">
+				<linearGradient id={`${id}hair`} gradientUnits="userSpaceOnUse" x1="0" y1="-790" x2="0" y2={LK.tips ? Math.max(hairLen, 400) : 1500}>
 					<stop offset="0" stopColor={HAIR_TOP} />
 					<stop offset="0.3" stopColor={HAIR} />
 					<stop offset="0.6" stopColor={HAIR_DK} />
-					<stop offset="1" stopColor={HAIR_FR} />
+					{LK.tips ? <><stop offset="0.74" stopColor={HAIR_FR} /><stop offset="0.92" stopColor={LK.tips} /><stop offset="1" stopColor={LK.tips} /></> : <stop offset="1" stopColor={HAIR_FR} />}
 				</linearGradient>
 				<linearGradient id={`${id}bang`} gradientUnits="userSpaceOnUse" x1="0" y1="-704" x2="0" y2="-100">
 					<stop offset="0" stopColor={HAIR_TOP} />
@@ -419,6 +419,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 				</g>
 			)}
 			{/* own accessory: gold star clip (reference has a triangle — we don't copy it) */}
+			{LK.moon && <g transform="translate(214 -470) rotate(28)"><path d="M 26 -62 A 64 64 0 1 0 26 62 A 72 72 0 0 1 26 -62 Z" fill="#f2e2a4" stroke={INK} strokeWidth={11} strokeLinejoin="round" /><path d="M -28 -26 A 44 44 0 0 0 -30 20" stroke="#fffdf0" strokeWidth={9} fill="none" strokeLinecap="round" /></g>}
 			{LK.clip !== false && <path d="M 150 -690 l 15 32 l 35 4 l -26 23 l 8 35 l -32 -19 l -32 19 l 8 -35 l -26 -23 l 35 -4 Z" fill="#f4c94c" stroke={INK} strokeWidth={10} strokeLinejoin="round" />}
 			<FlushSteam k={flush} t={t} y={-760} ink={INK} />
 			</g>

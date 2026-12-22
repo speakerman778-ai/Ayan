@@ -1,3 +1,4 @@
+// Черновик 3D-версии. С 2026-12-22 серия делается в старом 2D-стиле: videos/dvazhdy/src/series/love/Raz47*.tsx
 import {THREE, V, LIGHT} from './core.js';
 import {Figure, YUNA, YUKI, HANDS, DOWN, HIP} from './body.js';
 const W = 900, H = 1100, r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setSize(W, H);

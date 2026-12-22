@@ -20,6 +20,7 @@ export type FigOutfit = {
 	inner?: string; // shirt under an open cardigan / jacket / coat
 	bottom?: 'pants' | 'jeans' | 'skirt' | 'shorts'; pants: string; pantsSh: string; tights?: string;
 	shoeKind?: 'sneaker' | 'boot' | 'slipper' | 'flat' | 'skate'; shoe: string; shoeSh: string;
+	/** jewellery on the chest: silver chain or crescent pendant */ neck?: 'chain' | 'moon'; /** white T-shirt collar in the hood opening */ under?: string;
 	scarf?: string; hat?: string; mitt?: string; tie?: string; accent?: string; pattern?: 'hearts' | 'stars' | 'dots' | 'dino' | 'cats';
 };
 export const DASHA_FIG: FigOutfit = {kind: 'cardigan', top: '#d8ccf0', topSh: '#bcaedc', inner: '#fffaf2', pants: '#a99cc6', pantsSh: '#9286b2', shoe: '#f4f0ea', shoeSh: '#cfc8bc'};
@@ -193,7 +194,7 @@ export const AnimeFig: React.FC<{
 	const wSway = walkSway ? wOn * walkPose(walk).sway : 0;
 	const dS = SI.drop * sS - wBob; // upper body goes down by this (figure units)
 	const gOrder = ground && sS >= 0.5; // cross-legged: shins in front of the torso
-	hairLen = hairLen ?? D.hem + 400 - 330 * sS;
+	hairLen = hairLen ?? (lk?.hairLen ? lk.hairLen - 120 * sS : undefined) ?? D.hem + 400 - 330 * sS;
 	const breathe = Math.sin(t * 2.3) * 6;
 	const shY = D.top + D.slW / 2 + 16;
 	const cid = `af${who}${Math.round(x)}${Math.round(y)}`;
@@ -547,8 +548,9 @@ export const AnimeFig: React.FC<{
 					<path d={`M -150 ${T + 4} Q 0 ${T + 120} 150 ${T + 4} M -178 ${T + 30} Q 0 ${T + 160} 178 ${T + 30}`} fill="none" stroke={INK} strokeWidth={LW * 0.6} />
 					<path d={`M -112 ${T + 6} Q 0 ${T + 24} 112 ${T + 6} Q 0 ${T + 90} -112 ${T + 6} Z`} fill={SKIN} stroke={INK} strokeWidth={LW * 0.6} />
 					{/* knit band */}
-					<rect x={-H - 30} y={T + 420} width={H * 2 + 60} height={120} fill={o.accent} />
-					<path d={Array.from({length: 12}).map((_, k) => `${k ? 'L' : 'M'} ${-H + k * (H * 2 / 11)} ${T + (k % 2 ? 450 : 510)}`).join(' ')} stroke={o.topSh} strokeWidth={18} fill="none" />
+					{o.accent && <rect x={-H - 30} y={T + 420} width={H * 2 + 60} height={120} fill={o.accent} />}
+					{!o.accent && [-150, -50, 50, 150].map((q) => <path key={q} d={`M ${q} ${T + 330} ${Array.from({length: 7}).map((_, k) => `q ${k % 2 ? -26 : 26} 60 0 120`).join(' ')}`} stroke={o.topSh} strokeWidth={13} fill="none" strokeLinecap="round" />)}
+					{o.accent && <path d={Array.from({length: 12}).map((_, k) => `${k ? 'L' : 'M'} ${-H + k * (H * 2 / 11)} ${T + (k % 2 ? 450 : 510)}`).join(' ')} stroke={o.topSh} strokeWidth={18} fill="none" />}
 					<path d={`M ${-Hh - 20} ${M - 80} Q 0 ${M - 56} ${Hh + 20} ${M - 80}`} fill="none" stroke={INK} strokeWidth={LW * 0.55} />
 					{Array.from({length: 9}).map((_, k) => <line key={k} x1={-Hh + 40 + k * (Hh * 2 - 80) / 8} y1={M - 70} x2={-Hh + 40 + k * (Hh * 2 - 80) / 8} y2={M} stroke={o.topSh} strokeWidth={10} />)}
 				</>);
@@ -879,6 +881,8 @@ export const AnimeFig: React.FC<{
 				{o.pattern && <g clipPath={`url(#${cid}t)`} opacity={0.9}>{pat(H * 2 + 100, M - T, -H - 50, T + 200, 't')}</g>}
 				{torsoFolds}
 				{!back && front()}
+				{!back && o.under && <path d={`M -150 ${T + 10} Q 0 ${T + 50} 150 ${T + 10} Q 90 ${T + 128} 0 ${T + 134} Q -90 ${T + 128} -150 ${T + 10} Z`} fill={o.under} stroke={INK} strokeWidth={LW * 0.6} strokeLinejoin="round" />}
+				{!back && o.neck && <g fill="none" strokeLinecap="round"><path d={`M -104 ${T + 14} Q -70 ${T + 210} 0 ${T + 250} Q 70 ${T + 210} 104 ${T + 14}`} stroke={INK} strokeWidth={20} /><path d={`M -104 ${T + 14} Q -70 ${T + 210} 0 ${T + 250} Q 70 ${T + 210} 104 ${T + 14}`} stroke="#dfe6ee" strokeWidth={10} strokeDasharray={o.neck === 'chain' ? '16 9' : undefined} />{o.neck === 'moon' && <path transform={`translate(0 ${T + 300}) rotate(20)`} d="M 20 -50 A 52 52 0 1 0 20 50 A 58 58 0 0 1 20 -50 Z" fill="#e8eef4" stroke={INK} strokeWidth={10} strokeLinejoin="round" />}</g>}
 				{back && K === 'hoodie' && <g>
 					{/* the hood lies on the upper back */}
 					<path d={`M -250 ${T - 10} Q -270 ${T + 300} 0 ${T + 360} Q 270 ${T + 300} 250 ${T - 10} Z`} fill={o.topSh} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />

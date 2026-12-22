@@ -10,6 +10,7 @@ export type CharLook = {
 	style?: 'long' | 'pony' | 'bob' | 'bun' | 'pigs';
 	/** boys: curly (Тим/Егор), short, side, spiky, messy, long */
 	bstyle?: 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2' | 'helmet' | 'helmet2' | 'shag' | 'shag2';
+	/** dark hair ends (girls, long hair) */ tips?: string; hairLen?: number; /** crescent hair clip instead of the star */ moon?: boolean; /** small scar over his right brow */ scar?: boolean;
 	clip?: boolean; glasses?: boolean; stache?: string; adult?: boolean; scrunchie?: string; skin?: string;
 };
 export const LookCtx = React.createContext<CharLook>({});
@@ -26,6 +27,9 @@ export const HAIRS: Record<string, HairPal> = {
 	navy: {top: '#4a5a8a', base: '#3c4a78', dk: '#303c66', fr: '#262f52', line: '#1a2240', hi: '#9aaad8'},
 	blonde: {top: '#f2d48a', base: '#e6c070', dk: '#d0a656', fr: '#b88c40', line: '#8e6a2a', hi: '#fff0c4'},
 	rose: {top: '#f4b4c8', base: '#e89ab2', dk: '#d6809c', fr: '#bc6684', line: '#8e4460', hi: '#ffe0ea'},
+	/* «47 раз»: Юна — нежно-розовый, Юки — тёмно-русый */
+	blush: {top: '#fde2ea', base: '#f8cedb', dk: '#efb9cb', fr: '#dfa0b8', line: '#a8607e', hi: '#fffafc'},
+	darkbrown: {top: '#6a5048', base: '#543e38', dk: '#44302c', fr: '#342422', line: '#241816', hi: '#a88c80'},
 	mint: {top: '#7cc4b4', base: '#62ae9e', dk: '#4c9686', fr: '#3a7c6e', line: '#2c6256', hi: '#c4eee4'},
 };
 export const IRISES: Record<string, IrisPal> = {
@@ -35,5 +39,7 @@ export const IRISES: Record<string, IrisPal> = {
 	amber: {dk: '#6a3e12', mid: '#c07c2a', lt: '#f4cc88'},
 	rose: {dk: '#8a1e48', mid: '#e0507e', lt: '#ffb8cc'},
 	grey: {dk: '#2e3440', mid: '#6a7484', lt: '#c4ccd8'},
+	turq: {dk: '#0e5a66', mid: '#2ab4ba', lt: '#a6f0ec'},
+	greyblue: {dk: '#2a3c56', mid: '#6a8cae', lt: '#c4d8ea'},
 	brown: {dk: '#3e2416', mid: '#7a4a2e', lt: '#c89a78'},
 };

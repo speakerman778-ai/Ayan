@@ -607,6 +607,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 					<Brow side={1} y={cfg.brow - (cfg.br ?? 0)} tilt={cfg.bt - (cfg.br ? 0.3 : 0)} />
 				</>
 			)}
+			{LK.scar && <g strokeLinecap="round" fill="none"><path d="M -176 -246 L -142 -200" stroke={INK} strokeWidth={22} /><path d="M -176 -246 L -142 -200" stroke="#ffc4b4" strokeWidth={11} /></g>}
 			{HS.over && fringeG}
 			<Fx fx={fx.filter((k) => k !== 'tint' && k !== 'blue')} t={t} face={face} ey={-14} id={`${id}f`} />
 			{LK.glasses && <g fill="none" stroke="#4a3426" strokeWidth={14}>
