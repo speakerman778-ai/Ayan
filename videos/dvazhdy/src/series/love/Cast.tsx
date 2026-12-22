@@ -34,7 +34,7 @@ export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLo
 	// Мио (id yuna), 18: нежно-розовые прямые волосы до пояса с тёмными кончиками, крупные льдисто-голубые глаза, заколка-полумесяц, белый свитер, чёрная юбка
 	yuna: {who: 'girl', lk: {hair: HAIRS.blush, iris: IRISES.ice, style: 'long', clip: false, moon: true, eyes: 'ice', eyeK: {top: 98, bot: 86, w: 88, lash: 26, drop: 4, iris: 0.98, lashes: 2}, neat: true, tips: '#4a2c48', hairLen: 1560},
 		o: {kind: 'sweater', top: '#fffcf8', topSh: '#e2dae0', bottom: 'skirt', pants: '#3a3642', pantsSh: '#28242e', tights: '#322e3a', shoeKind: 'flat', shoe: '#2a262e', shoeSh: '#1a161e', neck: 'moon'}},
-	// Рику (id yuki), 18: растрёпанные тёмно-русые волосы, серо-голубые глаза, шрам над правой бровью, чёрное худи, белая футболка, серые широкие штаны
+	// Рен (id yuki), 18: растрёпанные тёмно-русые волосы, серо-голубые глаза, шрам над правой бровью, чёрное худи, белая футболка, серые широкие штаны
 	yuki: {who: 'boy', lk: {hair: HAIRS.darkbrown, iris: IRISES.greyblue, scar: true}, k: 1.04,
 		o: {kind: 'hoodie', top: '#3e3c48', topSh: '#2c2a34', bottom: 'pants', pants: '#a2a4ae', pantsSh: '#888a96', shoe: '#fbfaf8', shoeSh: '#d0ccc8', neck: 'chain', under: '#ffffff'}},
 	/* Катя, одноклассница Миры: каштановый хвост с жёлтой резинкой, бежевый кардиган, бордовая юбка */

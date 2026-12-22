@@ -1,3 +1,4 @@
+import {KissCtx} from './KissCtx';
 import React from 'react';
 import {useLook} from './Looks';
 import {FaceFlush, FlushSteam} from './Flush';
@@ -462,6 +463,8 @@ export const BOY_CFG = {
 export type BOY_CFG_T = {open: number; slant: number; brow: number | null; bt: number; m: string; look: number; eye?: EyeKind; fx?: FxKind[]; bl?: number; br?: number; ex?: boolean; up?: boolean; sh?: boolean};
 
 const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen = 1500, flush = 0, back = false}) => {
+	const KP = React.useContext(KissCtx) ?? {dx: 0, mx: 0};
+	const neckSk = `translate(${KP.dx * 1.935} 0) skewX(${(-Math.atan(KP.dx / 310) * 180) / Math.PI})`;
 	const LK = useLook();
 	const HAIR_TOP = LK.hair?.top ?? '#bb8d4a', HAIR = LK.hair?.base ?? '#a97a3a', HAIR_DK = LK.hair?.dk ?? '#8a5e26', HAIR_BOT = LK.hair?.fr ?? '#6c4618', HAIR_LINE = LK.hair?.line ?? '#5e3c12', HAIR_HI = LK.hair?.hi ?? '#ecc994';
 	const HS = HAIRSETS[LK.bstyle ?? 'curly'];
@@ -524,7 +527,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 				</defs>
 				<path d={headOnly ? `M -77 250 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 250 Z` : 'M -77 250 L -77 580 Q 0 594 77 580 L 77 250 Z'} fill={SKIN} stroke={INK} strokeWidth={10} />
 				<path d="M -74 290 Q 0 330 74 290" stroke={SKIN_SH} strokeWidth={26} fill="none" />
-				<g transform={`rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
+				<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
 					{([-1, 1] as const).map((d) => <g key={d}>
 						<ellipse cx={d * 300} cy={40} rx={48} ry={82} fill={SKIN} stroke={INK} strokeWidth={LW} />
 						<path d={`M ${d * 296} 6 q ${d * 22} 34 0 70`} stroke={SKIN_SH} strokeWidth={14} fill="none" strokeLinecap="round" />
@@ -568,13 +571,13 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 				<circle cx={70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
 			</g></>)}
 			{/* back hair: curly scalloped silhouette */}
-			<g transform={`rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
+			<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
 				<path d={HS.sil} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			</g>
 			{/* thin neck */}
-			<path d={headOnly ? `M -77 290 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 290 Z` : "M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
-			<path d="M -72 300 Q 0 380 72 300 L 72 290 L -72 290 Z" fill={SKIN_SH} />
-			<g transform={`rotate(${tilt + sway * 0.15} 0 300)`}>
+			<path d={headOnly ? `M -77 290 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 290 Z` : "M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z"} transform={KP.dx ? neckSk : undefined} fill={SKIN} stroke={INK} strokeWidth={10} />
+			<path d="M -72 300 Q 0 380 72 300 L 72 290 L -72 290 Z" transform={KP.dx ? neckSk : undefined} fill={SKIN_SH} />
+			<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 300)`}>
 			{/* face */}
 			<path d={face} fill={SKIN} />
 			{/* only the jaw is inked: the cheek sides run under the locks, as in the reference */}
@@ -591,8 +594,8 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 			<FaceFlush face={face} k={flush} id={id} cy={104} w={200} />
 			<Fx fx={fx.filter((k) => k === 'tint' || k === 'blue')} t={t} face={face} ey={-14} id={`${id}t`} />
 			{/* nose: small hook */}
-			<path d="M 10 50 Q -6 82 -2 100 Q 2 113 16 112" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
-			<Mouth kind={mKind} open={mo} />
+			<path d="M 10 50 Q -6 82 -2 100 Q 2 113 16 112" transform={`translate(${KP.mx * 0.32} 0)`} stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
+			{!KP.hideMouth && <g transform={`translate(${KP.mx} 0)`}><Mouth kind={mKind} open={mo} /></g>}
 			{expr === 'sad' && <path d="M -236 40 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
 			{!HS.over && fringeG}
 			{/* eyes and brows sit over the fringe, as in the reference */}

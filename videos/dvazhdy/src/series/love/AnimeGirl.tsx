@@ -1,3 +1,4 @@
+import {KissCtx} from './KissCtx';
 import React from 'react';
 import {useLook} from './Looks';
 import {FaceFlush, FlushSteam} from './Flush';
@@ -319,6 +320,8 @@ export type GIRL_CFG_T = {open: number; round: boolean; slant: number; brow: num
 
 const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY = 0, mouth, tilt = 0, speak, headOnly = false, neckEnd = 440, hairLen: hairLen0 = 1500, lockLen: lockLen0 = 1500, part = "all", flush = 0, back = false}) => {
 	const LK = useLook();
+	const KP = React.useContext(KissCtx) ?? {dx: 0, mx: 0};
+	const neckSk = `translate(${KP.dx * 2} 0) skewX(${(-Math.atan(KP.dx / 280) * 180) / Math.PI})`; // chin end moves with the head, collar end stays
 	const HAIR_TOP = LK.hair?.top ?? '#9a7cb4', HAIR = LK.hair?.base ?? '#8a6ca6', HAIR_DK = LK.hair?.dk ?? '#7c609a', HAIR_FR = LK.hair?.fr ?? '#644a84', HAIR_LINE = LK.hair?.line ?? '#4e3868', HAIR_HI = LK.hair?.hi ?? '#cdb8e6';
 	const style = LK.style ?? 'long';
 	const hairLen = style === 'long' ? hairLen0 : style === 'bob' ? 330 : style === 'pony' ? 300 : 120;
@@ -375,7 +378,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 				</radialGradient>
 			</defs>
 			{back && <path d={`M -66 250 L -66 ${headOnly ? neckEnd : 520} Q 0 ${(headOnly ? neckEnd : 520) + 24} 66 ${headOnly ? neckEnd : 520} L 66 250 Z`} fill="#f9dcca" stroke={INK} strokeWidth={9} />}
-			{part !== "front" && <g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
+			{part !== "front" && <g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
 			{style === 'pony' && <g transform={`rotate(${sway * 1.6} 250 -600)`}>
 				<path d={`M 170 -690 C 470 -760 600 -420 560 -60 C 540 160 470 360 400 470 L 380 330 L 330 420 C 370 200 420 -60 380 -300 C 350 -470 280 -560 170 -560 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 				<path d="M 430 -520 C 500 -330 490 -90 440 150" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
@@ -393,7 +396,8 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 				<path d="M -100 -920 Q 0 -1010 100 -920 M -120 -850 Q 0 -940 120 -850" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
 			</g>}
 			{style !== 'long' && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 396 ${hairLen - 260} 392 ${hairLen - 90} ${340 + sway} ${hairLen} Q ${sway} ${hairLen + 50} ${-340 + sway} ${hairLen} C -392 ${hairLen - 90} -396 ${hairLen - 260} -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}
-			{style === 'long' && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}</g>}
+			{style === 'long' && KP.dx > 0 && (() => { const h = (y: number) => (y - 290) * Math.tan((tilt * Math.PI) / 180), B = hairLen; return <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 330 150 ${190 + h(450)} 450 L ${120 + h(B)} ${B - 60} L ${40 + h(B) + sway} ${B + 40} L ${-50 + h(B) + sway} ${B - 50} L ${-160 + h(B) + sway} ${B + 30} L ${-250 + h(B) + sway} ${B - 30} Q ${-380 + h(B) + sway} ${B} ${-412 + h(B) + sway} ${B - 120} L ${-405 + h(450)} 450 C -392 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />; })()}
+			{style === 'long' && KP.dx <= 0 && <path d={`M -388 -330 C -392 -620 -230 -790 0 -790 C 230 -790 392 -620 388 -330 C 374 -150 388 250 400 450 L ${412 + sway} ${hairLen - 120} Q ${380 + sway} ${hairLen} ${250 + sway} ${hairLen + 20} L ${170 + sway} ${hairLen - 60} L ${60 + sway} ${hairLen + 40} L ${-50 + sway} ${hairLen - 50} L ${-160 + sway} ${hairLen + 30} L ${-250 + sway} ${hairLen - 30} Q ${-380 + sway} ${hairLen} ${-412 + sway} ${hairLen - 120} L -400 450 C -388 250 -374 -150 -388 -330 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} />}</g>}
 			{back && <g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>
 				{/* seen from behind: the crown with its shine ring and locks running down the back */}
 				{[-300, -200, -100, 0, 100, 200, 300].map((a, i) => (
@@ -417,9 +421,9 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 				))}
 			</g></>)}
 			{/* very thin neck */}
-			<path d={headOnly ? `M -60 280 L -60 ${neckEnd} Q 0 ${neckEnd + 30} 60 ${neckEnd} L 60 280 Z` : "M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z"} fill={SKIN} stroke={INK} strokeWidth={10} />
-			<path d="M -55 300 Q 0 380 55 300 L 55 280 L -55 280 Z" fill={SKIN_SH} />
-			<g transform={`rotate(${tilt + sway * 0.15} 0 290)`}>
+			<path d={headOnly ? `M -60 280 L -60 ${neckEnd} Q 0 ${neckEnd + 30} 60 ${neckEnd} L 60 280 Z` : "M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z"} transform={KP.dx ? neckSk : undefined} fill={SKIN} stroke={INK} strokeWidth={10} />
+			<path d="M -55 300 Q 0 380 55 300 L 55 280 L -55 280 Z" transform={KP.dx ? neckSk : undefined} fill={SKIN_SH} />
+			<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 290)`}>
 			{/* face */}
 			<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			{/* blush, hatch strokes, freckles */}
@@ -436,16 +440,16 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			<FaceFlush face={face} k={flush} id={id} cy={130} w={180} />
 			<Fx fx={fx.filter((k) => k === 'tint' || k === 'blue')} t={t} face={face} ey={-12} id={`${id}t`} />
 			{/* nose: tiny hook */}
-			<path d="M 10 40 Q 2 64 8 90" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
-			<Mouth kind={mKind} open={mo} />
+			<path d="M 10 40 Q 2 64 8 90" transform={`translate(${KP.mx * 0.32} 0)${KP.mx < 0 ? ' scale(-1 1)' : ''}`} stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
+			{!KP.hideMouth && <g transform={`translate(${KP.mx} 0)`}><Mouth kind={mKind} open={mo} /></g>}
 			{expr === 'sad' && <path d="M -190 60 q -16 44 0 64 q 16 -20 0 -64 Z" fill="#9ad4f4" stroke={INK} strokeWidth={6} />}
 			{/* side locks: thick wedges outside the face, widening down */}
-			{style !== 'bun' && <path d={lockL} fill={`url(#${id}hair)`} />}
-			{style !== 'bun' && <path d={lockR} fill={`url(#${id}hair)`} />}
+			{style !== 'bun' && KP.dx >= 0 && <path d={lockL} fill={`url(#${id}hair)`} />}
+			{style !== 'bun' && KP.dx <= 0 && <path d={lockR} fill={`url(#${id}hair)`} />}
 			{/* only the long edges are inked: no seam where the locks meet the crown */}
-			{style !== 'bun' && <path d={lockL} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />}
-			{style !== 'bun' && <path d={lockR} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />}
-			{style === 'long' && [-1, 1].map((d) => (
+			{style !== 'bun' && KP.dx >= 0 && <path d={lockL} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />}
+			{style !== 'bun' && KP.dx <= 0 && <path d={lockR} stroke={INK} strokeWidth={LW} fill="none" strokeLinejoin="round" />}
+			{style === 'long' && [-1, 1].filter((d) => d * KP.dx <= 0).map((d) => (
 				<g key={'sl' + d} stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round">
 					<path d={`M ${d * 320} 200 L ${d * 326 + sway} 520`} />
 					<path d={`M ${d * 300} 760 L ${d * 306 + sway} 1100`} />

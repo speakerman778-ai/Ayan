@@ -36,7 +36,7 @@ export const StickyNote: React.FC<{s: number}> = ({s}) => (
 			<path d="M 226 586 L 886 560 L 906 1190 Q 700 1236 250 1220 Z" fill="#0c1024" opacity={0.4} /><path d="M 210 560 L 870 560 L 878 1170 Q 660 1212 214 1190 Z" fill="#ffe27a" stroke={OL} strokeWidth={9} strokeLinejoin="round" /><path d="M 210 560 L 870 560 L 871 640 L 211 640 Z" fill="#f4cf56" /><path d="M 878 1170 L 790 1190 L 838 1100 Z" fill="#fff1b4" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
 			<g fontFamily={COND} fontWeight={700} textAnchor="middle" fontStyle="italic"><text x={540} y={776} fontSize={92} fill="#2a3158" transform="rotate(-2 540 776)">НЕ ОТКРОЕТСЯ —</text><text x={540} y={886} fontSize={92} fill="#2a3158" transform="rotate(1 540 886)">ВКЛЮЧИ</text></g>
 			<QuicLogo x={302} y={1016} s={0.56} /><text x={612} y={1048} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={108} fill={QV}>QuicVPN</text>
-			<path d="M 420 1080 Q 590 1104 770 1074" stroke="#c8304a" strokeWidth={10} fill="none" strokeLinecap="round" /><text x={770} y={1156} textAnchor="end" fontFamily={COND} fontWeight={700} fontStyle="italic" fontSize={48} fill="#2a3158">Рику</text>
+			<path d="M 420 1080 Q 590 1104 770 1074" stroke="#c8304a" strokeWidth={10} fill="none" strokeLinecap="round" /><text x={770} y={1156} textAnchor="end" fontFamily={COND} fontWeight={700} fontStyle="italic" fontSize={48} fill="#2a3158">Рен</text>
 		</g>
 	</g>
 );
