@@ -10,7 +10,7 @@ export type CharLook = {
 	style?: 'long' | 'pony' | 'bob' | 'bun' | 'pigs';
 	/** boys: curly (Тим/Егор), short, side, spiky, messy, long */
 	bstyle?: 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2' | 'helmet' | 'helmet2' | 'shag' | 'shag2';
-	/** dark hair ends (girls, long hair) */ tips?: string; hairLen?: number; /** crescent hair clip instead of the star */ moon?: boolean; /** small scar over his right brow */ scar?: boolean;
+	/** dark hair ends (girls, long hair) */ tips?: string; /** big shining eyes: a star in the pupil, a crescent in the cold expressions (Юна) */ eyes?: 'shine'; hairLen?: number; /** crescent hair clip instead of the star */ moon?: boolean; /** small scar over his right brow */ scar?: boolean;
 	clip?: boolean; glasses?: boolean; stache?: string; adult?: boolean; scrunchie?: string; skin?: string;
 };
 export const LookCtx = React.createContext<CharLook>({});

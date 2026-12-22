@@ -45,6 +45,14 @@ export const Raz47Proba: React.FC<{k: number; dbg?: boolean}> = ({k, dbg}) => {
 					<circle cx={LAP.x + 44} cy={LAP.y + 48} r={12} fill="#ff5a5a" /><text x={LAP.x + 68} y={LAP.y + 62} fontFamily={COND} fontWeight={700} fontSize={38} fill="#eaf2ff">ЗАПИСЬ 47</text>
 					<rect x={LAP.x + 30} y={LAP.y + LAP.h - 40} width={LAP.w - 60} height={8} rx={4} fill="#8a9cc8" opacity={0.6} /><rect x={LAP.x + 30} y={LAP.y + LAP.h - 40} width={560} height={8} rx={4} fill="#ff5a5a" /><circle cx={LAP.x + 590} cy={LAP.y + LAP.h - 36} r={13} fill="#ff5a5a" />
 				</LaptopView>}
+				{k === 3 && <g>
+					<rect width={1080} height={1920} fill="#e9e2ea" />
+					{([['calm', 'обычная'], ['tender', 'нежная'], ['happy', 'смеётся'], ['shock', 'испуг'], ['sad', 'грусть'], ['yandere', 'холодная: звезда → луна']] as const).map(([ex, l], i) => { const ox = (i % 2) * 540, oy = Math.floor(i / 2) * 640; return <g key={ex}>
+						<clipPath id={`ey${i}`}><rect x={ox} y={oy} width={540} height={640} /></clipPath>
+						<g clipPath={`url(#ey${i})`}><rect x={ox} y={oy} width={540} height={640} fill={i === 5 ? '#4a4878' : (i + Math.floor(i / 2)) % 2 ? '#dfe6f0' : '#f2e8e2'} /><AnimeFig who="girl" x={ox + 270} y={oy + 340 + 3610 * 0.42} s={0.42} o={CAST.yuna.o} lk={CAST.yuna.lk} t={t} expr={ex} speak={false} mouth={0.05} /></g>
+						<text x={ox + 270} y={oy + 610} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={40} fill="#fff" stroke="#2a1c28" strokeWidth={9} paintOrder="stroke">{l}</text>
+					</g>; })}
+				</g>}
 				<Vig c={k === 2 ? '#05060f' : '#2a2038'} k={k === 2 ? 0.7 : 0.34} />
 				{dbg && <rect width={1080} height={470} fill="#00ff00" opacity={0.25} />}
 			</svg>

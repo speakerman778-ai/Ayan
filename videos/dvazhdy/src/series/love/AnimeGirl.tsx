@@ -131,6 +131,60 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 	);
 };
 
+/* Юна: крупный сияющий глаз. Слоистая радужка, в зрачке звезда; в холодных эмоциях вместо звезды загорается полумесяц */
+const spark = (n: number, R: number, r: number) => Array.from({length: n * 2}).map((_, i) => { const a = (i * Math.PI) / n - Math.PI / 2, q = i % 2 ? r : R; return `${i ? 'L' : 'M'} ${(Math.cos(a) * q).toFixed(1)} ${(Math.sin(a) * q).toFixed(1)}`; }).join(' ') + ' Z';
+const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o0, slant, look, lookY, id, cold, t}) => {
+	const I = useLook().iris ?? {dk: '#0e5a66', mid: '#2ab4ba', lt: '#a6f0ec'};
+	const cx = side * 126, open = Math.min(1.08, o0);
+	if (open < 0.08) {
+		const xo = cx + side * 92;
+		return (
+			<g stroke={INK} fill="none" strokeLinecap="round">
+				<path d={`M ${cx - side * 90} 14 Q ${cx} 66 ${xo} 8`} strokeWidth={24} />
+				<path d={`M ${xo - side * 6} 14 L ${xo + side * 26} 22 M ${xo - side * 30} 32 L ${xo - side * 8} 52`} strokeWidth={14} />
+			</g>
+		);
+	}
+	const a = -108 + (1 - open) * 122, e = -20 + (1 - open) * 40, c = 2 * a - e; // lid apex, lid ends, control point
+	const xi = cx - side * 92, xo = cx + side * 100, yi = e + slant * 24, yo = e - 4 - slant * 14;
+	const low = `C ${xo - side * 2} 66 ${cx + side * 52} 92 ${cx} 92 C ${cx - side * 52} 92 ${xi} 60 ${xi} ${yi}`;
+	const shape = `M ${xi} ${yi} Q ${cx} ${c} ${xo} ${yo} ${low} Z`;
+	const ix = cx + look * 20 - side * 6, iy = -4 + (1 - open) * 26 + lookY * 12;
+	const tw = 1 + 0.07 * Math.sin(t * 3.1 + side);
+	return (
+		<g>
+			<defs>
+				<linearGradient id={`${id}sg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={I.dk} /><stop offset="0.42" stopColor={I.mid} /><stop offset="0.8" stopColor={I.lt} /><stop offset="1" stopColor="#e8dcff" /></linearGradient>
+				<radialGradient id={`${id}sr`}><stop offset="0" stopColor="#fff" stopOpacity={0.85} /><stop offset="1" stopColor="#fff" stopOpacity={0} /></radialGradient>
+				<clipPath id={`${id}sc`}><path d={shape} /></clipPath>
+			</defs>
+			<path d={shape} fill="#fff" />
+			<g clipPath={`url(#${id}sc)`}>
+				<ellipse cx={ix} cy={iy} rx={74} ry={90} fill={`url(#${id}sg)`} />
+				{/* rays of the iris */}
+				{Array.from({length: 13}).map((_, i) => { const q = 0.35 + (i * 2.44) / 12; return <line key={i} x1={ix + Math.cos(q) * 40} y1={iy + Math.sin(q) * 50} x2={ix + Math.cos(q) * 64} y2={iy + Math.sin(q) * 79} stroke={i % 2 ? '#fff' : I.mid} strokeWidth={5} opacity={i % 2 ? 0.5 : 0.7} strokeLinecap="round" />; })}
+				<ellipse cx={ix} cy={iy + 56} rx={46} ry={26} fill={`url(#${id}sr)`} />
+				<ellipse cx={ix} cy={iy - 6} rx={40} ry={50} fill={cold ? '#06262e' : '#0b3a46'} />
+				<ellipse cx={ix} cy={iy} rx={71} ry={87} fill="none" stroke={I.dk} strokeWidth={8} />
+				{cold
+					? <path d="M 12 -36 A 38 38 0 1 0 12 36 A 44 44 0 0 1 12 -36 Z" transform={`translate(${ix + 4} ${iy - 4}) rotate(18) scale(${0.86 * tw})`} fill="#ffe9a6" />
+					: <path d={spark(6, 45, 17)} transform={`translate(${ix} ${iy - 5}) rotate(8) scale(${tw})`} fill="#fff" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />}
+				{/* gloss */}
+				<ellipse cx={ix - 42} cy={iy - 48} rx={17} ry={14} fill="#fff" opacity={cold ? 0.6 : 1} />
+				<circle cx={ix + 42} cy={iy + 44} r={10} fill="#fff" opacity={cold ? 0.4 : 0.95} /><circle cx={ix + 26} cy={iy + 62} r={5} fill="#fff" opacity={0.8} />
+				{/* shade of the lid */}
+				<path d={`M ${xi} ${yi - 6} Q ${cx} ${c} ${xo} ${yo - 6} L ${xo} ${yo + 14} Q ${cx} ${c + 56} ${xi} ${yi + 14} Z`} fill="#4a3a7a" opacity={0.26} />
+			</g>
+			{/* lower lash line: only the outer half, thin */}
+			<path d={`M ${xo - side * 4} ${yo + 16} C ${xo - side * 6} 62 ${cx + side * 54} 92 ${cx - side * 10} 92`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+			<path d={`M ${cx + side * 76} 66 l ${side * 20} 13`} stroke={INK} strokeWidth={9} strokeLinecap="round" />
+			{/* upper lash line: thin at the nose, thick at the outer corner, with a wing */}
+			<path d={`M ${xi - side * 6} ${yi + 6} Q ${cx - side * 10} ${c - 46} ${xo + side * 10} ${yo - 28} L ${xo + side * 40} ${yo - 34} Q ${xo + side * 22} ${yo + 2} ${xo - side * 2} ${yo + 20} Q ${cx} ${c + 14} ${xi - side * 6} ${yi + 6} Z`} fill={INK} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+			<path d={`M ${xo - side * 14} ${yo - 42} L ${xo + side * 22} ${yo - 66} M ${xo - side * 44} ${yo - 62} L ${xo - side * 18} ${yo - 92}`} stroke={INK} strokeWidth={13} strokeLinecap="round" />
+		</g>
+	);
+};
+
 const Brow: React.FC<{side: -1 | 1; y: number; tilt: number; thick: number}> = ({side, y, tilt, thick}) => (
 	<path d={`M ${side * 12} ${y + tilt * 30} L ${side * 206} ${y - tilt * 22}`} stroke={INK} strokeWidth={thick} fill="none" strokeLinecap="round" />
 );
@@ -402,11 +456,11 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			{/* eyes + brows sit over the fringe like in the reference */}
 			{cfg.eye ? ([-1, 1] as const).map((sd) => (
 				<SpecialEye key={sd} kind={cfg.eye!} cx={sd * 123} cy={-12} side={sd} look={lk} iris={LK.iris?.mid ?? IRIS} irisDk={LK.iris?.dk ?? IRIS_DK} blink={blink} t={t} />
-			)) : <>
+			)) : LK.eyes === 'shine' ? ([-1, 1] as const).map((sd) => <ShineEye key={sd} side={sd} open={open} round={false} slant={cfg.slant} look={lk} lookY={lookY} t={t} cold={/yandere|evil|rage|angry/.test(expr)} id={`${id}s${sd}`} />) : <>
 			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 1.15 : 1} id={`${id}l`} />
 			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 1.15 : 1} id={`${id}r`} /></>}
-			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={BROW} />
-			<Brow side={1} y={cfg.brow - (cfg.br ?? 0)} tilt={cfg.bt - (cfg.br ? 0.3 : 0)} thick={BROW} />
+			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={LK.eyes ? 18 : BROW} />
+			<Brow side={1} y={cfg.brow - (cfg.br ?? 0)} tilt={cfg.bt - (cfg.br ? 0.3 : 0)} thick={LK.eyes ? 18 : BROW} />
 			<Fx fx={fx.filter((k) => k !== 'tint' && k !== 'blue')} t={t} face={face} ey={-12} id={`${id}f`} />
 			{LK.glasses && <g fill="none" stroke="#5a3a2a" strokeWidth={14}>
 				{[-1, 1].map((d) => <rect key={d} x={d * 130 - 118} y={-150} width={236} height={190} rx={70} />)}
