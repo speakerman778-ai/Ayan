@@ -90,13 +90,13 @@ export const Bedroom47: React.FC<{t: number}> = ({t}) => (
 	</g>
 );
 /** кровать лицом к зрителю: спинка и подушки (за героем) */
-export const BedBack: React.FC<{x: number; w: number; y: number}> = ({x, w, y}) => (
+export const BedBack: React.FC<{x: number; w: number; y: number; px?: number}> = ({x, w, y, px = x}) => (
 	<g>
 		<path d={`M ${x - w / 2 - 20} ${y + 240} L ${x - w / 2 - 20} ${y - 260} Q ${x - w / 2 - 20} ${y - 330} ${x - w / 2 + 60} ${y - 336} Q ${x} ${y - 372} ${x + w / 2 - 60} ${y - 336} Q ${x + w / 2 + 20} ${y - 330} ${x + w / 2 + 20} ${y - 260} L ${x + w / 2 + 20} ${y + 240} Z`} fill="#7e90b4" stroke={OL} strokeWidth={9} strokeLinejoin="round" />
 		{[-0.33, 0, 0.33].map((k) => <path key={k} d={`M ${x + k * w} ${y - 340} Q ${x + k * w + 8} ${y - 180} ${x + k * w} ${y}`} stroke="#64769c" strokeWidth={8} fill="none" />)}
 		{[-0.33, 0, 0.33].map((k) => <circle key={k} cx={x + k * w} cy={y - 230} r={11} fill="#64769c" stroke={OL} strokeWidth={4} />)}
 		<rect x={x - w / 2} y={y - 40} width={w} height={300} fill="#fbf6f0" stroke={OL} strokeWidth={8} />
-		{[-1, 1].map((s) => <g key={s} transform={`rotate(${s * 4} ${x + s * w * 0.25} ${y - 90})`}><path d={`M ${x + s * w * 0.25 - w * 0.22} ${y - 170} Q ${x + s * w * 0.25} ${y - 192} ${x + s * w * 0.25 + w * 0.22} ${y - 170} Q ${x + s * w * 0.25 + w * 0.25} ${y - 80} ${x + s * w * 0.25 + w * 0.22} ${y + 8} L ${x + s * w * 0.25 - w * 0.22} ${y + 8} Q ${x + s * w * 0.25 - w * 0.25} ${y - 80} ${x + s * w * 0.25 - w * 0.22} ${y - 170} Z`} fill="#fffdf8" stroke={OL} strokeWidth={7} strokeLinejoin="round" /><path d={`M ${x + s * w * 0.25 - w * 0.16} ${y - 130} q 30 30 20 70 M ${x + s * w * 0.25 + w * 0.15} ${y - 134} q -26 34 -12 76`} stroke="#d8d2dc" strokeWidth={7} fill="none" strokeLinecap="round" /></g>)}
+		{[0].map((s) => <g key={s} transform={`translate(${px} ${y - 90}) scale(1.35 1.12) translate(${-x} ${-(y - 90)})`}><path d={`M ${x + s * w * 0.25 - w * 0.22} ${y - 170} Q ${x + s * w * 0.25} ${y - 192} ${x + s * w * 0.25 + w * 0.22} ${y - 170} Q ${x + s * w * 0.25 + w * 0.25} ${y - 80} ${x + s * w * 0.25 + w * 0.22} ${y + 8} L ${x + s * w * 0.25 - w * 0.22} ${y + 8} Q ${x + s * w * 0.25 - w * 0.25} ${y - 80} ${x + s * w * 0.25 - w * 0.22} ${y - 170} Z`} fill="#fffdf8" stroke={OL} strokeWidth={7} strokeLinejoin="round" /><path d={`M ${x + s * w * 0.25 - w * 0.16} ${y - 130} q 30 30 20 70 M ${x + s * w * 0.25 + w * 0.15} ${y - 134} q -26 34 -12 76`} stroke="#d8d2dc" strokeWidth={7} fill="none" strokeLinecap="round" /></g>)}
 	</g>
 );
 /** одеяло поверх ног сидящего */

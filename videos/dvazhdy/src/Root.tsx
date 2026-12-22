@@ -71,6 +71,7 @@ import {SosedProba} from './series/love/SosedProba';
 import {BackProba} from './series/love/BackFig';
 import {Parta1, PARTA1_SECONDS} from './series/love/Parta1Film';
 import {Parta2, PARTA2_SECONDS} from './series/love/Parta2Film';
+import {Raz47, RAZ47_SECONDS} from './series/love/Raz47Film';
 import {Raz47Proba} from './series/love/Raz47Proba';
 import {Parta3, PARTA3_SECONDS} from './series/love/Parta3Film';
 import {BlinyProba} from './series/love/Bliny';
@@ -142,6 +143,7 @@ export const Root: React.FC = () => (
 		<Composition id="HeadProba" component={HeadProba} width={1080} height={1920} fps={30} durationInFrames={60} />
 		<Composition id="HeadProbaFull" component={HeadProbaFull} width={1080} height={1920} fps={30} durationInFrames={60} />
 		<Composition id="Parta2" component={Parta2} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA2_SECONDS * 30)} />
+		<Composition id="Raz47" component={Raz47} width={1080} height={1920} fps={60} durationInFrames={Math.ceil(RAZ47_SECONDS * 60)} defaultProps={{dbg: false, mute: false, fps: 60}} calculateMetadata={({props}) => ({fps: Number(props.fps ?? 60), durationInFrames: Math.ceil(RAZ47_SECONDS * Number(props.fps ?? 60))})} />
 		<Composition id="Raz47Proba" component={Raz47Proba} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{k: 0, dbg: false}} />
 		<Composition id="Parta3" component={Parta3} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA3_SECONDS * 30)} defaultProps={{dbg: false}} />
 		<Composition id="Parta1" component={Parta1} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(PARTA1_SECONDS * 30)} />

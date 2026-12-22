@@ -47,7 +47,7 @@ export const at = (who: 'girl' | 'boy', x: number, y: number, s: number, u: numb
 export type Grip = 'fist' | 'palm' | 'cup' | 'pinch';
 export type Hold = {node?: React.ReactNode | ((o: {other: [number, number]}) => React.ReactNode); grip?: Grip; rot?: number; follow?: number; w?: number; sw?: number};
 export type FP = {x: number; y: number; s?: number; o?: FigOutfit; expr?: string; look?: number; tilt?: number; t: number; mouth?: number; armL?: [number, number]; armR?: [number, number];
-	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold; walk?: number; sit?: number; sitSide?: -1 | 1; spk?: string; id?: CastId; eyes?: 'closed'; shadow?: boolean; flush?: number};
+	reachL?: [number, number]; reachR?: [number, number]; elbowL?: [number, number]; elbowR?: [number, number]; lean?: number; seed?: number; holdL?: Hold; holdR?: Hold; walk?: number; sit?: number; sitSide?: -1 | 1; spk?: string; id?: CastId; eyes?: 'closed'; shadow?: boolean; flush?: number; back?: boolean};
 export const FB = 3610, FG = 3610;
 /* arm geometry (matches AnimeFig) so every pose can be resolved to hand + elbow and blended */
 export const GEO = {girl: {sh: 300, shY: 593, up: 610, fore: 570}, boy: {sh: 378, shY: 657, up: 590, fore: 560}};
@@ -183,7 +183,7 @@ export const HandFront: React.FC<{F: number; grip: Grip; w: number; ts: number; 
 	// pinch: the thumb pressed on the front
 	return <Roll x={-ps * F * 0.12} y={-F * 0.05} w={F * 0.26} h={F * 0.56} rot={ps * 30} />;
 };
-export const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean: lean0 = 0, seed = 0, walk, sit = 0, sitSide = 1, spk, id, shadow = true, flush, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
+export const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, o, expr = 'calm', look = 0, tilt = 0, t, mouth, lean: lean0 = 0, seed = 0, walk, sit = 0, sitSide = 1, spk, id, shadow = true, flush, back, reachL, reachR, elbowL, elbowR, armL, armR, holdL, holdR}) => {
 	const wp = walkPose(walk);
 	const lean = lean0 + wp.sway;
 	const sp = spk ?? (id ? SPK[id] ?? 'x' : 'x');
@@ -201,7 +201,7 @@ export const Fig: React.FC<FP & {who: 'girl' | 'boy'}> = ({who, x, y, s = 0.25, 
 	const fig = (handS: number) => (
 		<AnimeFig who={who} x={x} y={y} s={s} o={oo} t={t + seed} expr={ex} look={look} tilt={headTilt} mouth={m} handS={handS}
 			armL={armL} armR={armR} reachL={rL} reachR={rR} elbowL={eL} elbowR={eR} walk={walk} walkSway={false} sit={sit} sitSide={sitSide} lk={C?.lk} dims={C?.dims}
-			speak={mouth === undefined ? m !== undefined : undefined} flush={flush} />
+			speak={mouth === undefined ? m !== undefined : undefined} flush={flush} back={back} />
 	);
 	const D = handDims(who, oo);
 	const br = Math.sin((t + seed) * 2.3) * 1.2 - wp.bob + (sit ? animeSit(who).drop * clamp(sit) : 0);
