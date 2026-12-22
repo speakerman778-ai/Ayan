@@ -43,11 +43,11 @@ export const makePerson = (zina, W = null) => {   // W — зимняя одеж
   const feet = [], legs = zina ? [] : [-1, 1].map((s, i) => { const f = part('foot', 1), h = group(f); if (!i) h.scale.x = -1; feet.push(h); const a = W ? limb([.135, .13, .12, .115, .105, .10], W.pants, .009, h, .38, .37) : limb([.12, .115, .104, .1, .076, .07], skin, 0, h, .38, .37); body.add(a); return a; });
   const X = V(1, 0, 0), Z = V(0, 0, 1), q1 = new THREE.Quaternion(), M = new THREE.Matrix4(), bx = V(), by = V(), bz = V();
   G0.userData.pose = (o = {}) => {
-    const {t = 0, yaw = 0, pitch = 0, roll = 0, lean = 0, side = 0, brow = 0, frown = 0, open = 0, smile = 0, wide = 1, armL, armR, stand = false, sweaty = 0, legKick = 0, hit = 0, gripL, gripR} = o;
+    const {t = 0, yaw = 0, pitch = 0, roll = 0, lean = 0, side = 0, brow = 0, frown = 0, open = 0, smile = 0, wide = 1, armL, armR, stand = false, sweaty = 0, legKick = 0, hit = 0, gripL, gripR, shut = false, big = 1} = o;
     body.rotation.set(lean, 0, side); const br = 1 + .012 * Math.sin(t * 3.1); body.scale.set(br, 1, br); head.rotation.set(pitch + Math.sin(t * 2.3) * .02 + .24 * hit, yaw + Math.sin(t * 1.7) * .03, roll); head.position.y = .72 - .05 * hit;
-    const bk = Math.abs(((t * .41 + (zina ? .4 : 0)) % 1) - .5) < .02; eyes.forEach((e) => { e.visible = !bk; e.scale.set(lerp(1, wide, .8), 1, 1); e.scale.y = wide; }); lids.forEach((l) => (l.visible = bk));
+    const bk = Math.abs(((t * .41 + (zina ? .4 : 0)) % 1) - .5) < .02 || shut; eyes.forEach((e) => { e.visible = !bk; e.scale.set(lerp(1, wide, .8), 1, 1); e.scale.y = wide; }); lids.forEach((l) => (l.visible = bk));
     brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.copy(b.userData.p0).add(V(-s * .011 * frown, .024 * brow - .016 * frown, .004)); b.quaternion.copy(b.userData.q0).multiply(q1.setFromAxisAngle(Z, s * (.34 * frown - .2 * brow))); });
-    const op = open > .18; mouth.visible = op; mouth.scale.set(1 + .45 * smile, .35 + 1.05 * open, 1); if (line) { line.visible = !op; line.scale.set(1 + .35 * smile, 1 + smile * 1.6, 1); } if (lips) { lips.scale.set(1 + .2 * smile - .1 * open, .25 + .95 * open, 1); mouth.visible = open > .12; }
+    const op = open > .18; mouth.visible = op; mouth.scale.set((1 + .45 * smile) * big, (.35 + 1.05 * open) * (1 + (big - 1) * .6), 1); if (line) { line.visible = !op; line.scale.set(1 + .35 * smile, 1 + smile * 1.6, 1); } if (lips) { lips.scale.set(1 + .2 * smile - .1 * open, .25 + .95 * open, 1); mouth.visible = open > .12; }
     if (shorts) { shorts.rotation.x = stand ? 1.3 : 0; shorts.position.set(0, stand ? .0 : 0, 0); }
     if (cap) cap.scale.set(1 + .1 * hit, 1 - .26 * hit, 1 + .1 * hit);
     [-1, 1].forEach((s, i) => {
