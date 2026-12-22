@@ -378,7 +378,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 				</radialGradient>
 			</defs>
 			{back && <path d={`M -66 250 L -66 ${headOnly ? neckEnd : 520} Q 0 ${(headOnly ? neckEnd : 520) + 24} 66 ${headOnly ? neckEnd : 520} L 66 250 Z`} fill="#f9dcca" stroke={INK} strokeWidth={9} />}
-			{part !== "front" && <g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
+			{part !== "front" && <g transform={`translate(${KP.dx} ${KP.dy ?? 0}) rotate(${tilt + sway * 0.15} 0 290)`}>{/* back hair: tall dome, long straight sides */}
 			{style === 'pony' && <g transform={`rotate(${sway * 1.6} 250 -600)`}>
 				<path d={`M 170 -690 C 470 -760 600 -420 560 -60 C 540 160 470 360 400 470 L 380 330 L 330 420 C 370 200 420 -60 380 -300 C 350 -470 280 -560 170 -560 Z`} fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 				<path d="M 430 -520 C 500 -330 490 -90 440 150" stroke={HAIR_LINE} strokeWidth={8} fill="none" strokeLinecap="round" />
@@ -423,7 +423,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			{/* very thin neck */}
 			<path d={headOnly ? `M -60 280 L -60 ${neckEnd} Q 0 ${neckEnd + 30} 60 ${neckEnd} L 60 280 Z` : "M -60 280 L -60 520 Q 0 536 60 520 L 60 280 Z"} transform={KP.dx ? neckSk : undefined} fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -55 300 Q 0 380 55 300 L 55 280 L -55 280 Z" transform={KP.dx ? neckSk : undefined} fill={SKIN_SH} />
-			<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 290)`}>
+			<g transform={`translate(${KP.dx} ${KP.dy ?? 0}) rotate(${tilt + sway * 0.15} 0 290)`}>
 			{/* face */}
 			<path d={face} fill={SKIN} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			{/* blush, hatch strokes, freckles */}

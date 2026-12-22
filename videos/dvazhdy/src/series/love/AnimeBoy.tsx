@@ -527,7 +527,7 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 				</defs>
 				<path d={headOnly ? `M -77 250 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 250 Z` : 'M -77 250 L -77 580 Q 0 594 77 580 L 77 250 Z'} fill={SKIN} stroke={INK} strokeWidth={10} />
 				<path d="M -74 290 Q 0 330 74 290" stroke={SKIN_SH} strokeWidth={26} fill="none" />
-				<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
+				<g transform={`translate(${KP.dx} ${KP.dy ?? 0}) rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
 					{([-1, 1] as const).map((d) => <g key={d}>
 						<ellipse cx={d * 300} cy={40} rx={48} ry={82} fill={SKIN} stroke={INK} strokeWidth={LW} />
 						<path d={`M ${d * 296} 6 q ${d * 22} 34 0 70`} stroke={SKIN_SH} strokeWidth={14} fill="none" strokeLinecap="round" />
@@ -571,13 +571,13 @@ const BoyBust1: React.FC<BoyProps> = ({x, y, s = 1, expr, t = 0, look = 0, lookY
 				<circle cx={70} cy={708} r={10} fill="#e8eef6" stroke={INK} strokeWidth={5} />
 			</g></>)}
 			{/* back hair: curly scalloped silhouette */}
-			<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
+			<g transform={`translate(${KP.dx} ${KP.dy ?? 0}) rotate(${tilt + sway * 0.15} 0 300) translate(${hb} 0)`}>
 				<path d={HS.sil} fill={`url(#${id}h)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
 			</g>
 			{/* thin neck */}
 			<path d={headOnly ? `M -77 290 L -77 ${neckEnd} Q 0 ${neckEnd + 30} 77 ${neckEnd} L 77 290 Z` : "M -77 290 L -77 580 Q 0 594 77 580 L 77 290 Z"} transform={KP.dx ? neckSk : undefined} fill={SKIN} stroke={INK} strokeWidth={10} />
 			<path d="M -72 300 Q 0 380 72 300 L 72 290 L -72 290 Z" transform={KP.dx ? neckSk : undefined} fill={SKIN_SH} />
-			<g transform={`translate(${KP.dx} 0) rotate(${tilt + sway * 0.15} 0 300)`}>
+			<g transform={`translate(${KP.dx} ${KP.dy ?? 0}) rotate(${tilt + sway * 0.15} 0 300)`}>
 			{/* face */}
 			<path d={face} fill={SKIN} />
 			{/* only the jaw is inked: the cheek sides run under the locks, as in the reference */}
