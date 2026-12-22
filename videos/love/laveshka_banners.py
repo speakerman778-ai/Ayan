@@ -26,7 +26,8 @@ FPS = 30                           # --fps N
 SD = 10.3 / SPEED                  # длительность стоп-кадра в ролике
 MIN_GAP = 0.35                     # --gap N: самая короткая пауза, куда можно ставить стоп-кадр
 CRF = 20                           # --crf N
-KEY = 'colorkey=0x00ff00:0.30:0.10,despill=type=green'
+# chromakey (не colorkey+despill): сохраняет родные цвета рекламы — зелёный Tether, золото; край срезан на 3 px от зелёной каймы
+KEY = 'chromakey=0x00ff00:0.19:0.06,split[ka][kb];[kb]alphaextract,erosion,erosion,erosion[km];[ka][km]alphamerge'
 
 
 def dur(p):
