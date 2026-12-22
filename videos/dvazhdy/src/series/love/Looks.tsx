@@ -10,7 +10,7 @@ export type CharLook = {
 	style?: 'long' | 'pony' | 'bob' | 'bun' | 'pigs';
 	/** boys: curly (Тим/Егор), short, side, spiky, messy, long */
 	bstyle?: 'curly' | 'short' | 'side' | 'spiky' | 'messy' | 'long' | 'fluffy' | 'fluffy2' | 'tousled' | 'tousled2' | 'medium' | 'medium2' | 'jagged' | 'jagged2' | 'helmet' | 'helmet2' | 'shag' | 'shag2';
-	/** dark hair ends (girls, long hair) */ tips?: string; /** big glossy eyes. shine: a star in the pupil; yan (Юна): soft and wet, in the cold expressions wide, empty, with a thin crescent glint */ eyes?: 'shine' | 'yan'; /** eye shape: top, bottom, half width, lash weight, outer corner drop, iris scale, lashes */ eyeK?: {top?: number; bot?: number; w?: number; lash?: number; drop?: number; iris?: number; lashes?: number}; /** neat fringe of soft rounded strands instead of the zig-zag */ neat?: boolean; hairLen?: number; /** crescent hair clip instead of the star */ moon?: boolean; /** small scar over his right brow */ scar?: boolean;
+	/** dark hair ends (girls, long hair) */ tips?: string; /** big glossy eyes. shine: a star in the pupil; yan (Юна): soft and wet, in the cold expressions wide, empty, with a thin crescent glint */ eyes?: 'shine' | 'yan' | 'ice'; /** eye shape: top, bottom, half width, lash weight, outer corner drop, iris scale, lashes */ eyeK?: {top?: number; bot?: number; w?: number; lash?: number; drop?: number; iris?: number; lashes?: number}; /** neat fringe of soft rounded strands instead of the zig-zag */ neat?: boolean; hairLen?: number; /** crescent hair clip instead of the star */ moon?: boolean; /** small scar over his right brow */ scar?: boolean;
 	clip?: boolean; glasses?: boolean; stache?: string; adult?: boolean; scrunchie?: string; skin?: string;
 };
 export const LookCtx = React.createContext<CharLook>({});
@@ -39,6 +39,7 @@ export const IRISES: Record<string, IrisPal> = {
 	amber: {dk: '#6a3e12', mid: '#c07c2a', lt: '#f4cc88'},
 	rose: {dk: '#8a1e48', mid: '#e0507e', lt: '#ffb8cc'},
 	grey: {dk: '#2e3440', mid: '#6a7484', lt: '#c4ccd8'},
+	ice: {dk: '#1c4a94', mid: '#4aa2ea', lt: '#bdeeff'},
 	turq: {dk: '#0e5a66', mid: '#2ab4ba', lt: '#a6f0ec'},
 	greyblue: {dk: '#2a3c56', mid: '#6a8cae', lt: '#c4d8ea'},
 	brown: {dk: '#3e2416', mid: '#7a4a2e', lt: '#c89a78'},

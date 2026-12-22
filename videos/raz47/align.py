@@ -49,6 +49,12 @@ for who,sp in(('narrator','n'),('yuna','u'),('yuki','yv')):
             x=y
         span[i]=(who,c0,c1)
         clip[i]=(s,t,a[int(c0*SR):int(c1*SR)].copy(),[(w,max(0,p-c0),max(.03,q-c0)) for w,(p,q) in zip(ws,T)])
+# замены отдельных реплик: patch.json {номер: [файл, [начало, конец] на каждое слово]}
+PF=f'{H}/tts/patch.json'
+for i,v in (json.load(open(PF)).items() if os.path.exists(PF) else []):
+    i=int(i); s,t=[(s,t) for n,s,t in lines if n==i][0]; a=pcm(f'{H}/tts/{v[0]}'); T=v[1:]; ws=t.split(); assert len(ws)==len(T),(i,len(ws),len(T))
+    c0,c1=max(0,T[0][0]-.05),min(len(a)/SR,T[-1][1]+.12)
+    clip[i]=(s,t,a[int(c0*SR):int(c1*SR)].copy(),[(w,p-c0,q-c0) for w,(p,q) in zip(ws,T)])
 print('спаны',{i:(round(b,2),round(c,2)) for i,(w,b,c) in span.items() if w=='yuna'})
 W=[];LN=[];end=0;out=np.zeros(int(SR*300),np.float32)
 for i,s,t in sorted(lines,key=lambda l:ORDER.index(l[0])):

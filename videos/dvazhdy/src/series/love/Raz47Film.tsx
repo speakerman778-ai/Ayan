@@ -10,8 +10,9 @@ import {Cam, FP, FigPos, Hearts, Shot, Side, Vig, Wd, clamp, drawSmooth, ramp, r
 import {BedBack, BedQuilt, Bedroom47, ChairBack, Kitchen47, LAP, LaptopView, MOON, MoonBook, Mug, Omelette, QuiltGrab, Table47} from './Raz47Sets';
 import {Corridor47, FileList, PhonePhotos, RoadNight, SecretDesk, SecretRoom, Shards, TallyPage} from './Raz47Sets2';
 import {AdMark, StickyNote, VideoFail, VpnApp} from './Raz47Vpn';
+import {Pair47} from './Raz47Kiss';
 
-/* «Я уже умирал 47 раз», серия 1 «Не доверяй ей». Рассказчик n, Юна u, Юки y (на записи v). Реплики нумеруются с 1, как в videos/raz47/tts/lines.txt */
+/* «Я уже умирал 47 раз», серия 1 «Не доверяй ей». Рассказчик n, Мио u, Рику y (на записи v). Реплики нумеруются с 1, как в videos/raz47/tts/lines.txt */
 export const RAZ47_SECONDS = data.total;
 const TOTAL = data.total;
 const LINES = (data as unknown as {lines: [string, string, number, number][]}).lines;
@@ -24,7 +25,7 @@ type V2 = [number, number];
 const damp = (t: number, t0: number, w: number, d: number) => (t < t0 ? 0 : Math.exp(-d * (t - t0)) * Math.sin(w * (t - t0)));
 const io = (t: number, a: number, b: number) => ramp(t, a, b);
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const S1 = 0.25, SK = 0.26; // Юна, Юки
+const S1 = 0.25, SK = 0.26; // Мио, Рику
 const eyeU = (y: number) => y - 3610 * S1, eyeK = (y: number) => y - 3610 * SK;
 /** close-up: the eyes land at screen y ≈ 880 */
 const face = (x: number, ey: number, z: number): Cam => [x, ey + 80 / z, z];
@@ -76,18 +77,8 @@ const soft = (t: number, k = 1) => (
 		<ellipse cx={540} cy={880} rx={760} ry={820} fill="url(#r47soft)" opacity={k} />
 		{Array.from({length: 18}).map((_, i) => { const q = (i * 0.37 + t * 0.05) % 1; return <circle key={i} cx={(i * 197) % 1080 + 20 * Math.sin(t * 0.7 + i)} cy={1500 - q * 1000} r={5 + (i % 4) * 3} fill="#fff6d8" opacity={0.55 * Math.sin(Math.PI * q) * k} />; })}</g>
 );
-/** a sleeve going round somebody's back, seen from behind: from the side edge to the hand */
-const Embrace: React.FC<{x: number; y: number; w: number; c: string; sh: string; t: number; dy?: number}> = ({x, y, w, c, sh, t, dy = 40}) => {
-	const q = 3 * Math.sin(t * 1.6);
-	return (
-		<g>{[-1, 1].map((d) => { const yy = y + (d > 0 ? dy : 0), hx = x - d * 8; return <g key={d}>
-			<path d={`M ${x + d * w} ${yy - 34} Q ${x + d * w * 0.55} ${yy - 40 + q} ${hx + d * 40} ${yy - 24 + q} L ${hx + d * 40} ${yy + 26 + q} Q ${x + d * w * 0.55} ${yy + 24 + q} ${x + d * w} ${yy + 40} Z`} fill={c} stroke={OL} strokeWidth={5.5} strokeLinejoin="round" />
-			<path d={`M ${hx + d * 58} ${yy - 20 + q} L ${hx + d * 58} ${yy + 22 + q} M ${x + d * w * 0.7} ${yy + 14} q ${-d * 14} -8 ${-d * 26} 4`} stroke={sh} strokeWidth={5} strokeLinecap="round" fill="none" />
-			<path d={`M ${hx + d * 40} ${yy - 22 + q} Q ${hx + d * 10} ${yy - 34 + q} ${hx - d * 14} ${yy - 22 + q} Q ${hx - d * 28} ${yy + q} ${hx - d * 12} ${yy + 20 + q} Q ${hx + d * 14} ${yy + 30 + q} ${hx + d * 40} ${yy + 24 + q} Z`} fill="#f9dcca" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
-			{[-10, 2, 13].map((v) => <path key={v} d={`M ${hx - d * 20} ${yy + v + q} l ${d * 22} ${-2}`} stroke={OL} strokeWidth={3.4} strokeLinecap="round" />)}
-		</g>; })}</g>
-	);
-};
+/** the kitchen close behind the pair */
+const near47 = (t: number, k: number) => <g><g transform="translate(540 760) scale(1.5) translate(-540 -820)"><Kitchen47 t={t} /></g><rect x={-600} y={-300} width={2400} height={2600} fill="#fff2e0" opacity={0.16} />{soft(t, k)}</g>;
 /** flashback of another morning: the same question */
 const again = (t: number, i: number) => <g>{bed(t, yk(t, 370, 1830, {expr: ['shock', 'worry', 'confused'][i % 3], look: 0.8, tilt: [-6, 4, -2][i % 3], mouth: 0.5 + 0.4 * Math.sin(t * 14), shadow: false, ...GRAB}), yn(t, 800, 1800, {expr: 'sad', look: -0.7, tilt: -6, mouth: 0.05, reachL: [-150, 1330], reachR: [150, 1330]}))}<rect x={-600} y={-300} width={2400} height={2600} fill={['#4a5a9a', '#8a5a7a', '#4a7a8a'][i % 3]} opacity={0.42} /></g>;
 
@@ -198,11 +189,12 @@ const SHOTS: Shot[] = [
 	{t0: W(30, 15) - 0.1, cam: push(face(QX, eyeU(QY), 1.85), 0.1, 3), draw: (t) => kit(t, null, null, {table: false, front: <g>{yn(t, QX, QY, {expr: 'teary', look: 0.7, tilt: -3, reachL: [-150, 1320], reachR: [300, 1380]})}<Tear x={391} y={eyeU(QY) + 22} t={t} at={W(30, 15) + 0.2} /></g>})},
 	{t0: L(31) - 0.2, cam: push(face(PX, eyeK(PY), 1.75), 0.1, 4), draw: (t) => kit(t, null, null, {table: false, front: yk(t, PX, PY, {expr: t > W(31, 1) ? 'sad' : 'teary', look: -0.7, tilt: -7 + 2 * Math.sin(t * 1.7)})})},
 	// the hug: her face over his shoulder, her arms on his back; then the other side
-	{t0: E(31) + 0.3, cam: (lt) => [mix(560, 520, io(lt, 0, 2)), 1060, mix(1.42, 1.6, io(lt, 0, 2))], draw: (t) => { const a = E(31) + 0.3, k = io(t, a, a + 0.5), s = Math.sin(t * 1.4) * 5; return <g><Kitchen47 t={t} />{soft(t, 0.7 * k)}{yn(t, mix(400, 462, k) + s, 1826, {expr: k > 0.8 ? 'kiss' : 'shock', look: 0.4, tilt: 12 * k, mouth: 0.03, reachL: [-330, 900], reachR: [330, 900]})}<Side id="yuki" x={mix(720, 610, k) + s} y={1884} t={t} back look={0} tilt={-7 * k} reachL={[-430, 1010]} reachR={[430, 1010]} />{k > 0.6 && <g opacity={clamp((k - 0.6) / 0.35)}><Embrace x={606 + s} y={1240} w={100} c={CAST.yuna.o.top} sh={CAST.yuna.o.topSh} t={t} /></g>}</g>; }},
-	{t0: E(31) + 1.9, cam: push([560, 1040, 1.6], 0.08, 3), draw: (t) => { const s = Math.sin(t * 1.4) * 5; return <g><Kitchen47 t={t} />{soft(t, 0.8)}{yk(t, 620 + s, 1850, {expr: 'tender', look: -0.4, tilt: -11, flush: 0.25, mouth: 0.03, reachL: [-330, 900], reachR: [330, 900]})}<Side id="yuna" x={490 + s} y={1842} t={t} back look={0} tilt={7} reachL={[-360, 900]} reachR={[360, 900]} /><Embrace x={494 + s} y={1262} w={92} c={CAST.yuki.o.top} sh={CAST.yuki.o.topSh} t={t} dy={64} /></g>; }},
+	{t0: E(31) + 0.3, cam: (lt) => [mix(560, 545, io(lt, 0, 2)), 960, mix(1.0, 1.1, io(lt, 0, 2))], draw: (t, lt) => { const k = io(lt, 0, 0.55); return <g>{near47(t, 0.7 * k)}<Pair47 t={t} gap={mix(110, 0, k)} hug={210 * k} front="g" eyesB={kf(lt, [[0, 1], [0.6, 0.9]])} eyesG={kf(lt, [[0, 1], [0.35, 0.9], [0.8, 0, 'io']])} flushG={0.35 * k} tiltG={mix(4, 9, k)} tiltB={2} cy={790} /></g>; }},
+	{t0: E(31) + 1.9, cam: push([545, 940, 1.12], 0.06, 3), draw: (t, lt) => <g>{near47(t, 0.8)}<Pair47 t={t} hug={210} front="b" eyesB={kf(lt, [[0, 0.75], [0.7, 0.7], [1.1, 0, 'io']])} flushB={0.45} tiltG={8} tiltB={6} cy={790} /></g>},
 	{t0: L(32) - 0.3, cam: push([545, 1010, 1.62], 0.1, 4), draw: (t) => <g><Kitchen47 t={t} />{soft(t)}{yn(t, 420, QY, {expr: 'tender', look: 0.8, tilt: 8, reachL: [-150, 1320], reachR: reachTo(posU(t, 420, QY), 1, [540, 1320])})}{yk(t, 660, PY, {expr: 'blush', flush: 0.5, look: t > E(32) ? 0.5 : -0.6, tilt: t > E(32) + 0.35 ? -4 + 9 * Math.sin((t - E(32) - 0.35) * 7) * Math.exp(-(t - E(32) - 0.35) * 1.6) : -4, mouth: 0.03, reachL: reachTo(posK(t, 660, PY), -1, [546, 1312])})}</g>},
-	// the kiss: the camera glides round them, his head covers the touch, her eyes are closed
-	{t0: E(32) + 1.5, cam: (lt) => [mix(470, 610, io(lt, 0, 3.8)), 960, mix(1.7, 2.05, io(lt, 0, 3.6))], draw: (t, lt) => { const k = io(lt, 0.2, 1.1), px = mix(-70, 70, io(lt, 0, 3.8)), w = Math.sin(t * 1.2) * 3; return <g><g transform={`translate(${-px * 1.2} 0)`}><Kitchen47 t={t} /></g>{soft(t, 1.1)}{yn(t, mix(430, 476, k) + w - px * 0.12, mix(1850, 1836, k), {expr: 'kiss', flush: 0.35, look: 0.3, tilt: mix(4, 9, k), mouth: 0.02, reachL: [-330, 760], reachR: [330, 760]})}<Side id="yuki" x={mix(700, 640, k) + w + px * 0.2} y={1888} t={t} back tilt={mix(-3, -16, k)} lean={-2 * k} reachL={[-380, 1000]} reachR={[380, 1000]} />{k > 0.5 && <g opacity={clamp((k - 0.5) / 0.4)}><Embrace x={640 + w + px * 0.2} y={1200} w={98} c={CAST.yuna.o.top} sh={CAST.yuna.o.topSh} t={t} /></g>}</g>; }, over: (t) => <Hearts x={110} y={960} t={t} at={E(32) + 2.6} n={5} />},
+	// the kiss in profile: he freezes, she leans in, lips meet; then a close-up of the touch
+	{t0: E(32) + 1.0, cam: (lt) => [540, mix(960, 890, io(lt, 0.2, 1.8)), mix(1.0, 1.26, io(lt, 0.1, 1.9))], draw: (t, lt) => { const g = kf(lt, [[0, 150], [0.35, 140], [1.15, 26, 'io'], [1.3, 26], [1.55, 0, 'io']]); return <g>{near47(t, 0.9)}<Pair47 t={t} gap={g} eyesG={kf(lt, [[0, 0.8], [0.6, 0.6], [1.15, 0, 'io']])} eyesB={kf(lt, [[0, 1.1], [0.9, 1.1], [1.5, 0.35, 'io']])} flushG={0.5} flushB={kf(lt, [[0, 0.5], [1.4, 1]])} tiltG={mix(5, 12, io(lt, 0.3, 1.4))} tiltB={mix(0, 5, io(lt, 0.8, 1.5))} /></g>; }},
+	{t0: E(32) + 2.85, cam: (lt) => [540, mix(800, 830, io(lt, 0, 2.2)), mix(1.95, 1.7, io(lt, 0, 2.2))], draw: (t, lt) => <g>{near47(t, 1.1)}<Pair47 t={t} gap={kf(lt, [[0, 0], [0.7, 0], [0.9, 5, 'io'], [1.15, 0, 'io'], [3, 0]])} eyesB={kf(lt, [[0, 0.35], [0.5, 0, 'io']])} flushG={0.7} flushB={1} tiltG={12 + 1.6 * Math.sin(t * 1.6)} tiltB={5 + 1.4 * Math.sin(t * 1.6 + 0.6)} /></g>, over: (t) => <Hearts x={150} y={1020} t={t} at={E(32) + 3.0} n={5} />},
 	{t0: L(33) - 0.4, cam: push([540, 1000, 1.6], 0.08, 4), draw: (t) => <g><Kitchen47 t={t} />{soft(t, 0.8)}{yk(t, 660, PY, {expr: 'shy', flush: 0.9, look: -0.4, tilt: 5, mouth: 0.02, reachL: [-200, 1420]})}{yn(t, 420, QY, {expr: t > L(33) + 0.2 ? 'tender' : 'blush', flush: 0.2, look: 0.8, tilt: 9, reachL: [-150, 1320], reachR: t > L(33) + 0.2 ? reachTo(posU(t, 420, QY), 1, [612, eyeK(PY) + 62]) : [160, 1300]})}</g>},
 	{t0: L(34) - 0.12, cam: (lt) => { const c = face(PX, eyeK(PY), 1.7); return [c[0], c[1], kf(lt, [[0, 1.6], [0.25, 1.9, 'out']])]; }, draw: (t) => <g><Kitchen47 t={t} />{soft(t, 0.4)}{yk(t, PX, PY, {expr: 'scream', flush: 0.9, look: -0.7, tilt: -7 + 3 * Math.sin(t * 8), reachL: [-60, 470], elbowL: [-430, 1000]})}</g>},
 	{t0: E(34) + 0.3, cam: push([530, 1020, 1.45]), draw: (t) => <g><Kitchen47 t={t} />{soft(t, 0.5)}{yn(t, 420, QY, {expr: 'happy', look: 0.6, tilt: 6 + 5 * Math.sin(t * 6), lean: 1.5 * Math.sin(t * 6), mouth: 0.3 + 0.25 * Math.abs(Math.sin(t * 9)), reachR: [60, 420], elbowR: [420, 980], reachL: [-150, 1320]})}{yk(t, 660, PY, {expr: 'pout', flush: 0.8, look: 0.8, tilt: 5, mouth: 0.02, reachL: [170, 1250], elbowL: [-330, 1360], reachR: [-170, 1200], elbowR: [330, 1310]})}</g>},
@@ -253,7 +245,7 @@ const shotAt = (t: number) => { let i = 0; for (let k = 0; k < SHOTS.length; k++
 
 /* ---------- subtitles: white with a black outline, key words yellow / red ---------- */
 const YL = '#ffd84a', RD = '#ff4a5e';
-const HOT: Record<string, string> = {почерк: YL, открывается: RD, юнааа: RD, любимый: YL, кто: YL, опять: YL, сорок: YL, седьмой: YL, семь: YL, где: YL, девушка: YL, два: YL, никогда: RD, я: '', всё: YL, никому: RD, омлет: YL, сахара: YL, влюбляться: YL, вспомнил: YL, машина: RD, дорога: RD, кричала: RD, хватит: RD, произошло: RD, умер: RD, погибаешь: RD, назад: YL, помню: YL, спасти: YL, одна: YL, любишь: YL, прости: YL, поцелую: YL, краснеешь: YL, каждый: '', подожди: YL, запись: YL, повторилось: RD, внимательно: YL, знакомы: RD, позволяй: RD, узнать: RD, быстрее: RD, двадцать: RD, минут: RD};
+const HOT: Record<string, string> = {почерк: YL, открывается: RD, миооо: RD, любимый: YL, кто: YL, опять: YL, сорок: YL, седьмой: YL, семь: YL, где: YL, девушка: YL, два: YL, никогда: RD, я: '', всё: YL, никому: RD, омлет: YL, сахара: YL, влюбляться: YL, вспомнил: YL, машина: RD, дорога: RD, кричала: RD, хватит: RD, произошло: RD, умер: RD, погибаешь: RD, назад: YL, помню: YL, спасти: YL, одна: YL, любишь: YL, прости: YL, поцелую: YL, краснеешь: YL, каждый: '', подожди: YL, запись: YL, повторилось: RD, внимательно: YL, знакомы: RD, позволяй: RD, узнать: RD, быстрее: RD, двадцать: RD, минут: RD};
 type SWd = {text: string; start: number; end: number};
 const PHRASES: SWd[][] = (() => { const out: SWd[][] = []; let cur: SWd[] = []; WORDS.forEach(([w, a, b, , li], i) => { const prev = WORDS[i - 1]; if (cur.length && prev && prev[4] !== li) { out.push(cur); cur = []; } cur.push({text: w.replace(/[«»—]/g, ''), start: a, end: b}); if (i === WORDS.length - 1 || /[.?!:…»]$/.test(w) || cur.length >= 4) { out.push(cur); cur = []; } }); return out; })();
 const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {

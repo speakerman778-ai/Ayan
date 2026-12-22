@@ -134,7 +134,7 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 /* Юна: крупный сияющий глаз. Слоистая радужка, в зрачке звезда; в холодных эмоциях вместо звезды загорается полумесяц */
 const spark = (n: number, R: number, r: number) => Array.from({length: n * 2}).map((_, i) => { const a = (i * Math.PI) / n - Math.PI / 2, q = i % 2 ? r : R; return `${i ? 'L' : 'M'} ${(Math.cos(a) * q).toFixed(1)} ${(Math.sin(a) * q).toFixed(1)}`; }).join(' ') + ' Z';
 const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00, slant: sl0, look, lookY, id, cold, t}) => {
-	const LK = useLook(), yan = LK.eyes === 'yan', void_ = yan && !!cold;
+	const LK = useLook(), ice = LK.eyes === 'ice', yan = ice || LK.eyes === 'yan', void_ = yan && !!cold;
 	const o0 = void_ && o00 > 0.3 ? o00 * 1.04 : o00, slant = void_ ? sl0 * 0.4 : sl0;
 	const I = LK.iris ?? {dk: '#0e5a66', mid: '#2ab4ba', lt: '#a6f0ec'};
 	const cx = side * 126, open = Math.min(1.08, o0);
@@ -157,7 +157,7 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00
 	return (
 		<g>
 			<defs>
-				<linearGradient id={`${id}sg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={I.dk} /><stop offset="0.42" stopColor={I.mid} /><stop offset="0.8" stopColor={I.lt} /><stop offset="1" stopColor="#e8dcff" /></linearGradient>
+				<linearGradient id={`${id}sg`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={I.dk} /><stop offset="0.42" stopColor={I.mid} /><stop offset="0.8" stopColor={I.lt} /><stop offset="1" stopColor={ice ? '#f2fdff' : '#e8dcff'} /></linearGradient>
 				<radialGradient id={`${id}sr`}><stop offset="0" stopColor="#fff" stopOpacity={0.85} /><stop offset="1" stopColor="#fff" stopOpacity={0} /></radialGradient>
 				<clipPath id={`${id}sc`}><path d={shape} /></clipPath>
 			</defs>
@@ -175,13 +175,13 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00
 				{/* rays of the iris */}
 				{Array.from({length: 13}).map((_, i) => { const q = 0.35 + (i * 2.44) / 12; return <line key={i} x1={ix + Math.cos(q) * 40} y1={iy + Math.sin(q) * 50} x2={ix + Math.cos(q) * 64} y2={iy + Math.sin(q) * 79} stroke={i % 2 ? '#fff' : I.mid} strokeWidth={5} opacity={i % 2 ? 0.5 : 0.7} strokeLinecap="round" />; })}
 				<ellipse cx={ix} cy={iy + 56} rx={46} ry={26} fill={`url(#${id}sr)`} />
-				<ellipse cx={ix} cy={iy - 6} rx={40} ry={50} fill={cold ? '#06262e' : '#0b3a46'} />
+				<ellipse cx={ix} cy={iy - 6} rx={40} ry={50} fill={ice ? '#1c3f8c' : cold ? '#06262e' : '#0b3a46'} />
 				<ellipse cx={ix} cy={iy} rx={71} ry={87} fill="none" stroke={I.dk} strokeWidth={8} />
-				{yan ? <ellipse cx={ix} cy={iy - 6} rx={30} ry={40} fill="#062830" /> : cold
+				{ice ? <><ellipse cx={ix} cy={iy - 8} rx={27} ry={37} fill="#0c1f4e" /><path d={`M ${ix - 58} ${iy + 10} A 60 72 0 0 0 ${ix + 58} ${iy + 10} A 66 58 0 0 1 ${ix - 58} ${iy + 10} Z`} fill={I.lt} opacity={0.75} /></> : yan ? <ellipse cx={ix} cy={iy - 6} rx={30} ry={40} fill="#062830" /> : cold
 					? <path d="M 12 -36 A 38 38 0 1 0 12 36 A 44 44 0 0 1 12 -36 Z" transform={`translate(${ix + 4} ${iy - 4}) rotate(18) scale(${0.86 * tw})`} fill="#ffe9a6" />
 					: <path d={spark(6, 45, 17)} transform={`translate(${ix} ${iy - 5}) rotate(8) scale(${tw})`} fill="#fff" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />}
 				{/* gloss */}
-				{yan ? <><ellipse cx={ix - 28} cy={iy - 40} rx={27} ry={22} fill="#fff" transform={`rotate(-24 ${ix - 28} ${iy - 40})`} /><path d={`M ${ix - 44} ${iy + 48} A 60 66 0 0 0 ${ix + 44} ${iy + 48} A 58 48 0 0 1 ${ix - 44} ${iy + 48} Z`} fill="#fff" opacity={0.65} /></> : <ellipse cx={ix - 42} cy={iy - 48} rx={17} ry={14} fill="#fff" opacity={cold ? 0.6 : 1} />}
+				{ice ? <><ellipse cx={ix - 26} cy={iy - 44} rx={24} ry={28} fill="#fff" transform={`rotate(-20 ${ix - 26} ${iy - 44})`} /><ellipse cx={ix + 28} cy={iy + 30} rx={13} ry={16} fill="#fff" opacity={0.92} /><circle cx={ix - 30} cy={iy + 44} r={7 * tw} fill="#fff" /><circle cx={ix + 4} cy={iy + 66} r={6} fill="#fff" opacity={0.9} /><path d={spark(4, 15 * tw, 4)} transform={`translate(${ix + 36} ${iy - 30})`} fill="#fff" /></> : yan ? <><ellipse cx={ix - 28} cy={iy - 40} rx={27} ry={22} fill="#fff" transform={`rotate(-24 ${ix - 28} ${iy - 40})`} /><path d={`M ${ix - 44} ${iy + 48} A 60 66 0 0 0 ${ix + 44} ${iy + 48} A 58 48 0 0 1 ${ix - 44} ${iy + 48} Z`} fill="#fff" opacity={0.65} /></> : <ellipse cx={ix - 42} cy={iy - 48} rx={17} ry={14} fill="#fff" opacity={cold ? 0.6 : 1} />}
 				<circle cx={ix + 42} cy={iy + 44} r={10} fill="#fff" opacity={cold ? 0.4 : 0.95} /><circle cx={ix + 26} cy={iy + 62} r={5} fill="#fff" opacity={0.8} />
 				</>}
 				</g>
@@ -189,6 +189,8 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00
 				<path d={`M ${xi} ${yi - 6} Q ${cx} ${c} ${xo} ${yo - 6} L ${xo} ${yo + 14} Q ${cx} ${c + 56} ${xi} ${yi + 14} Z`} fill="#4a3a7a" opacity={0.26} />
 			</g>
 			{void_ && <g><path d={`M ${xi + side * 4} ${B - 8} Q ${cx} ${B + 40} ${xo - side * 6} ${B - 10} Q ${cx} ${B + 16} ${xi + side * 4} ${B - 8} Z`} fill="#6a4a8a" opacity={0.42} /><path d={`M ${xi} ${yi + 10} C ${xi} ${B * 0.65} ${cx - side * K.w * 0.54} ${B} ${cx} ${B}`} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /><path d={`M ${cx - side * 50} ${B + 26} L ${cx + side * 40} ${B + 30}`} stroke="#6a4a6a" strokeWidth={6} strokeLinecap="round" opacity={0.7} /></g>}
+			{/* double eyelid */}
+			{ice && !void_ && open > 0.5 && <path d={`M ${cx - side * 58} ${a - K.lash * 0.6 - 10} Q ${cx + side * 14} ${a - K.lash - 34} ${xo - side * 2} ${yo - K.lash - 26}`} stroke="#8a5a6a" strokeWidth={7} fill="none" strokeLinecap="round" />}
 			{/* lower lash line: only the outer half, thin */}
 			<path d={`M ${xo - side * 4} ${yo + 16} C ${xo - side * 6} ${B * 0.68} ${cx + side * K.w * 0.56} ${B} ${cx - side * 10} ${B}`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
 			{K.lashes > 1 && <path d={`M ${cx + side * 76} ${B - 26} l ${side * 20} 13`} stroke={INK} strokeWidth={9} strokeLinecap="round" />}
