@@ -35,7 +35,7 @@ export const createFilm = async (gl, words, SC) => {
     { const need = onW ? (Q.steer[1] - .03 + Q.casterC[1] - Q.casterR + yG) : 0; P.steer.position.y = Q.steer[1] - need; P.steerW.forEach((c) => { c.position.y = -.03; c.userData.w.rotation.x = D / Q.casterR; }); }
     P.blow.children.forEach((b, i) => { b.rotation.set(vib * .010 * Math.sin(t * 90 + i), vib * .008 * Math.sin(t * 77 + i * 2), 0); }); bed.userData.wind(ride ? 1 : .25, t);
     // герой: руки на верёвке или на краю одеяла
-    const HP = {t, big: 1.5, smile: .8, brow: .7, yaw: .18, open: .7, wide: 1.06}; let hy = .0;
+    const HP = {t, big: 1.55, smile: .7, brow: .5, yaw: .14, open: .75, wide: 1, roll: .05}; let hy = .0;
     if (onW) { const hL = V(-.33, .30 + .03 * sa, .60 - .35 * sa), hR = V(.33, .30 - .03 * sa, .60 + .35 * sa); HP.holdL = {p: hL, ax: V(-1, -.10, .42), k: V(0, -.35, 1)}; HP.holdR = {p: hR, ax: V(1, -.10, .42), k: V(0, -.35, 1)}; const a = HP.holdL, b = HP.holdR, e = (q, s, l) => q.p.clone().addScaledVector(q.ax.clone().normalize(), l); const eL = bed.userData.ropeEnd(-1), eR = bed.userData.ropeEnd(1);
       bed.userData.setRope([eL.clone().add(V(0, -.05, .0)), eL, V(-.60, .22, 1.99), V(-.50, .235, 1.80), e(a, -1, .16), a.p, e(a, -1, -.09), V(-.12, .19, .53), V(.12, .19, .53), e(b, 1, -.09), b.p, e(b, 1, .16), V(.50, .235, 1.80), V(.60, .22, 1.99), eR, eR.clone().add(V(0, -.05, .0))]); }
     else { Object.assign(HP, {open: 1.0, smile: 0, brow: 1, wide: 1.2, yaw: .35, pitch: .1, armL: V(-.62, .10, .22), armR: V(.60, .75, .35)}); }
