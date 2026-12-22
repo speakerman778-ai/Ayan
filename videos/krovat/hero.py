@@ -3,7 +3,7 @@ import sys; from blib import *
 OUT=sys.argv[1]; r_=np.random.default_rng(5)
 SK=m('skin'); HD=empty('HEAD')
 # голова: вытянутый мальчишеский овал, вздёрнутый нос, острый подбородок
-hd=blob('head',[((0,.004,.165),(.142,.138,.138)),((0,-.006,.104),(.128,.123,.090)),((0,-.020,.076),(.118,.104,.068)),((-.038,-.058,.072),(.062,.060,.052)),((.038,-.058,.072),(.062,.060,.052)),((0,-.050,.034),(.066,.062,.032)),((0,-.139,.104),(.0155,.0165,.0135)),('c',(0,.006,-.05),(0,.006,.05),.034,.042)],SK,HD,.0036,26)
+hd=blob('head',[((0,.004,.165),(.142,.138,.138)),((0,-.004,.122),(.137,.130,.108)),((0,-.012,.094),(.124,.122,.088)),((0,-.018,.076),(.108,.112,.074)),((0,-.129,.104),(.0175,.0265,.0150)),('c',(0,.006,-.05),(0,.006,.05),.034,.042)],SK,HD,.0036,40)
 ears=[blob('ear',[((s*.140,.014,.115),(.014,.028,.040)),((s*.154,.006,.130),(.011,.020,.022)),((s*.149,.008,.088),(.009,.013,.014))],SK,HD,.0036,4) for s in (-1,1)]
 bvh=BVHTree.FromPolygons([v.co for v in hd.data.vertices],[p.vertices for p in hd.data.polygons])
 def face(x,z,off=0): h=bvh.ray_cast(Vector((x,-.5,z)),Vector((0,1,0))); return h[0]+h[1]*off,h[1]
@@ -75,7 +75,7 @@ for i,p in enumerate(sv): v+=[Vector(p)+Vector((0,0,-.011)),Vector(p)+Vector((0,
 st=obj('strap',v,f,m('tred'),parent=HD); q=st.modifiers.new('s','SOLIDIFY'); q.thickness=.005; q.offset=0; st=bake(st,m('tred'),HD); finish(st,cell=0,ang=50)
 export('head',[hd,*ears,hb,H1,H2],HD,col=hair,occ=[mk]); export('mask',[mk,pp,emb,st],HD,occ=[hd,hb])
 export('eye',[e0,*g0],col=COL,ao=0); export('lid',[ld],ao=0); export('browL',brs[0],ao=0,col=hair); export('browR',brs[1],ao=0,col=hair); export('mouth',mo+tth,ao=0); export('line',[ln],ao=0)
-META['face']=dict(eye=[[Yv(p),rotm(e)] for p,e in EYE],brow=[[Yv(p),rotm(e)] for p,e in BROW],mouth=Yv(mp))
+META['face']=dict(eye=[[Yv(p),rotm(e)] for p,e in EYE],brow=[[Yv(p),rotm(e)] for p,e in BROW],mouth=Yv(mp)); FX=np.linspace(-.066,.066,34); FZ=np.linspace(.004,.104,26); META['fmap']=dict(x=[-.066*KK,.066*KK],y=[.004*KK,.104*KK],n=[34,26],z=[round(-(bvh.ray_cast(Vector((x,-.5,z)),Vector((0,1,0)))[0] or Vector((0,-.03,0))).y*KK,5) for z in FZ for x in FX])
 # ---------- торс: пижамная рубашка с планкой, воротником и пуговицами
 to=loft('torso',[(0,.0,-.07),(0,.004,.03),(0,.010,.14),(0,.012,.26),(0,.006,.335),(0,.002,.372)],[.128,.136,.124,.114,.088,.048],m('pj'),80,70,None,fold=.0042,ff=5,flat=.82,seed=2)
 tv=BVHTree.FromPolygons([v.co for v in to.data.vertices],[p.vertices for p in to.data.polygons]); fr=lambda x,z,o=0: (lambda h:h[0]+h[1]*o)(tv.ray_cast(Vector((x,-.6,z)),Vector((0,1,0))))
