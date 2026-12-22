@@ -7,14 +7,15 @@ import numpy as np
 from timing import ST,ORDER,load
 H=os.path.dirname(os.path.abspath(__file__)); SR=44100
 nm=lambda w:re.sub(r'[^а-яё]','',w.lower()).replace('ё','е')
-def pcm(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True,check=True).stdout,'<i2').astype(np.float32)/32768
+def pcm(p,sr=SR): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(sr),'-f','s16le','-'],capture_output=True,check=True).stdout,'<i2').astype(np.float32)/32768
 from faster_whisper import WhisperModel
 M=WhisperModel(os.environ.get('WM','small'),device='cpu',compute_type='int8')
-lines=load(); clip={}
+lines=load(); clip={}; span={}
 for who,sp in(('narrator','n'),('yuna','u'),('yuki','yv')):
     f=[x for x in glob.glob(f'{H}/tts/{who}.*')][0]; a=pcm(f)
-    seg,_=M.transcribe(f,language='ru',word_timestamps=True,vad_filter=False,condition_on_previous_text=False)
-    hw=[(nm(w.word),w.start,w.end) for s in seg for w in s.words if nm(w.word)]
+    cf=f'/tmp/whisper_{who}_{os.path.getsize(f)}.json'
+    if not os.path.exists(cf): seg,_=M.transcribe(pcm(f,16000),language='ru',word_timestamps=True,vad_filter=False,condition_on_previous_text=False); json.dump([(nm(w.word),float(w.start),float(w.end)) for s in seg for w in s.words if nm(w.word)],open(cf,'w'))
+    hw=[tuple(x) for x in json.load(open(cf))]
     tw=[(nm(w),i,k) for i,s,t in lines if s in sp for k,w in enumerate(t.split()) if nm(w)]
     sm=difflib.SequenceMatcher(None,[x[0] for x in tw],[x[0] for x in hw],autojunk=False); at={}
     for tag,i1,i2,j1,j2 in sm.get_opcodes():
@@ -38,9 +39,17 @@ for who,sp in(('narrator','n'),('yuna','u'),('yuki','yv')):
         for w in ws:
             if nm(w): T.append(ks[g][1]); g+=1
             else: T.append(None)
-        for x in range(len(T)):
-            if T[x] is None: pv=T[x-1][1] if x else s0; T[x]=(pv,pv+.05)
+        x=0
+        while x<len(T):   # не распознанные слова — поровну между соседями
+            if T[x]: x+=1; continue
+            y=x
+            while y<len(T) and not T[y]: y+=1
+            pv=T[x-1][1] if x else s0; nx=T[y][0] if y<len(T) else max(e0,c1); nx=max(nx,pv+.04)
+            for z in range(x,y): T[z]=(pv+(nx-pv)*(z-x)/(y-x),pv+(nx-pv)*(z-x+1)/(y-x))
+            x=y
+        span[i]=(who,c0,c1)
         clip[i]=(s,t,a[int(c0*SR):int(c1*SR)].copy(),[(w,max(0,p-c0),max(.03,q-c0)) for w,(p,q) in zip(ws,T)])
+print('спаны',{i:(round(b,2),round(c,2)) for i,(w,b,c) in span.items() if w=='yuna'})
 W=[];LN=[];end=0;out=np.zeros(int(SR*300),np.float32)
 for i,s,t in sorted(lines,key=lambda l:ORDER.index(l[0])):
     if i not in clip: sys.exit('нет реплики %d'%i)
