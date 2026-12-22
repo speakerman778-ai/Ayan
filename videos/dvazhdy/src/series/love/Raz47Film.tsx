@@ -9,6 +9,7 @@ import {OL} from './ZontSets';
 import {Cam, FP, FigPos, Hearts, Shot, Side, Vig, Wd, clamp, drawSmooth, ramp, reachTo, setDbg, setFilm, span, stepPh} from './FigKit';
 import {BedBack, BedQuilt, Bedroom47, ChairBack, Kitchen47, LAP, LaptopView, MOON, MoonBook, Mug, Omelette, QuiltGrab, Table47} from './Raz47Sets';
 import {Corridor47, FileList, PhonePhotos, RoadNight, SecretDesk, SecretRoom, Shards, TallyPage} from './Raz47Sets2';
+import {AdMark, StickyNote, VideoFail, VpnApp} from './Raz47Vpn';
 
 /* «Я уже умирал 47 раз», серия 1 «Не доверяй ей». Рассказчик n, Юна u, Юки y (на записи v). Реплики нумеруются с 1, как в videos/raz47/tts/lines.txt */
 export const RAZ47_SECONDS = data.total;
@@ -34,6 +35,11 @@ const yn = (t: number, x: number, y: number, p: P = {}) => <Side id="yuna" x={x}
 const posK = (t: number, x: number, y: number, o: Partial<FigPos> = {}): FigPos => ({who: 'boy', x, y, s: SK, t, o: CAST.yuki.o, seed: 2.8, ...o});
 const posU = (t: number, x: number, y: number, o: Partial<FigPos> = {}): FigPos => ({who: 'girl', x, y, s: S1, t, o: CAST.yuna.o, seed: 2.8, ...o});
 const solid = (c: string, o = 1) => <rect x={-200} y={-200} width={1480} height={2320} fill={c} opacity={o} />;
+
+/* ---------- QuicVPN ---------- */
+const V0 = E(36) + 5.0, V1 = V0 + 3.3, V3 = E(45) + 0.35, V4 = E(46) + 0.3;
+const SCR = {x: LAP.x, y: LAP.y, w: LAP.w, h: LAP.h};
+const lapZoom = (z: number, n: React.ReactNode) => <g transform={`translate(540 850) scale(${z}) translate(-540 -850)`}><LaptopView>{n}</LaptopView></g>;
 
 /* ---------- physics ---------- */
 const HORN1 = 0.7, CRASH = Math.max(E(1) + 0.15, 3.2), WAKE = CRASH + 1.0, BASS = L(5) + 0.1, HORN2 = E(19) + 2.6, SLAM = L(22) - 0.05;
@@ -216,7 +222,12 @@ const SHOTS: Shot[] = [
 	{t0: L(36) - 0.15, cam: push(face(500, eyeK(1830), 1.65), 0.12, 2), draw: (t) => roomK(t, {expr: 'dread', look: 0.5, tilt: -4}, 480)},
 	{t0: E(36) + 0.7, cam: push([600, 1080, 1.2], 0.12, 2), draw: (t) => { const a = E(36) + 0.7, k = io(t, a, a + 1.0); return <g><SecretRoom t={t} /><SecretDesk x={DX} y={DY} /><Side id="yuki" x={mix(360, 640, k)} y={1800} t={t} back walk={stepPh(t, a, a + 1.0)} tilt={5} reachR={k > 0.9 ? [300, 1280] : undefined} />{cold(0.2)}</g>; }},
 	{t0: E(36) + 2.3, screen: true, cam: [540, 960, 1], draw: (t) => { const a = E(36) + 2.3, s = t - a, m = io(s, 0.3, 1.3), z = 1 + 0.08 * io(s, 0, 3); return <g transform={`translate(540 850) scale(${z}) translate(-540 -850)`}><LaptopView><FileList x={LAP.x} y={LAP.y} w={LAP.w} h={LAP.h} stage="folder" sel={s > 1.3 ? 1 : 0} cur={[mix(300, 560, m), mix(1100, 790, m)]} /></LaptopView></g>; }},
-	{t0: E(36) + 5.0, screen: true, cam: [540, 960, 1], draw: (t) => { const a = E(36) + 5, s = t - a, sc = kf(s, [[0.4, 0], [2.0, 39.6, 'io']]); return <g transform={`translate(540 850) scale(${1.06 + 0.018 * s}) translate(-540 -850)`}><LaptopView><FileList x={LAP.x} y={LAP.y} w={LAP.w} h={LAP.h} stage="files" scroll={sc} sel={s > 2.5 ? 1 : 0} cur={[mix(760, 620, io(s, 1.9, 2.5)), mix(800, 1130, io(s, 1.9, 2.5))]} /></LaptopView></g>; }},
+	{t0: V0, screen: true, cam: [540, 960, 1], draw: (t) => { const a = V0, s = t - a, sc = kf(s, [[0.4, 0], [2.0, 39.6, 'io']]); return <g transform={`translate(540 850) scale(${1.06 + 0.018 * s}) translate(-540 -850)`}><LaptopView><FileList x={LAP.x} y={LAP.y} w={LAP.w} h={LAP.h} stage="files" scroll={sc} sel={s > 2.5 ? 1 : 0} cur={[mix(760, 620, io(s, 1.9, 2.5)), mix(800, 1130, io(s, 1.9, 2.5))]} /></LaptopView></g>; }},
+	// the last file does not open: the note in his own hand, QuicVPN, access
+	{t0: V1, screen: true, cam: [540, 960, 1], draw: (t) => lapZoom(1.1 + 0.02 * (t - V1), <VideoFail {...SCR} s={t - V1} />)},
+	{t0: L(45) - 0.15, cam: push(face(540, eyeK(1830), 1.75), 0.1, 2), draw: (t) => watch(t, {expr: 'confused', look: t > E(45) ? 0.9 : 0, tilt: t > E(45) ? 7 : -5})},
+	{t0: V3, screen: true, cam: [540, 960, 1], draw: (t) => <g transform={`translate(540 880) scale(${1 + 0.05 * (t - V3)}) translate(-540 -880)`}><StickyNote s={t - V3} /></g>, over: () => <AdMark />},
+	{t0: V4, screen: true, cam: [540, 960, 1], draw: (t) => { const s = t - V4, m = io(s, 0.2, 0.85); return lapZoom(1.12 + 0.02 * s, <VpnApp {...SCR} s={s} on0={1.0} cur={[mix(820, 560, m), mix(1090, LAP.y + LAP.h * 0.62, m)]} />); }, over: () => <AdMark />},
 	{t0: PLAY - 1.5, cam: push(face(540, eyeK(1830), 1.8), 0.1, 2), draw: (t) => watch(t, {expr: 'worry', look: 0, tilt: 3, mouth: 0.02})},
 	/* ===== 7. 3:10–3:45 ===== */
 	{t0: PLAY, screen: true, cam: [540, 960, 1], draw: (t) => record(t, {expr: 'panic', prog: prog(t), glitch: 1 - io(t, PLAY, PLAY + 0.8), tilt: 4})},
@@ -242,7 +253,7 @@ const shotAt = (t: number) => { let i = 0; for (let k = 0; k < SHOTS.length; k++
 
 /* ---------- subtitles: white with a black outline, key words yellow / red ---------- */
 const YL = '#ffd84a', RD = '#ff4a5e';
-const HOT: Record<string, string> = {юнааа: RD, любимый: YL, кто: YL, опять: YL, сорок: YL, седьмой: YL, семь: YL, где: YL, девушка: YL, два: YL, никогда: RD, я: '', всё: YL, никому: RD, омлет: YL, сахара: YL, влюбляться: YL, вспомнил: YL, машина: RD, дорога: RD, кричала: RD, хватит: RD, произошло: RD, умер: RD, погибаешь: RD, назад: YL, помню: YL, спасти: YL, одна: YL, любишь: YL, прости: YL, поцелую: YL, краснеешь: YL, каждый: '', подожди: YL, запись: YL, повторилось: RD, внимательно: YL, знакомы: RD, позволяй: RD, узнать: RD, быстрее: RD, двадцать: RD, минут: RD};
+const HOT: Record<string, string> = {почерк: YL, открывается: RD, юнааа: RD, любимый: YL, кто: YL, опять: YL, сорок: YL, седьмой: YL, семь: YL, где: YL, девушка: YL, два: YL, никогда: RD, я: '', всё: YL, никому: RD, омлет: YL, сахара: YL, влюбляться: YL, вспомнил: YL, машина: RD, дорога: RD, кричала: RD, хватит: RD, произошло: RD, умер: RD, погибаешь: RD, назад: YL, помню: YL, спасти: YL, одна: YL, любишь: YL, прости: YL, поцелую: YL, краснеешь: YL, каждый: '', подожди: YL, запись: YL, повторилось: RD, внимательно: YL, знакомы: RD, позволяй: RD, узнать: RD, быстрее: RD, двадцать: RD, минут: RD};
 type SWd = {text: string; start: number; end: number};
 const PHRASES: SWd[][] = (() => { const out: SWd[][] = []; let cur: SWd[] = []; WORDS.forEach(([w, a, b, , li], i) => { const prev = WORDS[i - 1]; if (cur.length && prev && prev[4] !== li) { out.push(cur); cur = []; } cur.push({text: w.replace(/[«»—]/g, ''), start: a, end: b}); if (i === WORDS.length - 1 || /[.?!:…»]$/.test(w) || cur.length >= 4) { out.push(cur); cur = []; } }); return out; })();
 const Subs: React.FC<{t: number; y: number}> = ({t, y}) => {

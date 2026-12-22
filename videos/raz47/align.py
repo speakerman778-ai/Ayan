@@ -4,7 +4,7 @@ python3 align.py ../dvazhdy/src/series/love/raz47_words.json /tmp/voices.wav   �
 Слова берутся из lines.txt, время — из faster_whisper; реплики ставятся не раньше времени сцены по сценарию."""
 import json,re,sys,glob,os,subprocess,wave,difflib
 import numpy as np
-from timing import ST,load
+from timing import ST,ORDER,load
 H=os.path.dirname(os.path.abspath(__file__)); SR=44100
 nm=lambda w:re.sub(r'[^а-яё]','',w.lower()).replace('ё','е')
 def pcm(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True,check=True).stdout,'<i2').astype(np.float32)/32768
@@ -42,17 +42,17 @@ for who,sp in(('narrator','n'),('yuna','u'),('yuki','yv')):
             if T[x] is None: pv=T[x-1][1] if x else s0; T[x]=(pv,pv+.05)
         clip[i]=(s,t,a[int(c0*SR):int(c1*SR)].copy(),[(w,max(0,p-c0),max(.03,q-c0)) for w,(p,q) in zip(ws,T)])
 W=[];LN=[];end=0;out=np.zeros(int(SR*300),np.float32)
-for i,s,t in lines:
+for i,s,t in sorted(lines,key=lambda l:ORDER.index(l[0])):
     if i not in clip: sys.exit('нет реплики %d'%i)
     _,_,x,ws=clip[i]; g=max(.08,np.sqrt(np.mean(x[np.abs(x)>.01]**2)) if (np.abs(x)>.01).any() else .08); x=x*min(4,{1:.24,10:.2}.get(i,.15)/g)
     if s=='v':   # динамик ноутбука
         X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); x=np.tanh(np.fft.irfft(X/(1+(420/np.maximum(f,1))**4)/(1+(f/3300)**6),len(x))*2.2)*.42
     f=min(len(x)//4,441); x[:f]*=np.linspace(0,1,f); x[-f:]*=np.linspace(1,0,f)
-    gap={23:2.9,29:1.4,35:2.0,40:1.2,41:1.4,42:1.5,43:1.6,33:3.6,36:15.4,37:6.6,32:3.2}.get(i,.22)
+    gap={23:2.9,29:1.4,35:2.0,40:1.2,41:1.4,42:1.5,43:1.6,33:3.6,36:15.4,45:10.2,46:1.5,37:5.4,32:3.2}.get(i,.22)
     a0=max(ST[i],end+gap); j=int(a0*SR); out[j:j+len(x)]+=x
     for w,p,q in ws: W.append([w,round(a0+p,2),round(a0+q,2),s,i-1])
-    end=a0+len(x)/SR; LN.append([s,t,round(a0+ws[0][1],2),round(a0+ws[-1][2],2)])
+    end=a0+len(x)/SR; LN.append([i,s,t,round(a0+ws[0][1],2),round(a0+ws[-1][2],2)])
     if a0-ST[i]>1: print('сдвиг',i,round(a0-ST[i],1))
-total=round(end+3.6,2); out=np.tanh(out[:int(total*SR)])
+LN=[l[1:] for l in sorted(LN)]; total=round(end+3.6,2); out=np.tanh(out[:int(total*SR)])
 json.dump({'total':total,'lines':LN,'words':W},open(sys.argv[1],'w'),ensure_ascii=False,indent=0)
 w=wave.open(sys.argv[2],'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype('<i2').tobytes()); w.close(); print('итого',total)
