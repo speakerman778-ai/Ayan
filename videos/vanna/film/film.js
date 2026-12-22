@@ -154,7 +154,7 @@ export const createFilm = async (canvas, words, SC = 1) => {
     // перегрев: ванна краснеет
     const heat = ss(49.6, 51.3, t) * (1 - ss(52.95, 54.3, t)); R.userData.enamel.emissive.setRGB(1, .13, .012); R.userData.enamel.emissiveIntensity = heat * (1.5 + 0.25 * Math.sin(t * 9)); R.userData.enamel.color.set('#ffffff').lerp(new THREE.Color('#8a2a14'), heat);
     // свет в кабине
-    const dark = t > 55.65 && t < 58.55 ? (t < 56.35 ? (Math.sin(t * 47) > 0.1 ? 0.2 : 1) : 1) : 0; const lampOn = t > SNAP.dome && space && !dark ? 1 : 0; if (lampOn || !space) R.userData.bulb.color.setRGB(7, 4.6, 2.1); else R.userData.bulb.color.setRGB(.05, .045, .035); lampL.visible = !!lampOn; lampL.intensity = lampOn ? 5 : 0;
+    const dark = t > 55.65 && t < 58.55 ? (t < 56.35 ? (Math.sin(t * 47) > 0.1 ? 0.2 : 1) : 1) : 0; const lampOn = t > SNAP.dome && space && !dark ? 1 : 0; if (lampOn || !space) R.userData.bulb.color.setRGB(7, 4.6, 2.1); else R.userData.bulb.color.setRGB(.05, .045, .035); lampL.visible = !!lampOn; lampL.intensity = lampOn ? 2 : 0;
     if (dark && t < 56.95) { key.intensity *= 1 - 0.86 * dark; fill.intensity *= .5; S.environmentIntensity *= 0.35; rim.intensity *= 0.7; }
     R.updateMatrixWorld(); lampL.position.copy(R.localToWorld(V(0.1, 2.35, 0.3)));
     // --- вода
@@ -209,7 +209,7 @@ export const createFilm = async (canvas, words, SC = 1) => {
     // --- камера
     const c = sh[3](u, t), cp = V(...c.p), cl = V(...c.l); if (o.local) { R.localToWorld(cp); R.localToWorld(cl); }
     let sx = 0, sy = 0; shakeEv.forEach(([a, s, d]) => { if (t >= a && t < a + d) { const k = s * (1 - (t - a) / d); sx += k * Math.sin(t * 97); sy += k * Math.cos(t * 113); } }); if (env === 'roof' && t > 12.2) { const k = 0.05 * ss(12.2, 12.7, t); sx += k * Math.sin(t * 88); sy += k * Math.cos(t * 101); } if (env === 'sky') { sx += 0.012 * Math.sin(t * 71); sy += 0.012 * Math.cos(t * 83); }
-    cam.fov = c.f; cam.up.set(0, 1, 0); if (o.local) cam.up.applyQuaternion(R.quaternion).lerp(V(0, 1, 0), 0.4).normalize(); cam.position.copy(cp).add(V(sx, sy, 0)); cam.lookAt(cl.x + sx * 0.6, cl.y + sy * 0.6, cl.z); cam.setViewOffset(W, H, 0, 90, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = window.BANNER ? 2 * Math.atan(Math.tan(c.f * Math.PI / 360) * 1.1) * 180 / Math.PI : c.f; cam.up.set(0, 1, 0); if (o.local) cam.up.applyQuaternion(R.quaternion).lerp(V(0, 1, 0), 0.4).normalize(); cam.position.copy(cp).add(V(sx, sy, 0)); cam.lookAt(cl.x + sx * 0.6, cl.y + sy * 0.6, cl.z); cam.setViewOffset(W, H, 0, window.BANNER ? -115 : 90, W, H); /* BANNER: место под баннер сверху */ cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const kt = R.position; const kd = env === 'roof' ? YS.clone().multiplyScalar(20) : env === 'space' ? V(-11, 10, 11) : env === 'moon' ? V(-11, 10, 9) : V(10, 14, 9); key.target.position.copy(kt); key.position.copy(kt).add(kd); rim.target.position.copy(kt); rim.position.copy(kt).add(env === 'roof' ? V(3.4, .6, 3.5) : space ? V(8, 3, -9) : V(-9, 5, -8)); fill.target.position.copy(kt); fill.position.copy(kt).add(env === 'roof' ? V(-3.2, 2.2, 5.5) : space ? V(7, 1, 8) : V(-7, 2, 9)); U.sun.value.copy(kd).normalize(); sky.userData.u.sun.value.copy(V(-9, 5, -8)); [earth.userData.sun, moon.userData.sun].forEach((q) => q.value.copy(env === 'high' ? V(-6, 9, 4) : TE ? V(-7, 5, 12) : V(-11, 9, 5)).normalize());
     sky.position.copy(cam.position); stars.position.copy(cam.position); stars.rotation.y = t * 0.004;
 
