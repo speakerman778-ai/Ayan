@@ -133,8 +133,10 @@ const Eye: React.FC<EyeP> = ({side, open, round, slant, look, lookY, irisK = 1, 
 
 /* Юна: крупный сияющий глаз. Слоистая радужка, в зрачке звезда; в холодных эмоциях вместо звезды загорается полумесяц */
 const spark = (n: number, R: number, r: number) => Array.from({length: n * 2}).map((_, i) => { const a = (i * Math.PI) / n - Math.PI / 2, q = i % 2 ? r : R; return `${i ? 'L' : 'M'} ${(Math.cos(a) * q).toFixed(1)} ${(Math.sin(a) * q).toFixed(1)}`; }).join(' ') + ' Z';
-const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o0, slant, look, lookY, id, cold, t}) => {
-	const I = useLook().iris ?? {dk: '#0e5a66', mid: '#2ab4ba', lt: '#a6f0ec'};
+const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o00, slant: sl0, look, lookY, id, cold, t}) => {
+	const LK = useLook(), yan = LK.eyes === 'yan', void_ = yan && !!cold;
+	const o0 = void_ && o00 > 0.3 ? o00 * 1.04 : o00, slant = void_ ? sl0 * 0.4 : sl0;
+	const I = LK.iris ?? {dk: '#0e5a66', mid: '#2ab4ba', lt: '#a6f0ec'};
 	const cx = side * 126, open = Math.min(1.08, o0);
 	if (open < 0.08) {
 		const xo = cx + side * 92;
@@ -160,21 +162,30 @@ const ShineEye: React.FC<EyeP & {cold?: boolean; t: number}> = ({side, open: o0,
 			</defs>
 			<path d={shape} fill="#fff" />
 			<g clipPath={`url(#${id}sc)`}>
+				{void_ ? <g>
+					{/* the empty stare: a small dim iris floating in the white, no gloss, a trembling pupil */}
+					<ellipse cx={ix} cy={iy + 2} rx={58} ry={70} fill={I.dk} /><ellipse cx={ix} cy={iy + 12} rx={52} ry={56} fill={I.mid} opacity={0.75} /><ellipse cx={ix} cy={iy + 6} rx={42} ry={48} fill={I.dk} />
+					<ellipse cx={ix} cy={iy + 2} rx={26 + 1.5 * Math.sin(t * 13)} ry={32 + 1.5 * Math.sin(t * 13)} fill="#04161c" />
+					<ellipse cx={ix} cy={iy + 2} rx={57} ry={69} fill="none" stroke="#07303a" strokeWidth={8} />
+					<path d={`M ${ix - 34} ${iy + 30} A 44 52 0 0 0 ${ix + 34} ${iy + 30} A 50 40 0 0 1 ${ix - 34} ${iy + 30} Z`} fill={I.lt} opacity={0.9} />
+				</g> : <>
 				<ellipse cx={ix} cy={iy} rx={74} ry={90} fill={`url(#${id}sg)`} />
 				{/* rays of the iris */}
 				{Array.from({length: 13}).map((_, i) => { const q = 0.35 + (i * 2.44) / 12; return <line key={i} x1={ix + Math.cos(q) * 40} y1={iy + Math.sin(q) * 50} x2={ix + Math.cos(q) * 64} y2={iy + Math.sin(q) * 79} stroke={i % 2 ? '#fff' : I.mid} strokeWidth={5} opacity={i % 2 ? 0.5 : 0.7} strokeLinecap="round" />; })}
 				<ellipse cx={ix} cy={iy + 56} rx={46} ry={26} fill={`url(#${id}sr)`} />
 				<ellipse cx={ix} cy={iy - 6} rx={40} ry={50} fill={cold ? '#06262e' : '#0b3a46'} />
 				<ellipse cx={ix} cy={iy} rx={71} ry={87} fill="none" stroke={I.dk} strokeWidth={8} />
-				{cold
+				{yan ? <ellipse cx={ix} cy={iy - 6} rx={30} ry={40} fill="#062830" /> : cold
 					? <path d="M 12 -36 A 38 38 0 1 0 12 36 A 44 44 0 0 1 12 -36 Z" transform={`translate(${ix + 4} ${iy - 4}) rotate(18) scale(${0.86 * tw})`} fill="#ffe9a6" />
 					: <path d={spark(6, 45, 17)} transform={`translate(${ix} ${iy - 5}) rotate(8) scale(${tw})`} fill="#fff" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />}
 				{/* gloss */}
-				<ellipse cx={ix - 42} cy={iy - 48} rx={17} ry={14} fill="#fff" opacity={cold ? 0.6 : 1} />
+				{yan ? <><ellipse cx={ix - 28} cy={iy - 40} rx={27} ry={22} fill="#fff" transform={`rotate(-24 ${ix - 28} ${iy - 40})`} /><path d={`M ${ix - 44} ${iy + 48} A 60 66 0 0 0 ${ix + 44} ${iy + 48} A 58 48 0 0 1 ${ix - 44} ${iy + 48} Z`} fill="#fff" opacity={0.65} /></> : <ellipse cx={ix - 42} cy={iy - 48} rx={17} ry={14} fill="#fff" opacity={cold ? 0.6 : 1} />}
 				<circle cx={ix + 42} cy={iy + 44} r={10} fill="#fff" opacity={cold ? 0.4 : 0.95} /><circle cx={ix + 26} cy={iy + 62} r={5} fill="#fff" opacity={0.8} />
+				</>}
 				{/* shade of the lid */}
 				<path d={`M ${xi} ${yi - 6} Q ${cx} ${c} ${xo} ${yo - 6} L ${xo} ${yo + 14} Q ${cx} ${c + 56} ${xi} ${yi + 14} Z`} fill="#4a3a7a" opacity={0.26} />
 			</g>
+			{void_ && <g><path d={`M ${xi + side * 4} 84 Q ${cx} 132 ${xo - side * 6} 82 Q ${cx} 108 ${xi + side * 4} 84 Z`} fill="#6a4a8a" opacity={0.42} /><path d={`M ${xi} ${yi + 10} C ${xi} 60 ${cx - side * 52} 92 ${cx} 92`} stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /><path d={`M ${cx - side * 50} 116 L ${cx + side * 40} 120`} stroke="#6a4a6a" strokeWidth={6} strokeLinecap="round" opacity={0.7} /></g>}
 			{/* lower lash line: only the outer half, thin */}
 			<path d={`M ${xo - side * 4} ${yo + 16} C ${xo - side * 6} 62 ${cx + side * 54} 92 ${cx - side * 10} 92`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
 			<path d={`M ${cx + side * 76} 66 l ${side * 20} 13`} stroke={INK} strokeWidth={9} strokeLinecap="round" />
@@ -456,7 +467,7 @@ const GirlBust1: React.FC<GirlProps> = ({x, y, s = 1, expr, t = 0, look = 0, loo
 			{/* eyes + brows sit over the fringe like in the reference */}
 			{cfg.eye ? ([-1, 1] as const).map((sd) => (
 				<SpecialEye key={sd} kind={cfg.eye!} cx={sd * 123} cy={-12} side={sd} look={lk} iris={LK.iris?.mid ?? IRIS} irisDk={LK.iris?.dk ?? IRIS_DK} blink={blink} t={t} />
-			)) : LK.eyes === 'shine' ? ([-1, 1] as const).map((sd) => <ShineEye key={sd} side={sd} open={open} round={false} slant={cfg.slant} look={lk} lookY={lookY} t={t} cold={/yandere|evil|rage|angry/.test(expr)} id={`${id}s${sd}`} />) : <>
+			)) : LK.eyes ? ([-1, 1] as const).map((sd) => <ShineEye key={sd} side={sd} open={open} round={false} slant={cfg.slant} look={lk} lookY={lookY} t={t} cold={/yandere|evil|rage|angry/.test(expr)} id={`${id}s${sd}`} />) : <>
 			<Eye side={-1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 1.15 : 1} id={`${id}l`} />
 			<Eye side={1} open={open} round={cfg.round && open > 0.5} slant={cfg.slant} look={lk} lookY={lookY} irisK={cfg.round ? 1.15 : 1} id={`${id}r`} /></>}
 			<Brow side={-1} y={cfg.brow} tilt={cfg.bt} thick={LK.eyes ? 18 : BROW} />
