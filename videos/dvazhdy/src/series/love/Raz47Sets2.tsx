@@ -74,20 +74,87 @@ export const TallyPage: React.FC<{k: number}> = ({k}) => {
 		</g>
 	);
 };
-/** мокрая ночная дорога: фары летят на зрителя. k 0..1 приближение */
-export const RoadNight: React.FC<{t: number; k: number}> = ({t, k}) => {
-	const s = 0.25 + k * k * 2.6, y = 860 + k * 160;
+/** машина спереди: y=0 — асфальт, ширина кузова ≈ 640. roll — крен, steer — поворот колёс */
+export const CarFront: React.FC<{t: number; roll?: number; steer?: number; id?: string}> = ({t, roll = 0, steer = 0, id = 'c47'}) => {
+	const C1 = '#b9323c', C2 = '#8c2230', C3 = '#d9545a', CH = '#cfd6e6', DK = '#171a2c', wip = -34 + 62 * Math.abs(Math.sin(t * 3.4));
+	const both = (n: React.ReactNode) => <>{n}<g transform="scale(-1 1)">{n}</g></>;
 	return (
 		<g>
-			<defs><radialGradient id="r47hl"><stop offset="0" stopColor="#fffbe0" /><stop offset="0.25" stopColor="#ffeeb0" stopOpacity={0.8} /><stop offset="1" stopColor="#ffeeb0" stopOpacity={0} /></radialGradient><linearGradient id="r47n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c1030" /><stop offset="1" stopColor="#2c2c5c" /></linearGradient></defs>
+			<defs>
+				<linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C3} /><stop offset="0.35" stopColor={C1} /><stop offset="1" stopColor={C2} /></linearGradient>
+				<linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b2444" /><stop offset="1" stopColor="#4a5c8c" /></linearGradient>
+				<radialGradient id={`${id}l`}><stop offset="0" stopColor="#ffffff" /><stop offset="0.45" stopColor="#fff6cf" /><stop offset="1" stopColor="#f2d98a" /></radialGradient>
+				<clipPath id={`${id}g`}><path d="M -206 -292 Q -186 -404 -160 -424 Q 0 -446 160 -424 Q 186 -404 206 -292 Q 0 -272 -206 -292 Z" /></clipPath>
+			</defs>
+			<ellipse cx={0} cy={4} rx={352} ry={26} fill="#0a0c1c" opacity={0.75} />
+			{/* tyres: wide, with tread and arches */}
+			{[-1, 1].map((d) => <g key={d} transform={`translate(${d * 252} -66) skewY(${steer * 5}) scale(${1 + 0.1 * Math.abs(steer)} 1)`}><rect x={-48} y={-74} width={96} height={140} rx={26} fill="#14151f" stroke={OL} strokeWidth={8} />{[-26, 0, 26].map((x) => <rect key={x} x={x - 6} y={-66} width={7} height={124} fill="#2b2d3c" />)}{[0, 1, 2, 3, 4].map((i) => { const yy = -64 + ((i * 28 + t * 520) % 140); return yy < 56 ? <path key={i} d={`M -42 ${yy} L 42 ${yy + 8}`} stroke="#07080f" strokeWidth={6} /> : null; })}</g>)}
+			<g transform={`rotate(${roll} 0 -80)`}>
+				{/* underside */}
+				<path d="M -262 -78 L 262 -78 L 236 -40 L -236 -40 Z" fill={DK} stroke={OL} strokeWidth={7} strokeLinejoin="round" />
+				{/* roof + cabin */}
+				<path d="M -246 -286 Q -222 -416 -180 -442 Q 0 -474 180 -442 Q 222 -416 246 -286 Z" fill={C2} stroke={OL} strokeWidth={9} strokeLinejoin="round" />
+				<path d="M -168 -440 Q 0 -466 168 -440" stroke={C3} strokeWidth={9} fill="none" strokeLinecap="round" />
+				<path d="M -206 -292 Q -186 -404 -160 -424 Q 0 -446 160 -424 Q 186 -404 206 -292 Q 0 -272 -206 -292 Z" fill={`url(#${id}w)`} stroke={OL} strokeWidth={8} strokeLinejoin="round" />
+				<g clipPath={`url(#${id}g)`}>
+					{/* seats, driver behind the wheel, mirror */}
+					{both(<path d="M 62 -270 L 66 -352 Q 98 -374 130 -352 L 138 -270 Z M 80 -366 Q 98 -392 116 -366 Z" fill="#10162c" />)}
+					<path d="M 58 -270 Q 60 -330 98 -334 Q 136 -330 140 -270 Z" fill="#26304e" /><ellipse cx={98} cy={-356} rx={24} ry={29} fill="#3a4568" /><path d="M 72 -360 Q 76 -392 98 -390 Q 122 -392 124 -360 Q 98 -374 72 -360 Z" fill="#141a30" />
+					<path d="M 48 -276 A 50 40 0 0 1 148 -276" stroke="#0b0f20" strokeWidth={11} fill="none" /><path d="M 66 -304 L 60 -286 M 130 -304 L 138 -286" stroke="#3a4568" strokeWidth={13} strokeLinecap="round" />
+					<rect x={-30} y={-424} width={60} height={17} rx={7} fill="#0b0f20" />
+					<path d="M -150 -440 L -70 -440 L -150 -260 L -230 -260 Z M -46 -440 L -22 -440 L -102 -260 L -126 -260 Z" fill="#c4d8ff" opacity={0.2} />
+					{Array.from({length: 22}).map((_, i) => <circle key={i} cx={-190 + rn(i + 70) * 380} cy={-420 + rn(i + 90) * 132} r={2.5 + 2.5 * rn(i)} fill="#dcebff" opacity={0.7} />)}
+				</g>
+				{/* wipers */}
+				{[-96, 40].map((x) => <g key={x} transform={`rotate(${wip} ${x} -284)`}><path d={`M ${x} -284 L ${x + 4} -336 M ${x - 14} -384 L ${x + 14} -318`} stroke="#0b0d18" strokeWidth={7} strokeLinecap="round" /></g>)}
+				{/* side mirrors */}
+				{both(<g><path d="M 214 -306 L 248 -316" stroke={OL} strokeWidth={15} /><path d="M 240 -350 Q 304 -356 312 -326 Q 312 -298 286 -294 L 246 -298 Q 236 -322 240 -350 Z" fill={C1} stroke={OL} strokeWidth={8} strokeLinejoin="round" /><path d="M 252 -340 Q 290 -344 298 -330" stroke={C3} strokeWidth={6} fill="none" strokeLinecap="round" /></g>)}
+				{/* body: hood, wings, arches */}
+				<path d="M -222 -292 Q 0 -274 222 -292 Q 292 -276 312 -214 Q 326 -160 318 -84 Q 314 -66 296 -64 Q 288 -140 252 -142 Q 214 -142 206 -70 L -206 -70 Q -214 -142 -252 -142 Q -288 -140 -296 -64 Q -314 -66 -318 -84 Q -326 -160 -312 -214 Q -292 -276 -222 -292 Z" fill={`url(#${id}h)`} stroke={OL} strokeWidth={9} strokeLinejoin="round" />
+				<path d="M -168 -284 Q -140 -240 -132 -206 M 168 -284 Q 140 -240 132 -206" stroke={C2} strokeWidth={7} fill="none" strokeLinecap="round" /><path d="M -204 -278 Q -236 -266 -262 -236 M 204 -278 Q 236 -266 262 -236" stroke="#f08a88" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.8} />
+				<path d="M -86 -268 Q 0 -262 86 -268 L 70 -246 Q 0 -242 -70 -246 Z" fill="#f29a96" opacity={0.35} /><path d="M -290 -210 Q 0 -190 290 -210" stroke={OL} strokeWidth={6} fill="none" />
+				{/* grille with badge */}
+				<path d="M -138 -196 Q 0 -186 138 -196 L 118 -134 Q 0 -126 -118 -134 Z" fill={DK} stroke={CH} strokeWidth={9} strokeLinejoin="round" />{[-182, -167, -152].map((y) => <path key={y} d={`M ${-128 + (y + 182) * 0.3} ${y} Q 0 ${y + 9} ${128 - (y + 182) * 0.3} ${y}`} stroke="#5a637e" strokeWidth={5} fill="none" />)}<ellipse cx={0} cy={-163} rx={25} ry={19} fill={CH} stroke={OL} strokeWidth={5} /><path d={MOON} transform="translate(0 -163) scale(.24)" fill="#34406a" />
+				{/* headlamps: glass, two lenses, daytime strip, indicator */}
+				{both(<g><path d="M 150 -198 Q 236 -210 292 -222 Q 312 -190 308 -160 Q 262 -140 188 -142 Q 158 -160 150 -198 Z" fill="#2a3150" stroke={OL} strokeWidth={8} strokeLinejoin="round" /><path d="M 166 -190 Q 236 -200 286 -210" stroke="#ffffff" strokeWidth={8} fill="none" strokeLinecap="round" /><circle cx={208} cy={-170} r={21} fill={`url(#${id}l)`} stroke="#8c94ae" strokeWidth={5} /><circle cx={258} cy={-176} r={23} fill={`url(#${id}l)`} stroke="#8c94ae" strokeWidth={5} /><path d="M 290 -192 Q 302 -176 298 -164 L 286 -160 Z" fill="#ff9a3c" /></g>)}
+				{/* bumper: intake, fog lamps, plate */}
+				<path d="M -306 -132 Q 0 -108 306 -132" stroke={C2} strokeWidth={7} fill="none" /><path d="M -150 -112 Q 0 -104 150 -112 L 132 -76 L -132 -76 Z" fill={DK} stroke={OL} strokeWidth={7} strokeLinejoin="round" />{[-100, -88].map((y) => <path key={y} d={`M -138 ${y} L 138 ${y}`} stroke="#3c4460" strokeWidth={4} />)}
+				{both(<g><path d="M 172 -116 L 212 -120 L 206 -88 L 164 -84 Z" fill={DK} stroke={OL} strokeWidth={6} strokeLinejoin="round" /><circle cx={189} cy={-102} r={10} fill="#fff3c0" /></g>)}
+				<g><rect x={-74} y={-126} width={148} height={36} rx={5} fill="#f4f6fb" stroke={OL} strokeWidth={6} /><text x={-6} y={-99} textAnchor="middle" fontFamily={COND} fontWeight={700} fontSize={29} fill="#1a1f36">К 047 РА</text><line x1={50} y1={-123} x2={50} y2={-93} stroke={OL} strokeWidth={3} /></g>
+				{/* rain spray off the metal */}
+				{Array.from({length: 16}).map((_, i) => { const q = (rn(i) + t * 3) % 1, x = -300 + rn(i + 11) * 600; return <path key={i} d={`M ${x} ${-296 - q * 26} l ${(x / 300) * 9} -12`} stroke="#e4eeff" strokeWidth={4} opacity={0.7 * (1 - q)} strokeLinecap="round" />; })}
+			</g>
+			{/* water thrown by the wheels */}
+			{[-1, 1].map((d) => <g key={d}>{Array.from({length: 12}).map((_, i) => { const q = (rn(i + (d > 0 ? 20 : 0)) + t * 2.4) % 1; return <ellipse key={i} cx={d * (296 + q * 190 * (0.5 + rn(i)))} cy={-q * 130 * rn(i + 4) - 6 + q * q * 60} rx={13 * (1 - q) + 4} ry={8 * (1 - q) + 3} fill="#bcd0f4" opacity={0.65 * (1 - q)} />; })}</g>)}
+		</g>
+	);
+};
+/** мокрая ночная дорога: машина летит на зрителя. k 0..1 приближение */
+export const RoadNight: React.FC<{t: number; k: number}> = ({t, k}) => {
+	const q0 = Math.max(0, k), s = 0.34 + 0.35 * q0 + 1.15 * q0 ** 3, y = 1010 + 60 * q0 + 520 * q0 ** 2.4, sw = q0 > 0.35 ? Math.sin(t * 7) * (q0 - 0.35) : 0, cx = 560 - 30 * q0 + sw * 34;
+	return (
+		<g>
+			<defs>
+				<radialGradient id="r47hl"><stop offset="0" stopColor="#fffbe0" stopOpacity={0.95} /><stop offset="0.22" stopColor="#ffeeb0" stopOpacity={0.5} /><stop offset="1" stopColor="#ffeeb0" stopOpacity={0} /></radialGradient>
+				<linearGradient id="r47n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b0f2c" /><stop offset="0.5" stopColor="#2b2f62" /></linearGradient>
+				<linearGradient id="r47rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a3d66" /><stop offset="1" stopColor="#1f2242" /></linearGradient>
+				<linearGradient id="r47rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2b8" stopOpacity={0.75} /><stop offset="1" stopColor="#fff2b8" stopOpacity={0} /></linearGradient>
+				<linearGradient id="r47lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffd890" stopOpacity={0.45} /><stop offset="1" stopColor="#ffd890" stopOpacity={0} /></linearGradient>
+			</defs>
 			<rect width={1080} height={1920} fill="url(#r47n)" />
-			{Array.from({length: 10}).map((_, i) => <g key={i}><rect x={i * 116 - 20} y={860 - 180 - 240 * rn(i)} width={104} height={460} fill={i % 2 ? '#1a1e44' : '#20254e'} />{[0, 1, 2, 3].map((j) => <rect key={j} x={i * 116 + 4 + (j % 2) * 40} y={720 + Math.floor(j / 2) * 54} width={20} height={28} fill={rn(i * 4 + j) > 0.5 ? '#ffd88a' : '#2c3264'} />)}</g>)}
-			<path d="M 420 880 L 660 880 L 1500 1920 L -420 1920 Z" fill="#2a2c4c" stroke={OL} strokeWidth={8} />
-			{[0, 1, 2, 3].map((i) => { const q = ((i / 4 + t * 0.8) % 1) ** 2; return <path key={i} d={`M ${540 - 5 - q * 26} ${890 + q * 1000} l ${10 + q * 52} 0 l ${4 + q * 10} ${20 + q * 140} l ${-18 - q * 72} 0 Z`} fill="#e8ecf8" opacity={0.8} />; })}
-			{[-1, 1].map((d) => <g key={d}><ellipse cx={540 + d * 105 * s} cy={y + 470 * s * 0.6} rx={46 * s} ry={260 * s} fill="#ffeeb0" opacity={0.28} /></g>)}
-			<g transform={`translate(540 ${y}) scale(${s})`}><path d="M -160 60 L -150 -20 Q -140 -40 -110 -44 L -84 -120 Q -78 -134 -60 -134 L 60 -134 Q 78 -134 84 -120 L 110 -44 Q 140 -40 150 -20 L 160 60 Z" fill="#16182e" stroke={OL} strokeWidth={8} /><path d="M -78 -48 L -58 -116 L 58 -116 L 78 -48 Z" fill="#3a4274" /><rect x={-60} y={6} width={120} height={26} rx={6} fill="#3a3e5c" /></g>
-			{[-1, 1].map((d) => <circle key={d} cx={540 + d * 118 * s} cy={y} r={210 * s} fill="url(#r47hl)" />)}
-			{Array.from({length: 60}).map((_, i) => { const q = (rn(i) + t * (2 + rn(i + 3))) % 1; return <line key={i} x1={rn(i + 60) * 1140 - q * 60} y1={-80 + q * 2050} x2={rn(i + 60) * 1140 - q * 60 - 14} y2={q * 2050} stroke="#cfdcff" strokeWidth={4} opacity={0.5} strokeLinecap="round" />; })}
+			{Array.from({length: 11}).map((_, i) => { const h = 260 + 260 * rn(i), x = i * 108 - 40; return <g key={i}><rect x={x} y={960 - h} width={100} height={h + 20} fill={i % 2 ? '#191d44' : '#20254f'} stroke="#12152f" strokeWidth={5} />{Array.from({length: 12}).map((_, j) => <rect key={j} x={x + 14 + (j % 3) * 27} y={960 - h + 24 + Math.floor(j / 3) * 52} width={16} height={26} fill={rn(i * 12 + j) > 0.62 ? '#ffd88a' : '#2b3166'} />)}</g>; })}
+			{/* pavement, kerb, road */}
+			<path d="M 0 960 L 1080 960 L 1080 1920 L 0 1920 Z" fill="#2c3058" /><path d="M 400 950 L 700 950 L 1560 1920 L -480 1920 Z" fill="#565b86" stroke={OL} strokeWidth={6} /><path d="M 412 950 L 688 950 L 1480 1920 L -400 1920 Z" fill="url(#r47rd)" stroke={OL} strokeWidth={6} />
+			{[0, 1, 2, 3, 4].map((i) => { const q = ((i / 5 + t * 0.9) % 1) ** 2.2; return <path key={i} d={`M ${548 - 4 - q * 22} ${956 + q * 960} l ${8 + q * 44} 0 l ${3 + q * 10} ${14 + q * 150} l ${-14 - q * 64} 0 Z`} fill="#e4e8f6" opacity={0.75} />; })}
+			{/* puddles with light in them */}
+			{Array.from({length: 9}).map((_, i) => { const q = ((rn(i + 5) + t * 0.9) % 1) ** 2.2, x = 548 + (rn(i + 15) - 0.5) * (260 + 1500 * q); return <g key={i}><ellipse cx={x} cy={965 + q * 960} rx={16 + 130 * q} ry={3 + 20 * q} fill="#7f92cc" opacity={0.4} /><ellipse cx={x - 8 * q} cy={962 + q * 960} rx={9 + 70 * q} ry={1.5 + 7 * q} fill="#ffe9b0" opacity={0.35} /></g>; })}
+			{/* lamp posts run past on both sides */}
+			{[-1, 1].map((d) => [0, 1, 2].map((i) => { const q = ((i / 3 + t * 0.55 + (d > 0 ? 0.16 : 0)) % 1) ** 2.4, x = 548 + d * (190 + 1050 * q), b = 958 + 760 * q, z = 0.3 + 2.6 * q; return <g key={`${d}${i}`} transform={`translate(${x} ${b}) scale(${z * -d} ${z})`}><path d="M 34 -286 L 150 0 L -70 0 Z" fill="url(#r47lc)" /><path d="M -5 0 L -4 -290 Q -2 -312 36 -308" stroke="#141733" strokeWidth={10} fill="none" strokeLinecap="round" /><path d="M 22 -312 L 62 -308 L 56 -292 L 24 -294 Z" fill="#141733" /><ellipse cx={40} cy={-291} rx={17} ry={6} fill="#fff0c0" /></g>; }))}
+			{/* reflections of the lamps on the wet road, the car, its glow */}
+			{[-1, 1].map((d) => <path key={d} d={`M ${cx + d * 233 * s - 34 * s} ${y} L ${cx + d * 233 * s + 34 * s} ${y} L ${cx + d * 262 * s + 60 * s} ${y + 560 * s} L ${cx + d * 262 * s - 60 * s} ${y + 560 * s} Z`} fill="url(#r47rf)" />)}
+			<g transform={`translate(${cx} ${y + Math.sin(t * 31) * 2.4 * s}) scale(${s})`}><CarFront t={t} roll={sw * 5 + 0.5 * Math.sin(t * 23)} steer={sw * 2.4} /></g>
+			{[-1, 1].map((d) => <g key={d}><circle cx={cx + d * 233 * s} cy={y - 173 * s} r={190 * s} fill="url(#r47hl)" opacity={0.85} /><path d={`M ${cx + d * 233 * s - 260 * s} ${y - 173 * s} L ${cx + d * 233 * s + 260 * s} ${y - 173 * s}`} stroke="#fff8da" strokeWidth={5 * s} opacity={0.5} strokeLinecap="round" /></g>)}
+			{Array.from({length: 70}).map((_, i) => { const q = (rn(i) + t * (2 + rn(i + 3))) % 1; return <line key={i} x1={rn(i + 60) * 1140 - q * 60} y1={-80 + q * 2050} x2={rn(i + 60) * 1140 - q * 60 - 16} y2={q * 2050 + 10} stroke="#cfdcff" strokeWidth={4} opacity={0.45} strokeLinecap="round" />; })}
 		</g>
 	);
 };
