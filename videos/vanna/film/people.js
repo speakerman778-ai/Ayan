@@ -16,7 +16,7 @@ export const part = (n, ink) => group(...PT[n].map(([k, g]) => { const u = ['tel
 const setM = (o, [p, m]) => { o.position.set(...p); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1)); o.userData.q0 = o.quaternion.clone(); o.userData.p0 = o.position.clone(); return o; };
 // рукав/нога: трубка вдоль плавной кривой плечо–локоть–кисть со складками
 const NS = 34, NR = 22;
-const limb = (rad, m, fold, tip, l1, l2, puff = 0) => {
+export const limb = (rad, m, fold, tip, l1, l2, puff = 0) => {
   const g = new THREE.BufferGeometry(), P = new Float32Array((NS + 1) * (NR + 1) * 3), U = new Float32Array((NS + 1) * (NR + 1) * 2), I = []; for (let j = 0; j <= NS; j++) for (let i = 0; i <= NR; i++) { const k = j * (NR + 1) + i; U[k * 2] = i / NR; U[k * 2 + 1] = j / NS * (l1 + l2) / 1.8 / .208; if (j < NS && i < NR) I.push(k, k + 1, k + NR + 1, k + 1, k + NR + 2, k + NR + 1); }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(I); const me = inked(mesh(g, m, {uv: true})); me.frustumCulled = false; const G = group(me, tip); tip.children.forEach((q) => (q.frustumCulled = false));
   const T = V(), N = V(), Bn = V(), c = V(), a = V(), b = V();
