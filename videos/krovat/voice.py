@@ -8,14 +8,15 @@ st=[float(x) for x in re.findall(r"silence_start: ([\d.]+)",log)];en=[float(x) f
 cuts=[]
 for s,e in zip(st,en):
     k=next((v for a,v in BIG.items() if abs(float(a)-s)<.05),.2)*T
-    if e-s>k+.02: cuts.append((s+k*.45,e-k*.55))
+    if e-s>k+.02: cuts.append((s+k*.45,e-k*.55,0))
+    elif k>.4 and k>e-s+.02: cuts.append(((s+e)/2,(s+e)/2,k-(e-s))) # паузу длиннее записанной добираем тишиной
 out=[];p=0
-for a,b in cuts: out.append(raw[int(p*SR):int(a*SR)]);p=b
+for a,b,z in cuts: out+=[raw[int(p*SR):int(a*SR)],np.zeros(int(z*SR),np.float32)];p=b
 out.append(raw[int(p*SR):]);np.concatenate(out).astype(np.float32).tofile('/tmp/v.f32')
 sh(f"ffmpeg -v error -y -f f32le -ac 1 -ar {SR} -i /tmp/v.f32 -af atempo={T},adelay={int(L*1000)},loudnorm=I=-16:TP=-1.5 -ar {SR} tts/voice_fit.wav")
 def m(t):
     d=0
-    for a,b in cuts: d+=b-a if t>=b else max(0,t-a)
+    for a,b,z in cuts: d+=b-a-z if t>=b else max(0,t-a)
     return round((t-d)/T+L,3)
 j=json.load(open('tts/words_raw.json'));j=j if isinstance(j,list) else j['words'];w=[]
 for x in j:
