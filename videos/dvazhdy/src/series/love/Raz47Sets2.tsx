@@ -92,7 +92,7 @@ export const RoadNight: React.FC<{t: number; k: number}> = ({t, k}) => {
 	);
 };
 /** осколки стекла поверх кадра */
-export const Shards: React.FC<{k: number}> = ({k}) => <g>{Array.from({length: 26}).map((_, i) => { const a = i * 2.4, r = 120 + k * (500 + 700 * rn(i)), s = 0.6 + 1.8 * rn(i + 7); return <path key={i} d="M 0 -40 L 26 10 L -4 40 L -24 4 Z" transform={`translate(${540 + Math.cos(a) * r} ${960 + Math.sin(a) * r * 1.3}) rotate(${i * 50 + k * 220 * (rn(i + 2) - 0.5)}) scale(${s})`} fill={i % 2 ? '#e4f2ff' : '#b4cdf0'} stroke="#fff" strokeWidth={4} opacity={0.85} />; })}</g>;
+export const Shards: React.FC<{k: number}> = ({k}) => <g>{Array.from({length: 40}).map((_, i) => { const a = i * 2.4 + rn(i + 50), r = 40 + 420 * rn(i + 21) + k * (260 + 1100 * rn(i)), s = 0.5 + 2.6 * rn(i + 7) ** 2; return <path key={i} d="M 0 -40 L 26 10 L -4 40 L -24 4 Z" transform={`translate(${540 + Math.cos(a) * r} ${960 + Math.sin(a) * r * 1.3}) rotate(${i * 50 + k * 220 * (rn(i + 2) - 0.5)}) scale(${s})`} fill={i % 2 ? '#e4f2ff' : '#b4cdf0'} stroke="#fff" strokeWidth={4} opacity={0.85} />; })}</g>;
 
 /** коридор в перспективе: дверь в конце, открыта на open 0..1, холодный свет */
 export const Corridor47: React.FC<{t: number; open?: number; cold?: number}> = ({t, open = 0.25, cold = 1}) => {
