@@ -17,7 +17,7 @@ export const dynCam = (cam, {t, s = 0, len = 9, i = 0, hits = [], hand = 1, punc
 };
 // --- поверх 3D, до надписей: вспышка удара и линии скорости по краям (центр кадра чистый). c — canvas 1080x1920
 export const dynFx = (c, {t, hits = [], speed = 0, col = '255,255,255'}) => {
-  let L = speed, W = 0; for (const [h, a] of hits) { const q = t - h; if (q >= 0) { L = Math.max(L, a * dec(q, 5.5)); W = Math.max(W, .38 * a * dec(q, 22)); } }
+  let L = speed, W = 0; for (const [h, a] of hits) { const q = t - h; if (q >= 0) { L = Math.max(L, a * dec(q, 5.5)); W = Math.max(W, .27 * a * dec(q, 22)); } }
   if (W > .01) { c.fillStyle = `rgba(${col},${W})`; c.fillRect(0, 0, 1080, 1920); }
   if (L > .04) { const fr = Math.floor(t * 30); c.save(); c.translate(540, 860); for (let i = 0; i < 46; i++) { const a = (i + rnd(i + fr * 3)) / 46 * TAU, r0 = 620 + 420 * rnd(i * 3 + fr) + 260 * (1 - L), r1 = 1500, w = (.004 + .010 * rnd(i + fr)) * L, C = Math.cos, S = Math.sin; c.fillStyle = `rgba(255,255,255,${.55 * L})`; c.beginPath(); c.moveTo(C(a) * r0, S(a) * r0); c.lineTo(C(a - w) * r1, S(a - w) * r1); c.lineTo(C(a + w) * r1, S(a + w) * r1); c.fill(); } c.restore(); }
 };
