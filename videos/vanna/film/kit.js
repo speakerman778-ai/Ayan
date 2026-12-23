@@ -67,9 +67,9 @@ const ghostMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false,
 const ghostLine = new THREE.LineBasicMaterial({color: new THREE.Color(.5, 2.2, .7), transparent: true, opacity: 0.9}), flashMat = new THREE.MeshBasicMaterial({color: new THREE.Color(1.2, 4, 1.4)});
 export const setMode = (part, mode) => {
   if (part.userData.mode === mode) return; part.userData.mode = mode; const list = []; part.traverse((m) => list.push(m));
-  list.forEach((m) => { if (m.userData.edge) { m.visible = mode === 'ghost'; return; } if (m.userData.hull) { m.visible = mode === 'solid'; return; } if (!m.isMesh || m.userData.skip) return;
+  list.forEach((m) => { if (m.userData.edge) { m.visible = mode === 'ghost' || mode === 'edge'; return; } if (m.userData.hull) { m.visible = mode === 'solid' || mode === 'edge'; return; } if (!m.isMesh || m.userData.skip) return;
     if (mode === 'ghost' && !m.userData.edged && m.geometry.attributes.position.count < 9000) { m.userData.edged = true; const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 32), ghostLine); e.userData.edge = true; m.add(e); }
-    m.material = mode === 'ghost' ? ghostMat : mode === 'flash' ? flashMat : m.userData.mat; m.castShadow = mode === 'solid' && !m.userData.mat.transparent; });
+    m.material = mode === 'ghost' ? ghostMat : mode === 'flash' ? flashMat : m.userData.mat; m.castShadow = (mode === 'solid' || mode === 'edge') && !m.userData.mat.transparent; });
 };
 // ---- пулы частиц (функция времени, без накопления)
 export class Pool {
