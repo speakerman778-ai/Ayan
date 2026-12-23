@@ -18,7 +18,7 @@ const setM = (o, [p, m]) => { o.position.set(...p); o.quaternion.setFromRotation
 const NS = 34, NR = 22;
 export const limb = (rad, m, fold, tip, l1, l2, puff = 0) => {
   const g = new THREE.BufferGeometry(), P = new Float32Array((NS + 1) * (NR + 1) * 3), U = new Float32Array((NS + 1) * (NR + 1) * 2), I = []; for (let j = 0; j <= NS; j++) for (let i = 0; i <= NR; i++) { const k = j * (NR + 1) + i; U[k * 2] = i / NR; U[k * 2 + 1] = j / NS * (l1 + l2) / 1.8 / .208; if (j < NS && i < NR) I.push(k, k + 1, k + NR + 1, k + 1, k + NR + 2, k + NR + 1); }
-  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(I); const me = inked(mesh(g, m, {uv: true})); me.frustumCulled = false; const G = group(me, tip); tip.children.forEach((q) => (q.frustumCulled = false));
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(I); const me = inked(mesh(g, m, {uv: true})); me.frustumCulled = false; me.userData.dyn = me.children[0].userData.dyn = true; const G = group(me, tip); tip.children.forEach((q) => (q.frustumCulled = false));
   const T = V(), N = V(), Bn = V(), c = V(), a = V(), b = V();
   G.userData.set = (s, t, pole, bend = 0) => {
     const d = t.clone().sub(s); let L = d.length(); const mx = l1 + l2 - .004; if (L > mx) { d.multiplyScalar(mx / L); L = mx; } const e = s.clone().add(d), n = d.clone().normalize(), x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = pole.clone().addScaledVector(n, -pole.dot(n)).normalize(), k = s.clone().addScaledVector(n, x).addScaledVector(p, y);
@@ -58,6 +58,6 @@ export const makePerson = (zina, W = null) => {   // W — зимняя одеж
     sweat.forEach((d, i) => { const k = (t * 1.1 + i * .33) % 1; d.visible = sweaty > 0; d.position.set([-.19, .15, .235][i], .40 - k * .3, [.235, .255, .16][i]); const z = sweaty * Math.min(1, k * 5) * (1 - k * k); d.scale.set(z, z * 1.5, z); });
   };
   if (W) { body.children.filter((c) => c.children.some((m) => m.userData.mat && m.userData.mat === cmat('tel'))).forEach((c) => (c.visible = false)); body.add(W.torso); cap.visible = false; head.add(W.cap); shorts.traverse((m) => { if (m.userData.mat) m.material = m.userData.mat = W.pants; }); hands.flat().forEach((h) => h.traverse((m) => { if (m.userData.mat) m.material = m.userData.mat = W.hand; })); feet.forEach((f) => { f.children[0].visible = false; f.add(W.boot()); }); }
-  G0.userData.body = body; G0.userData.head = head; return G0;
+  G0.userData.body = body; G0.userData.head = head; G0.userData.arms = arms; return G0;
 };
 export const makeDuck = () => { const g = part('duck'); g.children.forEach((m) => (m.castShadow = true)); const o = group(g); g.scale.setScalar(1.12); return o; };
