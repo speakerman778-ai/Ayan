@@ -4,7 +4,7 @@ const orb = (az, el, d, l, f = 40) => { const a = az * Math.PI / 180, e = el * M
 const W0 = words.map((w) => ({...w, k: w.w.replace(new RegExp('[^А-Яа-яёЁA-Za-z-]', 'g'), '')})), at = (w, n = 1) => { let i = 0; for (const q of W0) if (q.k === w && ++i === n) return q.s; throw new Error('нет слова ' + w + n); };
 export const C = {moz: at('можно'), ne: at('не'), upr: at('Управдом'), otp: at('отпуск'), dom: at('Дом'), kaz: at('каждая'), mos: at('Мощности'), pr1: at('Правда'), ule: at('улетает'), vme: at('Вместе'), p1: at('Поэтому'), obr: at('обручами'), kak: at('как'), rev: at('Ракеты'), dro: at('во'), vzl: at('взлетает'), no1: at('Но'), zav: at('заваливается'), p2: at('Поэтому', 2), ves: at('весь'), vyr: at('Дом', 2), tep: at('Теперь'), sem: at('Семьдесят'), sv1: at('Свисток'), sv2: at('Два'), obh: at('Дом', 3), vle: at('влетает'), za: at('За'), p3: at('Поэтому', 3), che: at('через'), pr2: at('Правда', 2), kud: at('куда'), p4: at('Поэтому', 4), vpn: at('QuicVPN'), on: at('Он'), pod: at('подсмотреть'), tuc: at('Туча'), tut: at('тут'), p5: at('Поэтому', 5), odi: at('в', 3 + 0) , dev: at('Девять'), sad: at('садятся'), net: at('не', 2), pla: at('пластиковые'), bab: at('Бабушка'), udo: at('Отпуск'), pr3: at('Правда', 3), tol: at('Толик'), end: W0[W0.length - 1].e};
 C.odi = W0.filter((q) => q.k === 'в' && q.s > C.p5)[0].s; export const DUR = Math.ceil((C.end + 2.4) * 2) / 2;
-export const SNAP = {tear: C.ule + .15, band: C.p1 + (C.obr - C.p1) * .62, vpn: C.vpn + .3, dry: C.tut + .55};
+export const SNAP = {tear: C.ule + .15, band: C.p1 + (C.obr - C.p1) * .62, vpn: C.vpn + .05, dry: C.tut + .55};
 const AX = -5.6, HH = 29.7, HD = 5.7, R = (y) => y + HH;   // Аркадий на крыше
 const roof = (u, f = 47, k = 0) => ({p: [AX + 5.2 - .5 * u, HH + 3.5 - k, HD + 2.3 + .3 * u], l: [AX - .1, HH + 1.85, HD + .42], f, att: 1});
 export const SHOTS = [
@@ -37,7 +37,7 @@ export const SHOTS = [
   [C.za, (u) => ({p: [-5.2 - .3 * u, HH + 3.1, HD + 7.2], l: [AX + .1, HH + 1.6, HD], f: 42, att: 1}), {w: 'm', y: () => 120, ark: 'look', e: 8}],
   [C.p3, (u) => ({ph: 1, f: 47 - 2 * u}), {w: 'm', y: () => 120, ark: 'phone', scr: 'map', ad: 1, e: 8}],
   [C.che, (u, s) => ({p: [-14, 25, 60], l: [2 + 2 * u, 27.5, 0], f: 50}), {w: 'm', fog: .45, y: () => 120, th: 1, plane: 1, ad: 1, plate: ['ОТКРЫТЫЙ ВАЙФАЙ', '#ffb02a'], wifi: 1}],
-  [C.pr2, (u) => ({p: [2.05 - .2 * u, 2.05, .55], l: [.02, 1.52, -.68], f: 40}), {w: 'i', cab: 'spy', ad: 1}],
+  [C.pr2, (u) => ({p: [1.80 - .12 * u, 2.05, .62], l: [.02, 1.52, -.68], f: 44}), {w: 'i', cab: 'spy', ad: 1}],
   [C.kud, (u) => ({cp: 1, f: 47 - 3 * u}), {w: 'i', cab: 'spy', ad: 1, plate: ['МАРШРУТ ВИДЕН ЧУЖИМ', '#ff3b2a']}],
   [C.p4, (u) => ({ph: 1, f: 47 - 3 * u}), {w: 'm', y: () => 120, ark: 'phone', scr: 'vpn', ad: 1, e: 8}],
   [C.on, (u) => orb(24 - 10 * u, 8, 76, [0, 15, 0], 42), {w: 'm', fog: .5, y: () => 120, th: 1, shield: 1, ad: 1, sig: 1}],
