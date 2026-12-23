@@ -1,0 +1,3 @@
+import {createFilm} from './film.js'; let film, out, ctx, gl;
+window.init = async () => { await document.fonts.load('900 40px Inter'); gl = document.getElementById('c'); out = document.createElement('canvas'); out.width = 1080 * SCALE; out.height = 1920 * SCALE; ctx = out.getContext('2d', {alpha: false}); film = await createFilm(gl, SCALE); };
+window.shot = async (t, k = .95) => { film.update(t); const e = film.r.getContext().getError(); if (e) console.error('GL', e); ctx.drawImage(gl, 0, 0); const b = await new Promise((ok) => out.toBlob(ok, 'image/jpeg', k)), u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
