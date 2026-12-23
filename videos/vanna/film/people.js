@@ -58,6 +58,6 @@ export const makePerson = (zina, W = null) => {   // W — зимняя одеж
     sweat.forEach((d, i) => { const k = (t * 1.1 + i * .33) % 1; d.visible = sweaty > 0; d.position.set([-.19, .15, .235][i], .40 - k * .3, [.235, .255, .16][i]); const z = sweaty * Math.min(1, k * 5) * (1 - k * k); d.scale.set(z, z * 1.5, z); });
   };
   if (W) { body.children.filter((c) => c.children.some((m) => m.userData.mat && m.userData.mat === cmat('tel'))).forEach((c) => (c.visible = false)); body.add(W.torso); cap.visible = false; head.add(W.cap); shorts.traverse((m) => { if (m.userData.mat) m.material = m.userData.mat = W.pants; }); hands.flat().forEach((h) => h.traverse((m) => { if (m.userData.mat) m.material = m.userData.mat = W.hand; })); feet.forEach((f) => { f.children[0].visible = false; f.add(W.boot()); }); }
-  G0.userData.body = body; G0.userData.head = head; G0.userData.arms = arms; return G0;
+  G0.userData.body = body; G0.userData.head = head; G0.userData.arms = arms; G0.userData.legs = legs; return G0;
 };
 export const makeDuck = () => { const g = part('duck'); g.children.forEach((m) => (m.castShadow = true)); const o = group(g); g.scale.setScalar(1.12); return o; };
