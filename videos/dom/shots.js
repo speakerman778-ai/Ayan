@@ -2,17 +2,17 @@
 import {clamp, lerp, ss, back} from '../vanna/film/kit.js'; import words from './words.json';
 const orb = (az, el, d, l, f = 40) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return {p: [l[0] + Math.sin(a) * Math.cos(e) * d, l[1] + Math.sin(e) * d, l[2] + Math.cos(a) * Math.cos(e) * d], l, f}; }, mix = (a, b, k) => a.map((q, i) => lerp(q, b[i], k));
 const W0 = words.map((w) => ({...w, k: w.w.replace(new RegExp('[^А-Яа-яёЁA-Za-z-]', 'g'), '')})), at = (w, n = 1) => { let i = 0; for (const q of W0) if (q.k === w && ++i === n) return q.s; throw new Error('нет слова ' + w + n); };
-export const C = {pri: at('прикрепить'), che4: at('четыре'), moz: at('можно'), ne: at('не'), upr: at('Управдом'), otp: at('отпуск'), dom: at('Дом'), kaz: at('каждая'), mos: at('Мощности'), pr1: at('Правда'), ule: at('улетает'), vme: at('Вместе'), p1: at('Поэтому'), obr: at('обручами'), kak: at('как'), rev: at('Ракеты'), dro: at('во'), vzl: at('взлетает'), no1: at('Но'), zav: at('заваливается'), p2: at('Поэтому', 2), ves: at('весь'), vyr: at('Дом', 2), tep: at('Теперь'), sem: at('Семьдесят'), sv1: at('Свисток'), sv2: at('Два'), obh: at('Дом', 3), vle: at('влетает'), za: at('За'), p3: at('Поэтому', 3), che: at('через'), pr2: at('Правда', 2), kud: at('куда'), p4: at('Поэтому', 4), vpn: at('QuicVPN'), on: at('Он'), pod: at('подсмотреть'), tuc: at('Туча'), tut: at('тут'), p5: at('Поэтому', 5), odi: at('в', 3 + 0) , dev: at('Девять'), sad: at('садятся'), net: at('не', 2), pla: at('пластиковые'), bab: at('Бабушка'), udo: at('Отпуск'), pr3: at('Правда', 3), tol: at('Толик'), end: W0[W0.length - 1].e};
+export const C = {pri: at('прикрепить'), che4: at('четыре'), lun: at('лунные'), moz: at('можно'), ne: at('не'), upr: at('Управдом'), otp: at('отпуск'), dom: at('Дом'), kaz: at('каждая'), mos: at('Мощности'), pr1: at('Правда'), ule: at('улетает'), vme: at('Вместе'), p1: at('Поэтому'), obr: at('обручами'), kak: at('как'), rev: at('Ракеты'), dro: at('во'), vzl: at('взлетает'), no1: at('Но'), zav: at('заваливается'), p2: at('Поэтому', 2), ves: at('весь'), vyr: at('Дом', 2), tep: at('Теперь'), sem: at('Семьдесят'), sv1: at('Свисток'), sv2: at('Два'), obh: at('Дом', 3), vle: at('влетает'), za: at('За'), p3: at('Поэтому', 3), che: at('через'), pr2: at('Правда', 2), kud: at('куда'), p4: at('Поэтому', 4), vpn: at('QuicVPN'), on: at('Он'), pod: at('подсмотреть'), tuc: at('Туча'), tut: at('тут'), p5: at('Поэтому', 5), odi: at('в', 3 + 0) , dev: at('Девять'), sad: at('садятся'), net: at('не', 2), pla: at('пластиковые'), bab: at('Бабушка'), udo: at('Отпуск'), pr3: at('Правда', 3), tol: at('Толик'), end: W0[W0.length - 1].e};
 C.odi = W0.filter((q) => q.k === 'в' && q.s > C.p5)[0].s; export const DUR = Math.ceil((C.end + 2.4) * 2) / 2;
-// порядок: передняя левая, задняя правая, передняя правая крупно, задняя левая
-export const RS = [C.moz + .45, C.pri + .38, C.pri + 1.02, C.che4 + .62];
+// все четыре ракеты прикрепляются разом
+export const RS = [0, 0, 0, 0].map(() => C.che4 + .10);
 export const SNAP = {rk: RS, tear: C.ule + .15, band: C.p1 + (C.obr - C.p1) * .62, vpn: C.vpn + .05, dry: C.tut + .55};
 const AX = -5.6, HH = 29.7, HD = 5.7, R = (y) => y + HH;   // Аркадий на крыше
 const roof = (u, f = 47, k = 0) => ({p: [AX + 5.2 - .5 * u, HH + 3.5 - k, HD + 2.3 + .3 * u], l: [AX - .1, HH + 1.85, HD + .42], f, att: 1});
 export const SHOTS = [
   // начало: дом стоит, ракеты прикрепляются зелёной голограммой; полёт не показываем
-  [0, (u) => ({p: [21 - 2 * u, 2.6, 66 - 4 * u], l: [0, 17.6, 0], f: 50}), {w: 'g', stand: 2, crowd: 1}],
-  [C.che4, (u) => ({p: [25.5 - 1.5 * u, 1.7, 25 - u], l: [10.6, 9.4, 4.4], f: 60}), {w: 'g', stand: 2, e: 30}],
+  [0, (u) => ({p: [20 - 3 * u, 3.0, 67 - 5 * u], l: [0, 18.4, 0], f: 52}), {w: 'g', stand: 2, crowd: 1}],
+  [C.lun + .10, (u) => ({p: [25.5 - 1.5 * u, 1.7, 25 - u], l: [10.6, 9.4 + 4 * u, 4.4], f: 60}), {w: 'g', stand: 2, e: 30}],
   [C.moz, (u) => ({p: [-25 + 4 * u, 4.4, 60 - 2 * u], l: [0, 17.6, 0], f: 50}), {w: 'g', stand: 2, plate: ['4 ЛУННЫЕ РАКЕТЫ', '#00ff66']}],
   [C.ne, (u) => ({p: [3.6 - u * .5, 25.8, 15.2 - u * .8], l: [.1, 28.1, 5.5], f: 40, att: 1}), {w: 'g', e: 9}],
   [C.upr, (u) => ({p: [-1.2 + u * .4, 2.1, 17.4 - u * .6], l: [.55, 1.6, 8.4], f: 48}), {w: 'g', stand: 1, tolik: 'out', e: 12}],
