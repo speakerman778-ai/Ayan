@@ -1,0 +1,8 @@
+numpy>=1.26
+scipy>=1.12
+Pillow>=10.2
+skia-python>=120
+moderngl>=5.10
+glcontext>=2.5
+soundfile>=0.12
+soxr>=0.3
