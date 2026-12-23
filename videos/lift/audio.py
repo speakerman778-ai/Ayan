@@ -77,6 +77,9 @@ while x<DUR-.3: thud(x,.14,120,.12); x+=.62
 for i in range(9): thud(C['tep2']+.05+i*.15,.20,110,.12)
 put(ding(1046,.4),C['ezd']-.05,.14); pshh(C['ezd'],.18)
 for i,q in enumerate((392,370,349,330)): t=T(.32 if i<3 else .9); put((np.sin(2*np.pi*q*t)+.5*np.sin(4*np.pi*q*t)+.33*np.sin(6*np.pi*q*t))*np.minimum(1,t/.03)*np.exp(-t*(1.6 if i<3 else 2.4)),C['end']+.15+i*.28,.09)
+# оборот камеры: вихрь
+for k in ('h2','fl'):
+    d=1.0;t=T(d); put(noise(d,350,2600)*np.exp(-t*3)*(.55+.45*np.sin(2*np.pi*np.cumsum(9*(1-t/d)+1)/SR))*np.minimum(1,t/.03),SN[k]+.03,.55); put(sweep(520,110,d)*np.exp(-t*3.5),SN[k]+.03,.10)
 # музыка: лёгкий пиццикато-бит, 118 bpm; замирает на провалах
 B=60/118; hz=lambda m: 440*2**((m-69)/12)
 def pluck(m,d=.28): t=T(d); return sum(np.sin(2*np.pi*hz(m)*k*t)*np.exp(-t*(9+5*k))/k for k in range(1,6))
