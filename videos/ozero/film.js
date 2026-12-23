@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {V, clamp, lerp, ss, rnd, fr, G as U, loadTiles, Pool, mesh, mat, tile, group, sph, cyl, setGhostTime} from '../vanna/film/kit.js';
 import {makePost} from '../vanna/film/post.js'; import {envTex, envScene} from '../vanna/film/worlds.js'; import {loadParts, makePerson} from '../vanna/film/people.js'; import {setupTiles, loadK} from '../krovat/kparts.js';
-import {makeHolo, ease} from './holo.js'; import {smoothBody} from './body.js'; import {C, NB, boltT} from './time.js'; import {loadPH, ph, makeHouse, makeOldPane, makeFlange, makeSash, makeBolt, makeDog, makeBallast, PC, F0, W, D, H} from './house.js';
+import {makeHolo, ease} from './holo.js'; import {smoothBody, LIFT} from './body.js'; import {C, NB, boltT} from './time.js'; import {loadPH, ph, makeHouse, makeOldPane, makeFlange, makeSash, makeBolt, makeDog, makeBallast, PC, F0, W, D, H} from './house.js';
 const PI = Math.PI, K0 = .78, SKY = `vec3 water(vec3 d){ float y=d.y; vec3 a=vec3(.006,.050,.085),b=vec3(.016,.150,.205),c=vec3(.13,.58,.66); vec3 r=mix(a,b,smoothstep(-.25,.18,y))*.8; return mix(r,c,pow(clamp(y,0.,1.),1.5)); }`;
 export const createFilm = async (gl, SC = 1) => {
   const WW = 1080, HH = 1920, r = new THREE.WebGLRenderer({canvas: gl, antialias: false, preserveDrawingBuffer: true}); r.setPixelRatio(1); r.setSize(WW * SC, HH * SC, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
@@ -53,7 +53,7 @@ export const createFilm = async (gl, SC = 1) => {
     const fk = .85 + .10 * Math.sin(t * 13) + .07 * Math.sin(t * 21 + 1), on = ss(C.dog + .15, C.dog + .5, t); fireL.intensity = 5 * fk; lamp.intensity = lerp(3.0, 5.0, on); glow.intensity = 1.3 * on; hWin.material.opacity = .03 + .09 * on; ray.forEach((q, i) => { q.material.uniforms.a.value = (.07 + .05 * Math.sin(t * .7 + i * 1.9)) * (.55 + .45 * ss(C.wide, C.wide + 1.2, t)); });
     // Толик
     const jo = ss(C.dog + .10, C.dog + .45, t), fear = 1 - ease((t - C.gl + .15) / .7), press = fear * (1 + .02 * Math.sin(t * 27)), look = ss(C.bo - .3, C.bo, t) * (1 - ss(C.dog - .1, C.dog + .2, t)), la = (Math.min(NB, (t - C.bo) / C.step) + .5) / NB * 2 * PI, azT = lerp(-.40, .34, ease(t / (C.wide + .6))) * (1 - ss(C.wide, C.wide + 1.2, t)), tz = lerp(.72, 1.12, fear);
-    tol.position.set(PC.x - Math.tan(azT) * (1.72 - tz) * .92, F0 + .05 + .955 * K0 + .035 * jo - .03 * fear, tz); tol.rotation.y = azT * .55;
+    tol.position.set(PC.x - Math.tan(azT) * (1.72 - tz) * .92, F0 + .05 + (.955 + LIFT) * K0 + .035 * jo - .03 * fear, tz); tol.rotation.y = azT * .55;
     tol.userData.pose({t, stand: true, footY: -.82, yaw: .16 * Math.sin(t * 3.1) * fear + .30 * Math.cos(la) * look + .10 * Math.sin(t * 1.3) * jo, pitch: .04 * fear - .22 * Math.sin(la) * look - .06 * jo, roll: .07 * Math.sin(t * 4.5) * jo, lean: .05 * fear, brow: lerp(lerp(.5, 1.25, fear), .8, jo), wide: 1 + .22 * fear, open: Math.max(.75 * fear, .72 * jo), smile: Math.max(.9 * (1 - fear), jo), bdR: -1.2 * fear, bdL: lerp(-1.2 * fear, 0, jo), twR: -1.2 * (1 - fear), twL: 1.2 * (1 - fear) * (1 - jo),
       armR: V(lerp(.36, .35, fear), lerp(-.09, .52, press), lerp(.10, .47, fear)), armL: V(-lerp(lerp(.36, .35, fear), .47 + .09 * Math.sin(t * 10), jo), lerp(lerp(-.09, .58, press), .84, jo), lerp(lerp(.10, .47, fear), .20, jo)), gripL: false, gripR: false});
     // пузыри: из трещин, из-под касаний, из трубы
