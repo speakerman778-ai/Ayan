@@ -17,6 +17,7 @@ for (a,o),b in zip(SH,E):
     if o['w'] in ('f','m','s'): wind(a,b,.10)
     if o['w']=='sea': d=dur(b-a);t=T(d); put(noise(d,150,2600)*(.55+.45*np.sin(2*np.pi*.32*t))*np.minimum(1,t/.08)*np.minimum(1,(d-t)/.08),a,.13)
 crack=lambda: noise(.5,300,7000)*np.exp(-T(.5)*9)
+for x in SN['rk']: put(holo(),x-.6,.10); put(whoosh(.5),x-.5,.35); put(clunk(),x-.01,.9); put(boom(.5),x,.6)
 # балкон срывает; обручи; талреп
 put(boom(1.0),SN['tear'],.8); put(crack(),SN['tear'],.8); [put(noise(.05,500,5000)*np.exp(-T(.05)*70),SN['tear']+.2+rng.random()*.8,.25) for _ in range(14)]
 for i in range(3): put(boom(.4),SN['band']-.12+i*.16,.5); put(clunk(),SN['band']-.12+i*.16,.9); put(ding(520,.10),SN['band']-.12+i*.16,.14)
