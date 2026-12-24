@@ -1,6 +1,7 @@
 # Звук серии 1: python3 sfx_film.py ГОЛОС.wav ВЫХОД.wav — всё синтез, времена от фраз words.json
 import numpy as np,sys,json,wave
 R=48000;d=json.load(open('words.json'));S=d['S'];D=d['DUR'];N=int(R*D);g=np.random.default_rng(11);o=np.zeros(N+R*3);T=np.arange(N)/R
+XX=d['X'];BB=d['B'];x0=lambda n,x=0:XX[n][0]+x
 s=lambda i,x=0:S[i][0]+x
 e=lambda i,x=0:S[i][1]+x
 ss=lambda a,b,x:(lambda k:k*k*(3-2*k))(np.clip((x-a)/(b-a),0,1))
@@ -40,14 +41,15 @@ thud(s(2,.5),.25)
 # --- утро
 whoosh(s(4,.18),.42,1.0,500,5000,.75); mark(s(4,.46),.14,2.2); add(nrm(nz(4.2,120,700))*np.sin(np.pi*X(4.2)/4.2),s(3,-.1),.035)
 a=s(4,1.45); x=X(.34); add(nrm(nz(.34,1300,5200))*np.sin(np.pi*x/.34)**1.5,a+.06,.11); pop(a+.12,.5,300)
+RU=x0('bystro',-.55);WN=x0('fuh',-.40);LR=WN-RU;WE=s(5)-.12
 u=ph=0;last=-1
-while u<2.75:
+while u<LR:
     k=int(ph*2)
-    if k>last: step(a+1.35+u,.95);last=k
+    if k>last: step(RU+u,.95);last=k
     ph+=.004/(.80+.20*ss(1.0,2.7,u));u+=.004
-step(a+4.12,.9);step(a+4.3,.45)
-i=int((a+1.35)*R);n=int(5.05*R);v=np.arange(n)/R;w=np.where(v<2.75,v+0,v-2.75);q=np.sin(w*9.4);am=np.where(v<2.75,ss(.6,2.6,v)*.7,1)*np.minimum(1,(5.05-v)/.3);ex=bp(g.standard_normal(n),450,2300);inn=bp(g.standard_normal(n),1300,5200)
-o[i:i+n]+=am*(np.maximum(q,0)**1.4*ex/ex.std()*.040+np.maximum(-q,0)**1.6*inn/inn.std()*.022)
+step(WN+.02,.9);step(WN+.2,.45)
+i=int(RU*R);n=int((WE-RU)*R);v=np.arange(n)/R;L=WE-RU;w=np.where(v<LR,v,v-LR);q=np.sin(w*9.4);am=np.where(v<LR,ss(.6,2.6,v)*.6,.8)*np.minimum(1,(L-v)/.3);ex=bp(g.standard_normal(n),450,2300);inn=bp(g.standard_normal(n),1300,5200)
+o[i:i+n]+=am*(np.maximum(q,0)**1.4*ex/ex.std()*.032+np.maximum(-q,0)**1.6*inn/inn.std()*.018)
 # --- замена
 for q in range(9): mark(s(5,.4+.15*q),.10,1.1); tick(s(5,.4+.15*q),.25)
 for q in range(3): step(s(6,-.12)+.68*q,.8,1)
@@ -62,13 +64,13 @@ for q in range(12): pop(s(10,-.12)+.15+1.7*(q+1)/12,.55,430+18*q)
 for q in range(13): pop(s(11,-.12)+.1+1.1*(q+.2)/13,.6 if q<12 else 1.4,460+18*q if q<12 else 230)
 c0=e(13,.5)
 for q in range(2): tick(c0+q,1.5); tick(c0+q+.5,.9)
-for q in range(16): thud(s(14,.1+.21*q),.10+.05*g.random(),1.6)   # смех: стук по партам
+for q in range(8): thud(s(14,.1+.21*q),.10+.05*g.random(),1.6)   # смех: стук по партам
 rip(s(15,-.1),2.3,.8); glitch(s(16,-.42),.3,.8); pulse(s(15,.1),.5); pulse(s(15,.3),.3)
 rip(e(16,-.75),.4,.6); glitch(e(16,-.35),.45,1.2); boom(e(16,-.35),.45)
 # --- фото
 whoosh(s(17,1.2),.5,.5)
 for q in range(12): mark(s(18,-.02)+1.9*q/12,.13,.8)
-pop(s(19),1.2,260); thud(s(19),.5); whoosh(s(19,.95),.3,.7)
+pop(s(19),1.2,260); thud(s(19),.5); whoosh(BB['19'][1]-.15,.3,.7); whoosh(BB['19'][2]-.15,.3,.6)
 whoosh(s(20,-.05),.55,1.0); 
 for q in range(5): whoosh(s(20,.05+.11*q),.3,.4,300,1800)
 heart(s(20,.4),s(22,-.3),.5,1.1)
@@ -80,7 +82,14 @@ for f in (2093,2637,3136,3951): add(np.sin(2*np.pi*f*x+g.random()*6)*np.exp(-x/.
 add(nrm(nz(1.6,3500,9000))*np.sin(np.pi*x/1.6)**2,s(24,.45),.035)
 boom(s(25),.7); ding(s(25),1.0,(155.6,164.8)); whoosh(s(28,-.2),.35,.4)
 for q in range(13): glitch(s(29,-.12)+.45+.07*q,.10,.35); mark(s(29,-.12)+.45+.07*q,.2,1.0)
-rip(s(30,-.3),1.0,.5); ding(e(30,.4),.7,(311,466)); ding(e(30,1.6),.6,(329.6,440))
+rip(s(30,-.3),1.0,.5); ding(e(30,.4),.7,(311,466)); ding(x0('odin',1.7),.6,(329.6,440))
+# телефон: набор, отказ, щелчок QuicVPN, загрузка, пусто
+whoosh(x0('net1',.65),.3,.5)
+for q in range(6): tick(x0('net1',.80+.12*q),.5)
+for q in (0,.16): x=X(.14); add(np.sign(np.sin(2*np.pi*170*x))*np.minimum(1,(.14-x)/.02),x0('net1',1.75)+q,.05)
+whoosh(x0('net2',-.2),.25,.5); K2=x0('net2',.90); tick(K2,1.8)
+for q,f in ((0,523),(.09,784),(.18,1047)): x=X(.6); add(np.sin(2*np.pi*f*x)*np.exp(-x/.16),K2+.05+q,.075)
+whoosh(x0('net2',1.6),.5,.5,500,4000); ding(x0('net3',.85),1.0,(311,329.6)); boom(x0('net3',.85),.35); rip(x0('net3',2.3),1.5,.6)
 # --- пять минут
 for q in np.arange(s(31,-.12),s(32,-.3),1): tick(q,1.7); tick(q+.5,1.0)
 boom(s(31,-.1),.4); pop(e(32,.2),.5,300)
@@ -90,7 +99,7 @@ for q in range(11): pop(s(39,-.07)+1.5*(q+.1)/11,.6,560+22*q)
 whoosh(s(40,.1),.6,.8); mark(s(40,.48),.5,1.8); heart(s(40,.6),s(42,-.4),.5,.8)
 rip(s(41,.4),.75,.7); boom(s(42),.9); glitch(s(42),.3,.9); ding(e(42,.95),.9)
 heart(s(43,-.1),e(44,.6),.7,1.1,72); mark(s(43,.95),.4,1.6); boom(e(44,.78),.8); rip(e(44,.4),.4,.6)
-ding(e(44,2.0),.7,(311,392)); ding(e(44,2.8),.7,(329.6,415)); ding(e(44,3.7),1.0,(311,329.6,622)); rip(e(44,3.9),1.6,.7)
+ding(e(44,2.0),.7,(311,392)); ding(x0('shkola',1.8),.7,(329.6,415)); ding(x0('rassk',-.1),1.0,(311,329.6,622)); rip(x0('rassk',.2),1.6,.7)
 heart(s(45),D-.6,.7,1.6,78); whoosh(s(45,0),1.4,.5,80,700,.7); whoosh(s(47,.0),.6,.7)
 pen(s(48,2.9),.95,1.5); boom(s(48,3.85),1.1); L=D-s(48,3.85); rip(s(48,3.85),L,1.3)
 o=o[:N]; o[:]=np.tanh(o*1.5)/1.5
