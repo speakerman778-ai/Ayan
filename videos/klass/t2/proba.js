@@ -1,5 +1,5 @@
 // Проба тела и походки: серый фон, потом коридор
-import {poly, cl, lerp, ss, rnd, mix, al, shape, line, blur, lin} from './draw.js'; import {W, H} from './scene.js'; import {body, strideOf, RUN} from './body.js'; import {oldHall} from './ruin.js'; let c, cv; const CY = 1.36, CR = .60;
+import {poly, cl, lerp, ss, rnd, mix, al, shape, line, blur, lin} from './draw.js'; import {W, H} from './scene.js'; import {body, strideOf, RUN} from './body.js'; import {oldHall} from './ruin.js'; let c, cv; const CY = 1.36, CR = .66;
 const grey = (x = 0) => { c.fillStyle = lin(c, 0, 0, 0, H, [[0, '#a9abb0'], [1, '#8f9197']]); c.fillRect(0, 0, W, H); c.fillStyle = lin(c, 0, 1560, 0, H, [[0, '#83858c'], [1, '#75777e']]); c.fillRect(0, 1560, W, H); for (let i = -2; i < 9; i++) { const X = (((i * 240 - x) % 2160) + 2160) % 2160 - 360; poly(c, [[X, 1560], [X + 5, 1560], [X + 5 + (X - 540) * .28, H], [X - 3 + (X - 540) * .28, H]], '#6b6d74'); } };
 let NOW = 0; const hall = (x) => oldHall(c, x, NOW);
 const label = (s, x, y) => { c.font = '700 44px Osw'; c.textAlign = 'center'; c.fillStyle = '#2b2a30'; c.fillText(s, x, y); };
