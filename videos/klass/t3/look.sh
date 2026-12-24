@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/019094425821/scratchpad; cd "$(dirname "$0")"; rm -rf $S/kl/lk; MAIN=$PWD/look.js DBG=1 timeout 110 node ../../vanna/film/render.mjs $S/t2d $S/kl/lk "$1" 60 ${2:-.5} 2 2>&1 | grep -v stall; ffmpeg -v error -y -pattern_type glob -i "$S/kl/lk/*.jpg" -vf "scale=480:-1,tile=4x2" -frames:v 1 $S/kl/lk.jpg
