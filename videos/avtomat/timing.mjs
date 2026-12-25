@@ -1,0 +1,4 @@
+import {build} from 'esbuild'; import fs from 'fs';
+const r = await build({stdin: {contents: "import * as M from './shots.js'; const {SHOTS,C,DUR,TIE,SNAP,WB,WE,FURN,FAN,CUT,OFF,GRAB0,GRAB1}=M; globalThis.OUT={SHOTS:SHOTS.map(s=>[s[0],s[2].w,s[2].cut||0,s[2].a,s[2].c||'',s[2].th||0,s[2].out||0]),C,DUR,TIE,SNAP,WB,WE,FURN,FAN,CUT,OFF,GRAB0,GRAB1}", resolveDir: process.cwd()}, bundle: true, write: false, format: 'esm'});
+globalThis.document = {createElement: () => ({getContext: () => new Proxy({}, {get: () => () => ({addColorStop() {}})})})};
+await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')); fs.writeFileSync('timing.json', JSON.stringify(globalThis.OUT)); const S = OUT.SHOTS; console.log(OUT.DUR, S.length, 'самый длинный', Math.max(...S.map((s, i) => (S[i + 1]?.[0] ?? OUT.DUR) - s[0])).toFixed(2)); console.log(S.map((s, i) => s[3] + ':' + ((S[i + 1]?.[0] ?? OUT.DUR) - s[0]).toFixed(1)).join(' '));
