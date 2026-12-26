@@ -1,10 +1,10 @@
 # Как подключить
 
-**Claude, сайт или приложение:** настройки → раздел навыков (Skills) → загрузить `razbor-referenta.zip`. Потом в новом чате: «Используй razbor-referenta».
+**Claude, сайт или приложение:** настройки → раздел навыков (Skills) → загрузить `nexoru4444-skill3d.zip`. Потом в новом чате: «Используй nexoru4444-skill3d».
 
-**Claude Code:** положить папку `razbor-referenta` в `.claude/skills/`.
+**Claude Code:** положить папку `nexoru4444-skill3d` в `.claude/skills/`.
 
-**ChatGPT:** прикрепить `razbor-referenta.zip` к сообщению. Если архив не открывается, прикрепить `razbor-referenta-odnim-faylom.md`, картинки из `referens/` и видео.
+**ChatGPT:** прикрепить `nexoru4444-skill3d.zip` к сообщению. Если архив не открывается, прикрепить `nexoru4444-skill3d-odnim-faylom.md`, картинки из `referens/` и видео.
 
 Первое сообщение, можно скопировать:
 
