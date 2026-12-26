@@ -1,0 +1,1 @@
+S=${S:-/tmp/claude-0/s/093291038268/scratchpad}; rm -rf $S/mid; MAIN=$PWD/main.js timeout 500 node ../vanna/film/render.mjs $S/data $S/mid "$1" 60 1 4 2>&1 | grep ERR; ffmpeg -v error -y -pattern_type glob -i "$S/mid/t*.jpg" -vf "scale=540:-1,tile=4x1" -frames:v 1 -q:v 2 $2

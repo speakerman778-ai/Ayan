@@ -29,14 +29,16 @@ const SCR = {
   closed: (c) => { rr(c, 0, 0, 540, 1080, 0, '#1a2440'); tx(c, '21:40', 320, 130); tx(c, 'суббота', 400, 46, '#aab8e0'); rr(c, 40, 760, 460, 130, 36, '#2e3a5e'); tx(c, 'Видео закрыто', 840, 46); }};
 export const createFilm = async (gl, SC = 1) => {
   const WW = 1080, HH = 1920, r = new THREE.WebGLRenderer({canvas: gl, antialias: false, preserveDrawingBuffer: true}); r.setPixelRatio(1); r.setSize(WW * SC, HH * SC, false); r.shadowMap.enabled = true; r.localClippingEnabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
-  const lut = new Uint8Array(await (await fetch('./bk/lut.bin')).arrayBuffer()), post = makePost(r, WW * SC, HH * SC, lut, {ao: .16, gl: .46, vg: 0, bk: .035, wh: .92, ct: .22, sat: 1.0}); await Promise.all([loadTiles(), loadParts()]);
+  const lut = new Uint8Array(await (await fetch('./bk/lut.bin')).arrayBuffer()), post = makePost(r, WW * SC, HH * SC, lut, {ao: .16, gl: .60, vg: 0, bk: .035, wh: .92, ct: .22, sat: 1.0}); await Promise.all([loadTiles(), loadParts()]);
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, WW / HH, .05, 90); S.fog = new THREE.FogExp2(new THREE.Color(.040, .070, .170), .018);
   const env = envTex((v) => { const a = .5 + .5 * v.y, k = Math.max(0, v.x * -.6 + v.y * .5 + v.z * .5), b = Math.max(0, v.x * .7 + v.y * .2 - v.z * .6); return [.12 + .16 * a + 5 * k ** 22 + .4 * b ** 8, .16 + .24 * a + 3.2 * k ** 22 + .8 * b ** 8, .28 + .50 * a + 1.5 * k ** 22 + 1.8 * b ** 8]; }); S.environment = new THREE.PMREMGenerator(r).fromScene(envScene(env), 0).texture; S.environmentIntensity = .7; U.env.value = env;
   const key = new THREE.SpotLight(new THREE.Color(1, .72, .42), 130, 22, .80, .6, 1.5); key.position.set(-3.6, 4.6, 5.0); key.target.position.set(0, .4, .6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 4; key.shadow.camera.near = 1; S.add(key, key.target);
   const moon = new THREE.DirectionalLight(new THREE.Color(.45, .62, 1), 1.5); moon.position.set(3, 6, -4); S.add(moon); const hemi = new THREE.HemisphereLight(new THREE.Color(.40, .56, 1), new THREE.Color(.22, .22, .40), 1.15); S.add(hemi);
   const pl = (c, i, d, p) => { const l = new THREE.PointLight(new THREE.Color(...c), i, d, 1.6); l.position.set(...p); S.add(l); return l; }, lampL = pl([1, .62, .28], 7, 7, [-3.1, 2.7, -.3]), winL = pl([1, .55, .22], 4, 5, [-3.6, 1.1, 2.0]), domeL = pl([1, .68, .38], 0, 6.5, [.2, 2.4, 2.4]), fireL = pl([1, .45, .12], 0, 2.5, [.35, .45, 1.15]), petL = pl([1, .62, .3], 3.5, 5, [.6, 1.6, -3.6]), phoneL = pl([.55, .6, 1], 0, 1.4, [0, 1, 0]);
-  const W = makeWorld(), O = W.O; S.add(W.G); { const seen = new Set(); [O.snowMat, O.snowW].forEach((m) => { if (m && !seen.has(m)) { seen.add(m); m.color.multiplyScalar(.74); } }); }
+  const W = makeWorld(), O = W.O; S.add(W.G); { const seen = new Set(); [O.snowMat, O.snowW].forEach((m) => { if (m && !seen.has(m)) { seen.add(m); m.color.multiplyScalar(.64); } }); }
   const sem = makeHero('sem'), pet = makeHero('pet'); S.add(sem, pet); const TS = tools(), TP = tools(); const PH = 'phone';
+  // глянец героев: куртка, кожа, нос, сапоги блестят, как у Толика в эталоне
+  [sem, pet].forEach((h) => h.traverse((o) => { const m = o.material; if (!o.isMesh || !m?.isMeshStandardMaterial || m.userData.shiny) return; m.userData.shiny = true; let inHead = false; for (let q = o; q; q = q.parent) if (q === h.userData.head) inHead = true; if (m.roughness < .98) m.roughness = Math.max(.10, m.roughness * (inHead ? .72 : .48)); m.envMap = S.environment; m.envMapIntensity = 1.35; }));
   Object.values(TS).forEach((o) => o !== TS.bsnow && sem.userData.body.add(o)); Object.values(TP).forEach((o) => o !== TP.bsnow && pet.userData.body.add(o));
   const scr = {}; for (const k in SCR) scr[k] = new THREE.MeshBasicMaterial({map: canvasTex(540, 1080, SCR[k]), color: new THREE.Color(1.05, 1.05, 1.05)});
   const scrM = mesh(new THREE.PlaneGeometry(.150, .300), scr.search, {uv: true, shadow: false, p: [0, 0, .0135]}), phone = group(inked(mesh(rbox(.166, .318, .025, .012), mat('#15161c', {roughness: .22, metalness: .3}))), scrM, mesh(rbox(.06, .06, .008, .004), mat('#3a3e4a'), {p: [-.04, .11, -.015]})); sem.userData.body.add(phone);
@@ -82,12 +84,13 @@ export const createFilm = async (gl, SC = 1) => {
   const flake = new Pool(S, sph(1, 6), new THREE.MeshBasicMaterial({color: new THREE.Color(.85, .92, 1.15)}), 900), ball = new Pool(S, sph(1, 14), mat('#eef4ff', {roughness: .85}), 260, {shadow: true}), puff = new Pool(S, sph(1, 8), mat('#f4f8ff', {roughness: .9}), 420);
   const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), basic = (c, o) => new THREE.MeshBasicMaterial({map: soft, color: new THREE.Color(...c), transparent: true, opacity: o, depthWrite: false, fog: false}), quad = new THREE.PlaneGeometry(2, 2);
   const mist = new Pool(S, quad, basic([.45, .55, .85], .10), 80, {order: 11}), steam = new Pool(S, quad, basic([.9, .93, 1], .24), 120, {order: 12}), spark = new Pool(S, quad, basic([9, 4.6, 1.2], 1), 260, {order: 13});
+  const glint = new Pool(S, sph(1, 4), new THREE.MeshBasicMaterial({color: new THREE.Color(5, 6, 8.5), fog: false}), 1600);   // искра на снегу
   const face = (p, x, y, z, s) => p.add(x, y, z, s, cam.rotation.x, cam.rotation.y, 0);
   const ctx = {S, cam, O, sem, pet, TS, TP, phone, scrM, scr, ball, puff, spark, ladder, barrow, bload, carrot, pdoor};
   const {SHOTS, shotAt} = makeShots(ctx);
   const update = (t) => {
     const Q = shotAt(t), {o, s, u} = Q; const morning = t >= T.morning, built = t >= T.clear;
-    [flake, ball, puff, mist, steam, spark].forEach((p) => p.start());
+    [flake, ball, puff, mist, steam, spark, glint].forEach((p) => p.start());
     // детали
     for (const [obj, [a, b]] of run) if (obj.userData.run) obj.userData.run(t, a, b); O.shed.visible = true;
     O.nail.visible = t > T.nail[0]; O.slot.visible = t > T.door[1] - .01 && t < T.nail[1]; O.slot.children[2].rotation.x = t > T.flap[0] && t < T.nail[0] ? .35 : -.9;
@@ -119,7 +122,8 @@ export const createFilm = async (gl, SC = 1) => {
     if (O.samovar.visible && t > T.samovar[1]) for (let i = 0; i < 10; i++) { const k = fr(t * .5 + i / 10); face(steam, O.steamAt.x + Math.sin(k * 7 + i) * .03, O.steamAt.y + k * .55, O.steamAt.z, (.025 + .07 * k) * (1 - k)); }
     // искры на установке
     run.forEach(([obj, [a, b]], n) => { const q = t - b; if (q < 0 || q > .35 || !obj.visible) return; const p = obj.getWorldPosition(V()); if (['ribs', 'panels'].some((k) => O[k] === obj)) return; const h = obj.geometry ? 0 : 0; for (let i = 0; i < 16; i++) { const an = rnd(n * 20 + i) * 2 * PI, v = .5 + rnd(n + i * 3); puff.add(p.x + Math.cos(an) * v * q * 1.4, Math.max(.03, p.y * .2 + .1 + Math.sin(an) * v * q - q * q), p.z + .25 + h, .022 * (1 - q / .35)); } });
-    [flake, ball, puff, mist, steam, spark].forEach((p) => p.end());
+    for (let i = 0; i < 1600; i++) { const x = (rnd(i + 900) - .5) * 11, z = (rnd(i + 901) - .5) * 12 + .8; if (Math.abs(z) < .25 || (morning && Math.hypot(x - DC.x, z - DC.z) < DR)) continue; const k = Math.max(0, Math.sin(t * (1.6 + 2.4 * rnd(i + 902)) + i * 2.3)) ** 10; if (k > .08) glint.add(x, .018, z, .022 * k); }
+    [flake, ball, puff, mist, steam, spark, glint].forEach((p) => p.end());
     return {o, s, u, len: Q.len, t, ex: 1, sig: t > at('quicvpn') - .05 && t < at('пошло') + .9, hud: true};
   };
   return {r, prepare: async () => {}, update: (t) => { const st = update(t); r.info.reset(); post.render(S, cam, {t, ex: st.ex}); return st; }};
