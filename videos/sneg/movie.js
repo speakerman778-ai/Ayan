@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V, clamp, lerp, ss, rnd, fr, G as U, loadTiles, Pool, mesh, mat, group, sph, cyl, rbox, tor, tube, lathe, canvasTex, metal, inked} from '../vanna/film/kit.js';
 import {makePost} from '../vanna/film/post.js'; import {envTex, envScene} from '../vanna/film/worlds.js'; import {loadParts} from '../vanna/film/people.js';
-import {logo} from '../vanna/tubing/props.js';
+import {logo} from '../vanna/tubing/props.js'; import {snowMat} from '../vanna/tubing/winter.js';
 import {slats, whole, parts as pieces} from '../kot/stavim.js'; import {still} from '../kot/bake.js'; import {ease} from '../kot/holo.js';
 import {makeHero, K} from './hero.js'; import {makeWorld, DC, DR} from './world.js'; import {at, DUR, T} from './time.js'; import {makeShots} from './shots.js';
 const PI = Math.PI;
@@ -35,8 +35,11 @@ export const createFilm = async (gl, SC = 1) => {
   const key = new THREE.SpotLight(new THREE.Color(1, .72, .42), 130, 22, .80, .6, 1.5); key.position.set(-3.6, 4.6, 5.0); key.target.position.set(0, .4, .6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 4; key.shadow.camera.near = 1; S.add(key, key.target);
   const moon = new THREE.DirectionalLight(new THREE.Color(.45, .62, 1), 1.5); moon.position.set(3, 6, -4); S.add(moon); const hemi = new THREE.HemisphereLight(new THREE.Color(.40, .56, 1), new THREE.Color(.22, .22, .40), 1.15); S.add(hemi);
   const pl = (c, i, d, p) => { const l = new THREE.PointLight(new THREE.Color(...c), i, d, 1.6); l.position.set(...p); S.add(l); return l; }, lampL = pl([1, .62, .28], 7, 7, [-3.1, 2.7, -.3]), winL = pl([1, .55, .22], 4, 5, [-3.6, 1.1, 2.0]), domeL = pl([1, .68, .38], 0, 6.5, [.2, 2.4, 2.4]), fireL = pl([1, .45, .12], 0, 2.5, [.35, .45, 1.15]), petL = pl([1, .62, .3], 3.5, 5, [.6, 1.6, -3.6]), phoneL = pl([.55, .6, 1], 0, 1.4, [0, 1, 0]);
-  const W = makeWorld(), O = W.O; S.add(W.G); { const seen = new Set(); [O.snowMat, O.snowW].forEach((m) => { if (m && !seen.has(m)) { seen.add(m); m.color.multiplyScalar(.64); } }); }
+  const W = makeWorld(), O = W.O; S.add(W.G); { const seen = new Set(); [O.snowMat, O.snowW].forEach((m) => { if (m && !seen.has(m)) { seen.add(m); m.color.multiplyScalar(.50); } }); }
   const sem = makeHero('sem'), pet = makeHero('pet'); S.add(sem, pet); const TS = tools(), TP = tools(); const PH = 'phone';
+  // снег: рельеф картой нормалей и блик, лёд — зеркальный (как в vanna/tubing/winter.js)
+  { const nm = snowMat().normalMap; [O.snowMat, O.snowW].forEach((m) => { m.normalMap = nm; m.normalScale = new THREE.Vector2(.85, .85); m.bumpMap = null; m.roughness = .46; m.envMap = S.environment; m.envMapIntensity = 1.5; m.needsUpdate = true; });
+    O.ice.traverse((o) => { const m = o.material; if (!m?.isMeshStandardMaterial) return; m.roughness = .07; m.envMap = S.environment; m.envMapIntensity = 1.8; }); }
   // глянец героев: куртка, кожа, нос, сапоги блестят, как у Толика в эталоне
   [sem, pet].forEach((h) => h.traverse((o) => { const m = o.material; if (!o.isMesh || !m?.isMeshStandardMaterial || m.userData.shiny) return; m.userData.shiny = true; let inHead = false; for (let q = o; q; q = q.parent) if (q === h.userData.head) inHead = true; if (m.roughness < .98) m.roughness = Math.max(.10, m.roughness * (inHead ? .72 : .48)); m.envMap = S.environment; m.envMapIntensity = 1.35; }));
   Object.values(TS).forEach((o) => o !== TS.bsnow && sem.userData.body.add(o)); Object.values(TP).forEach((o) => o !== TP.bsnow && pet.userData.body.add(o));
@@ -84,7 +87,9 @@ export const createFilm = async (gl, SC = 1) => {
   const flake = new Pool(S, sph(1, 6), new THREE.MeshBasicMaterial({color: new THREE.Color(.85, .92, 1.15)}), 900), ball = new Pool(S, sph(1, 14), mat('#eef4ff', {roughness: .85}), 260, {shadow: true}), puff = new Pool(S, sph(1, 8), mat('#f4f8ff', {roughness: .9}), 420);
   const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), basic = (c, o) => new THREE.MeshBasicMaterial({map: soft, color: new THREE.Color(...c), transparent: true, opacity: o, depthWrite: false, fog: false}), quad = new THREE.PlaneGeometry(2, 2);
   const mist = new Pool(S, quad, basic([.45, .55, .85], .10), 80, {order: 11}), steam = new Pool(S, quad, basic([.9, .93, 1], .24), 120, {order: 12}), spark = new Pool(S, quad, basic([9, 4.6, 1.2], 1), 260, {order: 13});
-  const glint = new Pool(S, sph(1, 4), new THREE.MeshBasicMaterial({color: new THREE.Color(5, 6, 8.5), fog: false}), 1600);   // искра на снегу
+  [ball, puff].forEach((p) => Object.assign(p.m.material, {normalMap: snowMat().normalMap, roughness: .46, envMap: S.environment, envMapIntensity: 1.5, needsUpdate: true}));
+  const starT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.translate(32, 32); for (let k = 0; k < 2; k++) { const g = x.createLinearGradient(-32, 0, 32, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(-32, 0); x.lineTo(0, -3.2); x.lineTo(32, 0); x.lineTo(0, 3.2); x.fill(); x.rotate(Math.PI / 2); } const r = x.createRadialGradient(0, 0, 0, 0, 0, 9); r.addColorStop(0, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(-9, -9, 18, 18); return new THREE.CanvasTexture(c); })();
+  const glint = new Pool(S, quad, new THREE.MeshBasicMaterial({map: starT, color: new THREE.Color(7, 6.2, 5), transparent: true, depthWrite: false, fog: false}), 2200, {order: 14});   // искра на снегу
   const face = (p, x, y, z, s) => p.add(x, y, z, s, cam.rotation.x, cam.rotation.y, 0);
   const ctx = {S, cam, O, sem, pet, TS, TP, phone, scrM, scr, ball, puff, spark, ladder, barrow, bload, carrot, pdoor};
   const {SHOTS, shotAt} = makeShots(ctx);
@@ -122,7 +127,7 @@ export const createFilm = async (gl, SC = 1) => {
     if (O.samovar.visible && t > T.samovar[1]) for (let i = 0; i < 10; i++) { const k = fr(t * .5 + i / 10); face(steam, O.steamAt.x + Math.sin(k * 7 + i) * .03, O.steamAt.y + k * .55, O.steamAt.z, (.025 + .07 * k) * (1 - k)); }
     // искры на установке
     run.forEach(([obj, [a, b]], n) => { const q = t - b; if (q < 0 || q > .35 || !obj.visible) return; const p = obj.getWorldPosition(V()); if (['ribs', 'panels'].some((k) => O[k] === obj)) return; const h = obj.geometry ? 0 : 0; for (let i = 0; i < 16; i++) { const an = rnd(n * 20 + i) * 2 * PI, v = .5 + rnd(n + i * 3); puff.add(p.x + Math.cos(an) * v * q * 1.4, Math.max(.03, p.y * .2 + .1 + Math.sin(an) * v * q - q * q), p.z + .25 + h, .022 * (1 - q / .35)); } });
-    for (let i = 0; i < 1600; i++) { const x = (rnd(i + 900) - .5) * 11, z = (rnd(i + 901) - .5) * 12 + .8; if (Math.abs(z) < .25 || (morning && Math.hypot(x - DC.x, z - DC.z) < DR)) continue; const k = Math.max(0, Math.sin(t * (1.6 + 2.4 * rnd(i + 902)) + i * 2.3)) ** 10; if (k > .08) glint.add(x, .018, z, .022 * k); }
+    { const LP = [[-3.1, -.3], [-3.6, 2.0], [.6, -3.4], [-1.0, 2.6], [.8, 1.6]]; for (let i = 0; i < 2200; i++) { let x, z; if (i % 2) { const c = LP[(i >> 1) % 5], a = rnd(i + 900) * 6.283, d = Math.sqrt(rnd(i + 901)) * 1.7; x = c[0] + Math.cos(a) * d; z = c[1] + Math.sin(a) * d; } else { x = (rnd(i + 900) - .5) * 11; z = (rnd(i + 901) - .5) * 12 + .8; } if (Math.abs(z) < .25 || (morning && Math.hypot(x - DC.x, z - DC.z) < DR)) continue; const k = Math.max(0, Math.sin(t * (1.4 + 2.2 * rnd(i + 902)) + i * 2.3)) ** 12; if (k > .1) face(glint, x, .03, z, (.022 + .026 * rnd(i + 903)) * k); } }
     [flake, ball, puff, mist, steam, spark, glint].forEach((p) => p.end());
     return {o, s, u, len: Q.len, t, ex: 1, sig: t > at('quicvpn') - .05 && t < at('пошло') + .9, hud: true};
   };
