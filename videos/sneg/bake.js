@@ -1,0 +1,12 @@
+// Склейка неподвижных деталей по материалу: меньше вызовов отрисовки и теней от мелочи, картинка та же
+import * as THREE from 'three'; import {mergeGeometries} from '../vanna/film/kit.js';
+const M4 = new THREE.Matrix4(), blocked = (m, root) => { for (let q = m; q && q !== root; q = q.parent) if (q.userData.nobake) return true; return false; }, hidden = (m, root) => { for (let q = m; q && q !== root; q = q.parent) if (!q.visible) return true; return false; };
+export const bake = (root, matOf = (m) => m.material) => {
+  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), B = new Map(), used = []; root.traverse((m) => {
+    if (!m.isMesh || m.isInstancedMesh || m.userData.ghost || !m.geometry.attributes.position || m.geometry.attributes.color || blocked(m, root) || hidden(m, root)) return; const mt = matOf(m); if (!mt || Array.isArray(mt)) return;
+    M4.multiplyMatrices(inv, m.matrixWorld); if (M4.determinant() < 0) return; const s = m.geometry, g = new THREE.BufferGeometry(), n = s.attributes.position.count; s.boundingSphere || s.computeBoundingSphere(); const rad = s.boundingSphere.radius * M4.getMaxScaleOnAxis(), cs = m.castShadow && !mt.transparent && rad > .06;
+    const f = (a, k) => { const o = new Float32Array(n * k); if (a) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) o[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(o, k); }; g.setAttribute('position', f(s.attributes.position, 3)); g.setAttribute('normal', f(s.attributes.normal, 3)); g.setAttribute('uv', f(s.attributes.uv, 2)); g.setIndex(s.index ? Array.from(s.index.array) : Array.from({length: n}, (_, i) => i)); g.applyMatrix4(M4);
+    const key = [mt.uuid, cs, m.receiveShadow, m.renderOrder].join(); B.has(key) || B.set(key, {mt, cs, m, L: []}); B.get(key).L.push(g); used.push(m); });
+  const G = new THREE.Group(); for (const {mt, cs, m, L} of B.values()) { const q = new THREE.Mesh(L.length > 1 ? mergeGeometries(L) : L[0], mt); q.castShadow = cs; q.receiveShadow = m.receiveShadow; q.renderOrder = m.renderOrder; q.userData.baked = 1; G.add(q); } return {G, used}; };
+// дом и берег: склеить один раз и убрать исходные детали
+export const still = (root) => { if (!root) return; const {G, used} = bake(root), S = new Set(used); used.forEach((m) => { for (const c of [...m.children]) if (!S.has(c)) { root.updateMatrixWorld(true); root.attach(c); } }); used.forEach((m) => m.parent?.remove(m)); root.add(G); };

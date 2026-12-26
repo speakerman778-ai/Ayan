@@ -1,0 +1,1 @@
+import fs from 'fs'; const T = JSON.parse(fs.readFileSync('timing.json')), [,, a = 0, b = 999, k = .55] = process.argv, S = T.SHOTS; console.log(JSON.stringify(S.map((s, i) => +(s[0] + ((S[i + 1]?.[0] ?? T.DUR) - s[0]) * k).toFixed(3)).slice(+a, +b)));
