@@ -1,0 +1,3 @@
+cd "$1"; C="-c:v libx264 -preset medium -profile:v high -level 4.2 -b:v 1880k -maxrate 3400k -bufsize 6800k -g 120 -passlogfile sneg2p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -pix_fmt yuv420p"
+ffmpeg -nostdin -v error -y -i sneg.mp4 $C -pass 1 -an -f null - && ffmpeg -nostdin -v error -y -i sneg.mp4 $C -pass 2 -c:a aac -b:a 128k -ar 44100 -movflags +faststart sneg-lite.mp4; ls -la sneg-lite.mp4; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of csv=p=0 sneg-lite.mp4
+for t in 3 24 48 68 88 104 117; do ffmpeg -nostdin -v error -y -ss $t -i sneg-lite.mp4 -frames:v 1 -vf scale=360:-1 lt$t.png; done
