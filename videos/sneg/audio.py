@@ -107,6 +107,19 @@ put(nzs(.35,400,2200)*np.hanning(int(.35*SR)),T_['hat']-.05,-20); put(ding(392,.
 # вечер, Люда, дверь
 [put(ding(f,1.2),C['vech']-.1+k*.2,-24) for k,f in enumerate((659,587,440))]; [crunch(C['prih']-.05+k*.40,-19) for k in range(4)]; [step(C['ber']-.7+k*.4,-21) for k in range(2)]; put(norm(md(.12,[(700,0,.02),(1900,-6,.02)]),0),T_['grab'],-15); put(click(1),T_['open']-.05,-9); d=1.0; q=T(d); put(norm(np.sin(2*np.pi*(150*q+26*np.sin(2*np.pi*1.7*q)))*(.5+.5*np.sign(np.sin(2*np.pi*41*q)))*env(len(q),.1,.2),0),T_['open']+.05,-23); avalanche(C['otkr']+.55,.4,-20)
 put(ding(110,1.3),C['tol']+.55,-19); wind(C['tol'],DUR,-25)
+# второй ракурс внутри плана, салют, кот, снег с козырька, искры
+for i,s in enumerate(SH):
+    d=E[i]-s[0]
+    if d>1.28: whoosh(s[0]+d*.52,.18,-35)
+avalanche(1.12,.7,-15); snow(1.24,-13)
+def bang(t,p,pan):
+    q=T(.55); put(np.sin(2*np.pi*(320*q+900*q*q))*np.hanning(len(q))*.6+nzs(.55,1500,5000)*np.hanning(len(q))*.4,t-.5,p-13,pan); put(norm(md(.7,[(62,0,.13),(98,-4,.09)])+nz(.7,60,900,-3,.09),0),t,p,pan,.4)
+    [put(norm(nz(.03,2500,9000,0,.004),0),t+.18+1.0*rng.random()**1.4,p-11-6*rng.random(),pan+.4*(rng.random()-.5)) for _ in range(22)]
+for i,t in enumerate(J['SAL']): bang(t,-17 if t<C['prih'] else -23,(-.5,.45,0)[i%3])
+exec(re.search(r"^def meow.*?(?=^def purr)",open('../kot/audio.py').read(),re.S|re.M).group(0))
+meow(.42,.42,-23,560,820,460,-.4); meow(C['temno']+.62,.55,-17,520,760,430,.3); meow(C['vozv']+1.45,.45,-24,470,540,390); meow(C['gor']+.35,.7,-20,600,950,520,.2); meow(C['nas']+1.1,.35,-26,560,760,470)
+for t in (T_['bon'],T_['ice'][1],T_['legs'][1],T_['slide'][1],T_['tower'][1],T_['f2'][1]): [put(ding(f,.5),t+.05+k*.045,-27,(-.4,.4)[k%2]) for k,f in enumerate((2093,2637,3136,3520,4186))]
+for m in J['MARK']: q=T(.10); put(np.sin(2*np.pi*(620*q+3200*q*q))*np.exp(-q*22),m[0],-27)
 # музыка: мягкие щипки и бас, 112 уд/мин; замирает на бедах, в финале молчит
 B=60/112; hz=lambda m:440*2**((m-69)/12)
 def pl(m,d=.55,b=7): q=T(d); return sum(np.sin(2*np.pi*hz(m)*h*q)*np.exp(-q*(b+4*h))/h**1.3 for h in range(1,7))*np.minimum(1,q/.002)*np.minimum(1,(d-q)/.02)
