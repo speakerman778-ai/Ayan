@@ -69,9 +69,9 @@ for a,b,k in g:
 for s,p in zip(SH[1:],SH[:-1]): whoosh(s[0],.22,-32)
 # дверь, мороз, мусор
 put(heavy(),0,-9); put(click(1),.04,-11); [put(norm(md(.12,[(150,0,.02),(420,-8,.012)]),0),x,-15) for x in (.42,.62,.98,1.16)]; put(norm(md(.2,[(900,0,.03),(1500,-6,.02)]),0),1.18,-24); shiver(C['dost']-.05,C['prav']-.4); wind(C['prav']-.3,C['a'],-23); [put(ding(f,.35),C['min']-.02+k*.09,-23) for k,f in enumerate((523,415,330))]
-put(panel(),C['a']-.1,-16); [step(C['a']+.1+k*.36,-22) for k in range(3)]; soft(C['vysh']+.55,-19); shiver(C['sho']-.2,C['lep']-.6,-25)
+put(panel(),C['a']-.35,-20); [step(C['a']+.1+k*.36,-22) for k in range(3)]; soft(C['vysh']+.55,-22); shiver(C['sho']+.65,C['lep']-.6,-25)
 # стены из снега
-row(T_['w1'],9,-14); [crunch(T_['w1'][0]-.3+k*.31,-25) for k in range(7)]; wind(C['veter']-.4,C['stav']-.6,-19); row(T_['w2'],6,-14); row(T_['w3'],6,-15); row(T_['w4'],7,-14); [put(ding(f,.4),T_['w4'][1]+k*.08,-24) for k,f in enumerate((659,784,988))]; wind(C['tep']-.2,C['klad']-.4,-23); avalanche(C['pryam']+.35,.5,-19); row(T_['roof'],11,-14); snow(E1,-9)
+row(T_['w1'],9,-17); [crunch(T_['w1'][0]-.3+k*.31,-25) for k in range(7)]; wind(C['veter']-.4,C['stav']-.6,-19); row(T_['w2'],6,-14); row(T_['w3'],6,-15); row(T_['w4'],7,-14); [put(ding(f,.4),T_['w4'][1]+k*.08,-24) for k,f in enumerate((659,784,988))]; wind(C['tep']-.2,C['klad']-.4,-23); avalanche(C['pryam']+1.15,.5,-19); row(T_['roof'],11,-14); snow(E1,-9)
 [put(ding(f,.45),C['teplo']+k*.08,-23) for k,f in enumerate((784,988,1175))]; put(ding(130,.9),C['temno']-.05,-20); shiver(C['temno']+1.3,C['temno']+2.2,-31)
 # окно, Семёныч, лопата
 snow(T_['plug'],-11); slide(T_['pane'][0],TP,-20); ice(TP,-11); [crunch(C['okno2']+.05+k*.3,-26) for k in range(4)]; put(ding(196,.5),C['sem'],-20); [crunch(C['us']+k*.36,-22) for k in range(4)]; put(norm(md(.3,[(320,0,.05),(1250,-7,.05)]),0),C['lopata']+.05,-17); put(ding(165,.6),C['nrav'],-21)
@@ -100,7 +100,7 @@ x=C['pish']-.1; k=0
 while x<C['soob']-.1: put(click(1,False),x,-23); x+=.095+.03*(k%3); k+=1
 put(ding(420,.14),C['soob']+.12,-18); put(ding(330,.22),C['soob']+.27,-18); small(1,T_['vpn'],-13); [put(ding(f,.4),T_['vpn']+.06+k*.08,-18) for k,f in enumerate((1046,1318,1568))]; blip(T_['ans'],1568,-17,.25); blip(T_['ans']+.11,2093,-18,.3)
 # соль, дом тает, новые этажи
-babble(C['dov']-.1,C['sem3']-.2,-31,0,6); [crunch(C['sem3']-.05+k*.36,-22,-.2) for k in range(4)]; a,b=T_['salt']; put(nzs(b-a,3000,9000)*env(int((b-a)*SR),.1,.3),a,-25,-.2); hiss(a+.2,1.6,-22); a,b=T_['sink']; servo(a,b,-22,0,90,45); [drip(a+k*.12,-21,(-.4,.4)[k%2]) for k in range(16)]; put(heavy(),b,-9); avalanche(b,.7,-16)
+babble(C['dov']-.1,C['sem3']-.2,-31,0,6); [crunch(C['sem3']-.05+k*.36,-22,-.2) for k in range(4)]; a,b=T_['salt']; put(nzs(b-a,3000,9000)*env(int((b-a)*SR),.1,.3),a,-29,-.2); hiss(a+.2,1.6,-27); a,b=T_['sink']; servo(a,b,-28,0,90,45); [drip(a+k*.12,-26,(-.4,.4)[k%2]) for k in range(16)]; put(heavy(),b,-10); avalanche(b,.7,-17)
 row(T_['f1'],9,-13); row(T_['f2'],9,-13); a,b=T_['side']; [ice(a+(b-a)*k/5,-21,(-.3,.3)[k%2],1000+130*k) for k in range(5)]; row(T_['tower'],11,-14); ice(T_['tower'][1],-14,0,1650); put(panel(),T_['balk'],-11); ice(T_['balk'],-16); a,b=T_['lift']; slide(a,b-.35,-20); ice(b-.35,-15,0,1250); servo(b-.3,C['fon']+.0,-24,0,150,260); a,b=T_['lan']; [put(ding(988*2**((0,4,7,12,16,19)[k%6]/12),.3),a+(b-a)*k/12,-24,(k%5-2)/3) for k in range(12)]; soft(T_['man'],-13); snow(T_['man']+.1,-14)
 [put(ding(f,.8),C['got']-.05+k*.09,-17) for k,f in enumerate((523,659,784,1046))]; laugh(C['gor2'],C['vid']-.1,-27); [whoosh(C['got']+.2+k*.6,.5,-25) for k in range(4)]; put(ding(220,.5),C['vid']+.5,-20)
 put(nzs(.35,400,2200)*np.hanning(int(.35*SR)),T_['hat']-.05,-20); put(ding(392,.9),C['shap'],-21); put(ding(494,.9),C['shap']+.12,-22)
@@ -127,7 +127,7 @@ for b in range(int(DUR/B)):
 v=np.frombuffer(subprocess.run(f"ffmpeg -v error -i tts/voice_fit.wav -f f32le -ac 1 -ar {SR} -",shell=True,capture_output=True,check=True).stdout,np.float32).astype(float)[:N]; vo=np.zeros(N); vo[:len(v)]=v
 e=np.convolve(np.abs(vo[::48]),np.ones(160)/160,'same'); e=np.repeat(np.clip(e/.03,0,1),48); e=np.pad(e,(0,max(0,N-len(e))))[:N]; act=e>.5
 rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); m=.5*(ML+MR); g=db(rms(vo[act])-15.6-rms(m[act])); duck=1-.30*e
-o=np.stack([vo+(L*(1-.12*e))+ML*g*duck, vo+(R*(1-.12*e))+MR*g*duck],1); n=int(DUR*SR); o=o[:n]; o[-int(.3*SR):]*=np.linspace(1,0,int(.3*SR))[:,None]
+o=np.stack([vo+(L*(1-.66*e))+ML*g*duck, vo+(R*(1-.66*e))+MR*g*duck],1); n=int(DUR*SR); o=o[:n]; o[-int(.3*SR):]*=np.linspace(1,0,int(.3*SR))[:,None]
 o=np.where(np.abs(o)>.8,np.sign(o)*(.8+.19*np.tanh((np.abs(o)-.8)/.19)),o); wavfile.write('mix.wav',SR,(o*32767).astype(np.int16))
 print('голос',round(rms(vo[act]),1),'музыка',round(rms((m*g*duck)[act]),1),'пик',round(20*np.log10(np.abs(o).max()),1),'длина',DUR)
 for k in ('w1','pane','legs','fr','sink'): i=int(T_[k][1]*SR); print(k,round(20*np.log10(np.abs((L+R)[i:i+4000]/2).max()+1e-9),1))
