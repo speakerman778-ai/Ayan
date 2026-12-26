@@ -4,7 +4,8 @@ import bpy, numpy as np
 from mathutils import Vector
 a = sys.argv[1:]; bpy.ops.wm.open_mainfile(filepath=a[0]); s = bpy.context.scene; Q = json.load(open(a[1])); out = a[2]; os.makedirs(out, exist_ok=True); spp = int(a[3]) if len(a) > 3 else 24
 if len(a) > 4: Q = [q for q in Q if q['n'] in a[4].split(',')]
-B = lambda p: Vector((p[0], -p[2], p[1])); y = s.cycles; y.samples = spp; y.adaptive_threshold = .03; y.use_denoising = True; s.render.use_persistent_data = True; cam = s.camera; cam.data.dof.use_dof = False; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36; s.render.resolution_percentage = 100; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('TH', 4))
+Y5 = 1
+B = lambda p: Vector((p[0], -p[2], p[1])); y = s.cycles; y.samples = spp; y.adaptive_threshold = .03; y.use_denoising = True; y.max_bounces, y.diffuse_bounces, y.glossy_bounces, y.transparent_max_bounces = 5, 3, 3, 10; s.render.use_persistent_data = True; cam = s.camera; cam.data.dof.use_dof = False; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36; s.render.resolution_percentage = 100; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('TH', 4))
 EM = {}
 def night(on):
     for m in bpy.data.materials:
