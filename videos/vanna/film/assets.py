@@ -78,7 +78,7 @@ ROBE=TL['robe'][0]; zb=lathe('zb0',[(0,.42),(.065,.42),(.1,.385),(.145,.34),(.15
 zbelt=lathe('zbelt',[(.158,.02),(.17,.012),(.172,-.012),(.16,-.02)],YEL,64,None,1,.88,loc=(0,0,.1)); zr=lathe('zring',[(.155,.0),(.18,.004),(.186,.02),(.18,.036),(.155,.04)],STEEL,72,None,loc=(0,0,.375))
 # ---------- выгрузка
 desc=lambda o:[q for q in o.children_recursive if q.type=='MESH' and not q.name.endswith('_ink') and 'ink' not in q.name]
-HD=[o for o in desc(HEAD) if o.name.split('.')[0] in('head','ear','mous','stub','hair')]
+HD=[o for o in desc(HEAD) if o.name.split('.')[0] in (('head','ear','hair') if os.environ.get('CLEAN') else ('head','ear','mous','stub','hair'))]   # CLEAN=1: лицо без усов и щетины (Семён)
 K=lambda n:n.name.split('.')[0]
 PARTS=dict(head=(HEAD,HD),cap=(CAP,[CAP]),browL=(BROW[0][0],desc(BROW[0][0])),browR=(BROW[1][0],desc(BROW[1][0])),eye=(EYE[0],desc(EYE[0])),lid=(LID[0],[LID[0]]),mouth=(MOUTH,[MOUTH]),line=(LINE,[LINE]),
  torso=(BOD,[torso,nk]),shorts=(HERO,[sh]),handO=(HAND_open,[HAND_open]),handG=(HAND_grip,[HAND_grip]),foot=(FOOT,[FOOT]),duck=(DUCK,desc(DUCK)),engine=(ENG,[o for o in GH]),
