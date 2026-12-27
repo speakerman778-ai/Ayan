@@ -7,7 +7,7 @@ import {CharLook, HAIRS, IRISES} from './Looks';
 export type CastId = 'yulya' | 'danya' | 'danyaH' | 'katyaCh' | 'katya' | 'miraH' | 'lyova' | 'vika' | 'momD' | 'teacher' | 'sonya' | 'kolya' | 'varya' | 'varyaPj' | 'yan' | 'yanWet' | 'sonyaK' | 'timur' | 'zlata' | 'toma' | 'vetrova' | 'vetH' | 'vetK' | 'kirH' | 'kirT' | 'mishka' | 'prof' | 'dashaS' | 'timS' | 'dashaPj' | 'timPj' | 'galya' | 'nina' | 'dashaKid' | 'timKid' | 'polina' | 'mira' | 'egor' | 'dashaSch' | 'timSch' | 'sonyaT' | 'artem' | 'yuna' | 'yuki';
 export const CAST: Record<CastId, {who: 'girl' | 'boy'; o: FigOutfit; lk: CharLook; dims?: Record<string, number>; k?: number}> = {
 	/* «Черта»: Юля (тихая яндере, 20) — чёрные прямые волосы, вишнёвые глаза, вишнёвый кардиган; Даня (20) — рыжеватый, зелёные глаза, горчичное худи */
-	yulya: {who: 'girl', lk: {hair: HAIRS.black, iris: {dk: '#5e0f22', mid: '#c4364e', lt: '#ff9aa6'}, style: 'long', clip: false, eyes: 'yan', eyeK: {top: 78, bot: 80, w: 90, lash: 22, drop: 34, iris: 0.94, lashes: 1}, neat: true, tips: '#7a2238', hairLen: 1350},
+	yulya: {who: 'girl', lk: {hair: HAIRS.black, iris: {dk: '#5e0f22', mid: '#c4364e', lt: '#ff9aa6'}, style: 'long', clip: false, neat: true, tips: '#7a2238', hairLen: 1350},
 		o: {kind: 'cardigan', top: '#a83c50', topSh: '#8c2e42', inner: '#fffaf2', bottom: 'skirt', pants: '#3c4258', pantsSh: '#2e3348', tights: '#34303e', shoeKind: 'flat', shoe: '#3a2a2e', shoeSh: '#281c20'}},
 	danya: {who: 'boy', lk: {hair: HAIRS.auburn, iris: IRISES.green}, k: 1.08,
 		o: {kind: 'hoodie', top: '#eab84e', topSh: '#d09c34', bottom: 'jeans', pants: '#5a6a86', pantsSh: '#4a5872', shoe: '#fbfaf8', shoeSh: '#d0ccc8', under: '#ffffff'}},
