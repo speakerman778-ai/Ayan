@@ -133,7 +133,7 @@ export function buildNav() {
 	// достижимо = можно дойти от появления и дойти до генератора
 	const s0 = MAP.spawns[0][0], fa = field(nodeAt(s0.x, 0, s0.z), 0), fb = field(nodeAt(SITES[0].x + 2.5, 0, SITES[0].z), 1);
 	for (let i = 0; i < NN; i++) reach[i] = fa[i] < 1e8 && fb[i] < 1e8 ? 1 : 0;
-	for (let i = 0; i < NN; i++) { let k = 0; for (let d = 0; d < 8; d++) if (nB[i * 8 + d] < 0) k++; nPen[i] = k * .1; }
+	for (let i = 0; i < NN; i++) { let k = 0; for (let d = 0; d < 8; d++) if (nB[i * 8 + d] < 0) k++; nPen[i] = k * .1 + (nB[i * 8] < 0 && nB[i * 8 + 1] < 0 || nB[i * 8 + 2] < 0 && nB[i * 8 + 3] < 0 ? 3 : 0); }
 	const zc = s => { const o = []; for (let a = 0; a < 6.28; a += .5) { const n = nodeAt(s.x + Math.cos(a) * 2.6, 0, s.z + Math.sin(a) * 2.6); if (n >= 0) o.push(n); } return o; };
 	FS = SITES.map(s => field(zc(s), 1)); FT = MAP.spawns.map(l => field(l.map(s => nodeAt(s.x, 0, s.z)), 0)); ROUTE = {}; COV = new Uint8Array(NN); HOLD = [[], []]; ZONE = [[], []];
 	SITES.forEach((s, S) => { for (const n of near(s.x, s.z, 17)) {
@@ -171,7 +171,7 @@ function route(s, g, bias) {
 		const c = pop(); if (c === g) { const o = []; for (let k = c; k >= 0; k = from[k]) o.push(k); return o.reverse(); }
 		for (let d = 0; d < 8; d++) {
 			const n = nB[c * 8 + d]; if (n < 0 || !reach[n]) continue; let w = 1 + nPen[n]; if (bias) w += bias[((nCell[n] % NW >> 3) * 7 + ((nCell[n] / NW | 0) >> 3) * 13) % bias.length]; const v = G[c] + DW[d] * w;
-			if (mark[n] !== stamp || v < G[n] - 1e-4) { mark[n] = stamp; G[n] = v; from[n] = c; push(v + hyp(nX[n] - gx, nZ[n] - gz) / CS, n); }
+			if (mark[n] !== stamp || v < G[n] - 1e-4) { mark[n] = stamp; G[n] = v; from[n] = c; push(v + hyp(nX[n] - gx, nZ[n] - gz) / CS * 1.3, n); }
 		}
 	} return [];
 }
@@ -194,7 +194,7 @@ const GRAV = 12.5, JUMP = 4.45, RUN = 5.3, HS = 1.75, HC = 1.2, CLIMB = 1.36;
 const NAMES = [['Ты', 'Буран', 'Плюш', 'Кекс'], ['Гвоздь', 'Хрип', 'Сова', 'Торос']];
 // react: реакция, с; err: ошибка наведения, рад; turn: скорость поворота, рад/с; lag: отставание от бегущей цели, с; rec: сколько отдачи гасит; head: доля выстрелов в голову; nade: охота бросать
 export const LEVELS = {
-	easy: { react: [.8, 1.35], err: .1, turn: 3.4, burst: .7, lag: .2, rec: .4, head: .05, nade: .35 },
+	easy: { react: [.62, 1.05], err: .08, turn: 4, burst: .8, lag: .16, rec: .5, head: .05, nade: .35 },
 	norm: { react: [.42, .75], err: .06, turn: 5.5, burst: 1, lag: .12, rec: .62, head: .14, nade: .7 },
 	hard: { react: [.27, .48], err: .042, turn: 8, burst: 1.25, lag: .07, rec: .8, head: .25, nade: 1 }
 };
@@ -274,7 +274,7 @@ export class Match {
 		if (e.ground) {
 			// трение и разгон: встречное нажатие тормозит втрое быстрее, чем просто отпустить
 			let v = hyp(e.vx, e.vz); if (v > .001) { const k = Math.max(0, v - Math.max(v, 1.7) * 5.6 * dt) / v; e.vx *= k; e.vz *= k; }
-			const add = want - (e.vx * wx + e.vz * wz); if (add > 0) { const a = Math.min(add, 7.2 * Math.max(want, 2) * dt); e.vx += wx * a; e.vz += wz * a; }
+			const add = want - (e.vx * wx + e.vz * wz); if (add > 0) { const a = Math.min(add, 6.4 * Math.max(want, 2) * dt); e.vx += wx * a; e.vz += wz * a; }
 		} else if (want > 0) { const add = Math.min(want, 1.1) - (e.vx * wx + e.vz * wz); if (add > 0) { const v0 = Math.max(hyp(e.vx, e.vz), 1.6), a = Math.min(add, 9 * dt); e.vx += wx * a; e.vz += wz * a; const v = hyp(e.vx, e.vz); if (v > v0) { e.vx *= v0 / v; e.vz *= v0 / v; } } }
 		if (c.jump && !froze) { if ((c.f || 0) >= -.05 && Math.abs(c.s || 0) < .75 && this.tryClimb(e)) return; if (e.ground) { e.vy = JUMP * (1 - .3 * e.slow); e.ground = false; e.jt = .5; this.emit('jump', { e }); this.loud(e, 8); } }
 		if (!e.ground) { e.jt = (e.jt || 0) - dt; if (e.jt > 0 && (c.f || 0) > .4 && this.tryClimb(e)) return; e.vy = Math.max(-40, e.vy - GRAV * dt); }
@@ -283,11 +283,11 @@ export class Match {
 		if (hitAt(e.x, e.y, e.z, Math.min(e.h, 1.1))) this.unstick(e);
 		const y0 = e.y, wasG = e.ground; if (!wasG) { const up = e.vy * dt; if (up > 0) { let top = 1e9; for (let k = 0; k < nbn; k++) { const o = NBR[k] * 6; if (BB[o + 2] >= e.y + e.h - .05 && BB[o + 2] < top && e.x > BB[o] - RAD && e.x < BB[o + 1] + RAD && e.z > BB[o + 4] - RAD && e.z < BB[o + 5] + RAD) top = BB[o + 2]; } if (e.y + up + e.h > top) e.vy = 0; else e.y += up; } else e.y += up; }
 		const fl = floorAt(e.x, e.z, y0 + STEP);
-		if (wasG && y0 - fl < STEP) { if (fl !== y0) { e.sy = clamp(e.sy + y0 - fl, -.5, .5); e.y = fl; } } else if (e.y <= fl && e.vy <= 0 || e.y < fl - .001) {
+		if (wasG && y0 - fl < STEP) { if (fl !== y0) { e.sy = clamp(e.sy + y0 - fl, -.95, .95); e.y = fl; } } else if (e.y <= fl && e.vy <= 0 || e.y < fl - .001) {
 			if (!wasG) { const v = -e.vy; if (e.y < fl) e.sy = clamp(e.sy + Math.min(0, y0 - fl), -.5, .5); if (v > 2.5) { e.slow = Math.max(e.slow, clamp(v / 9, .25, 1)); const k = 1 - .3 * clamp(v / 6); e.vx *= k; e.vz *= k; this.emit('land', { e, v }); this.loud(e, 6 + v); } if (v > 7.6) this.hurt(e, (v - 7.4) * 15, e, false, 'fall', 'leg', e.x, e.y, e.z, 0, -v, 0); }
 			e.y = fl; e.vy = 0; e.ground = true;
 		} else e.ground = false;
-		if (e.ground) { e.gy = e.y; e.fm = flI < 0 ? GROUND : SOLID[flI].m; } e.sy *= Math.exp(-dt * 11); if (Math.abs(e.sy) < .002) e.sy = 0;
+		if (e.ground) { e.gy = e.y; e.fm = flI < 0 ? GROUND : SOLID[flI].m; } e.sy *= Math.exp(-dt * 12); if (Math.abs(e.sy) < .002) e.sy = 0;
 		const v = hyp(e.x - ox, e.z - oz) / dt; e.walk += ((e.ground ? clamp(v / RUN) : 0) - e.walk) * Math.min(1, dt * 12);
 		if (e.ground && v > .5) { e.stride += v * dt; if (e.stride > .5 + .21 * v) { e.stride = 0; e.side = -e.side; const quiet = c.walk || c.crouch || v < 2.7; this.emit('step', { e, side: e.side, mat: e.fm, x: e.x, z: e.z, vol: quiet ? .3 : 1 }); if (!quiet) this.loud(e, 12); } }
 	}
@@ -475,7 +475,7 @@ export class Match {
 	plan(e, role) {
 		const S = this.site, via = [], a0 = nodeAt(e.x, e.y, e.z);
 		if (role === 'flank') { const c = (MAP.vias || []).map(v => nodeAt(v[0], 0, v[1])).filter(n => n >= 0 && FS[S][n] * CS > 5 && FT[e.team][n] * CS > 7 && FT[e.team][n] + FS[S][n] < FS[S][a0] * 1.55 + 6); if (c.length) via.push(pick(c)); }
-		return { role, via, path: [], pi: 0, goal: -1, wait: role === 'cover' ? rnd(.8, 2.2) : role === 'hold' ? rnd(0, 1.5) : rnd(0, .5), scan: R() * .1, tgt: null, react: 0, err: [0, 0], sup: 0, st: 0, ph: 0, burst: 0, strafe: R() < .5 ? 1 : -1, bias: Float32Array.from({ length: 97 }, () => R() * (role === 'flank' ? 1.1 : .55)), stuckT: 0, stuckN: 0, sx: e.x, sz: e.z, watch: [], wi: 0, wt: 0, nade: rnd(2, 7), click: 0, hideAt: -9, mode: '', under: -9 };
+		return { role, via, path: [], pi: 0, goal: -1, wait: role === 'cover' ? rnd(1.2, 3.5) : role === 'hold' ? rnd(1, 4) : rnd(0, .8), scan: R() * .1, tgt: null, react: 0, err: [0, 0], sup: 0, st: 0, ph: 0, burst: 0, strafe: R() < .5 ? 1 : -1, bias: Float32Array.from({ length: 97 }, () => R() * (role === 'flank' ? 1.1 : .55)), stuckT: 0, stuckN: 0, sx: e.x, sz: e.z, watch: [], wi: 0, wt: 0, nade: rnd(2, 7), click: 0, hideAt: -9, mode: '', under: -9 };
 	}
 	lev(e) { return e.team === 0 ? ALLY[this.level] : LEVELS[this.level]; }
 	hear(e, x, z, err, now) { const a = e.ai; if (a.alarm && this.time - a.alarm.t < .5 && !now) return; a.alarm = { x: x + rnd(-err, err), z: z + rnd(-err, err), t: this.time + (now ? .12 : rnd(.2, .5)) }; }
@@ -485,7 +485,7 @@ export class Match {
 		const l = near(e.x, e.z, 6, .8); l.sort((p, q) => hyp(nX[p] - e.x, nZ[p] - e.z) - hyp(nX[q] - e.x, nZ[q] - e.z)); let n = 0; for (let i = 0; i < l.length && n < 34; i += 1 + (i >> 4)) { const c = l[i]; if (Math.abs(nY[c] - e.y) > .5) continue; n++; if (see(tx, ty, tz, nX[c], nY[c] + 1.45, nZ[c]) || see(tx, ty, tz, nX[c], nY[c] + .7, nZ[c])) continue; if (straight(e.x, e.y, e.z, nX[c], nY[c], nZ[c])) return c; } return -1;
 	}
 	hide(e, T) {
-		const a = e.ai; if (this.time - a.hideAt < 2.5 || !a.last) return false; const c = this.cover(e, a.last.x, a.last.y + 1.5, a.last.z); a.hideAt = this.time; if (c < 0) return false; a.peek = nodeAt(e.x, e.y, e.z); a.mode = 'hide'; a.hideT = T; a.path = [c]; a.pi = 0; a.goal = c; return true;
+		const a = e.ai; if (this.time - a.hideAt < 2.5 || !a.last || this.paths <= 0) return false; this.paths--; const c = this.cover(e, a.last.x, a.last.y + 1.5, a.last.z); a.hideAt = this.time; if (c < 0) return false; a.peek = nodeAt(e.x, e.y, e.z); a.mode = 'hide'; a.hideT = T; a.path = [c]; a.pi = 0; a.goal = c; return true;
 	}
 	/** углы, откуда враг покажется первым: идём по его путям, пока точка не станет видна */
 	angles(e, x, y, z) {
@@ -496,7 +496,7 @@ export class Match {
 		const a = e.ai, S = this.site, s = SITES[S], T = e.team, foe = this.hold[1 - T], own = this.hold[T]; if (a.via.length) { a.wait = R() < .4 ? rnd(.3, 1.6) : 0; return a.via.shift(); }
 		let inz = 0; for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - s.x, o.z - s.z) < RULES.zone || o.bot && o.ai.zone)) inz++;
 		const press = this.owner === 1 - T || foe > own + 2 || this.t < 24 && own <= foe, need = press ? 3 : a.role === 'hold' ? 1 : 2; a.zone = inz < need; a.wait = press ? rnd(.6, 1.8) : a.zone ? rnd(3, 7) : rnd(2.5, 6);
-		if (!press && a.last && this.time - a.last.t < 5 && R() < (a.role === 'entry' ? .5 : .25)) { a.zone = false; a.wait = rnd(.5, 1.5); return nodeAt(a.last.x, a.last.y, a.last.z); }
+		if (!press && a.last && this.time - a.last.t < 5 && R() < (a.role === 'entry' ? .4 : .15)) { a.zone = false; a.wait = rnd(.5, 1.5); return nodeAt(a.last.x, a.last.y, a.last.z); }
 		const L = a.zone ? ZONE[S] : HOLD[S]; let b = -1, bs = -1e9; for (let k = 0; k < 26 && L.length; k++) { const n = pick(L), c = popc(COV[n]); let v = Math.min(c, 5) * .5 + R() * 1.6 - hyp(nX[n] - e.x, nZ[n] - e.z) * .05 + (c > 6 ? -2 : 0); for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - nX[n], o.z - nZ[n]) < 2.4 || o.bot && o.ai.goal >= 0 && hyp(nX[o.ai.goal] - nX[n], nZ[o.ai.goal] - nZ[n]) < 2.4)) v -= 3; if (v > bs) { bs = v; b = n; } } return b >= 0 ? b : nodeAt(s.x + 2.4, 0, s.z);
 	}
 	/** идти в мировом направлении, не меняя взгляда */
@@ -546,7 +546,7 @@ export class Match {
 		else if (!q && !e.reload && am[0] < g.mag * .5 && am[1] && (!a.last || now - a.last.t > 1.6 || a.mode === 'hide')) c.reload = true;
 		if (!q && e.cur === 1 && e.inv.prim && !e.reload && (e.ammo[e.inv.prim][0] || e.ammo[e.inv.prim][1])) this.swap(e, 0);
 		// испугался: в укрытие
-		if (a.mode !== 'hide' && a.last && now - a.last.t < 1.5 && this.phase === 'live' && (e.hp < 40 && now - a.under < .6 && R() < dt * 3 || a.sup > 2.1 && R() < dt * 1.6)) this.hide(e, rnd(.5, 1.4));
+		if (a.mode !== 'hide' && a.last && now - a.last.t < 1.5 && this.phase === 'live' && (e.hp < 60 && now - a.under < .8 && R() < dt * 4 || a.sup > 1.5 && R() < dt * 2.2)) this.hide(e, rnd(.8, 2.4));
 		if (a.thr && (!q || a.thr.t > .25)) {
 			const t = a.thr; t.t += dt; ty = t.yaw; tp = t.pitch; rate = 14; this.stop(e); if (hyp(e.vx, e.vz) < 1 && Math.abs(angd(e.yaw, ty)) < .03 && Math.abs(e.pitch - tp) < .03 || t.t > 1.2) { if (t.t <= 1.2) this.toss(e, t.kind); a.thr = null; }
 		} else if (a.mode === 'hide') {
@@ -574,7 +574,7 @@ export class Match {
 	fight(e, q, a, L, g, id, dt, back) {
 		const c = e.cmd, dx0 = q.x - e.x, dz0 = q.z - e.z, d = hyp(dx0, dz0), oy = e.y + e.h - .15, head = a.part === 1 || a.hd, lx = q.x - q.vx * L.lag, lz = q.z - q.vz * L.lag, ay = q.y + (head ? q.h - .13 : q.h * .64); a.react -= dt;
 		// ошибка наведения плавает, под огнём больше
-		const S = L.err * (1 + a.sup * .3) * (d > 12 ? Math.sqrt(12 / d) : 1), k = Math.exp(-dt * 2.4), j = S * .95 * Math.sqrt(dt); a.err[0] = a.err[0] * k + (R() + R() - 1) * 2.4 * j; a.err[1] = a.err[1] * k + (R() + R() - 1) * 1.3 * j;
+		const S = L.err * (1 + a.sup * .3) * (d > 12 ? Math.pow(12 / d, .3) : 1), k = Math.exp(-dt * 2.4), j = S * .95 * Math.sqrt(dt); a.err[0] = a.err[0] * k + (R() + R() - 1) * 2.4 * j; a.err[1] = a.err[1] * k + (R() + R() - 1) * 1.3 * j;
 		const ty = Math.atan2(-(lx - e.x), -(lz - e.z)) + a.err[0] - e.ry * L.rec, tp = Math.atan2(ay - oy, d) + a.err[1] - e.rp * L.rec, far = d > 11, still = hyp(e.vx, e.vz) < RUN * g.speed * .33; c.aim = d > 13 || g.scoped !== undefined;
 		if (!back) {
 			a.lost = true;

@@ -39,6 +39,8 @@ class Side {
 	}
 	/** ступени: от (x,z) подъём по направлению dir ('x','-x','z','-z'), ширина w */
 	steps(x, z, dir, w, n, rise, run, m, tint, y0 = 0, solid = true) { for (let i = 0; i < n; i++) { const k = dir[0] === '-' ? -1 : 1, a = i * run * k, b = (i + 1) * run * k, u0 = solid ? y0 : y0 + rise * i, u1 = y0 + rise * (i + 1); dir.endsWith('x') ? this.box(x + a, x + b, z - w / 2, z + w / 2, u0, u1, m, tint) : this.box(x - w / 2, x + w / 2, z + a, z + b, u0, u1, m, tint); } }
+	/** столб и фонарь: тонкая преграда */
+	post(kind, x, z, o) { this.b(x, z, .22, .22, 4.2, kind === 'pole' ? 'wood' : 'steel', '#8d9499', 0, { hide: true }); this.dec(kind, x, z, o); }
 	/** деревянный ящик */
 	crate(x, z, w, h, d = w, y = 0, tint = '#c9a873') { this.b(x, z, w, d, h, 'wood', tint, y); this.dec('crate', x, z, { y, w, d, h }); }
 	/** бетонный блок-отбойник вдоль оси */
@@ -92,7 +94,7 @@ const stanciya = make({
 	for (const x of [-19.2, -4.4, 5.2]) S.b(x, -2.6 + 0, .3, .5, 3.15, 'conc', '#cfcfca');
 	S.box(-20.2, 5.9, -2.98, -2.22, 3.15, 3.55, 'steel', '#a9aca8', { hide: true }); S.dec('pipes', -7.15, -2.6, { ax: 'x', len: 26.1, y: 3.35, posts: [-19.2, -4.4, 5.2].map(v => v + 7.15) });
 	S.dec('snowcat', 24.6, -18.2, { ry: -1.57 }); S.box(22.1, 27.1, -19.4, -17, .35, 1.35, 'steel', ORG, { hide: true }); S.box(24.2, 27, -19.25, -17.15, 1.35, 2.35, 'steel', ORG, { hide: true });
-	S.dec('pole', -21.9, -7.4, { h: 6, wire: [-15.2, -8.4, 2.9] }); S.dec('pole', 3.4, -21.7, { h: 6, wire: [6.4, -18.9, 2.6] }); S.dec('pole', 18.6, -3.1, { h: 6, wire: [14.2, -4, 2.9] });
+	S.post('pole', -21.9, -7.4, { h: 6, wire: [-15.2, -8.4, 2.9] }); S.post('pole', 3.4, -21.7, { h: 6, wire: [6.4, -18.9, 2.6] }); S.post('pole', 18.6, -3.1, { h: 6, wire: [14.2, -4, 2.9] });
 	S.lamp(-21.9, 5.7, -6.7, [1, .74, .42], 16); S.lamp(3.4, 5.7, -21, [1, .74, .42], 16); S.lamp(18.6, 5.7, -3.8, [1, .74, .42], 16);
 	S.lamp(-12.8, 2.45, -5.8, [1, .72, .42], 5); S.lamp(-7.8, 2.45, -5.8, [1, .72, .42], 5); S.lamp(10, 2.45, -5.9, [1, .72, .42], 6); S.dec('bulb', -12.8, -5.8, { y: 2.45 }); S.dec('bulb', -7.8, -5.8, { y: 2.45 }); S.dec('bulb', 10, -5.9, { y: 2.45 });
 	S.prop('barrel', -16.4, -8.9); S.prop('fuel', -15.7, -9.6); S.prop('barrel', 14.9, -9.1); S.prop('crate', 21.8, -8.6, 0, .3); S.prop('can', -20.6, -8.2); S.prop('fuel', 12.8, -19.8); S.prop('pallet', -4.6, -20.6, 0, .4); S.prop('tyre', 20.8, -16.4); S.prop('can', 4, -11.6);
@@ -140,7 +142,7 @@ const port = make({
 	S.cont(21.4, 14.6, 'x', cT[s ? 3 : 7], { len: 12.19 }); S.crate(17.6, 19.4, 1.4, 1.2); S.crate(24.2, 21, 1.5, 1.3);
 	S.block(15, 9.1, 'z', 2.2); S.crate(20.4, 10.6, 1.2, 1.1); S.b(9.2, 8.4, 1.6, .9, 1, 'steel', '#6b7a5e', 0, { hide: true }); S.dec('compressor', 9.2, 8.4, { w: 1.6, d: .9, h: 1, ry: 0 });
 	// фонари и мелочь
-	for (const [x, z, ry] of [[21.2, -10.6, 0], [15.9, 7.2, Math.PI], [28.6, -20.2, 0], [30.6, 8.6, -Math.PI / 2]]) { S.dec('mastlamp', x, z, { h: 7.2, ry, sod: 1 }); S.lamp(x + Math.sin(ry) * 1.1, 6.95, z + Math.cos(ry) * 1.1, [1, .52, .16], 30, .2); }
+	for (const [x, z, ry] of [[21.2, -10.6, 0], [15.9, 7.2, Math.PI], [28.6, -20.2, 0], [30.6, 8.6, -Math.PI / 2]]) { S.post('mastlamp', x, z, { h: 7.2, ry, sod: 1 }); S.lamp(x + Math.sin(ry) * 1.1, 6.95, z + Math.cos(ry) * 1.1, [1, .52, .16], 30, .2); }
 	S.lamp(8.5, 4.75, 15.5, [1, .56, .2], 16, .2); S.dec('hang', 8.5, 15.5, { y: 4.9, sod: 1 }); S.lamp(5.7, 9, -12.6, [1, .85, .65], 34, .2); S.dec('flood', 5.7, -12.6, { y: 9.2, ry: -Math.PI / 2 }); S.lamp(17.6, 2.35, 0, [1, .6, .25], 2.4, .1); S.dec('hang', 17.6, 0, { y: 2.45, s: .5, sod: 1 });
 	for (const x of [3, 8, 14, 20, 26]) S.dec('bollard', x, -21, {}); S.box(.0, 33, -21.8, -21.35, 0, .3, 'conc', '#cfcfca');
 	S.prop('barrel', 7.6, -4.2); S.prop('fuel', 8.4, -4.5); S.prop('cone', 6.9, 9.4); S.prop('cone', 15.4, -11.8); S.prop('tyre', 12.4, -20.6); S.prop('tyre', 21.2, 12.4); S.prop('pallet', 11, 18, 0, .3); S.prop('barrel', 26.9, 8.8); S.prop('can', 20.2, -3.6); S.prop('crate', 12.4, 20.9, 0, .2); S.prop('fuel', 14.4, 2.4);
@@ -193,9 +195,9 @@ const dvor = make({
 	S.dec('tyrefence', 4.4, 20.6, { n: 5, dx: 1 }); S.b(6.4, 20.6, 4.6, .3, .42, 'wood', '#333', 0, { hide: true });
 	S.b(26.6, 15.4, 2.8, 1.3, 1.1, 'plast', '#eef3f8', 0, { hide: true }); S.dec('drift', 26.6, 15.4, { w: 3.6, d: 2, h: 1.15 }); S.b(23.6, 7.1, 2.4, 1.7, 1.75, 'plast', '#eef3f8', 0, { hide: true }); S.dec('drift', 23.6, 7.1, { w: 3.4, d: 2.6, h: 1.85 }); S.crate(14.4, 9.2, 1.2, 1.1); S.b(17, 19.8, 2.4, 1, .95, 'wood', '#b98f5a', 0, { hide: true }); S.dec('planks', 17, 19.8, { w: 2.4, d: 1, h: .95 });
 	// берёзы
-	for (const [x, z, h] of [[10.2, -21.8, 9], [14.8, -21.9, 8], [23.2, 19.4, 10], [13.6, 14, 9], [2.8, 20.9, 8.5], [27.4, -12.2, 9]]) { S.b(x, z, .24, .24, 3.4, 'wood', '#d9d6cc', 0, { hide: true }); S.dec('birch', x, z, { h: h + s * .7 }); S.ghost(x - .1, x + .1, z - .1, z + .1, 3.4, h * .8, 'wood', '#d9d6cc'); }
+	for (const [x, z, h] of [[10.2, -21.8, 9], [14.8, -21.9, 8], [23.2, 19.4, 10], [13.6, 14, 9], [27.4, -12.2, 9]]) { S.b(x, z, .24, .24, 3.4, 'wood', '#d9d6cc', 0, { hide: true }); S.dec('birch', x, z, { h: h + s * .7 }); S.ghost(x - .1, x + .1, z - .1, z + .1, 3.4, h * .8, 'wood', '#d9d6cc'); }
 	for (const [x, z] of [[11.4, -22.3], [13.4, -22.2], [30.6, 11], [29.8, 20]]) S.dec('bush', x, z, { h: 1.2 });
-	for (const [x, z, ry] of [[21.8, -8.6, Math.PI], [4.2, 7.4, -Math.PI / 2]]) S.dec('mastlamp', x, z, { h: 6.4, ry, off: 1 });
+	for (const [x, z, ry] of [[21.8, -8.6, Math.PI], [4.2, 7.4, -Math.PI / 2]]) S.post('mastlamp', x, z, { h: 6.4, ry, off: 1 });
 	S.prop('barrel', 21.4, -4.6); S.prop('fuel', 21.5, 1.2); S.prop('tyre', 9.4, 1.4); S.prop('tyre', 10.2, 1.6); S.prop('crate', 15.4, 1.3, 0, .3); S.prop('can', 13.8, -6.2); S.prop('cone', 12.2, -9.7); S.prop('pallet', 7.6, -5, 0, .1); S.prop('can', 19.2, 16);
 	S.dec('ext', 14.26, -1.6, { y: 1, ry: -Math.PI / 2 }); S.lamp(12.9, 2.3, -2.5, [1, .75, .45], 4); S.dec('bulb', 12.9, -2.5, { y: 2.35 });
 	S.box(24, 33, -23.4, -23, 0, 2.6, 'conc', '#d5d8dc'); S.dec('fence', 28.5, -23, { len: 9, h: 2.6, ry: 0, style: 'dvor' }); S.box(32, 32.4, -23, 23, 0, 2.6, 'conc', '#d5d8dc'); S.dec('fence', 32, 0, { len: 46, h: 2.6, ry: -Math.PI / 2, style: 'dvor' });
