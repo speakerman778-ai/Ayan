@@ -67,7 +67,7 @@ export const hairMaterial = () => patch(new THREE.MeshPhysicalMaterial({vertexCo
 
 // ---------- крупный план лица: фарфоровая кожа, свет на грудь и подбородок ----------
 // p — позиция в голове: x вправо, y вверх. Светлый крем слева сверху -> лиловый вправо и вниз
-const porcelain = () => {
+export const porcelain = () => {
   const m = new THREE.MeshStandardMaterial({color: '#f4d0cc', roughness: .7});
   m.onBeforeCompile = (s) => {
     s.vertexShader = 'varying vec3 hp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n hp = position;');
@@ -84,6 +84,7 @@ const porcelain = () => {
   return m;
 };
 const closeUp = (scene, cam) => {
+  if (scene.userData.noCloseUp) return;
   if (scene.userData.closeUp) return; scene.userData.closeUp = true;
   const found = []; scene.traverse((o) => o.material?.map?.image?.who === 'vera' && found.push(o));
   scene.updateMatrixWorld();
