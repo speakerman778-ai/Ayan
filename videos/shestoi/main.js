@@ -3,7 +3,6 @@ import {THREE, V, W, H, rnd, reseed} from './lib.js';
 import {person} from './body.js';
 import {square, roof} from './locs.js';
 import {createLook} from './look.js';
-import {loadHair} from './vhair.js';
 
 const cam = (fov, pos, at) => { const c = new THREE.PerspectiveCamera(fov, W / H, .1, 300); c.position.set(...pos); c.lookAt(...at); c.updateMatrixWorld(); return c; };
 const hero = (sc, k, x, z, ry = 0, y = 0, o) => { const p = person(k, o); p.position.set(x, y, z); p.rotation.y = ry; sc.add(p); return p; };
@@ -12,7 +11,6 @@ const unlight = (sc) => { const L = []; sc.traverse((o) => (o.isHemisphereLight 
 
 const SHOTS = {
   // Вера крупно на вечерней улице
-  verac: () => { window.TONE = 'copper'; const s = SHOTS.vera(); window.TONE = ''; return s; },
   vera: () => { const sc = new THREE.Scene(); square(sc, {evening: true}); unlight(sc);
     const v = hero(sc, 'vera', 0, 7, -.04, 0, {f: {who: 'vera', emo: 'calm'}}); v.head.rotation.set(.04, 0, -.03); v.arms[0].rotation.z = -.1; v.arms[1].rotation.z = .1;
     return {sc, preset: 'sunset', cam: cam(21, [0, 4.75, 17.4], [0, 4.52, 7]), head: V(0, 4.6, 7.6), sub: ['НЕ СПАЛ?', '#ff9ac8']}; },
@@ -28,10 +26,10 @@ const SHOTS = {
 };
 
 window.shot = async (name) => {
-  await loadHair(); await document.fonts.load('900 90px Inter'); reseed(name.length * 911 + 7);
+  await document.fonts.load('900 90px Inter'); reseed(name.length * 911 + 7);
   const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(W, H);
   const look = createLook(r), s = SHOTS[name](); look.apply(s.sc, s.preset, s.head, {size: 12}); look.render(s.sc, s.cam, {focus: s.cam.position.distanceTo(s.head)});
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(r.domElement, 0, 0);
-  const [t, col] = s.sub; x.font = '900 82px Inter'; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 18; x.strokeStyle = '#201c28'; x.strokeText(t, W / 2, 1420); x.fillStyle = col; x.fillText(t, W / 2, 1420);
+  const [t, col] = s.sub; x.font = '900 64px Inter'; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 19; x.strokeStyle = '#201c28'; x.strokeText(t, W / 2, 1416); x.fillStyle = col; x.fillText(t, W / 2, 1416);
   r.dispose(); return c.toDataURL('image/jpeg', .93).split(',')[1];
 };

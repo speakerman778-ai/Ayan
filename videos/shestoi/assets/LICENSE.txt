@@ -1,6 +1,0 @@
-Sendagaya_Shino.vrm, HairSample_Male.vrm, Sakurada_Fumiriya.vrm
-Источник: https://github.com/madjin/vrm-samples (vroid/beta) — образцы VRoid Studio (pixiv).
-В метаданных каждого файла (extensions.VRM.meta): licenseName "CC0", allowedUserName "Everyone",
-violentUssageName "Allow", sexualUssageName "Allow", commercialUssageName "Allow".
-README репозитория: "The CC license* for these models is CC0. This model can be edited and used freely. Copyright is waived"
-http://creativecommons.org/publicdomain/zero/1.0/

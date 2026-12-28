@@ -85,3 +85,58 @@ export const skyline = (p, n, z0, z1, y0, {col = ['#181838', '#22204a', '#141430
   const ms = col.map(mk);
   for (let i = 0; i < n; i++) { const x = rnd(-spread, spread), z = rnd(z1, z0), h = rnd(hmin, hmax), w = rnd(2.6, 5.5), m = pick(ms); box(p, w, h, 2.4, m, x, y0 + h / 2, z, .05); box(p, w + .2, .25, 2.6, M('#2a2650'), x, y0 + h, z); if (rnd() < .5) box(p, w * .4, .9, 1, m, x, y0 + h + .5, z); if (rnd() < .4) cyl(p, .05, .05, 2, M('#2a2650'), x + rnd(-1, 1), y0 + h + 1, z, 5); }
 };
+
+// ---------- улица крупного плана: близкий «задник», всё в пикселях кадра verac (x вправо от центра, v вниз от верха) ----------
+// плоскость фасадов z = 2.5; камера verac: fov 21, z = 17.4 -> 347.6 px на единицу, центр кадра y = 4.42
+export const closeStreet = (p) => {
+  const g = group(p, 0, 4.42, 2.5); g.scale.setScalar(1 / 347.6);
+  let n = 0; const h = () => { const s = Math.sin(++n * 127.1) * 43758.5453; return s - Math.floor(s); }; // свой шум: общий rnd не трогаем
+  const b = (u, v, w, hh, mat, z = 0, d = 10, rz = 0) => { const m = box(g, w, hh, d, mat, u - 540, 960 - v, z, 4, 1); m.rotation.z = rz; m.castShadow = false; return m; };
+  const flat = (u, v, w, hh, map, z) => plane(g, w, hh, new THREE.MeshBasicMaterial({map, fog: false}), u - 540, 960 - v, z);
+  const tb = M('#2a0e14', {roughness: .7}), wall = M('#b4707a'), wall2 = M('#a86468'), dark = M('#3a1018'), cream = M('#f2d8d4'), red = M('#8c1c3c'), wood = M('#5a2024');
+  // закатное небо в просвете между домами
+  flat(540, 300, 700, 900, tex(64, 512, (c, w, hh) => { const q = c.createLinearGradient(0, 0, 0, hh); [[0, '#a0507a'], [.3, '#f0808a'], [.6, '#ffb090'], [1, '#ffd0a8']].forEach((s) => q.addColorStop(...s)); c.fillStyle = q; c.fillRect(0, 0, w, hh); }), -420);
+  // черепица: тёмный фон и ряды скруглённых плиток
+  const tiles = tex(512, 192, (c, w, hh) => { c.fillStyle = '#2c080e'; c.fillRect(0, 0, w, hh); for (let j = 0; j < 4; j++) for (let i = -1; i < 11; i++) { c.fillStyle = ['#a83a40', '#942c38', '#bc4846', '#842430'][(i * 3 + j * 5 + 40) % 4]; c.beginPath(); c.roundRect(i * 50 + (j % 2) * 25, j * 48, 46, 44, [0, 0, 20, 20]); c.fill(); } });
+  const sign = (u, v, w, t, bg) => { b(u, v, w + 26, 158, dark, 34, 30); const map = tex(1024, Math.round(1024 * 132 / w), (c, W, hh) => { c.fillStyle = bg; c.fillRect(0, 0, W, hh); c.fillStyle = '#fff0ee'; c.textAlign = 'center'; c.textBaseline = 'middle'; let s = hh * .82; do { c.font = `900 ${s -= 4}px Inter`; } while (c.measureText(t).width > W - 90); c.fillText(t, W / 2, hh / 2 + 6); }); plane(g, w, 132, new THREE.MeshStandardMaterial({map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: .42, roughness: .8}), u - 540, 960 - v, 52); };
+  const window_ = (u, v, w, hh, lit) => { b(u, v, w + 22, hh + 22, cream, 14, 14); b(u, v, w, hh, lit ? M('#ffc08a', {emissive: '#ff9058', emissiveIntensity: .7}) : M('#5a3458', {roughness: .25, metalness: .4}), 20, 8); b(u, v, 10, hh, cream, 26, 8); b(u, v, w, 9, cream, 26, 8); b(u, v + hh / 2 + 18, w + 50, 18, wood, 28, 34); };
+  // два дома
+  [[-130, 488, wall, 'ПЫШКИ', '#c4245c', 180], [592, 1210, wall2, 'БАТОН', '#701a20', 925]].forEach(([x0, x1, pl, name, bg, su], k) => {
+    const cx = (x0 + x1) / 2, w = x1 - x0;
+    b(cx, 1000, w, 1760, pl, -30, 40);
+    // крыша, карниз, труба
+    b(cx + (k ? -70 : 120), 6, 80, 130, M('#6a1c24'), -6, 20); b(cx + (k ? -70 : 120), -62, 108, 24, dark, 0, 30);
+    plane(g, w + 40, 160, new THREE.MeshStandardMaterial({map: tiles, roughness: .8}), cx - 540, 960 - 112, 16); b(cx, 194, w + 56, 28, tb, 30, 36);
+    // фахверк
+    for (const u of [x0 + 14, x1 - 14, su - 130, su + 130]) b(u, 260, 24, 130, tb, 4);
+    for (const [u, s] of [[x0 + w * .2, 1], [x1 - w * .2, -1]]) b(u, 256, 20, 172, tb, 2, 8, s * .72);
+    window_(su + (k ? -35 : 40), 256, 100, 80, !k); b(cx, 322, w, 22, tb, 10, 14);
+    sign(su, 410, 350, name, bg);
+    // маркиза: полосы и фестоны
+    for (let i = 0, u = x0 + 30; u < x1; i++, u += 62) { const m = i % 2 ? M('#e8c8c8') : red; b(u, 524, 62, 62, m, 56, 16).rotation.x = -.5; const c = cyl(g, 31, 31, 12, m, u - 540, 960 - 558, 74, 20); c.rotation.x = Math.PI / 2; c.castShadow = false; }
+    // витрина: тёплое нутро, полки с цветными коробками
+    b(cx, 930, w - 50, 700, tb, -4, 10); b(cx, 930, w - 90, 660, M('#e8906a', {emissive: '#c85a48', emissiveIntensity: .45}), 2, 6);
+    const cols = ['#d8284a', '#2a78b0', '#f0a828', '#3c9a58', '#e85a90', '#f0dcc0', '#7a48b0'];
+    for (let y = 690; y < 1270; y += 112) { b(cx, y + 8, w - 80, 16, wood, 30, 50); for (let u = x0 + 62; u < x1 - 60; u += 58) { const hh = 50 + h() * 34, c = cols[h() * cols.length | 0]; b(u, y - hh / 2, 44, hh, M(c, {emissive: c, emissiveIntensity: .14}), 30 + h() * 14, 24); } }
+    for (const u of [x0 + 34, cx + (k ? 40 : -40), x1 - 34]) b(u, 930, 16, 700, tb, 58, 14);
+    b(cx, 1300, w, 70, M('#5a2a38'), 40, 60);
+  });
+  // тротуар, бордюр, дорога с переходом
+  b(540, 1400, 1400, 140, M('#6a3a4a'), -10, 30); b(540, 1480, 1400, 30, cream, 10, 40); b(540, 1720, 1400, 460, M('#34202c'), -10, 20);
+  for (let v = 1540; v < 1960; v += 100) b(540, v, 1300, 52, cream, 4, 6);
+  // светофор и указатель у левого края
+  b(22, 1050, 24, 1000, dark, 130, 20); b(30, 730, 96, 232, M('#1c0a10'), 140, 50);
+  [['#ff2838', 3.2], ['#4a2a10', .2], ['#123a22', .2]].forEach(([c, i], k) => { ball(g, 30, M(c, {emissive: c, emissiveIntensity: i}), 36 - 540, 960 - (662 + k * 68), 160, 16).scale.z = .5; });
+  b(78, 560, 146, 80, M('#e8e0e8'), 140, 8); flat(78, 560, 132, 66, tex(384, 204, (c) => { c.fillStyle = '#1c46a8'; c.fillRect(0, 0, 384, 204); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 108px Inter'; c.fillText('ПАРК', 192, 108); }), 146);
+  // фонарь у правого края
+  b(1062, 1060, 20, 800, dark, 120, 18); b(1046, 680, 62, 84, M('#ffd8a0', {emissive: '#ffa850', emissiveIntensity: 1.5}), 126, 30); b(1046, 628, 84, 20, dark, 126, 40);
+  // крона сверху и разноцветные ленточки
+  const leaf = new THREE.IcosahedronGeometry(26, 0), o = new THREE.Object3D();
+  for (const [u, v, ru, rv, cnt] of [[950, 70, 190, 130, 170], [1045, 230, 80, 140, 70], [810, 30, 120, 80, 60], [40, 20, 150, 90, 60]]) for (const c of ['#3a5a28', '#5a7a30', '#8a3a30']) {
+    const im = new THREE.InstancedMesh(leaf, M(c, {roughness: .9, flatShading: true, emissive: c, emissiveIntensity: .2}), cnt);
+    for (let i = 0; i < cnt; i++) { const a = h() * 6.283, q = Math.sqrt(h()); o.position.set(u - 540 + Math.cos(a) * q * ru, 960 - v - Math.sin(a) * q * rv, 170 + h() * 90); o.rotation.set(h() * 3, h() * 3, h() * 3); o.scale.set(1.3, .5 + h() * .3, .5); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+    g.add(im);
+  }
+  [['#e84a78', 780, 190], ['#48b8c8', 806, 150], ['#f0b838', 1000, 300], ['#e84a78', 1036, 262]].forEach(([c, u, v]) => b(u, v, 14, 76, M(c, {emissive: c, emissiveIntensity: .25}), 270, 4, .12));
+  return g;
+};

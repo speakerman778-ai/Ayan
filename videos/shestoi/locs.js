@@ -42,6 +42,8 @@ export const square = (sc, {evening = true} = {}) => {
   C.flags(sc, V(-14, 11.5, -10), V(3, 12, -16), 1.8, 26, evening ? .35 : .05); C.flags(sc, V(3, 12, -16), V(17, 11, -8), 1.6, 22, evening ? .35 : .05);
   if (evening) { C.bulbs(sc, V(-12, 9, -9), V(-1, 9.8, -13), 1.4); C.bulbs(sc, V(-1, 9.8, -13), V(13, 8.8, -8), 1.6); }
   C.litter(sc, 70, [-10, 10], [-4, 12]);
+  // крупный план (длинный фокус): близкая улица за плечами; в широких кадрах скрыта
+  if (evening) { const st = C.closeStreet(sc); sc.onBeforeRender = (r, s, cam) => { st.visible = cam.fov < 25; }; }
 };
 
 // крыша ночью

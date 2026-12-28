@@ -49,19 +49,28 @@ const iris = (g, k, e, side, cy, rx, ry) => {
 const girlEye = (g, k, e, side) => {
   const o = e.open * .86, top = 8 - 50 * o, bot = 24 + 20 * Math.min(o, 1.1); // o<1 опускает веко
   const shape = `M-88 8C-66 ${top + 8} -20 ${top - 4} 24 ${top - 2}C58 ${top} 80 ${top + 10} 94 ${top + 20}C84 ${bot - 14} 52 ${bot} 8 ${bot}C-36 ${bot} -70 34 -88 8Z`;
+  // складка века: розовая тень между складкой и ресницами
+  const lid = g.createLinearGradient(0, top - 36, 0, top); lid.addColorStop(0, 'rgba(214,84,128,.05)'); lid.addColorStop(1, 'rgba(176,44,96,.42)');
+  fill(g, `M-80 ${top + 2}C-56 ${top - 30} 20 ${top - 46} 90 ${top - 22}L88 ${top}C40 ${top - 22} -40 ${top - 14} -80 ${top + 2}Z`, lid);
   g.save(); g.clip(P(shape));
-  fill(g, shape, '#e6d6e0');
-  iris(g, k, e, side, 0, 52, 55);
-  const sh = g.createLinearGradient(0, top, 0, top + 30); sh.addColorStop(0, 'rgba(30,8,34,.75)'); sh.addColorStop(1, 'rgba(30,8,34,0)');
-  g.fillStyle = sh; g.fillRect(-100, top - 8, 200, 40);
-  const hy = Math.max(top + 24, -12);
-  star(g, -13 * side, hy, 23 * (e.iris || 1) + 2); dot(g, 22 * side, Math.min(bot - 11, 22), 6, 6, '#fff');
+  fill(g, shape, '#d6d8e8');
+  iris(g, k, e, side, 0, 54, 57);
+  const s = e.iris || 1;
+  g.strokeStyle = '#06151c'; g.lineWidth = 5; g.beginPath(); g.ellipse(0, 0, 54 * s, 57 * s, 0, 0, 7); g.stroke();
+  for (let n = 0; n < 11; n++) { const a = .35 + n * .245; taper(g, Math.cos(a) * 24 * s, Math.sin(a) * 27 * s, Math.cos(a) * 34 * s, Math.sin(a) * 37 * s, Math.cos(a) * 44 * s, Math.sin(a) * 47 * s, 2.4, 'rgba(190,255,240,.45)'); } // лучики в глубине
+  const sh = g.createLinearGradient(0, top, 0, top + 46); sh.addColorStop(0, 'rgba(30,6,34,.92)'); sh.addColorStop(.45, 'rgba(30,8,40,.55)'); sh.addColorStop(1, 'rgba(30,8,34,0)');
+  g.fillStyle = sh; g.fillRect(-100, top - 8, 200, 56);
+  const hy = Math.max(top + 25, -12);
+  star(g, -14 * side, hy, 24 * s + 2); dot(g, 17 * side, hy + 3, 7, 7, '#fff'); dot(g, 24 * side, Math.min(bot - 12, 24), 4, 4, 'rgba(255,255,255,.8)');
   g.restore();
-  // верхнее веко: тяжёлая линия и три шипа наружу
-  fill(g, `M-96 14C-72 ${top} -22 ${top - 16} 26 ${top - 14}C54 ${top - 12} 74 ${top - 6} 88 ${top}L124 ${top - 20}L104 ${top + 8}L134 ${top + 4}L104 ${top + 20}L118 ${top + 36}L88 ${top + 24}C62 ${top + 6} 30 ${top + 1} 8 ${top + 2}C-34 ${top + 3} -66 ${top + 10} -96 14Z`, k.ink);
-  stroke(g, `M-58 ${top - 26}Q4 ${top - 54} 80 ${top - 24}`, k.crease, 4);
-  taper(g, -20, bot + 2, 40, bot + 4, 88, bot - 22, 5, '#5a2436');
-  for (const [x, y, l] of [[30, 3, 15], [52, -2, 14], [72, -11, 11]]) fill(g, `M${x - 5} ${bot + y}L${x + 7} ${bot + y + l}L${x + 4} ${bot + y - 2}Z`, k.lash);
+  // верхнее веко: толстые ресницы с шипами
+  fill(g, `M-100 16C-78 ${top - 6} -24 ${top - 30} 28 ${top - 26}C56 ${top - 23} 76 ${top - 14} 90 ${top - 4}L130 ${top - 28}L108 ${top + 6}L142 ${top + 4}L106 ${top + 21}L124 ${top + 42}L88 ${top + 26}C62 ${top + 8} 30 ${top + 2} 8 ${top + 3}C-34 ${top + 4} -66 ${top + 11} -100 16Z`, k.ink);
+  for (const [x, y, x2, y2] of [[30, -16, 52, -37], [58, -11, 90, -34], [-66, -1, -92, -10]]) fill(g, `M${x - 9} ${top + y + 2}Q${x + 6} ${top + y - 6} ${x2} ${top + y2}Q${x + 16} ${top + y} ${x + 11} ${top + y + 6}Z`, k.ink);
+  taper(g, -68, top - 24, -2, top - 70, 90, top - 30, 6.5, k.crease);
+  taper(g, -30, top - 27, 14, top - 43, 66, top - 29, 3, 'rgba(176,56,100,.55)');
+  // нижнее веко: розовая линия и ресницы
+  taper(g, -46, bot - 2, 34, bot + 8, 92, bot - 24, 7, '#8a2c50');
+  for (const [x, y, l, w] of [[12, 1, 13, 5], [34, 0, 21, 7], [58, -5, 20, 7], [77, -13, 15, 6]]) fill(g, `M${x - w} ${bot + y}Q${x + 2} ${bot + y + l * .5} ${x + l * .55} ${bot + y + l}Q${x + w} ${bot + y + l * .35} ${x + w} ${bot + y - 3}Z`, k.lash);
 };
 
 const heavyEye = (g, k, e, side) => {
@@ -164,8 +173,9 @@ export function face(opts = {}) {
     const x = 320 + side * k.eyeX, y = k.eyeY, type = Array.isArray(e.eyes) ? e.eyes[i] : e.eyes;
     if (k.blush || opts.emo === 'happy') {
       const bx = x + side * 20, by = y + 88, q = g.createRadialGradient(bx, by, 4, bx, by, 84);
-      q.addColorStop(0, `rgba(210,60,84,${k.blush ? .5 : .28})`); q.addColorStop(1, 'rgba(210,60,84,0)');
-      g.save(); g.translate(bx, by); g.scale(1, .6); g.translate(-bx, -by); g.fillStyle = q; g.fillRect(bx - 90, by - 90, 180, 180); g.restore();
+      q.addColorStop(0, `rgba(214,64,112,${k.blush ? .46 : .28})`); q.addColorStop(1, 'rgba(214,64,112,0)');
+      g.save(); g.translate(bx, by); g.scale(1.15, .6); g.translate(-bx, -by); g.fillStyle = q; g.fillRect(bx - 90, by - 90, 180, 180); g.restore();
+      if (k.style === 'girl' && k.blush && e.eyes !== 'happy') for (let n = 0; n < 4; n++) taper(g, bx + n * 17 - 14, by - 15, bx + n * 17 - 21, by - 4, bx + n * 17 - 27, by + 7, 2.2, 'rgba(176,40,90,.42)');
       if (e.eyes === 'happy') for (let n = -1; n < 2; n++) taper(g, bx + n * 24 + 7, by - 10, bx + n * 24, by + 1, bx + n * 24 - 7, by + 10, 3, 'rgba(160,36,60,.7)');
     }
     g.save(); g.translate(x, y); g.scale(side, 1);
@@ -194,5 +204,6 @@ export function face(opts = {}) {
     stroke(g, 'M42 40Q56 36 68 26', '#eaf8ff', 5); stroke(g, 'M62 66Q66 100 59 134', '#fff', 3); dot(g, 60, 168, 4, 6, '#fff');
     g.restore();
   }
+  c.who = k.who; // look.js узнаёт по этому лицо героини на крупном плане
   return c;
 }

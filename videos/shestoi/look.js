@@ -65,6 +65,39 @@ export const hard = (color, o = {}) => new THREE.MeshStandardMaterial({color, ro
 export const rough = (color, o = {}, rep = 1) => { const t = normals().grain.clone(); t.repeat.set(rep, rep); t.needsUpdate = true; return new THREE.MeshStandardMaterial({color, roughness: .8, normalMap: t, ...o}); };
 export const hairMaterial = () => patch(new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: .38, specularIntensity: .5, sheen: .4, sheenRoughness: .35, sheenColor: '#ffffff', side: THREE.DoubleSide}), {rim: 2.2});
 
+// ---------- крупный план лица: фарфоровая кожа, свет на грудь и подбородок ----------
+// p — позиция в голове: x вправо, y вверх. Светлый крем слева сверху -> лиловый вправо и вниз
+const porcelain = () => {
+  const m = new THREE.MeshStandardMaterial({color: '#f4d0cc', roughness: .7});
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = 'varying vec3 hp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n hp = position;');
+    s.fragmentShader = 'varying vec3 hp;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
+      `{ float lit = clamp(dot(outgoingLight, vec3(.3333)), 0., 1.2);
+         vec3 c = vec3(.91, .77, .64);
+         c = mix(c, vec3(.72, .48, .50), smoothstep(-.34, .24, hp.x));
+         c = mix(c, vec3(.47, .23, .36), smoothstep(.12, .62, hp.x));
+         c = mix(c, vec3(.36, .15, .19), smoothstep(-.40, -.62, hp.y) * .75);
+         c += vec3(.14, .13, .12) * exp(-dot((hp.xy - vec2(-.2, -.3)) * vec2(2.6, 3.6), (hp.xy - vec2(-.2, -.3)) * vec2(2.6, 3.6)));
+         outgoingLight = c * (.88 + .2 * lit); }
+       #include <opaque_fragment>`);
+  };
+  return m;
+};
+const closeUp = (scene, cam) => {
+  if (scene.userData.closeUp) return; scene.userData.closeUp = true;
+  const found = []; scene.traverse((o) => o.material?.map?.image?.who === 'vera' && found.push(o));
+  scene.updateMatrixWorld();
+  for (const f of found) {
+    f.parent.children[0].material = porcelain();
+    f.material.emissiveIntensity = .22;
+    const at = f.getWorldPosition(V(0, 0, 0));
+    // свет снизу спереди: грудь и подбородок
+    const l = new THREE.PointLight('#fff0ee', 2.4, 5, 1.6); l.position.copy(at).add(V(-.35, -1.05, 1.25)); scene.add(l);
+    const warm = new THREE.PointLight('#ff9a58', 5, 5, 1.4); warm.position.copy(at).add(V(1.55, .35, -.55)); scene.add(warm);
+  }
+};
+const CLOSE = {sat: 1.03, contrast: 1.16, vig: .9, bloom: .42, thresh: .88, top: .52, gain: [1, .975, 1.025], split: .24};
+
 // ---------- свет в воздухе и дождь ----------
 export const beam = (p, from, to, r, color = '#cfdcff', k = .35) => {
   const len = from.distanceTo(to), g = new THREE.ConeGeometry(r, len, 40, 1, true); g.translate(0, -len / 2, 0);
@@ -129,8 +162,9 @@ export function createLook(renderer, W = 1080, H = 1920) {
     },
     // focus — расстояние резкости (по умолчанию из o.focus), flash 0..1, radial 0..1 (смаз удара)
     render(scene, cam, o = {}) {
-      const p = {...cur.post, ...o.post}, back = V(...cur.back[2]).normalize();
-      rimU.uRimCol.value.set(cur.rim[0]).multiplyScalar(cur.rim[1]); cam.updateMatrixWorld(); rimU.uRimDir.value.copy(back).transformDirection(cam.matrixWorldInverse).setZ(0).normalize();
+      const close = cam.fov < 25; if (close) closeUp(scene, cam); // крупный план
+        const p = {...cur.post, ...(close && CLOSE), ...o.post}, back = V(...cur.back[2]).normalize();
+      rimU.uRimCol.value.set(close ? '#ffa070' : cur.rim[0]).multiplyScalar(close ? 1.05 : cur.rim[1]); cam.updateMatrixWorld(); rimU.uRimDir.value.copy(back).transformDirection(cam.matrixWorldInverse).setZ(0).normalize();
       // прозрачные эффекты (лучи, дождь) не должны портить глубину: depthWrite у них выключен
       renderer.setRenderTarget(main); renderer.render(scene, cam);
       const D = {tD: main.depthTexture, pi: cam.projectionMatrixInverse}, px = new THREE.Vector2(1 / w2, 1 / h2);
