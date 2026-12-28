@@ -22,7 +22,8 @@ const PAT = {
 	granit: [[0, 1], [.1, 1.15], [-.1, 1.25], [-.2, 1.25], [-.3, 1.15], [-.5, 1], [-.8, .8], [-1, .6], [-.9, .45], [-.3, .35], [.6, .3], [1.1, .25], [1.3, .2], [1.2, .15], [1, .1], [.7, .1], [.2, .15], [-.5, .1], [-1.1, .05], [-1.2, .05], [-1, .05], [-.6, 0], [.1, .05], [.8, .05], [1.1, 0], [.9, 0], [.3, .05], [-.5, 0], [-.9, 0], [-.6, 0]],
 	osa: [[0, 1], [-.1, 1.1], [.2, 1.1], [.4, 1], [.5, .9], [.7, .7], [.8, .5], [.4, .4], [-.4, .35], [-.9, .3], [-1.1, .2], [-1, .15], [-.8, .1], [-.2, .15], [.6, .1], [1, .1], [1.1, .05], [.8, .05], [.1, .05], [-.7, .05], [-1, 0], [-.9, 0], [-.3, .05], [.5, 0], [.9, 0], [.8, 0], [.2, 0], [-.6, 0], [-.8, 0], [-.4, 0], [.3, 0], [.6, 0]]
 };
-export const GEAR = { armor: { name: 'Броня', cost: 6 }, smoke: { name: 'Дым', cost: 3 }, frag: { name: 'Граната', cost: 4 } };
+export const GEAR = { armor: { name: 'Броня', cost: 6 }, smoke: { name: 'Дым', cost: 3 }, frag: { name: 'Граната', cost: 4 }, fire: { name: 'Горючка', cost: 5 }, flash: { name: 'Вспышка', cost: 2 } };
+const FUSE = { smoke: 1.9, frag: 2.3, fire: 3, flash: 1.5 }, NADES = ['frag', 'smoke', 'fire', 'flash'];
 export const RULES = { buy: 8, live: 80, end: 4.5, hold: 12, zone: 4.7, start: 10, win: 20, loss: 17, kill: 2, max: 90, toWin: 6 };
 
 // ---------- материалы: сколько джоулей съедает (на пулю 5.5 мм) ----------
@@ -107,7 +108,7 @@ let flI = -1;
 function floorAt(x, z, top, r = RAD) { let f = 0; flI = -1; for (let k = 0; k < nbn; k++) { const o = NBR[k] * 6; if (BB[o + 3] <= top && BB[o + 3] > f && x > BB[o] - r && x < BB[o + 1] + r && z > BB[o + 4] - r && z < BB[o + 5] + r) { f = BB[o + 3]; flI = NBR[k]; } } return f; }
 
 // ---------- сетка проходов: в клетке может быть несколько этажей ----------
-const CS = .5, RN = .34; let NW = 0, NH = 0, NN = 0, nFirst, nCell, nY, nX, nZ, nB, reach, nPen, FS, FT, HOLD, ZONE, COV, ROUTE, G, from, mark, stamp = 0, hF, hN;
+const CS = .5, RN = .34; let NW = 0, NH = 0, NN = 0, nFirst, nCell, nY, nX, nZ, nB, reach, nPen, nFire, FS, FT, HOLD, ZONE, COV, ROUTE, G, from, mark, stamp = 0, hF, hN;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1], OPP = [1, 0, 3, 2, 7, 6, 5, 4], DW = [1, 1, 1, 1, 1.42, 1.42, 1.42, 1.42];
 export function buildNav() {
 	if (navOk) return; navOk = true;
@@ -129,7 +130,7 @@ export function buildNav() {
 			nB[i * 8 + d] = b;
 		}
 	}
-	G = new Float32Array(NN); from = new Int32Array(NN); mark = new Uint32Array(NN); stamp = 0; hF = new Float32Array(NN * 8 + 8); hN = new Int32Array(NN * 8 + 8); reach = new Uint8Array(NN).fill(1); nPen = new Float32Array(NN);
+	G = new Float32Array(NN); from = new Int32Array(NN); mark = new Uint32Array(NN); stamp = 0; hF = new Float32Array(NN * 8 + 8); hN = new Int32Array(NN * 8 + 8); reach = new Uint8Array(NN).fill(1); nPen = new Float32Array(NN); nFire = new Uint8Array(NN);
 	// достижимо = можно дойти от появления и дойти до генератора
 	const s0 = MAP.spawns[0][0], fa = field(nodeAt(s0.x, 0, s0.z), 0), fb = field(nodeAt(SITES[0].x + 2.5, 0, SITES[0].z), 1);
 	for (let i = 0; i < NN; i++) reach[i] = fa[i] < 1e8 && fb[i] < 1e8 ? 1 : 0;
@@ -170,7 +171,7 @@ function route(s, g, bias) {
 	while (hn) {
 		const c = pop(); if (c === g) { const o = []; for (let k = c; k >= 0; k = from[k]) o.push(k); return o.reverse(); }
 		for (let d = 0; d < 8; d++) {
-			const n = nB[c * 8 + d]; if (n < 0 || !reach[n]) continue; let w = 1 + nPen[n]; if (bias) w += bias[((nCell[n] % NW >> 3) * 7 + ((nCell[n] / NW | 0) >> 3) * 13) % bias.length]; const v = G[c] + DW[d] * w;
+			const n = nB[c * 8 + d]; if (n < 0 || !reach[n]) continue; let w = 1 + nPen[n] + (nFire[n] ? 14 : 0); if (bias) w += bias[((nCell[n] % NW >> 3) * 7 + ((nCell[n] / NW | 0) >> 3) * 13) % bias.length]; const v = G[c] + DW[d] * w;
 			if (mark[n] !== stamp || v < G[n] - 1e-4) { mark[n] = stamp; G[n] = v; from[n] = c; push(v + hyp(nX[n] - gx, nZ[n] - gz) / CS * 1.3, n); }
 		}
 	} return [];
@@ -193,28 +194,34 @@ function routes(team, S) {
 const GRAV = 12.5, JUMP = 4.45, RUN = 5.3, HS = 1.75, HC = 1.2, CLIMB = 1.36;
 const NAMES = [['Ты', 'Буран', 'Плюш', 'Кекс'], ['Гвоздь', 'Хрип', 'Сова', 'Торос']];
 // react: реакция, с; err: ошибка наведения, рад; turn: скорость поворота, рад/с; lag: отставание от бегущей цели, с; rec: сколько отдачи гасит; head: доля выстрелов в голову; nade: охота бросать
+// push: как охотно идут на генератор
 export const LEVELS = {
-	easy: { react: [.56, .95], err: .072, turn: 4.2, burst: .85, lag: .16, rec: .5, head: .05, nade: .35 },
-	norm: { react: [.31, .56], err: .047, turn: 6, burst: 1.05, lag: .1, rec: .66, head: .15, nade: .7 },
-	hard: { react: [.25, .44], err: .038, turn: 8, burst: 1.25, lag: .07, rec: .8, head: .25, nade: 1 }
+	easy: { react: [.575, .97], err: .0695, turn: 4.2, burst: .85, lag: .16, rec: .5, head: .05, nade: .35, push: .8 },
+	norm: { react: [.31, .56], err: .047, turn: 6, burst: 1.05, lag: .1, rec: .66, head: .15, nade: .7, push: 1 },
+	hard: { react: [.25, .44], err: .038, turn: 8, burst: 1.25, lag: .07, rec: .8, head: .25, nade: 1, push: 1 }
 };
-const ALLY = { easy: LEVELS.easy, norm: { ...LEVELS.norm, react: [.38, .7], err: .056 }, hard: LEVELS.norm };
-const VOX = .75, VN = 13, VH = 6;
+// товарищи игрока (и он сам, если за него играет бот)
+export const ALLY = {
+	easy: { ...LEVELS.norm, react: [.56, .95], err: .066, turn: 4.6, burst: .9, nade: .5 },
+	norm: { ...LEVELS.norm },
+	hard: { ...LEVELS.norm }
+};
+export const VOX = .75, VN = 13, VH = 6;
 
 export class Match {
 	constructor(level = 'norm', mapId) {
-		loadMap(mapId || MAP && MAP.id); buildNav(); this.map = MAP.id; this.level = level; this.ev = []; this.time = 0; this.round = 0; this.score = [0, 0]; this.ents = []; this.smokes = []; this.proj = []; this.bullets = []; this.noise = []; this.phase = 'buy'; this.t = 0; this.hold = [0, 0]; this.site = 0; this.over = false; this.lastSite = R() < .5 ? 0 : 1; this.streak = 0; this.propRay = null; this.pend = []; this.bid = 0; this.tick = 0; this.stat = { stuck: 0, embed: 0 };
-		for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) this.ents.push({ id: t * 4 + i, team: t, name: NAMES[t][i], bot: !(t === 0 && i === 0), money: RULES.start, k: 0, d: 0, inv: { prim: null, pist: 'iskra', smoke: 0, frag: 0 }, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, h: HS, sy: 0, hp: 100, arm: 0, helm: 0, alive: true, ground: true, aim: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, relEmpty: false, draw: 0, cool: 0, heat: 0, climb: 0, walk: 0, hurtT: 0, tossT: 0, slow: 0, cl: null, cmd: {}, ai: {} });
+		loadMap(mapId || MAP && MAP.id); buildNav(); this.map = MAP.id; this.level = level; this.ev = []; this.time = 0; this.round = 0; this.score = [0, 0]; this.ents = []; this.smokes = []; this.fires = []; this.proj = []; this.bullets = []; this.noise = []; this.phase = 'buy'; this.t = 0; this.hold = [0, 0]; this.site = 0; this.over = false; this.lastSite = R() < .5 ? 0 : 1; this.streak = 0; this.propRay = null; this.pend = []; this.bid = 0; this.tick = 0; this.stat = { stuck: 0, embed: 0 };
+		for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) this.ents.push({ id: t * 4 + i, team: t, name: NAMES[t][i], bot: !(t === 0 && i === 0), money: RULES.start, k: 0, d: 0, inv: { prim: null, pist: 'iskra', smoke: 0, frag: 0, fire: 0, flash: 0 }, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, h: HS, sy: 0, hp: 100, arm: 0, helm: 0, alive: true, ground: true, aim: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, relEmpty: false, draw: 0, cool: 0, heat: 0, climb: 0, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 0, cl: null, cmd: {}, ai: {} });
 		this.order = this.ents.slice(); this.me = this.ents[0]; this.start();
 	}
 	emit(t, d) { this.ev.push({ t, ...d }); if (this.ev.length > 600) this.ev.shift(); }
 	start() {
-		this.round++; this.phase = 'buy'; this.t = RULES.buy; this.hold = [0, 0]; this.smokes = []; this.proj = []; this.bullets = []; this.noise = []; this.pend = []; this.owner = -1; this.intel = [[], []];
+		this.round++; this.phase = 'buy'; this.t = RULES.buy; this.hold = [0, 0]; this.smokes = []; this.fires = []; this.fireT = 0; this.fueled = []; nFire.fill(0); this.proj = []; this.bullets = []; this.noise = []; this.pend = []; this.owner = -1; this.intel = [[], []];
 		if (this.streak >= 1) { this.site = 1 - this.lastSite; this.streak = 0; } else { this.site = R() < .5 ? 0 : 1; this.streak = this.site === this.lastSite ? 1 : 0; } this.lastSite = this.site;
 		const roles = [0, 1].map(() => shuffle(['entry', 'cover', 'flank', R() < .5 ? 'hold' : 'flank']));
 		for (const e of this.ents) {
-			const i = e.id % 4, s = MAP.spawns[e.team][i]; if (!e.alive) { e.inv.prim = null; e.arm = e.helm = 0; e.inv.smoke = e.inv.frag = 0; }
-			gather(s.x, s.z, RAD); Object.assign(e, { x: s.x, z: s.z, y: floorAt(s.x, s.z, .6), vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, alive: true, ground: true, gy: 0, h: HS, sy: 0, cool: 0, heat: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, draw: .4, aim: 0, latch: false, spot: 0, stride: 0, side: 1, climb: 0, cl: null, walk: 0, hurtT: 0, tossT: 0, slow: 0 }); e.gy = e.y;
+			const i = e.id % 4, s = MAP.spawns[e.team][i]; if (!e.alive) { e.inv.prim = null; e.arm = e.helm = 0; for (const k of NADES) e.inv[k] = 0; }
+			gather(s.x, s.z, RAD); Object.assign(e, { x: s.x, z: s.z, y: floorAt(s.x, s.z, .6), vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, alive: true, ground: true, gy: 0, h: HS, sy: 0, cool: 0, heat: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, draw: .4, aim: 0, latch: false, spot: 0, stride: 0, side: 1, climb: 0, cl: null, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 0 }); e.gy = e.y;
 			e.yaw = Math.atan2(e.x - SITES[this.site].x, e.z - SITES[this.site].z); e.cur = e.inv.prim ? 0 : 1; e.ammo = {}; for (const g of [e.inv.prim, e.inv.pist]) if (g) e.ammo[g] = [GUNS[g].mag, GUNS[g].mag * 3]; e.cmd = {}; e.ai = this.plan(e, roles[e.team][i]);
 			if (e.bot) this.botBuy(e);
 		}
@@ -227,7 +234,7 @@ export class Match {
 		else if (id === 'armor') { if (e.arm >= 100 && e.helm >= 100) return false; e.arm = e.helm = 100; } else { if (e.inv[id]) return false; e.inv[id] = 1; }
 		e.money -= c; this.emit('buy', { e, id }); return true;
 	}
-	botBuy(e) { const m = e.money; if (!e.inv.prim) { if (m >= 38 && R() < .2) this.buy(e, 'iceberg'); else if (m >= 25) this.buy(e, 'granit'); else if (m >= 14 && R() < .35) this.buy(e, 'kuvalda'); else if (m >= 12 && (m > 16 || R() < .5)) this.buy(e, 'osa'); } if (R() < .85) this.buy(e, 'armor'); if (R() < .55) this.buy(e, 'frag'); if (R() < .4) this.buy(e, 'smoke'); }
+	botBuy(e) { const m = e.money; if (!e.inv.prim) { if (m >= 38 && R() < .2) this.buy(e, 'iceberg'); else if (m >= 25) this.buy(e, 'granit'); else if (m >= 14 && R() < .35) this.buy(e, 'kuvalda'); else if (m >= 12 && (m > 16 || R() < .5)) this.buy(e, 'osa'); } if (R() < .85) this.buy(e, 'armor'); if (R() < .55) this.buy(e, 'frag'); if (R() < .4) this.buy(e, 'smoke'); if (R() < .3) this.buy(e, 'fire'); if (R() < .35) this.buy(e, 'flash'); }
 
 	eye(e) { return { x: e.x, y: e.y + e.sy + e.h - .15, z: e.z }; }
 	/** сколько дыма на луче; больше метра — не видно */
@@ -236,7 +243,7 @@ export class Match {
 		for (const s of this.smokes) {
 			if (!s.n) continue; const dx = bx - ax, dy = by - ay, dz = bz - az, l = hyp(dx, dy, dz) || 1e-6, k = clamp(((s.x - ax) * dx + (s.y + 1 - ay) * dy + (s.z - az) * dz) / (l * l)), R0 = VN * VOX * .6; if (hyp(ax + dx * k - s.x, ay + dy * k - s.y - 1, az + dz * k - s.z) > R0) continue;
 			let sum = 0; const c = k * l, t0 = Math.max(0, c - R0), t1 = Math.min(l, c + R0);
-			for (let t = t0; t < t1; t += .35) { const u = t / l, X = (ax + dx * u - s.ox) / VOX | 0, Y = (ay + dy * u - s.oy) / VOX | 0, Z = (az + dz * u - s.oz) / VOX | 0; if (ax + dx * u < s.ox || az + dz * u < s.oz || ay + dy * u < s.oy || X >= VN || Y >= VH || Z >= VN) continue; const o = s.grid[X + Z * VN + Y * VN * VN]; if (o && o <= s.n && (sum += .35) > .9) return true; }
+			for (let t = t0; t < t1; t += .35) { const u = t / l, X = (ax + dx * u - s.ox) / VOX | 0, Y = (ay + dy * u - s.oy) / VOX | 0, Z = (az + dz * u - s.oz) / VOX | 0; if (ax + dx * u < s.ox || az + dz * u < s.oz || ay + dy * u < s.oy || X >= VN || Y >= VH || Z >= VN) continue; const o = s.grid[X + Z * VN + Y * VN * VN]; if (o && o <= s.n && s.cut[o - 1] <= .5 && (sum += .35) > .9) return true; }
 		} return false;
 	}
 	/** 2 — видно тело, 1 — только голова, 0 — не видно (стены, дым, туман) */
@@ -249,7 +256,7 @@ export class Match {
 		if (dt > .035) { const n = Math.ceil(dt / .025); for (let i = 0; i < n; i++) this.update(dt / n); return; }
 		if (this.over || !(dt > 0)) return; this.time += dt; this.t -= dt; this.tick++;
 		this.order.reverse(); this.paths = 1; // порядок чередуется, чтобы никто не ходил первым
-		for (const e of this.order) { e.hurtT = Math.max(0, e.hurtT - dt); e.tossT = Math.max(0, e.tossT - dt); if (e.alive) { if (e.bot) this.think(e, dt); this.move(e, dt); this.hands(e, dt); } }
+		for (const e of this.order) { e.hurtT = Math.max(0, e.hurtT - dt); e.tossT = Math.max(0, e.tossT - dt); e.blind = Math.max(0, e.blind - dt); if (e.alive) { if (e.bot) this.think(e, dt); this.move(e, dt); this.hands(e, dt); } }
 		this.crowd(); this.fly(dt); this.objects(dt);
 		if (this.phase === 'buy') { if (this.t <= 0) { this.phase = 'live'; this.t = RULES.live; this.emit('live', {}); } return; }
 		if (this.phase === 'end') { if (this.t <= 0) { if (Math.max(...this.score) >= RULES.toWin) { this.over = true; this.emit('over', { win: this.score[0] > this.score[1] ? 0 : 1 }); } else this.start(); } return; }
@@ -332,7 +339,7 @@ export class Match {
 		if (e.cmd.crouch) s *= .75; s += g.bloom * Math.min(e.heat, 12) * lerp(1, .7, e.aim) + g.mv * Math.pow(vr, 1.25) * lerp(1, .75, e.aim); if (!e.ground) s += .07; else s += .02 * Math.max(0, e.slow - .2); return s;
 	}
 	hands(e, dt) {
-		const c = e.cmd, id = this.gun(e), g = GUNS[id], am = e.ammo[id]; e.cool -= dt; e.draw = Math.max(0, e.draw - dt); const busy = !!e.cl;
+		const c = e.cmd, id = this.gun(e), g = GUNS[id], am = e.ammo[id]; e.cool -= dt; e.draw = Math.max(0, e.draw - dt); const busy = !!e.cl; if (!c.nade) e.latchN = false; else if (!e.latchN) { e.latchN = true; this.toss(e, c.nade); }
 		e.aim = clamp(e.aim + (c.aim && !e.reload && !e.draw && !busy ? (g.scoped !== undefined ? 4.2 : 5.5) : -7) * dt); e.spot = Math.max(0, (e.spot || 0) - dt);
 		// отдача: цель (kp, kr) скачет по таблице, взгляд (rp, ry) догоняет плавно
 		const calm = e.cool < -.05; e.heat = Math.max(0, e.heat - dt * (calm ? 11 : 0)); if (calm) { const b = Math.exp(-dt * 6.5); e.kp *= b; e.kr *= b; } else { const b = Math.exp(-dt * .5); e.kp *= b; }
@@ -376,7 +383,7 @@ export class Match {
 			const dx = b.vx / v, dy = b.vy / v, dz = b.vz / v; cast(b.x, b.y, b.z, dx, dy, dz, left, 0); let best = hT, who = null, pr = null; const I = hI, A = hA, S = hS, T1 = hO;
 			if (this.propRay) { const p = this.propRay(b.x, b.y, b.z, dx, dy, dz, best); if (p && p.t < best && p !== b.prop) { best = p.t; pr = p; } }
 			for (const q of this.ents) { if (!q.alive || q.team === b.by.team || q === b.skip) continue; const t = this.bodyHit(q, b.x, b.y, b.z, dx, dy, dz, best); if (t >= 0) { best = t; who = q; b.part = PART; } }
-			this.pass(b, dx, dy, dz, best, who);
+			this.pass(b, dx, dy, dz, best, who); if (this.smokes.length) this.pierce(b, dx, dy, dz, best);
 			b.x += dx * best; b.y += dy * best; b.z += dz * best; left -= best; let E = .5 * g.m * v * v;
 			if (Math.abs(b.x) > HX + 4.5 || Math.abs(b.z) > HZ + 4.5 || b.y > 45) { b.dead = true; return; }
 			if (who) { this.wound(who, b, g, E, dx, dy, dz, v); b.skip = who; const k = who.arm > 0 && b.part !== 'leg' ? .25 : .55; if (E * k * k < 60 || g.pel) { b.dead = true; return; } b.vx *= k; b.vy *= k; b.vz *= k; v *= k; continue; }
@@ -424,8 +431,8 @@ export class Match {
 		let h = this.pend.find(h => h.q === q && h.by === b.by && h.id === b.gun); if (!h) { h = { q, by: b.by, id: b.gun, dm: 0, head: false, part, x, y, z, ix: 0, iy: 0, iz: 0 }; this.pend.push(h); } h.dm += dm; h.ix += dx * J; h.iy += dy * J; h.iz += dz * J; if (head) { h.head = true; h.part = part; }
 	}
 	hurt(q, dm, by, head, id, part = 'chest', x = q.x, y = q.y + 1.2, z = q.z, ix = 0, iy = 0, iz = 0) {
-		if (!q.alive || this.phase === 'buy') return; dm = Math.max(1, Math.round(dm)); q.hp -= dm; q.hurtT = .35; if (id !== 'fall') q.slow = Math.max(q.slow, clamp(dm / 60, .15, .6)); this.emit('hurt', { q, by, dm, part, head, id, x, y, z, ix, iy, iz });
-		const a = q.ai; if (q.bot && by !== q) { a.sup = Math.min(3, (a.sup || 0) + dm * .02); a.under = this.time; if (!a.tgt) this.hear(q, by.x, by.z, 1.5, true); }
+		if (!q.alive || this.phase === 'buy') return; dm = Math.max(1, Math.round(dm)); q.hp -= dm; if (id === 'fire') this.emit('burn', { q, dm, by }); else q.hurtT = .35; if (id !== 'fall' && id !== 'fire') q.slow = Math.max(q.slow, clamp(dm / 60, .15, .6)); if (id !== 'fire') this.emit('hurt', { q, by, dm, part, head, id, x, y, z, ix, iy, iz });
+		const a = q.ai; if (q.bot && by !== q && id !== 'fire') { a.sup = Math.min(3, (a.sup || 0) + dm * .02); a.under = this.time; if (!a.tgt) this.hear(q, by.x, by.z, 1.5, true); }
 		if (q.hp <= 0) { q.hp = 0; q.alive = false; q.d++; q.cl = null; q.climb = 0; q.aim = 0; if (by !== q && by.team !== q.team) { by.k++; by.money = Math.min(RULES.max, by.money + RULES.kill); } this.emit('kill', { q, by, head, id, part, ix, iy, iz });
 			// товарищи рядом настораживаются: пережидают в укрытии и держат угол, откуда стреляли
 			if (by !== q) for (const o of this.ents) if (o.bot && o.alive && o.team === q.team && !o.ai.tgt && o.ai.mode !== 'hide' && hyp(o.x - q.x, o.z - q.z) < 22 && R() < .65) { o.ai.last = { q: by, x: by.x + rnd(-1.5, 1.5), y: by.y, z: by.z + rnd(-1.5, 1.5), t: this.time }; o.ai.scare = rnd(.1, .4); } }
@@ -433,16 +440,16 @@ export class Match {
 
 	// ---------- гранаты, дым, взрывы ----------
 	toss(e, kind) {
-		if (!e.alive || this.phase !== 'live' || !e.inv[kind] || e.cl) return false; e.inv[kind] = 0; const o = this.eye(e), p = Math.min(1.5, e.pitch + LOB), cp = Math.cos(p); let k = .35; if (cast(o.x, o.y, o.z, -Math.sin(e.yaw) * cp, Math.sin(p), -Math.cos(e.yaw) * cp, .45, 0)) k = Math.max(0, hT - .1);
-		this.proj.push({ kind, x: o.x - Math.sin(e.yaw) * cp * k, y: o.y + Math.sin(p) * k, z: o.z - Math.cos(e.yaw) * cp * k, vx: -Math.sin(e.yaw) * cp * TV + e.vx * .5, vy: Math.sin(p) * TV, vz: -Math.cos(e.yaw) * cp * TV + e.vz * .5, t: kind === 'smoke' ? 1.9 : 2.3, by: e, id: ++this.bid, rest: false }); e.tossT = .5; e.draw = Math.max(e.draw, .45); e.reload = 0; e.aim = 0; this.emit('toss', { e, kind }); return true;
+		if (!e.alive || this.phase !== 'live' || !FUSE[kind] || !e.inv[kind] || e.cl) return false; e.inv[kind] = 0; const o = this.eye(e), p = Math.min(1.5, e.pitch + LOB), cp = Math.cos(p); let k = .35; if (cast(o.x, o.y, o.z, -Math.sin(e.yaw) * cp, Math.sin(p), -Math.cos(e.yaw) * cp, .45, 0)) k = Math.max(0, hT - .1);
+		this.proj.push({ kind, x: o.x - Math.sin(e.yaw) * cp * k, y: o.y + Math.sin(p) * k, z: o.z - Math.cos(e.yaw) * cp * k, vx: -Math.sin(e.yaw) * cp * TV + e.vx * .5, vy: Math.sin(p) * TV, vz: -Math.cos(e.yaw) * cp * TV + e.vz * .5, t: FUSE[kind], by: e, id: ++this.bid, rest: false }); e.tossT = .5; e.draw = Math.max(e.draw, .45); e.reload = 0; e.aim = 0; this.emit('toss', { e, kind }); return true;
 	}
 	/** взрыв: давление и осколки, укрытия спасают */
-	explode(x, y, z, by = null) {
-		this.emit('boom', { x, y, z, by, p: { x, y, z } }); this.noise.push({ x, y, z, team: 2, r: 45, t: this.time }); const Y = Math.max(.12, y + .12);
+	explode(x, y, z, by = null, small = false) {
+		const Q = small ? .5 : 1, W = small ? 4 : 7.5; this.emit('boom', { x, y, z, by, p: { x, y, z }, small }); this.blow(x, y, z, small ? 1.6 : 2.6); this.noise.push({ x, y, z, team: 2, r: 45, t: this.time }); const Y = Math.max(.12, y + .12);
 		for (const q of this.ents) {
 			if (!q.alive) continue; const dx = q.x - x, dy = q.y + q.h * .55 - y, dz = q.z - z, d = hyp(dx, dy, dz); if (d > 9) continue; let ex = 0; for (let k = 0; k < 3; k++) { const ty = q.y + q.h * [.88, .55, .2][k]; if (see(x, Y, z, q.x, ty, q.z)) ex += k === 1 ? .4 : .3; else if (d < 5) { const l = hyp(dx, ty - Y, dz) || 1; cast(x, Y, z, dx / l, (ty - Y) / l, dz / l, l, 0); if (hI >= 0 && (hO - hT) < .35 && /wood|plast|corr|glass/.test(SOLID[hI].m)) ex += .12; } } if (!ex) continue;
-			const P = Math.max(0, 1 - d / 7.5), k = 1 / (d || 1); if (!q.cl) { q.vx += dx * k * 7 * P * ex; q.vz += dz * k * 7 * P * ex; if (P * ex > .45) { q.vy = Math.max(q.vy, 3 * P); q.ground = false; } }
-			if (by && q.team === by.team && q !== by) continue; let dm = 118 * Math.pow(P, 1.15) * ex; if (d < 9) for (let n = 0; n < 4; n++) if (R() < ex * .55 / (1 + d * .45)) dm += 9; if (q.arm > 0) { q.arm = Math.max(0, q.arm - dm * .4); dm *= .72; }
+			const P = Math.max(0, 1 - d / W), k = 1 / (d || 1); if (!q.cl) { q.vx += dx * k * 7 * P * ex; q.vz += dz * k * 7 * P * ex; if (P * ex > .45) { q.vy = Math.max(q.vy, 3 * P); q.ground = false; } }
+			if (by && q.team === by.team && q !== by) continue; let dm = 118 * Q * Math.pow(P, 1.15) * ex; if (d < 9 && !small) for (let n = 0; n < 4; n++) if (R() < ex * .55 / (1 + d * .45)) dm += 9; if (q.arm > 0) { q.arm = Math.max(0, q.arm - dm * .4); dm *= .72; }
 			if (dm >= 1) this.hurt(q, dm, by || q, false, 'frag', 'chest', q.x - dx * k * .2, q.y + q.h * .6, q.z - dz * k * .2, dx * k * 90 * P * ex, 55 * P * ex, dz * k * 90 * P * ex);
 		}
 		for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + R() * .5, u = rnd(-.15, .6), c = Math.sqrt(1 - u * u); if (cast(x, Y, z, Math.sin(a) * c, u, Math.cos(a) * c, 11, 0)) this.impact(x + Math.sin(a) * c * hT, Y + u * hT, z + Math.cos(a) * c * hT, hA === 0 ? hS : 0, hA === 1 ? hS : 0, hA === 2 ? hS : 0, matAt(hI), 260, false, false, 'frag'); }
@@ -454,7 +461,7 @@ export class Match {
 			let b = 0; for (let i = 1; i < q.length; i++) if (q[i][3] < q[b][3]) b = i; const c = q[b]; q[b] = q[q.length - 1]; q.pop(); o.push(c); s.grid[at(c[0], c[1], c[2])] = o.length; const X = s.ox + (c[0] + .5) * VOX, Y = s.oy + (c[1] + .5) * VOX, Z = s.oz + (c[2] + .5) * VOX;
 			for (const [a, h, d] of D) { const i = c[0] + a, j = c[1] + h, k = c[2] + d; if (i < 0 || j < 0 || k < 0 || i >= VN || j >= VH || k >= VN || s.grid[at(i, j, k)]) continue; if (cast(X, Y, Z, a, h, d, VOX, 0)) continue; s.grid[at(i, j, k)] = 65535; q.push([i, j, k, hyp(i - mid, j * 1.25, k - mid) + R() * .5]); }
 		}
-		for (const c of q) s.grid[at(c[0], c[1], c[2])] = 0; s.vox = new Float32Array(o.length * 3); o.forEach((c, i) => { s.vox[i * 3] = s.ox + (c[0] + .5) * VOX; s.vox[i * 3 + 1] = s.oy + (c[1] + .5) * VOX; s.vox[i * 3 + 2] = s.oz + (c[2] + .5) * VOX; }); s.max = o.length; this.smokes.push(s); this.emit('smoke', { p, s });
+		for (const c of q) s.grid[at(c[0], c[1], c[2])] = 0; s.vox = new Float32Array(o.length * 3); o.forEach((c, i) => { s.vox[i * 3] = s.ox + (c[0] + .5) * VOX; s.vox[i * 3 + 1] = s.oy + (c[1] + .5) * VOX; s.vox[i * 3 + 2] = s.oz + (c[2] + .5) * VOX; }); s.max = o.length; s.cut = new Float32Array(s.max); s.heal = new Float32Array(s.max); s.holes = false; this.smokes.push(s); this.emit('smoke', { p, s });
 	}
 	objects(dt) {
 		for (const p of this.proj) {
@@ -463,13 +470,60 @@ export class Match {
 				const v = hyp(p.vx, p.vy, p.vz) || 1, dx = p.vx / v, dy = p.vy / v, dz = p.vz / v; if (!cast(p.x, p.y, p.z, dx, dy, dz, l + .06, 0)) { p.x += dx * l; p.y += dy * l; p.z += dz * l; break; }
 				const m = matAt(hI), k = mat(m).b, go = Math.max(0, hT - .06), nx = hA === 0 ? hS : 0, ny = hA === 1 ? hS : 0, nz = hA === 2 ? hS : 0, d = p.vx * nx + p.vy * ny + p.vz * nz; p.x += dx * go; p.y += dy * go; p.z += dz * go; l = Math.max(0, l - go - .01);
 				const fr = -d > .6 ? .55 + k * .5 : 1, e = -d > .6 ? k : 0; p.vx = (p.vx - d * nx) * fr - d * e * nx; p.vy = (p.vy - d * ny) * fr - d * e * ny; p.vz = (p.vz - d * nz) * fr - d * e * nz; if (-d > 1.2) { this.emit('bounce', { p, mat: m, v: -d }); this.noise.push({ x: p.x, z: p.z, y: p.y, team: p.by.team, r: 7, t: this.time, by: p.by }); }
+				if (p.kind === 'fire' && ny > .5) { p.dead = true; this.ignite(p.x, p.y, p.z, p.by); break; }
 				if (ny > .5) { const f = Math.exp(-dt * (m === 'snow' || m === 'sand' ? 7 : 2.4)); p.vx *= f; p.vz *= f; p.rest = hyp(p.vx, p.vy, p.vz) < .4; } p.x += nx * .002; p.y += ny * .002; p.z += nz * .002;
 			}
 			p.x = clamp(p.x, -HX, HX); p.z = clamp(p.z, -HZ, HZ); if (p.y < .05) p.y = .05;
-			if (p.t <= 0) { p.dead = true; if (p.kind === 'smoke') this.puff(p); else this.explode(p.x, p.y, p.z, p.by); }
+			if (p.t <= 0 && !p.dead) { p.dead = true; if (p.kind === 'smoke') this.puff(p); else if (p.kind === 'frag') this.explode(p.x, p.y, p.z, p.by); else if (p.kind === 'flash') this.flash(p); else this.emit('fizz', { p: { x: p.x, y: p.y, z: p.z }, air: true }); }
 		}
 		if (this.proj.some(p => p.dead)) this.proj = this.proj.filter(p => !p.dead);
-		for (const s of this.smokes) { s.age += dt; s.n = Math.round(s.max * Math.min(clamp(s.age / 1.5), clamp((s.life - s.age) / 2.5))); } if (this.smokes.some(s => s.age > s.life)) this.smokes = this.smokes.filter(s => s.age <= s.life); if (this.noise.length) this.noise = this.noise.filter(n => this.time - n.t < .4);
+		for (const s of this.smokes) { s.age += dt; s.n = Math.round(s.max * Math.min(clamp(s.age / 1.5), clamp((s.life - s.age) / 2.5))); if (s.holes) { s.holes = false; for (let i = 0; i < s.max; i++) if (s.cut[i] > 0) { s.cut[i] = Math.max(0, s.cut[i] - s.heal[i] * dt); s.holes = true; } } } if (this.fires.length) this.burning(dt); if (this.smokes.some(s => s.age > s.life)) this.smokes = this.smokes.filter(s => s.age <= s.life); if (this.noise.length) this.noise = this.noise.filter(n => this.time - n.t < .4);
+	}
+
+	/** дырка от пули в дыму: клетки ближе 0.35 м к лучу */
+	pierce(b, dx, dy, dz, len) {
+		for (const s of this.smokes) {
+			if (!s.n) continue; const S = VN * VOX, cx = s.x - b.x, cy = s.y + 1.5 - b.y, cz = s.z - b.z, m = clamp(cx * dx + cy * dy + cz * dz, 0, len); if (hyp(cx - dx * m, cy - dy * m, cz - dz * m) > S * .75) continue;
+			for (let t = Math.max(0, m - S * .8), T = Math.min(len, m + S * .8); t < T; t += .2) { const x = b.x + dx * t - s.ox, y = b.y + dy * t - s.oy, z = b.z + dz * t - s.oz; if (x < 0 || y < 0 || z < 0 || x >= S || z >= S || y >= VH * VOX) continue; const o = s.grid[(x / VOX | 0) + (z / VOX | 0) * VN + (y / VOX | 0) * VN * VN]; if (!o || o > s.n) continue; const i = o - 1, X = s.vox[i * 3] - b.x, Y = s.vox[i * 3 + 1] - b.y, Z = s.vox[i * 3 + 2] - b.z, k = X * dx + Y * dy + Z * dz; if (hyp(X - dx * k, Y - dy * k, Z - dz * k) > .35) continue; if (s.cut[i] <= 0 || s.heal[i] > 1) s.heal[i] = 1 / .7; s.cut[i] = 1; s.holes = true; }
+		}
+	}
+	/** взрыв разгоняет дым */
+	blow(x, y, z, r) { for (const s of this.smokes) for (let i = 0; i < s.max; i++) if (hyp(s.vox[i * 3] - x, s.vox[i * 3 + 1] - y, s.vox[i * 3 + 2] - z) < r) { s.cut[i] = 1; s.heal[i] = 1 / 2.5; s.holes = true; } }
+	smokeAt(x, y, z) { for (const s of this.smokes) { const X = Math.floor((x - s.ox) / VOX), Y = Math.floor((y - s.oy) / VOX), Z = Math.floor((z - s.oz) / VOX); if (X < 0 || Y < 0 || Z < 0 || X >= VN || Y >= VH || Z >= VN) continue; const o = s.grid[X + Z * VN + Y * VN * VN]; if (o && o <= s.n) return true; } return false; }
+
+	// ---------- огонь и вспышка ----------
+	/** лужа огня: клетки по 0.5 м от центра наружу, стены не пускают, вниз по полу стекает */
+	ignite(x, y, z, by = null, max = 88, life = 7) {
+		const N = 13, mid = 6, used = new Uint8Array(N * N), L = max > 40 ? 2.6 : 1.3, o = [], fl = (X, Z, top) => { gather(X, Z, .1); return floorAt(X, Z, top, .02); }, q = [[mid, mid, fl(x, z, y + .3), 0]]; used[mid + mid * N] = 1;
+		while (q.length && o.length < max) {
+			let b = 0; for (let i = 1; i < q.length; i++) if (q[i][3] < q[b][3]) b = i; const c = q[b]; q[b] = q[q.length - 1]; q.pop(); o.push(c); const X = x + (c[0] - mid) * .5, Z = z + (c[1] - mid) * .5;
+			for (let d = 0; d < 4; d++) { const i = c[0] + DX[d], k = c[1] + DZ[d]; if (i < 0 || k < 0 || i >= N || k >= N || used[i + k * N]) continue; const r = hyp(i - mid, k - mid) * .5; if (r > L) continue; const nx = x + (i - mid) * .5, nz = z + (k - mid) * .5; if (Math.abs(nx) > HX || Math.abs(nz) > HZ || cast(X, c[2] + .32, Z, DX[d], 0, DZ[d], .56, 0) || inBox(nx, c[2] + .32, nz) >= 0) continue; used[i + k * N] = 1; q.push([i, k, fl(nx, nz, c[2] + .31), r + R() * .35]); }
+		}
+		const f = { id: ++this.bid, x, y: o[0][2], z, age: 0, life, max: o.length, n: 0, cells: new Float32Array(o.length * 3), by }; o.forEach((c, i) => { f.cells[i * 3] = x + (c[0] - mid) * .5; f.cells[i * 3 + 1] = c[2]; f.cells[i * 3 + 2] = z + (c[1] - mid) * .5; });
+		this.fires.push(f); this.emit('fire', { p: { x, y: f.y, z }, f }); this.noise.push({ x, z, y, team: 2, r: 20, t: this.time }); this.fireNav(); return f;
+	}
+	/** отметить узлы под огнём; ботам, чей путь горит, искать новый */
+	fireNav() { nFire.fill(0); for (const f of this.fires) for (const n of near(f.x, f.z, 3.6)) if (this.inFire(nX[n], nY[n], nZ[n], .35, f)) nFire[n] = 1; for (const e of this.ents) if (e.alive && e.bot && e.ai.path && e.ai.goal >= 0) { const a = e.ai; for (let i = a.pi; i < Math.min(a.path.length, a.pi + 30); i++) if (nFire[a.path[i]]) { a.want = a.goal; break; } } }
+	/** стоит ли точка в огне; only: проверить всю будущую лужу одного огня */
+	inFire(x, y, z, pad = .2, only = null) { for (const f of only ? [only] : this.fires) { if (hyp(f.x - x, f.z - z) > 3.2 + pad) continue; const n = only ? f.max : f.n; for (let i = 0; i < n; i++) { const dy = y - f.cells[i * 3 + 1]; if (Math.abs(f.cells[i * 3] - x) < .25 + pad && Math.abs(f.cells[i * 3 + 2] - z) < .25 + pad && dy > -.5 && dy < .9) return true; } } return false; }
+	/** прямая до точки идёт через огонь */
+	flames(e, x, z) { const d = hyp(x - e.x, z - e.z), n = Math.ceil(d / .4); let on = false; for (const f of this.fires) { const k = clamp(((f.x - e.x) * (x - e.x) + (f.z - e.z) * (z - e.z)) / (d * d || 1)); if (hyp(lerp(e.x, x, k) - f.x, lerp(e.z, z, k) - f.z) < 3.3) on = true; } if (on) for (let i = 1; i <= n; i++) if (this.inFire(lerp(e.x, x, i / n), e.y, lerp(e.z, z, i / n), .15)) return true; return false; }
+	burning(dt) {
+		let gone = false; for (const f of this.fires) { f.age += dt; f.n = Math.max(0, Math.round(f.max * Math.min(clamp(f.age / 1 + .04), clamp((f.life - f.age) / 1.2)))); if (f.age >= f.life) f.dead = gone = true; }
+		if ((this.fireT += dt) >= .2) {
+			this.fireT -= .2;
+			for (const f of this.fires) if (!f.dead && this.smokes.length) { let k = 0, m = 0; for (let i = 0; i < f.max; i += 3) { m++; if (this.smokeAt(f.cells[i * 3], f.cells[i * 3 + 1] + .35, f.cells[i * 3 + 2])) k++; } if (k > m * .4) { f.dead = gone = true; this.emit('fizz', { p: { x: f.x, y: f.y, z: f.z }, f }); } }
+			for (const e of this.ents) { if (!e.alive) continue; let by; for (const f of this.fires) if (!f.dead && (!f.by || f.by === e || f.by.team !== e.team) && this.inFire2(f, e)) { by = f.by || e; break; } if (by) { e.burnT = Math.min(1, e.burnT + .25); this.hurt(e, 8 * (.4 + .6 * e.burnT), by, false, 'fire', 'leg'); } else e.burnT = Math.max(0, e.burnT - .2); }
+		}
+		if (gone) { this.fires = this.fires.filter(f => !f.dead); this.fireNav(); }
+	}
+	inFire2(f, e) { if (hyp(f.x - e.x, f.z - e.z) > 3.4) return false; for (let i = 0; i < f.n; i++) { const dy = e.y - f.cells[i * 3 + 1]; if (Math.abs(f.cells[i * 3] - e.x) < .43 && Math.abs(f.cells[i * 3 + 2] - e.z) < .43 && dy > -.5 && dy < .8) return true; } return false; }
+	/** канистра: лужа огня и слабый взрыв, один раз за раунд */
+	fuel(x, y, z, by = null, id) { if (this.phase === 'buy' || this.over || this.fueled.some(f => id !== undefined ? f.id === id : hyp(f.x - x, f.y - y, f.z - z) < .5)) return false; this.fueled.push({ x, y, z, id }); this.explode(x, y + .1, z, by, true); this.ignite(x, y + .1, z, by, 12, 5); return true; }
+	/** вспышка: слепит тех, кто её видит; спиной и издалека слабее, своим от товарища тоже слабее */
+	flash(p) {
+		let me = 0; for (const e of this.ents) { if (!e.alive) continue; const o = this.eye(e), dx = p.x - o.x, dy = p.y + .1 - o.y, dz = p.z - o.z, d = hyp(dx, dy, dz) || .01; let k = clamp(1.2 - d / 26); if (!k || !see(o.x, o.y, o.z, p.x, p.y + .1, p.z) || this.fogged(o.x, o.y, o.z, p.x, p.y + .1, p.z)) continue; const cp = Math.cos(e.pitch), a = Math.acos(clamp((-Math.sin(e.yaw) * cp * dx + Math.sin(e.pitch) * dy - Math.cos(e.yaw) * cp * dz) / d, -1, 1)); k *= a < .85 ? 1 : lerp(1, .12, clamp((a - .85) / 1.3)); if (e.team === p.by.team && e !== p.by) k *= .35; if (k < .06) continue; if (e === this.me) me = k; e.blind = Math.max(e.blind, 2.6 * k); if (e.bot && e.blind > .4) { e.ai.spray = R() < .45; e.ai.tgt = null; e.ai.thr = null; } }
+		this.emit('flash', { p: { x: p.x, y: p.y, z: p.z }, me, by: p.by }); this.noise.push({ x: p.x, z: p.z, y: p.y, team: 2, r: 30, t: this.time });
 	}
 
 	// ---------- мысли бота ----------
@@ -497,9 +551,9 @@ export class Match {
 	next(e) {
 		const a = e.ai, S = this.site, s = SITES[S], T = e.team, foe = this.hold[1 - T], own = this.hold[T]; if (a.via.length) { a.wait = R() < .4 ? rnd(.3, 1.6) : 0; return a.via.shift(); }
 		let inz = 0; for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - s.x, o.z - s.z) < RULES.zone || o.bot && o.ai.zone)) inz++;
-		const press = this.owner === 1 - T || foe > own + 2 || this.t < 24 && own <= foe, need = press ? 3 : a.role === 'hold' || this.t > 62 ? 1 : 2; a.zone = inz < need; a.wait = press ? rnd(.6, 1.8) : a.zone ? rnd(4, 9) : rnd(4, 10);
+		const press = (this.owner === 1 - T || foe > own + 2 || this.t < 24 && own <= foe) && R() < this.lev(e).push, need = press ? 3 : a.role === 'hold' || this.t > 62 ? 1 : 2; a.zone = inz < need; a.wait = press ? rnd(.6, 1.8) : a.zone ? rnd(4, 9) : rnd(4, 10);
 		if (!press && a.last && this.time - a.last.t < 5 && R() < (a.role === 'entry' ? .4 : .15)) { a.zone = false; a.wait = rnd(.5, 1.5); return nodeAt(a.last.x, a.last.y, a.last.z); }
-		const L = a.zone ? ZONE[S] : HOLD[S]; let b = -1, bs = -1e9; for (let k = 0; k < 26 && L.length; k++) { const n = pick(L), c = popc(COV[n]); let v = Math.min(c, 5) * .5 + R() * 1.6 - hyp(nX[n] - e.x, nZ[n] - e.z) * .05 + (c > 6 ? -2 : 0); for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - nX[n], o.z - nZ[n]) < 2.4 || o.bot && o.ai.goal >= 0 && hyp(nX[o.ai.goal] - nX[n], nZ[o.ai.goal] - nZ[n]) < 2.4)) v -= 3; if (v > bs) { bs = v; b = n; } } return b >= 0 ? b : nodeAt(s.x + 2.4, 0, s.z);
+		const L = a.zone ? ZONE[S] : HOLD[S]; let b = -1, bs = -1e9; for (let k = 0; k < 26 && L.length; k++) { const n = pick(L), c = popc(COV[n]); let v = Math.min(c, 5) * .5 + R() * 1.6 - hyp(nX[n] - e.x, nZ[n] - e.z) * .05 + (c > 6 ? -2 : 0) - (nFire[n] ? 12 : 0); for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - nX[n], o.z - nZ[n]) < 2.4 || o.bot && o.ai.goal >= 0 && hyp(nX[o.ai.goal] - nX[n], nZ[o.ai.goal] - nZ[n]) < 2.4)) v -= 3; if (v > bs) { bs = v; b = n; } } return b >= 0 ? b : nodeAt(s.x + 2.4, 0, s.z);
 	}
 	/** идти в мировом направлении, не меняя взгляда */
 	steer(e, wx, wz, k = 1) { const l = hyp(wx, wz) || 1, sn = Math.sin(e.yaw), cs = Math.cos(e.yaw); wx *= k / l; wz *= k / l; e.cmd.f = -(sn * wx + cs * wz); e.cmd.s = cs * wx - sn * wz; }
@@ -509,7 +563,7 @@ export class Match {
 	/** шаг по пути; true — ещё идём */
 	follow(e, dt) {
 		const a = e.ai; if (this.time - (a.ft || 0) > .15) { a.stuckT = 0; a.sx = e.x; a.sz = e.z; } a.ft = this.time; if (a.lost && a.goal >= 0) { a.lost = false; if (a.pi < a.path.length && !this.near1(e)) this.go(e, a.goal); } if (a.want >= 0) { if (this.paths > 0) this.go(e, a.want); else return true; } if (a.pi >= a.path.length) return false;
-		if ((a.sm = (a.sm || 0) - dt) <= 0) { a.sm = .12; let k = -1; for (const j of [12, 7, 4, 2, 1, 0, -1, -2, -4]) { const i = clamp(a.pi + j, 0, a.path.length - 1); if (straight(e.x, e.y, e.z, nX[a.path[i]], nY[a.path[i]], nZ[a.path[i]])) { k = i; break; } } if (k >= 0) { a.pi = k; a.blind = 0; } else if ((a.blind = (a.blind || 0) + 1) > 3 && a.goal >= 0) { a.blind = 0; this.go(e, a.goal); if (a.pi >= a.path.length) return a.want >= 0; } }
+		if ((a.sm = (a.sm || 0) - dt) <= 0) { a.sm = .12; let k = -1; for (const j of [12, 7, 4, 2, 1, 0, -1, -2, -4]) { const i = clamp(a.pi + j, 0, a.path.length - 1); if (this.fires.length && j > 0 && this.flames(e, nX[a.path[i]], nZ[a.path[i]])) continue; if (straight(e.x, e.y, e.z, nX[a.path[i]], nY[a.path[i]], nZ[a.path[i]])) { k = i; break; } } if (k >= 0) { a.pi = k; a.blind = 0; } else if ((a.blind = (a.blind || 0) + 1) > 3 && a.goal >= 0) { a.blind = 0; this.go(e, a.goal); if (a.pi >= a.path.length) return a.want >= 0; } }
 		const n = a.path[a.pi]; let dx = nX[n] - e.x, dz = nZ[n] - e.z; const d = hyp(dx, dz), end = a.pi === a.path.length - 1; if (d < (end ? .34 : .16)) { a.pi++; if (end) return false; } dx /= d || 1; dz /= d || 1;
 		if (!end || d > 1.2) for (const o of this.ents) if (o !== e && o.alive && o.team === e.team) { const X = e.x - o.x, Z = e.z - o.z, r = hyp(X, Z); if (r < 1.5 && r > .01 && X * dx + Z * dz < .2) { const c = X * dz - Z * dx > 0 ? 1 : -1, w = (1.5 - r) * .7; dx += dz * c * w; dz -= dx * c * w; } }
 		this.steer(e, dx, dz, end && d < .8 ? .5 : 1);
@@ -525,11 +579,13 @@ export class Match {
 	}
 	nades(e, L) {
 		const a = e.ai, T = e.team, s = SITES[this.site], l = a.last, fresh = l && this.time - l.t < 4.5; a.nade = rnd(.5, 1.1); if (R() > L.nade) return;
+		if (e.inv.flash && fresh && this.time - l.t > .4 && R() < .5) { const d = hyp(l.x - e.x, l.z - e.z); if (d > 7 && d < 19) { const p = this.lob(e, l.x, l.y + 1.6, l.z); if (p) { a.thr = { ...p, kind: 'flash', t: 0 }; return; } } }
+		if (e.inv.fire && (this.owner === 1 - T || this.owner === 2 && R() < .3)) { const d = hyp(s.x - e.x, s.z - e.z), k = fresh && hyp(l.x - s.x, l.z - s.z) < RULES.zone, c = R() * 6.28, x = k ? l.x : s.x + Math.cos(c) * 2.4, z = k ? l.z : s.z + Math.sin(c) * 2.4; if (d > 7 && d < 21 && !this.ents.some(o => o.alive && o.team === T && hyp(o.x - x, o.z - z) < 4)) { const p = this.lob(e, x, .1, z); if (p) { a.thr = { ...p, kind: 'fire', t: 0 }; return; } } }
 		if (e.inv.frag) { let t = null; if (fresh && this.time - l.t > .5) { const d = hyp(l.x - e.x, l.z - e.z); if (d > 7.5 && d < 21) t = [l.x, l.y, l.z]; } if (!t && this.owner === 1 - T) { const d = hyp(s.x - e.x, s.z - e.z); if (d > 9 && d < 21) t = [s.x + rnd(-3, 3), 0, s.z + rnd(-3, 3)]; } if (t && !this.ents.some(o => o.alive && o.team === T && hyp(o.x - t[0], o.z - t[2]) < 4)) { const p = this.lob(e, t[0], t[1] + .1, t[2]); if (p) { a.thr = { ...p, kind: 'frag', t: 0 }; return; } } }
 		if (e.inv.smoke) { let t = null; const ds = hyp(s.x - e.x, s.z - e.z); if (fresh && hyp(l.x - e.x, l.z - e.z) > 15 && ds > 8) t = [lerp(e.x, l.x, .6), 0, lerp(e.z, l.z, .6)]; else if (this.owner === T && this.hold[T] > 1.5 && a.watch.length) { const w = pick(a.watch), d = hyp(w.x - e.x, w.z - e.z); if (d > 9) { const k = Math.min(1, 11 / d); t = [lerp(e.x, w.x, k), 0, lerp(e.z, w.z, k)]; } } if (t && hyp(t[0] - e.x, t[2] - e.z) > 5) { const p = this.lob(e, t[0], .1, t[2]); if (p) a.thr = { ...p, kind: 'smoke', t: 0 }; } }
 	}
 	look(e, dt) {
-		const a = e.ai; let best = null, bd = 1e9; a.scan = .1;
+		const a = e.ai; let best = null, bd = 1e9; a.scan = .1; if (e.blind > .4) { a.tgt = null; return; }
 		for (const q of this.ents) { if (!q.alive || q.team === e.team) continue; const dx = q.x - e.x, dz = q.z - e.z, d = hyp(dx, dz), off = Math.abs(angd(e.yaw, Math.atan2(-dx, -dz))); if (off > (a.tgt === q ? 1.7 : 1) && d > 2.2) continue; const v = this.sees(e, q); if (v && d * (a.tgt === q ? .6 : 1) < bd) { bd = d * (a.tgt === q ? .6 : 1); best = q; a.part = v; a.off = off; } }
 		if (best !== a.tgt) {
 			if (best) { const L = this.lev(e), known = a.last && a.last.q === best && this.time - a.last.t < 2.5 || a.alarm && this.time - a.alarm.t < 1.5, m = L.err * 1.6; a.react = rnd(...L.react) * (known ? .62 : 1) * (.8 + a.off * .45) * (1 + bd / 110) * (best.cmd.crouch || best.cmd.walk ? 1.15 : 1); a.err[0] = rnd(-m, m); a.err[1] = rnd(-m, m) * .5; a.hd = R() < L.head; a.burst = 0; a.ph = 1; a.st = rnd(0, .25); }
@@ -539,9 +595,22 @@ export class Match {
 		for (const n of this.noise) if (n.team !== e.team && n.t !== a.nt) { const d = hyp(n.x - e.x, n.z - e.z); if (d < n.r) { a.nt = n.t; this.hear(e, n.x, n.z, d * .12); if (n.r > 20 && d < 26 && n.by && (!a.last || this.time - a.last.t > 2)) a.last = { q: n.by, x: n.x + rnd(-2, 2), y: n.y || 0, z: n.z + rnd(-2, 2), t: this.time - 1 }; } }
 	}
 	think(e, dt) {
+		this.mind(e, dt); const a = e.ai, c = e.cmd; if (!this.fires.length) { a.flee = -1; return; }
+		// выбежать из огня: ближайшее чистое место
+		if (a.flee >= 0) { const n = a.flee, dx = nX[n] - e.x, dz = nZ[n] - e.z; if (hyp(dx, dz) < .3 || (a.fleeT -= dt) <= 0) { a.flee = -1; a.path = []; a.pi = 0; a.want = -1; a.goal = -1; a.wait = rnd(.1, .4); } else { this.steer(e, dx, dz); c.crouch = c.walk = c.aim = false; } return; }
+		if (((this.tick + e.id) % 5) === 0 && this.inFire(e.x, e.y, e.z, .12)) { let b = -1, bd = 1e9; for (const n of near(e.x, e.z, 4.6)) { if (nFire[n]) continue; const d = hyp(nX[n] - e.x, nZ[n] - e.z); if (d < bd && straight(e.x, e.y, e.z, nX[n], nY[n], nZ[n])) { bd = d; b = n; } } a.flee = b; a.fleeT = 1.6; return; }
+		// не входить в огонь самому
+		const f = c.f || 0, s = c.s || 0; if (hyp(f, s) > .1) { const sn = Math.sin(e.yaw), cs = Math.cos(e.yaw), l = hyp(f, s), x = (-sn * f + cs * s) / l, z = (-cs * f - sn * s) / l; if (this.inFire(e.x + x * .75, e.y, e.z + z * .75, .15) && !this.inFire(e.x, e.y, e.z, .1)) { c.f = c.s = 0; a.strafe = -a.strafe; a.stuckT = 0; this.stop(e); } }
+	}
+	mind(e, dt) {
 		const a = e.ai, L = this.lev(e), c = e.cmd, id = this.gun(e), g = GUNS[id], s = SITES[this.site], now = this.time; c.jump = c.reload = c.fire = c.crouch = c.aim = c.walk = false; c.f = c.s = 0; a.sup = Math.max(0, a.sup - dt * 1.1); a.click -= dt;
 		if (this.phase === 'buy') { const w = Math.atan2(e.x - s.x, e.z - s.z) + Math.sin(now * .8 + e.id * 2) * .4; e.yaw += clamp(angd(e.yaw, w) * dt * 2, -.05, .05); return; }
 		if ((a.scan -= dt) <= 0) this.look(e, dt);
+		// ослеплён: палит туда, где видел врага, или прячется
+		if (e.blind > .4) {
+			const l = a.last && now - a.last.t < 4 ? a.last : null; if (a.mode !== 'hide' && !a.spray && l) this.hide(e, e.blind); if (a.mode === 'hide') { if (!this.follow(e, dt)) c.crouch = true; } else { this.stop(e); c.crouch = !a.spray; }
+			if (a.spray && l && e.ammo[id][0] && a.click <= 0) { c.fire = true; e.latch = false; if (!g.auto) a.click = rnd(.25, .5); } const f0 = c.f, s0 = c.s, y0 = e.yaw; this.turn(e, l ? Math.atan2(-(l.x - e.x), -(l.z - e.z)) + Math.sin(now * 5 + e.id) * .25 : e.yaw + .02, Math.sin(now * 3.3) * .06, L, dt, 6); const r = angd(y0, e.yaw), C = Math.cos(r), S = Math.sin(r); c.f = f0 * C - s0 * S; c.s = s0 * C + f0 * S; return;
+		}
 		let q = a.tgt && a.tgt.alive ? a.tgt : null; const am = e.ammo[id];
 		// слишком далеко для этого оружия: не вставать столбом, а идти дальше, глядя на врага
 		if (q && a.mode !== 'hide' && hyp(q.x - e.x, q.z - e.z) > (FAR[id] || 30) * (a.role === 'entry' ? .8 : 1) && (a.pi < a.path.length || a.want >= 0 || a.goal < 0)) q = null; let ty = e.yaw, tp = 0, rate = 9;
@@ -559,7 +628,7 @@ export class Match {
 			if (q && am[0] && !e.reload) this.fight(e, q, a, L, g, id, dt, true);
 		} else if (q) { a.thr = null; this.fight(e, q, a, L, g, id, dt, false); return; }
 		else {
-			if ((a.nade -= dt) <= 0 && this.phase === 'live' && !e.reload && (e.inv.frag || e.inv.smoke)) this.nades(e, L);
+			if ((a.nade -= dt) <= 0 && this.phase === 'live' && !e.reload && (e.inv.frag || e.inv.smoke || e.inv.fire || e.inv.flash)) this.nades(e, L);
 			if (this.owner === 1 - e.team && !a.zone && a.wait > 1.2) a.wait = rnd(.2, 1.2);
 			const go = this.follow(e, dt);
 			if (!go) {

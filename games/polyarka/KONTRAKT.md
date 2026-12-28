@@ -76,3 +76,16 @@
 ## telo.js
 - `class Body { constructor(mat, team, i); root; update(e, dt, {id, time}); die(e, {ix,iy,iz,part}, phys); reset() }` — один SkinnedMesh на бойца плюс оружие.
 - `class Phys { constructor(boxes); setMap(boxes); props(list, matFor) ; step(dt, ents); ray(...) ; blast(x,y,z,power); shell(x,y,z,vx,vy,vz,kind); onHit(v,mat), onFuel(x,y,z) }`: ragdoll, гильзы, магазины, подвижные предметы; только картинка, на правила не влияет (кроме взрыва бочки через onFuel).
+
+## Дополнение: огонь, туман, новые гранаты
+Каждый правит только свои файлы. Камеру не трясти нигде. Чужих названий, моделей, логотипов и карт не копировать. Проверку писать свою, в своей папке `$S/qa_<имя>`, не дольше минуты.
+- **Гранаты**: `inv.frag|smoke|fire|flash` (0/1), `cmd.nade='frag'|'smoke'|'fire'|'flash'`. Названия: Граната, Дым, Горючка, Вспышка.
+- **События mir.js**: `toss{e,kind,p}`, `fire{p,f}` (бутылка разбилась, вспыхнул огонь), `burn{q,dm,by}`, `fizz{p}` (дым погасил огонь), `flash{p,me:0..1}`, `boom{p,small}`; `kill.id='fire'`.
+- **Поля**: `G.fires=[{id,x,y,z,age,life,max,n,cells:Float32Array(max*3)}]`, `s.cut:Float32Array` у дыма, `e.blind` (секунды), `e.burnT` (секунды, как давно горел: 0 = сейчас).
+- **karty.js** `map.fx=[...]` — живые источники на карте, рисует effekt.js:
+  `{kind:'fire', x,y,z, s, light}` пламя (s = высота в метрах, y = низ пламени, light 0..1), `{kind:'chimney', x,y,z, s, k}` дым из трубы (k 0 белый .. 1 чёрный), `{kind:'steam', x,y,z, dx,dy,dz, s}` струя пара, `{kind:'sparks', x,y,z, every}` искрящий провод (раз в every секунд), `{kind:'mist', x,z,r,h,d}` низкий туман пятном (радиус, высота, плотность), `{kind:'dust', x,y,z,w,h,d}` пылинки в луче (коробка).
+  `map.fog` дополняется: `vol` (плотность объёмного тумана на метр, 0..0.03), `hk` (спад с высотой, 1/м), `amt` 0..1 (клубистость), `ray` 0..2 (сила лучей солнца).
+- **oruzh.js**: `view.toss(kind)` показывает левую руку с нужным предметом и бросок; `nadeGeo(kind)` → геометрия предмета (до 700 треугольников) для полёта в мире.
+- **telo.js**: `body.toss(kind)`, реакция на огонь (`e.burnT`) и ослепление (`e.blind`).
+- **zvuk.js**: `play('fire'|'fire_break'|'fizz'|'flash'|'boom_small'|'spark'|'burn', где, сила)`; постоянные звуки мест: `snd.places([{kind,x,y,z,k}])` раз в кадр (kind: fire, steam, hum, wind), `snd.deaf(k)` — глухота и звон после вспышки, спадает сама.
+- **effekt.js** (главный): рисует всё перечисленное.
