@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Комната 19</title>
+<meta name="claude:search" content="Вертикальная хоррор-игра про кукол. Игрок светит фонарём по полкам старой мастерской, заводит музыкальную шкатулку, моргает и старается дожить до шести утра. Тёмный зернистый вид старой видеоплёнки, весь звук и рисунок создаёт код.">
+<meta name="theme-color" content="#050504">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#030302;overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#cfc3a4;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#box{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;background:#000;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
+.pad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 5% calc(14px + env(safe-area-inset-bottom));pointer-events:none;opacity:0;transition:opacity .8s}
+.play .pad{opacity:1}
+.pad button{pointer-events:none;width:27%;max-width:112px;aspect-ratio:1;border-radius:50%;border:1px solid #6b5a3a55;background:radial-gradient(circle at 40% 30%,#2b241799,#0b0906cc 70%);color:#a8946a;touch-action:none;display:grid;place-items:center;font:inherit;transition:transform .08s,color .2s,border-color .2s}
+.play .pad button{pointer-events:auto}
+.pad button svg{position:absolute;left:27%;top:15%;width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.pad button span{position:absolute;bottom:15%;font-size:13px;line-height:1}
+.pad button{position:relative;padding:0}
+.pad button.on{transform:scale(.93);color:#f0dca4;border-color:#c9a869}
+.pad button.need{color:#f0dca4;border-color:#c9a869aa}
+#hint{position:absolute;left:8%;right:8%;bottom:27%;text-align:center;font-size:18px;color:#d8caa6;text-shadow:0 0 8px #000,0 1px 2px #000;opacity:0;transition:opacity .6s;pointer-events:none}
+#hint.on{opacity:.92}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;text-align:center;padding:12% 9% calc(11% + env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+h1{font-weight:400;font-size:clamp(40px,12vmin,64px);line-height:1;color:#d9cba6;letter-spacing:.01em}
+.scr p{color:#978965;max-width:30ch}
+.scr .big{font-size:clamp(56px,17vmin,92px);line-height:1;color:#d9cba6;font-variant-numeric:tabular-nums}
+.go{margin-top:10px;min-height:56px;padding:14px 28px;font:inherit;font-size:18px;color:#e9dcb8;background:#1a150c;border:1px solid #7d6a42;border-radius:3px}
+.go:focus-visible,.pad button:focus-visible{outline:2px solid #e9dcb8;outline-offset:3px}
+#dead,#win{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="box">
+	<canvas id="c" width="270" height="480" aria-label="Полки с куклами в темноте"></canvas>
+	<div id="hint" role="status"></div>
+	<div class="pad">
+		<button id="bWind" aria-label="Завести шкатулку"><svg viewBox="0 0 24 24" id="keyI"><path d="M12 12v9M9 21h6"/><path d="M12 12C7 12 3 10 3 6.5S9 3 12 7c3-4 9-4 9-.5S17 12 12 12Z"/></svg><span>Завести</span></button>
+		<button id="bBlink" aria-label="Закрыть глаза"><svg viewBox="0 0 24 24"><path d="M2 10c5 6 15 6 20 0M5 13.5 3 16M9.5 15 9 18M14.5 15l.5 3M19 13.5 21 16"/></svg><span>Глаза</span></button>
+		<button id="bFlash" aria-label="Вспышка"><svg viewBox="0 0 24 24"><path d="M9 21h6M9 12h6v9H9zM9 12 6 6h12l-3 6M12 1v2M4 2l1.5 1.5M20 2l-1.5 1.5"/></svg><span>Вспышка</span></button>
+	</div>
+	<section class="scr on" id="title"><h1>Комната 19</h1><p>Доживи до шести утра. Надень наушники: их слышно раньше, чем видно.</p><p id="best"></p><button class="go" id="start">Открыть глаза</button></section>
+	<section class="scr" id="dead"><div class="big" id="dT"></div><p id="dR"></p><p id="dB"></p><button class="go" id="again">Открыть глаза</button></section>
+	<section class="scr" id="win"><div class="big">06:00</div><p id="wT"></p><button class="go" id="next">Следующая ночь</button></section>
+</div>
+<script>
+{
+'use strict';
+/* ============================================================
+   1. GAME_CONTRACT: состояния, координаты, правила, шина событий
+   ============================================================ */
+const W = 270, H = 480;
+const C = window.GAME_CONTRACT = {
+	W, H, DT: 1 / 60,
+	STATES: ['title', 'play', 'scare', 'silence', 'dead', 'dawn', 'win'],
+	ROWS: 6, COLS: 3, BENCH: 6,                       // ряды 0..5 это полки сверху вниз, 6 это верстак перед игроком
+	rowY: r => 132 + r * 124, colX: [52, 135, 218], benchX: [70, 158], benchY: 922, WORLD_H: 1066,
+	NIGHT_SEC: 180,                                   // 00:00..06:00, час длится 30 секунд
+	EVENTS: ['onLookAtDoll', 'onBlink', 'onMusicBoxWind', 'onPorcelainCrack', 'onEntityNear', 'onGlitch', 'onJumpscare', 'onStep', 'onFlash', 'onFalse', 'onState'],
+	MODULES: ['Renderer', 'AudioEngine', 'Director', 'Input', 'DollSystem'],
+	bus: {
+		map: {},
+		on(e, f) { (this.map[e] = this.map[e] || []).push(f); },
+		emit(e, d) { (this.map[e] || []).forEach(f => f(d || {})); }
+	}
+};
+const bus = C.bus;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const seeded = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const $ = id => document.getElementById(id);
+const calmFx = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* общее состояние партии */
+const S = { state: 'title', st: 0, night: 1, time: 0, t: 0, light: { x: 135, y: 260, tx: 135, ty: 260 }, cam: 0,
+	lid: 1, fat: 0, sanity: 1, bat: 1, wind: 1, flash: 0, flashCd: 0, noise: 0, forced: 0, winding: false, closed: false,
+	danger: 0, shade: 0, shadeSide: 1, glitch: 0, killer: null, mirror: 0, ghost: 0, overwind: 0, silentFor: 0 };
+
+/* ============================================================
+   2. DollSystem: куклы, места, три вида угроз
+   ============================================================ */
+const MIRROR = { r: 2, c: 1 };
+const Dolls = {
+	list: [],
+	reset(night) {
+		this.list = [];
+		const cells = [];
+		for (let r = 0; r < C.ROWS; r++) for (let c = 0; c < C.COLS; c++) if (!(r === MIRROR.r && c === MIRROR.c)) cells.push([r, c]);
+		cells.sort(() => Math.random() - 0.5);
+		// заводная всегда начинает на самом верху
+		const top = cells.findIndex(q => q[0] === 0), cw = cells.splice(top, 1)[0];
+		this.list.push(this.make(0, cw, 'clock'));
+		for (let i = 1; i < 13; i++) this.list.push(this.make(i, cells[i], 'plain'));
+	},
+	make(i, [r, c], kind) {
+		const q = seeded(i * 911 + 77 + (Math.random() * 1e6 | 0));
+		return { id: i, r, c, kind, look: {
+			hair: ['#5a3322', '#a98a52', '#1f1a1a', '#7d7466', '#6e2f20', '#3d2c20'][q() * 6 | 0], style: q() * 5 | 0,
+			dress: ['#8d4a4c', '#4b6250', '#3d4a66', '#a07d3a', '#b7a98a', '#5d3f5c'][q() * 6 | 0], iris: ['#4d7a8c', '#5f7f4c', '#7a5a34', '#8a8f98'][q() * 4 | 0],
+			wonk: (q() - 0.5) * 1.6, seed: q() * 1e5 | 0, cracks: 1 + (q() * 3 | 0), extra: q() * 3 | 0 },
+			yaw: q() * 3 - 1.5, tilt: (q() - 0.5) * 0.24, gx: q() * 2 - 1, gy: q() * 0.8 - 0.2, arms: q() * 3 | 0, mood: 0, crack: 0, inf: 0, lit: 0,
+			unseen: 0, cd: 4, timer: 0, need: rnd(6, 11), stare: 0, jerk: 0, stepT: 0, calm: 0, key: 0, spr: null, sig: '' };
+	},
+	pos(d) {
+		const b = d.r === C.BENCH;
+		return { x: b ? C.benchX[d.c] : C.colX[d.c], y: b ? C.benchY : C.rowY(d.r), s: b ? 1.62 : 1 };
+	},
+	face(d) { const p = this.pos(d); return { x: p.x, y: p.y - 60 * p.s, s: p.s }; },
+	at(r, c) { return this.list.find(d => d.r === r && d.c === c); },
+	move(d, r, c) {                                   // место занято: куклы меняются местами
+		const o = this.at(r, c); if (o && o !== d) { if (o.kind === 'clock' && d.kind !== 'clock') return false; o.r = d.r; o.c = d.c; if (o.r === C.BENCH) { o.r = 3; o.c = 0; const z = this.at(3, 0); if (z && z !== o) { const f = this.free(); if (f) { o.r = f[0]; o.c = f[1]; } } } }
+		d.r = r; d.c = c; return true;
+	},
+	free(maxR = 3) {
+		const f = []; for (let r = 0; r <= maxR; r++) for (let c = 0; c < 3; c++) if (!(r === MIRROR.r && c === MIRROR.c) && !this.at(r, c)) f.push([r, c]);
+		return f.length ? pick(f) : null;
+	},
+	nextCell(d) {
+		if (d.r >= C.ROWS - 1) return d.kind === 'clock' ? [C.BENCH, 1] : [C.BENCH, 0];
+		const cs = [d.c, d.c - 1, d.c + 1].filter(c => c >= 0 && c < 3 && !(d.r + 1 === MIRROR.r && c === MIRROR.c) && !(this.at(d.r + 1, c) || {}).stepT);
+		return [d.r + 1, pick(cs.length ? cs : [0])];
+	},
+	seen(d) {
+		if (S.lid > 0.62) return false;
+		const f = this.face(d), R = Light.radius();
+		const dy = f.y - S.cam; if (dy < -20 || dy > H - 40) return false;
+		return Math.hypot(f.x - S.light.x, (f.y + 18 * f.s) - S.light.y) < R * 1.02 + 6 * f.s;
+	},
+	repose(d, hunter) {
+		d.yaw = hunter ? rnd(-0.5, 0.5) : rnd(-1.6, 1.6); d.tilt = rnd(-0.3, 0.3) * (hunter ? 1.4 : 1); d.arms = rnd(5) | 0;
+		if (hunter) { d.gx = 0; d.gy = 0.1; } else { d.gx = rnd(-1, 1); d.gy = rnd(-0.3, 0.6); }
+	},
+	retreat(d, maxR = 2) {
+		const f = this.free(maxR) || this.free(4); if (f) { d.r = f[0]; d.c = f[1]; }
+		d.timer = 0; d.unseen = 0; d.stare = 0; d.stepT = 0; d.need = Director.need() + 4; this.repose(d, false);
+	},
+	/** «Фарфоровая»: живёт только там, куда не смотрят */
+	porcelain(d, dt, seen) {
+		d.cd -= dt;
+		if (seen) {
+			d.lit += dt; d.unseen = 0; d.stare += dt;
+			if (d.r === C.BENCH && d.stare > 2.6) d.shame = true;          // выдержал взгляд: уйдёт, как только отвернёшься
+			else if (d.stare > 1.6) { d.timer = Math.min(d.timer, 0); }
+			return;
+		}
+		d.lit = 0; d.stare = 0;
+		if (d.shame) { d.shame = false; this.retreat(d, 3); bus.emit('onStep', { d, soft: true }); return; }
+		const dark = S.lid > 0.62;
+		if (d.r === C.BENCH) {
+			d.unseen += dt * (S.forced > 0 ? 0.35 : 1);
+			d.gx = 0; d.arms = d.unseen > 1.8 ? 4 : d.arms; d.mood = clamp(d.unseen / 4);
+			if (d.unseen > Director.grace()) Game.kill(d);
+			return;
+		}
+		d.timer += dt * Director.mult * (dark ? 2.2 : 1);
+		if (d.timer > d.need && d.cd <= 0) this.creep(d);
+	},
+	creep(d) {
+		const [r, c] = this.nextCell(d);
+		if (r === C.BENCH && this.at(C.BENCH, 0)) { d.timer = 0; return; }
+		if (!this.move(d, r, c)) { d.timer = 0; return; }
+		d.timer = 0; d.cd = 3; d.need = Director.need(); d.unseen = 0; this.repose(d, true); d.crack = Math.min(3, d.crack + 1);
+		bus.emit('onStep', { d }); if (Math.random() < 0.5) bus.emit('onPorcelainCrack', { d });
+		if (r === C.BENCH) bus.emit('onEntityNear', { d });
+	},
+	/** «Заводная»: слушает тишину. Свет ей безразличен */
+	clockwork(d, dt, seen) {
+		d.jerk = Math.max(0, d.jerk - dt * 5);
+		const hot = (S.silentFor > 1.4 || S.noise > 0) && !S.winding;
+		if (hot) {
+			d.key += dt * 9; d.gx = 0; d.gy = 0; d.yaw = 0; d.calm = 0; d.stepT += dt; d.mood = 0.5;
+			if (d.r === C.BENCH) {
+				d.unseen += dt; d.arms = 4; d.jerk = Math.max(d.jerk, Math.sin(S.t * 30) > 0.9 ? 0.5 : 0);
+				if (d.unseen > Director.grace() * 0.75) Game.kill(d);
+			} else if (d.stepT > Director.jerkEvery()) {
+				d.stepT = 0.01; const [r, c] = this.nextCell(d); this.move(d, r, c); d.jerk = 1; d.arms = rnd(5) | 0; d.tilt = rnd(-0.5, 0.5);
+				bus.emit('onStep', { d, gear: true }); if (r === C.BENCH) bus.emit('onEntityNear', { d });
+			}
+		} else {
+			d.stepT = 0; d.unseen = Math.max(0, d.unseen - dt * 2); d.mood = Math.max(0, d.mood - dt * 0.2); d.calm += dt;
+			if (!seen && d.r > 0 && d.calm > 5) { d.calm = 0; const f = this.free(d.r - 1); if (f) { d.r = f[0]; d.c = f[1]; } d.arms = 0; d.tilt = rnd(-0.1, 0.1); d.yaw = rnd(-1, 1); bus.emit('onStep', { d, gear: true, soft: true }); }
+		}
+	},
+	/** «Безглазая»: вселяется в обычных кукол, когда рассудок тает */
+	parasite(d, dt, seen) {
+		if (!d.inf) return;
+		if (seen) {
+			d.lit += dt; S.sanity -= dt * 0.035;
+			if (d.lit > 1.7) { d.inf = 0; d.lit = 0; S.sanity = Math.min(1, S.sanity + 0.05); bus.emit('onGlitch', { k: 0.5 }); }
+		} else { d.lit = 0; S.sanity -= dt * 0.006; if (Math.random() < dt * 0.25) { d.tilt = rnd(-0.6, 0.6); d.yaw = rnd(-1, 1); } }
+	},
+	update(dt) {
+		for (const d of [...this.list]) {
+			const seen = this.seen(d);
+			if (seen && !d.was) bus.emit('onLookAtDoll', { d });
+			d.was = seen;
+			if (d.kind === 'porc') this.porcelain(d, dt, seen); else if (d.kind === 'clock') this.clockwork(d, dt, seen); else this.parasite(d, dt, seen);
+			if (S.state !== 'play') return;
+		}
+	}
+};
+/* моргание: каждая незамеченная фарфоровая получает шанс, но не больше одного шага */
+bus.on('onBlink', ({ forced }) => {
+	for (const d of Dolls.list) if (d.kind === 'porc' && d.r !== C.BENCH && d.cd <= 0) { if (Math.random() < (forced ? 0.55 : 0.3) * Director.mult) Dolls.creep(d); else Dolls.repose(d, true); }
+	else if (d.kind === 'plain' && Math.random() < 0.12) Dolls.repose(d, false);
+});
+bus.on('onFlash', () => {
+	for (const d of Dolls.list) {
+		if (!Dolls.seen(d)) continue;
+		if (d.kind === 'porc' && d.r >= 4) { d.shame = true; d.unseen = 0; }
+		if (d.inf) { d.inf = 0; S.sanity = Math.min(1, S.sanity + 0.08); }
+	}
+	if (S.shade > 0) { S.shade = 0; S.sanity = Math.max(S.sanity, 0.36); Dolls.list.forEach(d => { d.inf = 0; }); bus.emit('onGlitch', { k: 1 }); }
+});
+
+/* ============================================================
+   3. Director: тишина, ложные шорохи, нарастание, пик
+   ============================================================ */
+const Director = {
+	phase: 'silence', left: 8, mult: 0, falseT: 5,
+	reset() { this.phase = 'silence'; this.left = S.night === 1 ? 11 : 7; this.mult = 0.25; this.falseT = 6; },
+	hour: () => S.time / 30,
+	need() { return clamp(13.5 - this.hour() * 0.7 - S.night * 1.7, 3.2, 12) * rnd(0.8, 1.3); },
+	grace() { return clamp(6 - S.night * 0.5, 3.6, 6); },                   // сколько можно не смотреть на ту, что уже на верстаке
+	jerkEvery() { return clamp(2 - S.night * 0.15 - this.hour() * 0.05, 1.1, 2); },
+	hunters() { return Math.min(4, 1 + Math.floor((this.hour() + (S.night - 1) * 1.6) / 2)); },
+	update(dt) {
+		this.left -= dt;
+		if (this.left <= 0) {
+			const next = { silence: 'whisper', whisper: 'build', build: 'peak', peak: 'relief', relief: 'silence' }[this.phase];
+			this.phase = next;
+			this.left = { silence: rnd(6, 13), whisper: rnd(7, 12), build: rnd(14, 22), peak: rnd(6, 10), relief: rnd(4, 7) }[next];
+			this.mult = { silence: 0.35, whisper: 0.7, build: 1, peak: 1.7, relief: 0.15 }[next];
+			if (next === 'peak') Audio19.laugh(rnd(-0.8, 0.8), 0.5);
+		}
+		const n = Dolls.list.filter(d => d.kind === 'porc').length;
+		if (n < this.hunters()) { const p = Dolls.list.filter(d => d.kind === 'plain' && !Dolls.seen(d) && d.r <= 2 && !d.inf); if (p.length) { const d = pick(p); d.kind = 'porc'; d.need = this.need(); Dolls.repose(d, true); } }
+		// рассудок: чем он ниже, тем больше подменённых лиц
+		const inf = Dolls.list.filter(d => d.inf).length, want = S.sanity < 0.2 ? 4 : S.sanity < 0.38 ? 2 : S.sanity < 0.55 ? 1 : 0;
+		if (inf < want && Math.random() < dt * 0.5) { const p = Dolls.list.filter(d => d.kind === 'plain' && !d.inf && !Dolls.seen(d)); if (p.length) { pick(p).inf = 1; Audio19.whisper(rnd(-1, 1), 0.35); } }
+		if (S.sanity < 0.13 && inf >= 2 || S.shade > 0) {
+			if (S.shade === 0) { S.shadeSide = S.light.x > 135 ? -1 : 1; Audio19.whisper(S.shadeSide * 0.9, 1); }
+			S.shade += dt / 9; if (S.sanity > 0.42) S.shade = 0;
+			if (S.shade >= 1) Game.kill({ kind: 'eyeless', look: pick(Dolls.list).look });
+		}
+		// ложные события
+		this.falseT -= dt * (this.phase === 'silence' ? 0.5 : 1);
+		if (this.falseT <= 0) { this.falseT = rnd(4, 9) * (S.sanity < 0.5 ? 0.6 : 1); this.fake(); }
+		// общая опасность: её слышно сердцем
+		let g = S.shade;
+		for (const d of Dolls.list) {
+			if (d.r === C.BENCH && d.kind === 'porc') g = Math.max(g, 0.4 + 0.6 * d.unseen / this.grace());
+			if (d.kind === 'clock' && d.stepT > 0) g = Math.max(g, d.r / 8 + (d.r === C.BENCH ? 0.3 * clamp(d.unseen / 3) : 0));
+		}
+		S.danger += (clamp(g) - S.danger) * Math.min(1, dt * 2.5);
+	},
+	fake() {
+		const p = Dolls.list.filter(d => d.kind === 'plain' && !Dolls.seen(d) && !d.inf), pan = rnd(-1, 1), k = Math.random();
+		bus.emit('onFalse', {});
+		if (k < 0.28 && p.length) { const d = pick(p); d.yaw = clamp(d.yaw + pick([-0.35, 0.35]), -1.7, 1.7); Audio19.joint(pan, 0.16); }
+		else if (k < 0.42 && p.length) { const d = pick(p); d.gx = 0; d.gy = 0; d.yaw = 0; Audio19.eyeClick(pan, 0.2); }
+		else if (k < 0.54 && p.length > 1) { const a = pick(p), b = pick(p); [a.r, a.c, b.r, b.c] = [b.r, b.c, a.r, a.c]; Audio19.cloth(pan, 0.3); }
+		else if (k < 0.66) { S.mirror = 1; }
+		else if (k < 0.74 && S.time > 50) { S.ghost = 0.16; }
+		else if (k < 0.86) Audio19.creak(pan, 0.35);
+		else if (k < 0.94) Audio19.cloth(pan, 0.35);
+		else Audio19.whisper(pan, 0.25);
+	}
+};
+
+/* ============================================================
+   4. AudioEngine: всё звучание создаётся кодом
+   ============================================================ */
+const Audio19 = {
+	ctx: null, beatT: 0, tickT: 0, noteT: 0, ni: 0, tick: 0,
+	init() {
+		if (this.ctx) { this.wake(); return; }
+		const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+		const x = this.ctx = new AC();
+		this.lim = x.createDynamicsCompressor(); Object.assign(this.lim.threshold, { value: -9 }); this.lim.knee.value = 3; this.lim.ratio.value = 20; this.lim.attack.value = 0.002; this.lim.release.value = 0.18;
+		this.master = x.createGain(); this.master.gain.value = 0.85; this.master.connect(this.lim); this.lim.connect(x.destination);
+		this.amb = x.createGain(); this.amb.gain.value = 0; this.amb.connect(this.master);
+		this.sfx = x.createGain(); this.sfx.connect(this.master);
+		this.mus = x.createGain(); this.mus.gain.value = 0.5; this.mus.connect(this.master);
+		// отзвук пустой комнаты
+		const len = x.sampleRate * 1.8 | 0, ir = x.createBuffer(2, len, x.sampleRate);
+		for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); for (let i = 0; i < len; i++) b[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+		this.rev = x.createConvolver(); this.rev.buffer = ir; const rg = x.createGain(); rg.gain.value = 0.32; this.rev.connect(rg); rg.connect(this.master);
+		this.mus.connect(this.rev);
+		// шум: белый и коричневый
+		const n = x.sampleRate * 2; this.white = x.createBuffer(1, n, x.sampleRate); this.brown = x.createBuffer(1, n, x.sampleRate);
+		const w = this.white.getChannelData(0), b = this.brown.getChannelData(0); let l = 0;
+		for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.2; }
+		const hum = x.createBufferSource(); hum.buffer = this.brown; hum.loop = true; const hf = x.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 170; hum.connect(hf); const hg = x.createGain(); hg.gain.value = 0.5; hf.connect(hg); hg.connect(this.amb); hum.start();
+		[[43.6, 0.11], [44.3, 0.1], [87.9, 0.025]].forEach(([f, g]) => { const o = x.createOscillator(); o.frequency.value = f; const q = x.createGain(); q.gain.value = g; o.connect(q); q.connect(this.amb); o.start(); });
+		// гул тревоги: растёт вместе с опасностью
+		this.dread = x.createGain(); this.dread.gain.value = 0; this.dread.connect(this.master);
+		const df = this.dreadF = x.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 220; df.connect(this.dread);
+		[58.3, 61.7, 116.1, 123.9].forEach(f => { const o = x.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const q = x.createGain(); q.gain.value = 0.09; o.connect(q); q.connect(df); o.start(); });
+		this.wake();
+	},
+	wake() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); },
+	sleep() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); },
+	get on() { return !!this.ctx; },
+	out(pan = 0, g = 1, wet = 0.5) {
+		const x = this.ctx, a = x.createGain(); a.gain.value = g;
+		let e = a; if (x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); a.connect(p); e = p; }
+		e.connect(this.sfx); if (wet) { const r = x.createGain(); r.gain.value = wet; e.connect(r); r.connect(this.rev); }
+		return a;
+	},
+	env(g, t, a, peak, d) { t = Math.max(0, t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); },
+	noise(dst, t, dur, type, f, q, peak, a = 0.004, buf) { t = Math.max(0, t);
+		const x = this.ctx, s = x.createBufferSource(); s.buffer = buf || this.white; const l = x.createBiquadFilter(); l.type = type; l.frequency.setValueAtTime(f, t); l.Q.value = q; const g = x.createGain(); this.env(g, t, a, peak, dur);
+		s.connect(l); l.connect(g); g.connect(dst); s.start(t, Math.random() * 1.5); s.stop(t + dur + a + 0.05); return l;
+	},
+	tone(dst, t, dur, f, type, peak, a = 0.003) {
+		const x = this.ctx, o = x.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); const g = x.createGain(); this.env(g, t, a, peak, dur); o.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + a + 0.05); return o;
+	},
+	// --- эффекты ---
+	creak(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); let q = t; const f = rnd(180, 320); for (let i = 0; i < 16; i++) { q += rnd(0.018, 0.055) * (1 + i * 0.05); this.noise(d, q, 0.035, 'bandpass', f * (1 + i * 0.03), 14, 1.5); } },
+	joint(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); for (let i = 0, q = t; i < 3; i++) { this.tone(d, q, 0.05, rnd(380, 620), 'triangle', 0.7); this.noise(d, q, 0.03, 'bandpass', 1500, 5, 0.6); q += rnd(0.07, 0.17); } },
+	eyeClick(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); [0, 0.09].forEach(o => { this.tone(d, t + o, 0.03, 2900, 'sine', 0.6); this.noise(d, t + o, 0.015, 'highpass', 4500, 1, 0.7); }); },
+	cloth(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); for (let i = 0; i < 3; i++) this.noise(d, t + i * rnd(0.12, 0.2), 0.22, 'bandpass', rnd(1800, 3400), 0.8, 0.35, 0.09); },
+	crack(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); for (let i = 0; i < 6; i++) { const q = t + Math.pow(Math.random(), 2) * 0.22; this.noise(d, q, 0.03, 'highpass', rnd(2500, 6000), 1, 1); this.tone(d, q, 0.09, rnd(2100, 5200), 'sine', 0.35); } },
+	scrape(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); const l = this.noise(d, t, 0.5, 'bandpass', 900, 7, 1.1, 0.12); l.frequency.linearRampToValueAtTime(1700, t + 0.55); this.joint(pan, k * 0.8); },
+	gears(pan, k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(pan, k); for (let i = 0; i < 9; i++) { const q = t + i * 0.034; this.noise(d, q, 0.018, 'bandpass', 3200 + (i % 2) * 900, 7, 1.4); this.tone(d, q, 0.02, 1150 + (i % 3) * 170, 'square', 0.12); } this.tone(d, t + 0.32, 0.12, 170, 'triangle', 0.9); },
+	ratchet(k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(0.3, k, 0.25); this.noise(d, t, 0.025, 'bandpass', 2400, 4, 1.2); this.tone(d, t, 0.03, 620, 'square', 0.14); this.noise(d, t + 0.05, 0.02, 'bandpass', 1500, 5, 0.6); },
+	snap() { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(0.3, 0.9); this.noise(d, t, 0.18, 'bandpass', 1900, 1, 1.4); const o = this.tone(d, t, 0.7, 900, 'triangle', 0.5); o.frequency.exponentialRampToValueAtTime(140, t + 0.7); },
+	flash() { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(0, 0.6, 0.3); this.noise(d, t, 0.03, 'highpass', 2000, 1, 1.2); const o = this.tone(d, t, 0.5, 3600, 'sine', 0.05); o.frequency.linearRampToValueAtTime(7400, t + 0.5); },
+	lids(open) { if (!this.on) return; this.noise(this.out(0, 0.25, 0), this.ctx.currentTime, 0.12, 'lowpass', open ? 700 : 380, 1, 0.9, 0.03); },
+	heart(k) { if (!this.on) return; const t = this.ctx.currentTime, d = this.out(0, 0.35 + 0.75 * k, 0); [[0, 1], [0.2, 0.7]].forEach(([o, g]) => { const q = this.tone(d, t + o, 0.2, 74, 'sine', g, 0.012); q.frequency.exponentialRampToValueAtTime(38, t + o + 0.18); }); },
+	/** шёпот: шум через форманты, слов нет */
+	whisper(pan, k) {
+		if (!this.on) return; const x = this.ctx, t = x.currentTime, d = this.out(pan, k * 0.8, 0.8);
+		for (let i = 0, q = t; i < 7; i++) { const l = rnd(0.07, 0.2), v = pick([[700, 1150, 2600], [320, 2100, 2900], [480, 900, 2500], [560, 1700, 2500]]); v.forEach((f, j) => this.noise(d, q, l, 'bandpass', f * 1.18, 9, [0.9, 0.6, 0.35][j], 0.03)); if (Math.random() < 0.5) this.noise(d, q + l * 0.8, 0.08, 'highpass', 5200, 1, 0.16, 0.03); q += l * rnd(0.9, 1.6); }
+	},
+	/** далёкий детский смех: голосовой источник и форманты, тон съезжает вниз */
+	laugh(pan, k) {
+		if (!this.on) return; const x = this.ctx, t = x.currentTime, d = this.out(pan, k * 0.35, 1), base = rnd(400, 470);
+		for (let i = 0; i < 6; i++) { const q = t + i * 0.165 + i * i * 0.006, f = base * (1 - i * 0.035) * (i % 2 ? 1 : 1.07); const o = x.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.12, q); o.frequency.exponentialRampToValueAtTime(f * 0.86, q + 0.13); const g = x.createGain(); this.env(g, q, 0.02, 0.5, 0.12); [[900, 1], [1500, 0.7], [3100, 0.3]].forEach(([ff, gg]) => { const b = x.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = ff; b.Q.value = 7; const h = x.createGain(); h.gain.value = gg * 2; o.connect(b); b.connect(h); h.connect(g); }); g.connect(d); o.start(q); o.stop(q + 0.2); this.noise(d, q - 0.02, 0.06, 'bandpass', 1700, 1, 0.12, 0.02); }
+	},
+	scream() {
+		if (!this.on) return; const x = this.ctx, t = x.currentTime; this.hush(0.02); const d = this.out(0, 0.95, 0.4);
+		for (let i = 0; i < 26; i++) { const q = t + Math.pow(Math.random(), 2.4) * 0.6; this.noise(d, q, 0.05, 'highpass', rnd(1800, 5500), 1, 0.8); this.tone(d, q, 0.16, rnd(1700, 5600), 'sine', 0.16); }
+		this.noise(d, t, 0.5, 'lowpass', 900, 1, 1.4); const b = this.tone(d, t, 0.6, 110, 'sine', 1.2); b.frequency.exponentialRampToValueAtTime(30, t + 0.5);
+		[466, 494, 698, 740, 1109].forEach((f, i) => { const o = this.tone(d, t + 0.01, 0.95, f, 'sawtooth', 0.15, 0.01); o.frequency.linearRampToValueAtTime(f * (1 + (i % 2 ? 0.13 : -0.1)), t + 0.9); });
+		this.noise(d, t, 0.8, 'bandpass', 2500, 2, 0.6, 0.02);
+	},
+	hush(s = 0.1) { if (!this.on) return; const t = this.ctx.currentTime; [this.amb, this.dread].forEach(g => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, s); }); this.noteT = 0; },
+	bell() { if (!this.on) return; const t = this.ctx.currentTime; for (let i = 0; i < 6; i++) { const d = this.out(-0.3, 0.32, 1); [1, 2.01, 2.74, 3.98].forEach((m, j) => this.tone(d, t + i * 0.75, 2.2 / (j + 1), 262 * m, 'sine', 0.5 / (j + 1))); } },
+	/* своя колыбельная, три четверти: [нота, доли, бас] */
+	TUNE: [[76, 1, 57], [72, 1], [74, 1], [71, 2, 52], [64, 1], [69, 1, 53], [72, 1], [77, 1], [76, 3, 52], [74, 1, 50], [77, 1], [81, 1], [80, 2, 52], [76, 1], [72, 1, 52], [71, 1], [74, 1], [69, 3, 57]],
+	note(m, t, k, det) {
+		const x = this.ctx, f = 440 * Math.pow(2, (m - 69) / 12), g = x.createGain(); this.env(g, t, 0.002, 0.26 * k, 1.5); g.connect(this.mus);
+		[[1, 'sine', 1, det], [1, 'triangle', 0.35, det + 7], [2.99, 'sine', 0.16, det], [5.4, 'sine', 0.05, det]].forEach(([mu, ty, a, dt]) => { const o = x.createOscillator(); o.type = ty; o.frequency.value = f * mu; o.detune.value = dt; const h = x.createGain(); h.gain.value = a; o.connect(h); h.connect(g); o.start(t); o.stop(t + 1.6); });
+		this.noise(g, t, 0.015, 'highpass', 5000, 1, 0.3);
+	},
+	update(dt) {
+		if (!this.on) return; const x = this.ctx, now = x.currentTime, play = S.state === 'play';
+		const quiet = Director.phase === 'silence' ? 0.35 : 1, shut = S.lid > 0.7 ? 1.5 : 1;
+		if (play) {
+			this.amb.gain.setTargetAtTime(0.34 * quiet * shut, now, 0.9); this.dread.gain.setTargetAtTime(0.5 * Math.pow(S.danger, 1.6), now, 0.25); this.dreadF.frequency.setTargetAtTime(160 + 900 * S.danger, now, 0.3);
+			// часы: секунда игры, ночью идут неровно
+			this.tickT -= dt; if (this.tickT <= 0) { this.tickT = 1 + (S.sanity < 0.4 ? rnd(-0.35, 0.35) : 0); this.tick ^= 1; const d = this.out(-0.7, 0.09 * quiet, 0.7); this.noise(d, now, 0.02, 'bandpass', this.tick ? 2100 : 1600, 6, 2); }
+			this.beatT -= dt; const need = Math.max(S.danger, S.sanity < 0.3 ? 0.35 : 0); if (this.beatT <= 0 && need > 0.18) { this.heart(need); this.beatT = lerp(1.15, 0.42, need); }
+		}
+		// шкатулка
+		if (play && S.wind > 0.005 && !S.winding) {
+			if (this.noteT < now) this.noteT = now + 0.06;
+			while (this.noteT < now + 0.14) {
+				const [m, b, bass] = this.TUNE[this.ni++ % this.TUNE.length], slow = S.wind < 0.3 ? lerp(0.32, 1, S.wind / 0.3) : 1, mad = 1 - S.sanity, bad = Math.max(mad * 0.8, S.danger * 0.6, 1 - slow);
+				const det = -110 * (1 - slow) + rnd(-1, 1) * 75 * bad * bad, wrong = Math.random() < bad * 0.16 ? pick([-1, 1, 6]) : 0;
+				this.note(m + wrong, this.noteT, 0.55 + 0.45 * slow, det); if (bass) this.note(bass, this.noteT, 0.5, det * 0.6);
+				this.noteT += b * 0.46 / slow * (Math.random() < bad * 0.1 ? 1.7 : 1) * rnd(1 - bad * 0.12, 1 + bad * 0.18);
+			}
+		}
+	}
+};
+const panOf = d => clamp((Dolls.pos(d).x - 135) / 95, -1, 1), farOf = d => clamp(1 - Math.abs(Dolls.pos(d).y - (S.cam + 240)) / 800, 0.25, 1);
+bus.on('onStep', ({ d, gear, soft }) => { const k = farOf(d) * (soft ? 0.35 : 0.75); if (gear) Audio19.gears(panOf(d), k * 0.6); else pick([0, 1]) ? Audio19.joint(panOf(d), k * 0.6) : Audio19.scrape(panOf(d), k * 0.4); });
+bus.on('onPorcelainCrack', ({ d }) => Audio19.crack(panOf(d), 0.22 * farOf(d)));
+bus.on('onEntityNear', ({ d }) => { Audio19.scrape(panOf(d), 0.7); Audio19.crack(panOf(d), 0.35); buzz(30); });
+bus.on('onBlink', ({ forced }) => { Audio19.lids(false); if (forced) Audio19.heart(0.6); });
+bus.on('onFlash', () => { Audio19.flash(); buzz(12); });
+bus.on('onMusicBoxWind', ({ snap }) => { if (snap) { Audio19.snap(); buzz([20, 40, 60]); } else Audio19.ratchet(0.3); });
+bus.on('onGlitch', ({ k }) => { S.glitch = Math.max(S.glitch, 0.12 + 0.14 * k); if (k > 0.8) Audio19.eyeClick(0, 0.4); });
+bus.on('onJumpscare', () => { Audio19.scream(); buzz([90, 40, 160]); });
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* нет вибрации */ } };
+
+/* ============================================================
+   5. Renderer: процедурные текстуры, куклы, свет, плёнка
+   ============================================================ */
+const Light = {
+	radius() { const b = S.bat, fl = S.flash > 0 ? 1 + 1.05 * Math.min(1, S.flash * 2.4) : 1; return (S.winding ? 44 : 70) * lerp(0.62, 1, clamp(b * 3)) * fl; },
+	power() { const weak = clamp(1 - S.bat * 3.4), f = 0.94 + 0.06 * Math.sin(S.t * 9) * Math.sin(S.t * 23), drop = weak > 0 && Math.sin(S.t * 17) + Math.sin(S.t * 41) > 2 - weak * 1.7 ? 0.35 : 1; return f * drop * lerp(1, 0.5, weak) * (S.winding ? 0.72 : 1) + (S.flash > 0 ? 0.6 * Math.min(1, S.flash * 2) : 0); }
+};
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const Renderer = {
+	init() {
+		this.cv = $('c'); this.g = this.cv.getContext('2d', { alpha: false }); this.lc = mk(W, H); this.lg = this.lc.getContext('2d'); this.fx = mk(W, H); this.fg = this.fx.getContext('2d');
+		this.bg = this.room(); this.vig = this.vignette(); this.grain = [0, 1, 2, 3].map(() => this.noiseTile());
+		const q = seeded(5); this.dust = Array.from({ length: 46 }, () => ({ x: q() * W, y: q() * C.WORLD_H, z: 0.3 + q() * 0.9, p: q() * 6 }));
+	},
+	noiseTile() { const c = mk(W, H), g = c.getContext('2d'), d = g.createImageData(W, H); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = v; d.data[i + 1] = v * 0.97; d.data[i + 2] = v * 0.86; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; },
+	vignette() { const c = mk(W, H), g = c.getContext('2d'), v = g.createRadialGradient(135, 230, 90, 135, 240, 300); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.86)'); g.fillStyle = v; g.fillRect(0, 0, W, H); return c; },
+	wood(g, q, x, y, w, h, col, dk) {
+		g.fillStyle = col; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+		for (let i = 0; i < w * h / 26; i++) { g.fillStyle = q() < 0.6 ? dk : '#c79a6222'; const lx = x + q() * w, ly = y + q() * h, l = 6 + q() * 40; if (w > h) g.fillRect(lx, ly, l, 0.7); else g.fillRect(lx, ly, 0.7, l); }
+		g.restore();
+	},
+	room() {
+		const c = mk(W, C.WORLD_H), g = c.getContext('2d'), q = seeded(1919), WH = C.WORLD_H;
+		// обои: полосы, ромбы с цветком, выцветшее поле
+		g.fillStyle = '#8a8660'; g.fillRect(0, 0, W, WH);
+		for (let x = 0; x < W; x += 30) { g.fillStyle = '#7a7754'; g.fillRect(x, 0, 13, WH); g.fillStyle = '#a59f7655'; g.fillRect(x + 14, 0, 1, WH); }
+		for (let y = 10, r = 0; y < WH; y += 24, r++) for (let x = r % 2 ? 21 : 6; x < W; x += 30) { g.save(); g.translate(x, y); g.fillStyle = '#5f5c40'; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.ellipse(0, -3.6, 1.5, 3, 0, 0, 7); g.fill(); } g.fillStyle = '#9c5b45'; g.fillRect(-1, -1, 2, 2); g.restore(); }
+		// плесень и потёки
+		for (let i = 0; i < 34; i++) { const x = q() * W, y = q() * WH, r = 14 + q() * 52, v = g.createRadialGradient(x, y, r * 0.2, x, y, r); v.addColorStop(0, q() < 0.6 ? 'rgba(24,30,18,.55)' : 'rgba(58,38,18,.5)'); v.addColorStop(0.75, 'rgba(30,32,18,.22)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(x - r, y - r, r * 2, r * 2); for (let j = 0; j < 26; j++) { g.fillStyle = 'rgba(14,20,12,.5)'; const a = q() * 7, s = q() * r * 0.8; g.fillRect(x + Math.cos(a) * s, y + Math.sin(a) * s, 1 + q() * 2, 1 + q() * 2); } }
+		for (let i = 0; i < 20; i++) { g.fillStyle = 'rgba(46,30,14,.25)'; g.fillRect(q() * W, q() * WH, 1 + q() * 2, 40 + q() * 130); }
+		// порванный лоскут обоев
+		for (const [x, y] of [[30, 30], [188, 420], [92, 690]]) { g.fillStyle = '#3c3322'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 34, y + 6); g.lineTo(x + 24, y + 40); g.lineTo(x + 12, y + 28); g.lineTo(x + 5, y + 50); g.closePath(); g.fill(); g.fillStyle = '#b5ad84'; g.beginPath(); g.moveTo(x + 5, y + 50); g.lineTo(x + 12, y + 28); g.lineTo(x + 15, y + 45); g.closePath(); g.fill(); }
+		// полки
+		for (let r = 0; r < C.ROWS; r++) {
+			const y = C.rowY(r); let v = g.createLinearGradient(0, y - 116, 0, y - 62); v.addColorStop(0, 'rgba(0,0,0,.72)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(0, y - 116, W, 54);
+			this.clutter(g, q, r, y);
+			this.wood(g, q, 0, y - 3, W, 5, '#8a6238', '#3a2412aa'); this.wood(g, q, 0, y + 2, W, 7, '#5a3b20', '#1f1208aa'); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, y + 9, W, 3);
+			// кружевная салфетка
+			for (const cx of [C.colX[r % 3], C.colX[(r + 2) % 3]]) if (q() < 0.8) { g.fillStyle = '#c9bd9b'; const w = 24 + q() * 10; g.fillRect(cx - w, y - 3, w * 2, 3); for (let x = -w; x < w; x += 6) { g.beginPath(); g.arc(cx + x + 3, y, 3.6, 0, 3.15); g.fill(); g.fillStyle = '#4a321c'; g.fillRect(cx + x + 2.5, y + 0.8, 1, 1); g.fillStyle = '#c9bd9b'; } }
+			for (let i = 0; i < 9; i++) { g.fillStyle = '#d8cbae88'; g.fillRect(q() * W, y - 4, 1 + q() * 2, 1); }
+		}
+		for (const x of [0, 260]) { this.wood(g, q, x, 0, 10, 880, '#6b4826', '#24150aaa'); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x ? x - 4 : 10, 0, 4, 880); }
+		// паутина
+		g.strokeStyle = '#cfc7ad44'; g.lineWidth = 0.6; for (const [x, y, s] of [[10, 143, 1], [260, 391, -1], [10, 639, 1]]) for (let i = 0; i < 6; i++) { const a = i * 0.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); if (i < 5) for (let k = 9; k < 34; k += 8) { g.beginPath(); g.moveTo(x + s * Math.cos(a) * k, y + Math.sin(a) * k); g.lineTo(x + s * Math.cos(a + 0.3) * k * 0.94, y + Math.sin(a + 0.3) * k * 0.94); g.stroke(); } }
+		// верстак
+		const by = C.benchY; let v = g.createLinearGradient(0, 770, 0, by); v.addColorStop(0, 'rgba(0,0,0,.1)'); v.addColorStop(1, 'rgba(0,0,0,.62)'); g.fillStyle = v; g.fillRect(0, 770, W, by - 770);
+		this.wood(g, q, 0, by - 26, W, 32, '#7a5530', '#2a190caa'); this.wood(g, q, 0, by + 6, W, 11, '#583a1e', '#1a0f06aa'); this.wood(g, q, 0, by + 17, W, WH - by, '#2e1d0f', '#0e0703aa');
+		g.strokeStyle = '#20130899'; for (let i = 0; i < 16; i++) { const x = q() * W, y = by - 22 + q() * 22; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 + q() * 16, y + (q() - 0.5) * 7); g.stroke(); }
+		// осколки, инструменты, голова-заготовка
+		for (let i = 0; i < 20; i++) { g.fillStyle = q() < 0.5 ? '#d9ccb0' : '#a89a7e'; const x = 6 + q() * 200, y = by - 20 + q() * 18; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3 + q() * 4, y + q() * 3); g.lineTo(x + q() * 3, y + 3 + q() * 2); g.fill(); }
+		g.strokeStyle = '#a7a08c'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(16, by - 8); g.lineTo(44, by - 17); g.stroke(); g.strokeStyle = '#7b3a26'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(4, by - 4); g.lineTo(17, by - 8.5); g.stroke();
+		return c;
+	},
+	clutter(g, q, r, y) {
+		for (let c = 0; c < 3; c++) {
+			const x = C.colX[c] + (q() - 0.5) * 12; if (r === MIRROR.r && c === MIRROR.c) continue;
+			const k = (r * 3 + c * 5 + 1) % 7;
+			if (k === 0) { // банка со стеклянными глазами
+				g.fillStyle = '#6d7a6c88'; g.fillRect(x - 12, y - 34, 24, 31); g.fillStyle = '#4a3420'; g.fillRect(x - 11, y - 38, 22, 5);
+				for (let i = 0; i < 17; i++) { const ex = x - 8 + (i % 5) * 4 + q() * 1.6, ey = y - 6 - (i / 5 | 0) * 4.4 - q() * 2.4; g.fillStyle = '#d8d2be'; g.beginPath(); g.arc(ex, ey, 2.3, 0, 7); g.fill(); g.fillStyle = ['#46697a', '#5a4a2a', '#4d6a40'][i % 3]; g.fillRect(ex - 1 + q(), ey - 1 + q(), 1.8, 1.8); } g.fillStyle = '#ffffff33'; g.fillRect(x - 10, y - 32, 2, 26);
+			} else if (k === 1) { // лысая заготовка головы без глаз
+				g.fillStyle = '#b7a78a'; g.beginPath(); g.ellipse(x, y - 21, 12, 15, 0, 0, 7); g.fill(); g.fillRect(x - 4, y - 9, 8, 6); g.fillStyle = '#17100b'; g.beginPath(); g.ellipse(x - 5, y - 21, 2.8, 2.4, 0, 0, 7); g.ellipse(x + 5, y - 21, 2.8, 2.4, 0, 0, 7); g.fill(); g.strokeStyle = '#4a3a2a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x + 2, y - 36); g.lineTo(x + 4, y - 29); g.lineTo(x + 1, y - 25); g.stroke();
+			} else if (k === 2) { // руки, подвешенные на верёвках
+				for (let i = 0; i < 3; i++) { const hx = x - 16 + i * 15, l = 22 + q() * 16; g.strokeStyle = '#9a875f'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(hx, y - 114); g.lineTo(hx, y - 114 + l); g.stroke(); g.fillStyle = '#bfae90'; g.fillRect(hx - 1.8, y - 114 + l, 3.6, 13); for (let f = 0; f < 5; f++) g.fillRect(hx - 2.7 + f * 1.25, y - 101 + l, 0.8, f === 0 ? 3 : 5); }
+			} else if (k === 3) { for (let i = 0; i < 4; i++) { g.fillStyle = ['#5d3326', '#3f4a3c', '#6a5a34', '#39364a'][i]; g.fillRect(x - 18 + i * 8, y - 29 - (i % 2) * 5, 7, 26 + (i % 2) * 5); g.fillStyle = '#b89b5a66'; g.fillRect(x - 18 + i * 8, y - 24, 7, 1); } }
+			else if (k === 4) { g.fillStyle = '#c4b78e'; g.fillRect(x - 4, y - 17, 8, 14); g.fillRect(x - 6, y - 7, 3, 4); g.strokeStyle = '#1c140c'; g.beginPath(); g.moveTo(x, y - 17); g.lineTo(x + 1, y - 21); g.stroke(); g.fillStyle = '#6b5a36'; g.fillRect(x - 9, y - 4, 18, 2); }
+			else if (k === 5) { for (let i = 0; i < 3; i++) { g.fillStyle = '#7a5b38'; g.fillRect(x - 17 + i * 12, y - 15, 9, 12); g.fillStyle = ['#7c3b34', '#40566a', '#a3843e'][i]; g.fillRect(x - 16 + i * 12, y - 12, 7, 7); } }
+			else { g.fillStyle = '#6f5530'; g.fillRect(x - 17, y - 24, 34, 21); g.fillStyle = '#8d7142'; g.fillRect(x - 19, y - 28, 38, 6); g.fillStyle = '#b9ab83'; g.fillRect(x - 7, y - 18, 14, 8); g.fillStyle = '#3a2c18'; g.fillRect(x - 5, y - 15, 10, 1); }
+		}
+	},
+	/* ---------- кукла ---------- */
+	head(g, L, p) {
+		const fx = (p.yaw || 0) * 3.1, bad = p.eyeless, met = p.kind === 'clock', q = seeded(L.seed + 3);
+		g.save(); g.rotate(p.tilt || 0); g.lineJoin = g.lineCap = 'round';
+		const hair = L.hair, dk = '#120c0a';
+		// волосы сзади
+		g.fillStyle = hair;
+		if (!met && L.style !== 2) { g.beginPath(); g.ellipse(-fx * 0.3, -5, 19.5, 19, 0, 0, 7); g.fill(); if (L.style === 0 || L.style === 4) { g.beginPath(); g.moveTo(-19, -4); g.quadraticCurveTo(-25, 18, -19, 32); g.lineTo(-9, 24); g.lineTo(9, 24); g.lineTo(18, 34); g.quadraticCurveTo(25, 14, 19, -4); g.fill(); } if (L.style === 3) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(s * (18 + i * 0.7), 6 + i * 6, 4 - i * 0.3, 4, s * 0.4, 0, 7); g.fill(); } }
+		// лицо
+		const v = g.createRadialGradient(-5 + fx, -9, 2, 0, 0, 25); if (met) { v.addColorStop(0, '#d6c08a'); v.addColorStop(0.55, '#9c8450'); v.addColorStop(1, '#4b3a1e'); } else { v.addColorStop(0, '#f4ead6'); v.addColorStop(0.6, '#d3c2a5'); v.addColorStop(1, '#7f6d57'); }
+		g.fillStyle = v; g.strokeStyle = '#2c1f18'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-15, -6); g.bezierCurveTo(-17, -25, 17, -25, 15, -6); g.bezierCurveTo(15, 8, 8, 19, 0, 19); g.bezierCurveTo(-8, 19, -15, 8, -15, -6); g.fill(); g.stroke();
+		g.save(); g.clip();
+		if (!met) { g.fillStyle = 'rgba(178,70,60,.3)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 9 + fx, 6, 4.4, 3, 0, 0, 7); g.fill(); } }
+		// грязь и пятна
+		for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(60,44,28,.22)'; g.beginPath(); g.arc((q() - 0.5) * 32, (q() - 0.5) * 38, 0.6 + q() * 2.6, 0, 7); g.fill(); }
+		for (const s of [-1, 1]) {
+			const nar = 1 - Math.max(0, s * (p.yaw || 0)) * 0.2, ex = s * 6.7 + fx, ey = -1 + (s > 0 ? L.wonk * 0.25 : 0);
+			g.save(); g.translate(ex, ey); g.scale(nar, 1);
+			g.fillStyle = bad ? '#060303' : 'rgba(52,28,22,.62)'; g.beginPath(); g.ellipse(0, 0.2, bad ? 5 : 4.9, bad ? 5.6 : 4.3, 0, 0, 7); g.fill();
+			if (bad) { g.strokeStyle = 'rgba(20,6,4,.75)'; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-2 + i * 2, 4); g.lineTo(-2.5 + i * 2.4, 9 + q() * 8); g.stroke(); } }
+			else {
+				g.fillStyle = met ? '#e6dcb4' : '#e4dfd0'; g.beginPath(); g.ellipse(0, 0, 4, 3.5, 0, 0, 7); g.fill();
+				const ix = clamp((p.gx || 0) * 1.7 + (s > 0 ? L.wonk * 0.35 : 0), -1.9, 1.9), iy = clamp((p.gy || 0) * 1.4, -1.3, 1.5);
+				g.fillStyle = met ? '#a8321f' : L.iris; g.beginPath(); g.arc(ix, iy, 2.35, 0, 7); g.fill(); g.fillStyle = dk; g.beginPath(); g.arc(ix, iy, p.mood > 0.5 ? 0.7 : 1.25, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ix - 0.8, iy - 0.9, 0.55, 0, 7); g.fill();
+				g.strokeStyle = '#1b100c'; g.lineWidth = 1; g.beginPath(); g.moveTo(-4.3, -0.6); g.quadraticCurveTo(0, -4.6, 4.3, -0.6); g.stroke(); g.lineWidth = 0.45; for (let i = -2; i < 3; i++) { g.beginPath(); g.moveTo(i * 1.6, -2.9 + Math.abs(i) * 0.5); g.lineTo(i * 2.1, -4.9 + Math.abs(i) * 0.5); g.stroke(); }
+			}
+			g.restore();
+			if (!bad) { g.strokeStyle = met ? '#3a2a12' : '#5a3a28'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(ex - 3.6, ey - 7.2 + s * 0.4); g.quadraticCurveTo(ex, ey - 9.4, ex + 3.6, ey - 7.2 - s * 0.4); g.stroke(); }
+		}
+		g.fillStyle = 'rgba(80,50,36,.45)'; g.beginPath(); g.ellipse(fx * 1.25, 6, 1.5, 0.9, 0, 0, 7); g.fill();
+		// рот: от бантика до щели через всё лицо
+		const m = bad ? 1 : clamp(p.mood || 0), mw = lerp(2.8, 12.5, m), my = 11.5, up = lerp(0.4, 7, m), op = (bad ? 4.6 : m * 2.6) + (p.jaw || 0) * 7;
+		if (m < 0.15 && !met) { g.fillStyle = '#9a3a36'; g.beginPath(); g.moveTo(fx - mw, my); g.quadraticCurveTo(fx - 1.4, my - 2.2, fx, my - 1); g.quadraticCurveTo(fx + 1.4, my - 2.2, fx + mw, my); g.quadraticCurveTo(fx, my + 2.7, fx - mw, my); g.fill(); g.strokeStyle = '#4a1614'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(fx - mw, my); g.lineTo(fx + mw, my); g.stroke(); }
+		else { g.fillStyle = '#160605'; g.strokeStyle = '#6a201c'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(fx - mw, my - up); g.quadraticCurveTo(fx, my + 3.5, fx + mw, my - up); g.quadraticCurveTo(fx, my + 4 + op * 2, fx - mw, my - up); g.fill(); g.stroke(); if (op > 1.5) { g.save(); g.clip(); g.fillStyle = '#d6c9a4'; for (let i = -7; i < 8; i++) { const tx = fx + i * 1.75, ty = my + 3.5 - up * Math.pow(Math.abs(i) / 7.5, 1.7) * 1.05; g.fillRect(tx - 0.65, ty - 2.5, 1.25, 3.6 + (i & 1) * 0.6); } g.restore(); } }
+		if (met) { g.strokeStyle = '#33240f'; g.lineWidth = 0.9; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(fx + s * 5, 10); g.lineTo(fx + s * 4.6, 20); g.stroke(); } g.beginPath(); g.moveTo(-15, -11); g.quadraticCurveTo(0, -8.5, 15, -11); g.stroke(); g.fillStyle = '#40301a'; for (const [a, b] of [[-12, -7], [12, -7], [-10, 9], [10, 9], [0, -14]]) { g.beginPath(); g.arc(a, b, 0.9, 0, 7); g.fill(); } g.fillStyle = 'rgba(120,58,24,.35)'; for (let i = 0; i < 8; i++) g.fillRect((q() - 0.5) * 28, (q() - 0.5) * 34, 2 + q() * 4, 1 + q() * 3); }
+		// трещины
+		g.strokeStyle = '#1d120d'; const n = L.cracks + (p.crack || 0) * 2 + (bad ? 3 : 0); for (let i = 0; i < n; i++) { let a = q() * 6.28, x = Math.cos(a) * 15, y = -3 + Math.sin(a) * 18; g.lineWidth = 0.75; g.beginPath(); g.moveTo(x, y); a += Math.PI; for (let k = 0; k < 4; k++) { a += (q() - 0.5) * 1.5; x += Math.cos(a) * (2 + q() * 3); y += Math.sin(a) * (2 + q() * 3); g.lineTo(x, y); if (k === 1) { g.lineTo(x + (q() - 0.5) * 6, y + (q() - 0.5) * 6); g.moveTo(x, y); } } g.stroke(); }
+		if (p.crack > 1 || bad) { g.fillStyle = '#0b0605'; g.beginPath(); g.moveTo(9, -20); g.lineTo(15, -14); g.lineTo(11, -10); g.lineTo(7, -13); g.closePath(); g.fill(); }
+		g.restore();
+		// чёлка, бант, чепец
+		if (!met) { g.fillStyle = hair; if (L.style === 2) { g.beginPath(); g.ellipse(-11, -14, 5, 6, 0.6, 0, 7); g.fill(); g.strokeStyle = hair; g.lineWidth = 0.6; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-9 + i * 2.2, -20); g.quadraticCurveTo(-12 + i * 3, -28, -16 + i * 4, -24 + q() * 9); g.stroke(); } } else { g.beginPath(); g.moveTo(-17, -1); g.bezierCurveTo(-21, -29, 21, -29, 17, -1); g.quadraticCurveTo(14, -13, 6 + fx, -13); g.quadraticCurveTo(fx, -9, -5 + fx, -14); g.quadraticCurveTo(-13, -12, -17, -1); g.fill(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.5; for (let i = -4; i < 5; i++) { g.beginPath(); g.moveTo(i * 1.5, -23); g.quadraticCurveTo(i * 3.4, -19, i * 3.7 + fx * 0.4, -13); g.stroke(); } g.strokeStyle = hair; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo((q() - 0.5) * 24, -20); g.lineTo((q() - 0.5) * 42, -20 - q() * 9 + 4); g.stroke(); } }
+			if (L.extra === 1) { g.fillStyle = L.dress; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(8, -22); g.lineTo(8 + s * 8, -27); g.lineTo(8 + s * 8, -17); g.fill(); } g.fillStyle = '#0005'; g.fillRect(6.5, -23.5, 3, 3); }
+			if (L.extra === 2) { g.strokeStyle = '#cbbf9f'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, -4, 20, Math.PI * 1.04, Math.PI * 1.96); g.stroke(); g.strokeStyle = '#8f8368'; g.lineWidth = 0.6; for (let i = 0; i < 14; i++) { const a = Math.PI * (1.05 + i * 0.066); g.beginPath(); g.moveTo(Math.cos(a) * 18.7, -4 + Math.sin(a) * 18.7); g.lineTo(Math.cos(a) * 22, -4 + Math.sin(a) * 22); g.stroke(); } }
+		} else { g.fillStyle = '#5a241b'; g.beginPath(); g.ellipse(0, -19.5, 15.5, 3.4, 0, 0, 7); g.fill(); g.fillRect(-9, -33, 18, 13); g.fillStyle = '#b08d45'; g.fillRect(-9, -23, 18, 2); }
+		g.restore();
+	},
+	hand(g, x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#d8c8ab'; g.beginPath(); g.ellipse(0, 0, 2.3, 2.6, 0, 0, 7); g.fill(); g.strokeStyle = '#d8c8ab'; g.lineWidth = 0.95; for (let i = 0; i < 4; i++) { const b = (i - 1.5) * 0.26; g.beginPath(); g.moveTo(Math.sin(b) * 1.8, 1.6); g.lineTo(Math.sin(b) * 5, 6.2 - Math.abs(i - 1.5) * 0.5); g.stroke(); } g.beginPath(); g.moveTo(-1.6, 0); g.lineTo(-4, 2.6); g.stroke(); g.fillStyle = '#5b4836'; for (let i = 0; i < 4; i++) { const b = (i - 1.5) * 0.26; g.fillRect(Math.sin(b) * 3.2 - 0.3, 3.4, 0.6, 0.6); } g.restore(); },
+	arm(g, s, pose, met) {
+		const A = { x: s * 10, y: -38 }, P = [[s * 17, -22, s * 5, -8, -s * 0.9], [s * 20, -26, s * 23, -4, 0], [s * 19, -21, s * 12, -4, -s * 0.4], [s * 19, -40, s * 6.5, -58, Math.PI - s * 0.25], [s * 21, -34, s * 14, -14, s * 0.2]][pose];
+		g.lineCap = 'round'; g.strokeStyle = '#2a1d15'; g.lineWidth = 5.6; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(P[0], P[1]); g.lineTo(P[2], P[3]); g.stroke(); g.strokeStyle = met ? '#a58c56' : '#d2c1a3'; g.lineWidth = 4.2; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(P[0], P[1]); g.lineTo(P[2], P[3]); g.stroke();
+		g.fillStyle = '#6b5541'; g.beginPath(); g.arc(P[0], P[1], 2.4, 0, 7); g.fill(); this.hand(g, P[2], P[3], P[4]);
+	},
+	doll(g, d) {
+		const L = d.look, met = d.kind === 'clock', q = seeded(L.seed);
+		// ноги свисают с полки
+		for (const s of [-1, 1]) { g.fillStyle = met ? '#8f7846' : '#cbb998'; g.fillRect(s * 7 - 2.5, -3, 5, 20); if (!met) for (let i = 0; i < 4; i++) { g.fillStyle = L.dress; g.fillRect(s * 7 - 2.5, 1 + i * 4, 5, 1.6); } g.fillStyle = '#1b1411'; g.beginPath(); g.ellipse(s * 7.5, 19, 4.2, 3.6, 0, 0, 7); g.fill(); g.fillStyle = '#6d5a3c'; g.fillRect(s * 7.5 - 1, 15.5, 2, 1.5); }
+		if (met) { g.save(); g.translate(16, -28); g.rotate(d.key); g.strokeStyle = '#c9a552'; g.lineWidth = 2; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(0, s * 5, 2.6, 4.4, 0, 0, 7); g.stroke(); } g.restore(); g.fillStyle = '#7d6638'; g.fillRect(9, -30, 8, 4); }
+		const back = d.arms !== 3 && d.arms !== 4; if (back) for (const s of [-1, 1]) this.arm(g, s, d.arms, met);
+		// платье
+		g.fillStyle = met ? '#6a2c22' : L.dress; g.strokeStyle = '#1a100c'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-9, -42); g.lineTo(9, -42); g.quadraticCurveTo(10, -26, 13, -20); g.quadraticCurveTo(20, -8, 21, 3); for (let i = 0; i < 7; i++) g.quadraticCurveTo(21 - i * 6 - 3, i % 2 ? 1 : 7, 21 - (i + 1) * 6, 3); g.quadraticCurveTo(-20, -8, -13, -20); g.quadraticCurveTo(-10, -26, -9, -42); g.fill(); g.stroke();
+		g.strokeStyle = 'rgba(0,0,0,.35)'; for (let i = -3; i < 4; i++) { g.beginPath(); g.moveTo(i * 2.6, -20); g.lineTo(i * 5.6, 2); g.stroke(); } g.fillStyle = 'rgba(255,240,205,.1)'; g.fillRect(-7, -40, 4, 20);
+		g.fillStyle = '#c9bd9c'; for (let i = -3; i < 4; i++) { g.beginPath(); g.arc(i * 6, 2.5, 3, 0, 3.15); g.fill(); }
+		for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(30,20,10,.35)'; g.beginPath(); g.arc((q() - 0.5) * 26, -q() * 34, 1 + q() * 3, 0, 7); g.fill(); }
+		if (met) { g.fillStyle = '#17100a'; g.beginPath(); g.arc(0, -30, 6.5, 0, 7); g.fill(); g.save(); g.translate(0, -30); g.rotate(-d.key * 0.7); g.fillStyle = '#b8924a'; for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.fillRect(-1, -5.6, 2, 3); } g.beginPath(); g.arc(0, 0, 3.6, 0, 7); g.fill(); g.fillStyle = '#2a1c0c'; g.beginPath(); g.arc(0, 0, 1.3, 0, 7); g.fill(); g.restore(); }
+		else { g.fillStyle = '#cfc3a2'; g.beginPath(); g.moveTo(-9, -43); g.lineTo(9, -43); g.lineTo(6, -36); g.lineTo(0, -39); g.lineTo(-6, -36); g.fill(); g.fillStyle = '#1c1410'; for (let i = 0; i < 3; i++) g.fillRect(-0.8, -34 + i * 5, 1.6, 1.6); }
+		g.fillStyle = met ? '#6b5630' : '#a9977b'; g.beginPath(); g.arc(0, -43, 3.6, 0, 7); g.fill();
+		g.save(); g.translate(0, -60); this.head(g, L, { yaw: d.yaw, tilt: d.tilt, gx: d.gx, gy: d.gy, mood: d.mood, eyeless: !!d.inf, crack: d.crack, kind: d.kind }); g.restore();
+		if (!back) for (const s of [-1, 1]) this.arm(g, s, d.arms, met);
+	},
+	sprite(d) {
+		const s = d.r === C.BENCH ? 1.62 : 1, live = d.kind === 'clock' && d.stepT > 0, sig = [s, d.yaw, d.tilt, d.gx, d.gy, d.arms, d.mood * 8 | 0, d.inf, d.crack, d.kind, live ? d.key * 6 | 0 : 0].join();
+		if (d.sig !== sig || !d.spr) {
+			const w = Math.ceil(72 * s), h = Math.ceil(128 * s); if (!d.spr || d.spr.width !== w) { d.spr = mk(w, h); d.sh = mk(w, h); }
+			let g = d.spr.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(s, 0, 0, s, 36 * s, 102 * s); this.doll(g, d);
+			g = d.sh.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(d.spr, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+			d.sig = sig;
+		}
+		return d.spr;
+	},
+	musicBox(g, cy) {
+		const x = 226, y = C.benchY - 4 - cy; if (y < -40 || y > H + 60) return;
+		g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y + 1, 36, 5, 0, 0, 7); g.fill();
+		g.fillStyle = '#5c2f22'; g.fillRect(x - 29, y - 28, 58, 28); g.fillStyle = '#7d4530'; g.fillRect(x - 31, y - 31, 62, 5); g.fillStyle = '#b8924a'; g.fillRect(x - 29, y - 4, 58, 2); g.strokeStyle = '#b8924a'; g.lineWidth = 0.8; g.strokeRect(x - 23.5, y - 23.5, 47, 16); g.beginPath(); for (let i = 0; i < 5; i++) g.arc(x - 16 + i * 8, y - 15.5, 3, 0, 7); g.stroke();
+		g.fillStyle = '#3a1c14'; g.beginPath(); g.moveTo(x - 31, y - 31); g.lineTo(x - 26, y - 62); g.lineTo(x + 26, y - 62); g.lineTo(x + 31, y - 31); g.fill(); g.fillStyle = '#6f8184'; g.beginPath(); g.moveTo(x - 24, y - 34); g.lineTo(x - 21, y - 58); g.lineTo(x + 21, y - 58); g.lineTo(x + 24, y - 34); g.fill();
+		// фигурка вращается, пока играет мелодия
+		const sp = this.spin = (this.spin || 0) + (S.wind > 0 && S.state === 'play' ? 0.03 * lerp(0.25, 1, clamp(S.wind * 3)) : 0), w = Math.cos(sp); g.fillStyle = '#d9cdb0'; g.fillRect(x - 0.7, y - 40, 1.4, 9); g.beginPath(); g.moveTo(x - 1.5 * w, y - 50); g.lineTo(x + 7 * w + 1, y - 40); g.lineTo(x - 7 * w - 1, y - 40); g.fill(); g.beginPath(); g.arc(x, y - 52, 2.4, 0, 7); g.fill();
+		g.save(); g.translate(x + 33, y - 14); g.scale(0.55, 1); g.rotate(this.keyA = S.winding ? (this.keyA || 0) + 0.16 : (this.keyA || 0) - (S.wind > 0 ? 0.012 * clamp(S.wind * 3) : 0)); g.strokeStyle = '#d2ac57'; g.lineWidth = 2.4; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(0, s * 5.5, 3, 4.6, 0, 0, 7); g.stroke(); } g.restore();
+	},
+	mirror(g, cy) {
+		const x = 135, y = C.rowY(MIRROR.r) - 48 - cy; if (y < -70 || y > H + 70) return;
+		g.fillStyle = '#6b4a22'; g.beginPath(); g.ellipse(x, y, 31, 43, 0, 0, 7); g.fill(); g.strokeStyle = '#b8924a'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 29, 41, 0, 0, 7); g.stroke(); g.save(); g.beginPath(); g.ellipse(x, y, 25, 37, 0, 0, 7); g.clip();
+		g.fillStyle = '#4c5a55'; g.fillRect(x - 30, y - 40, 60, 80); g.fillStyle = '#6c7a72'; g.beginPath(); g.moveTo(x - 25, y + 6); g.lineTo(x + 6, y - 40); g.lineTo(x + 18, y - 40); g.lineTo(x - 25, y + 28); g.fill();
+		// твоё отражение: силуэт с фонарём. Иногда смотрит не туда
+		const wrong = S.mirror > 0 && S.mirror < 0.86, ox = wrong ? 0 : (S.light.x - 135) * 0.05; g.fillStyle = '#0d0f0e'; g.beginPath(); g.ellipse(x + ox, y - 1, 10.5, 13, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + ox, y + 34, 25, 22, 0, 0, 7); g.fill();
+		if (wrong) { g.fillStyle = '#e9e4d2'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * 4.2, y - 3, 2.6, 2.2, 0, 0, 7); g.fill(); } g.fillStyle = '#000'; g.fillRect(x - 4.8, y - 3.6, 1.3, 1.3); g.fillRect(x + 3.6, y - 3.6, 1.3, 1.3); g.strokeStyle = '#e9e4d2'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x - 7, y + 3); g.quadraticCurveTo(x, y + 10, x + 7, y + 3); g.stroke(); }
+		else { g.fillStyle = '#f4d99a'; g.beginPath(); g.arc(x + 12 + ox, y + 22, 3, 0, 7); g.fill(); }
+		g.strokeStyle = '#1a201d'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x + 25, y - 22); g.lineTo(x + 9, y - 14); g.lineTo(x + 13, y - 4); g.moveTo(x + 9, y - 14); g.lineTo(x + 2, y - 22); g.stroke(); g.restore();
+	},
+	draw() {
+		const g = this.g, st = S.state, cy = Math.round(S.cam); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+		if (st === 'title') return this.title(g);
+		if (st === 'scare') return this.scare(g);
+		if (st === 'silence' || st === 'dead') { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (st === 'dead') this.film(g, 0.05); return; }
+		// 1. сцена при полном свете
+		g.drawImage(this.bg, 0, cy, W, H, 0, 0, W, H); this.mirror(g, cy); this.musicBox(g, cy);
+		const L = S.light, vis = Dolls.list.filter(d => { const y = Dolls.pos(d).y - cy; return y > -40 && y < H + 190; }).sort((a, b) => Dolls.pos(a).y - Dolls.pos(b).y);
+		for (const d of vis) { const p = Dolls.pos(d), sp = this.sprite(d), k = d.jerk, jx = k ? Math.sin(k * 24) * 2 * k : 0, x = Math.round(p.x - 36 * p.s + jx), y = Math.round(p.y - 102 * p.s - cy), ox = clamp((p.x - L.x) * 0.13, -12, 12), oy = clamp((p.y - 45 - L.y) * 0.08, -7, 7); g.globalAlpha = 0.5; g.drawImage(d.sh, x + ox, y + oy); g.globalAlpha = 1; g.drawImage(sp, x, y); }
+		if (S.ghost > 0) { g.fillStyle = '#000'; g.beginPath(); g.ellipse(135, 150, 24, 32, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(135, 270, 62, 96, 0, 0, 7); g.fill(); }
+		// 2. свет: тёмная подложка и тёплый луч, всё умножается на сцену
+		const l = this.lg, R = Light.radius(), P = Light.power(), lx = L.x + Math.sin(S.t * 1.7) * 1.1, ly = L.y - cy + Math.sin(S.t * 2.3) * 1.2, dawn = st === 'dawn' || st === 'win' ? clamp(S.st / 3.5) : 0;
+		l.globalCompositeOperation = 'source-over'; l.fillStyle = dawn ? `rgb(${12 + 190 * dawn | 0},${13 + 170 * dawn | 0},${12 + 150 * dawn | 0})` : '#131613'; l.fillRect(0, 0, W, H); l.globalCompositeOperation = 'lighter';
+		const v = l.createRadialGradient(lx, ly, 0, lx, ly, R * 1.5), a = q => `rgba(${255 * q | 0},${222 * q | 0},${160 * q | 0},1)`; v.addColorStop(0, a(clamp(P * 1.2))); v.addColorStop(0.38, a(clamp(P * 1.02))); v.addColorStop(0.6, a(clamp(P * 0.56))); v.addColorStop(0.68, a(clamp(P * 0.32))); v.addColorStop(1, 'rgba(0,0,0,1)'); l.fillStyle = v; l.fillRect(0, 0, W, H);
+		g.globalCompositeOperation = 'multiply'; g.drawImage(this.lc, 0, 0); g.globalCompositeOperation = 'lighter';
+		// 3. пыль в луче
+		for (const q of this.dust) { const x = (q.x + Math.sin(S.t * 0.3 + q.p) * 14 + W) % W, y = (q.y + S.t * 4 * q.z) % C.WORLD_H - cy, b = 1 - Math.hypot(x - lx, y - ly) / (R * 1.1); if (b > 0) { g.fillStyle = `rgba(255,232,186,${0.5 * b * q.z * clamp(P)})`; g.fillRect(x, y, q.z > 0.9 ? 1.6 : 1, 1); } }
+		// 4. блеск стеклянных глаз в темноте
+		if (!dawn) for (const d of vis) if (!d.inf) { const f = Dolls.face(d), y = f.y - cy, far = clamp((Math.hypot(f.x - lx, y - ly) - R * 0.8) / 50), hunt = d.kind !== 'plain', tw = 0.5 + 0.5 * Math.sin(S.t * 0.7 + d.id * 2.1), b = far * (hunt ? 0.55 + 0.35 * tw : 0.1 + 0.22 * tw * tw); if (b > 0.04) { g.fillStyle = d.kind === 'clock' && d.stepT > 0 ? `rgba(255,90,50,${b})` : `rgba(176,204,214,${b})`; for (const s of [-1, 1]) g.fillRect(Math.round(f.x + (s * 6.7 + d.yaw * 3.1) * f.s), Math.round(y - 1 * f.s), f.s > 1 ? 2 : 1, f.s > 1 ? 2 : 1); } }
+		g.globalCompositeOperation = 'source-over';
+		if (S.ghost > 0) { g.fillStyle = '#dfe6e2'; g.fillRect(125, 146, 3, 2); g.fillRect(142, 146, 3, 2); }
+		// 5. «Безглазая» у края зрения
+		if (S.shade > 0) { const k = S.shade, s = S.shadeSide, x = 135 + s * lerp(165, 78, k), y = 214 - k * 22; g.save(); g.globalAlpha = clamp(0.35 + k); g.fillStyle = '#020202'; g.beginPath(); g.ellipse(x, y + 200, 62 + 20 * k, 190, 0, 0, 7); g.fill(); g.translate(x, y); g.scale(1.9 + k * 1.2, 2.3 + k * 1.3); g.globalAlpha = clamp(k * 0.9); this.head(g, S.shadeLook || (S.shadeLook = Dolls.list[1].look), { yaw: -s * 0.8, tilt: s * 0.2 + Math.sin(S.t * 1.3) * 0.05, eyeless: 1, crack: 2 }); g.restore(); const sg = g.createLinearGradient(s > 0 ? W : 0, 0, s > 0 ? 60 : 210, 0); sg.addColorStop(0, `rgba(0,0,0,${0.6 - k * 0.35})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 1; g.fillStyle = sg; g.fillRect(0, 0, W, H); }
+		if (!dawn) { g.drawImage(this.vig, 0, 0); if (S.danger > 0.3) { g.globalAlpha = (S.danger - 0.3) * 0.8; g.drawImage(this.vig, 0, 0); g.globalAlpha = 1; } }
+		this.film(g, 0.04 + 0.025 * (1 - S.sanity)); this.lids(g); this.glitch(g);
+	},
+	film(g, k) { g.globalAlpha = calmFx ? k * 0.5 : k; g.globalCompositeOperation = 'lighter'; const n = this.grain[(S.t * 18 | 0) % 4], o = calmFx ? 0 : Math.random() * 60 | 0; g.drawImage(n, -o, -o); g.drawImage(n, W - o, -o); g.drawImage(n, -o, H - o); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; },
+	lids(g) {
+		const heavy = clamp((S.fat - 0.55) / 0.45) * (0.2 + 0.05 * Math.sin(S.t * 5)), k = clamp(Math.max(S.lid, S.state === 'play' ? heavy : 0)); if (k < 0.01) return;
+		const h = H * 0.56 * k, b = 46 * (1 - k); for (const s of [0, 1]) { g.save(); if (s) { g.translate(0, H); g.scale(1, -1); } const q = s ? h * 0.86 : h; for (const [o, c] of [[16, 'rgba(14,4,3,.45)'], [7, 'rgba(12,3,2,.7)'], [0, '#070202']]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, q + b + o); g.quadraticCurveTo(135, q - b + o, 0, q + b + o); g.fill(); } g.restore(); }
+		if (k > 0.95) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = 135 + Math.sin(S.t * 0.6 + i * 1.7) * 90, y = 230 + Math.cos(S.t * 0.5 + i * 2.3) * 120, v = g.createRadialGradient(x, y, 0, x, y, 50); v.addColorStop(0, 'rgba(46,12,8,.35)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(x - 50, y - 50, 100, 100); } g.globalCompositeOperation = 'source-over'; }
+	},
+	glitch(g) {
+		const mad = clamp((0.5 - S.sanity) * 2), sh = calmFx ? 0 : Math.round(mad * 2 + (S.glitch > 0 ? 3 : 0)); if (sh < 1 && S.glitch <= 0) return;
+		const f = this.fg; if (sh > 0) { f.globalCompositeOperation = 'copy'; f.drawImage(this.cv, 0, 0); f.globalCompositeOperation = 'multiply'; f.fillStyle = '#5a0f08'; f.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.drawImage(this.fx, sh, 0); g.globalCompositeOperation = 'source-over'; }
+		if (S.glitch > 0 && !calmFx) { f.globalCompositeOperation = 'copy'; f.drawImage(this.cv, 0, 0); for (let i = 0; i < 5; i++) { const y = Math.random() * H | 0, h = 4 + Math.random() * 22 | 0; g.drawImage(this.fx, 0, y, W, h, (Math.random() - 0.5) * 26 | 0, y, W, h); } }
+	},
+	title(g) {
+		g.fillStyle = '#050504'; g.fillRect(0, 0, W, H); const t = S.t, look = this.tl || (this.tl = [Dolls.make(3, [0, 0], 'plain'), Dolls.make(9, [0, 0], 'plain')]);
+		[[96, 178, 2.1, 0], [196, 118, 1.35, 1]].forEach(([x, y, s, i]) => { const blink = (t + i * 1.9) % 5.3 < 0.14 ? 0 : 1, br = 0.1 + 0.05 * Math.sin(t * 0.8 + i * 2); g.save(); g.globalAlpha = br; g.translate(x, y); g.scale(s, s); this.head(g, look[i].look, { yaw: 0.15 * Math.sin(t * 0.21 + i), tilt: i ? -0.2 : 0.09, gx: 0, gy: 0.15, crack: 1 }); g.restore(); if (blink) { g.globalCompositeOperation = 'lighter'; for (const e of [-1, 1]) { const ex = x + e * 6.7 * s + (i ? -e * 0.2 : 0), ey = y + (i ? -e * 1.4 : e * 0.7) * s * 0.7; const v = g.createRadialGradient(ex, ey, 0, ex, ey, 5 * s); v.addColorStop(0, 'rgba(150,186,200,.4)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(ex - 12, ey - 12, 24, 24); g.fillStyle = '#c9dde2'; g.fillRect(ex - 1 | 0, ey - 1 | 0, 2, 2); } g.globalCompositeOperation = 'source-over'; } });
+		g.drawImage(this.vig, 0, 0); this.film(g, 0.05);
+	},
+	scare(g) {
+		const t = S.st, d = S.killer, k = clamp(t / 0.13), e = k * k; g.fillStyle = '#050202'; g.fillRect(0, 0, W, H);
+		g.save(); g.translate(135, lerp(170, 236, e)); const s = lerp(2.2, 9.4, e) + t * 0.9; g.scale(s, s); this.head(g, d.look, { yaw: 0, tilt: 0.1 + t * 0.12, gx: 0, gy: 0, mood: 1, eyeless: d.kind === 'eyeless' || d.inf, crack: 3, jaw: clamp((t - 0.08) * 5), kind: d.kind }); g.restore();
+		const v = g.createRadialGradient(135, 220, 40, 135, 240, 260); v.addColorStop(0, 'rgba(255,214,160,.0)'); v.addColorStop(1, 'rgba(0,0,0,.94)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+		if (t > 0.13) { // трескается стекло экрана
+			const q = seeded(77), n = clamp((t - 0.13) / 0.1); g.lineWidth = 1; for (let i = 0; i < 15; i++) { let a = i * 0.42 + q() * 0.3, x = 135, y = 232; g.strokeStyle = i % 3 ? 'rgba(226,232,228,.65)' : 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 7 * n; j++) { a += (q() - 0.5) * 0.5; x += Math.cos(a) * (14 + q() * 32); y += Math.sin(a) * (14 + q() * 32); g.lineTo(x, y); } g.stroke(); }
+			const w = 0.42 * clamp(1 - (t - 0.13) / 0.16); if (w > 0) { g.fillStyle = `rgba(236,226,204,${w})`; g.fillRect(0, 0, W, H); }
+		}
+		this.film(g, 0.09);
+	}
+};
+
+/* ============================================================
+   6. Input: одна рука, мышь и клавиатура
+   ============================================================ */
+const Input = {
+	keys: {}, drag: null, held: { wind: 0, blink: 0 },
+	init() {
+		const cv = $('c'), sc = () => W / cv.getBoundingClientRect().width;
+		// палец двигает луч как тачпад: до верхних полок достаёт большой палец, и он не закрывает свет
+		cv.addEventListener('pointerdown', e => { Audio19.wake(); if (S.state !== 'play') return; this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* палец уже поднят */ } if (!this.drag.touch) this.abs(e); });
+		cv.addEventListener('pointermove', e => { if (S.state !== 'play') return; if (e.pointerType === 'mouse') { this.abs(e); return; } const d = this.drag; if (!d || d.id !== e.pointerId) return; const k = sc() * 1.55; S.light.tx += (e.clientX - d.x) * k; S.light.ty += (e.clientY - d.y) * k; d.x = e.clientX; d.y = e.clientY; this.bound(); Hints.done('light'); });
+		const up = e => { if (this.drag && this.drag.id === e.pointerId) this.drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+		const hold = (id, name) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); Audio19.wake(); this.held[name] = 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* палец уже поднят */ } }); const off = () => { this.held[name] = 0; b.classList.remove('on'); }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, off)); };
+		hold('bWind', 'wind'); hold('bBlink', 'blink'); $('bFlash').addEventListener('pointerdown', e => { e.preventDefault(); Audio19.wake(); Game.flash(); });
+		addEventListener('keydown', e => { const k = e.code; if (/^(Space|Arrow)/.test(k) && S.state === 'play') e.preventDefault(); if (e.repeat) return; this.keys[k] = 1; if (k === 'KeyF') Game.flash(); });
+		addEventListener('keyup', e => { this.keys[e.code] = 0; }); addEventListener('blur', () => this.clear());
+		for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+	},
+	clear() { this.keys = {}; this.drag = null; this.held.wind = this.held.blink = 0; for (const i of ['bWind', 'bBlink']) $(i).classList.remove('on'); },
+	abs(e) { const r = $('c').getBoundingClientRect(), y = (e.clientY - r.top) / r.height; S.light.tx = (e.clientX - r.left) / r.width * W; this.mouseY = y; Hints.done('light'); },
+	bound() { S.light.tx = clamp(S.light.tx, 8, W - 8); S.light.ty = clamp(S.light.ty, 34, C.WORLD_H - 128); },
+	update(dt) {
+		const k = this.keys, v = 330 * dt; if (k.ArrowLeft) S.light.tx -= v; if (k.ArrowRight) S.light.tx += v; if (k.ArrowUp) { S.light.ty -= v; this.mouseY = undefined; } if (k.ArrowDown) { S.light.ty += v; this.mouseY = undefined; }
+		if (this.mouseY !== undefined) S.light.ty = lerp(34, C.WORLD_H - 128, clamp((this.mouseY - 0.06) / 0.76));
+		this.bound(); S.winding = !!(this.held.wind || k.KeyW || k.KeyR) && S.overwind <= 0; S.closed = !!(this.held.blink || k.Space || k.ShiftLeft || k.ShiftRight);
+	}
+};
+/* подсказки: каждая один раз, когда она нужна */
+const Hints = {
+	left: 0, was: {}, q: { light: 'Веди пальцем. Луч идёт за ним по полкам.', blink: 'Глаза устали. Зажми «Глаза», чтобы дать им отдых.', wind: 'Мелодия замирает. Зажми «Завести» и отпусти, пока пружина не лопнула.', bench: 'Одна уже на верстаке. Не отводи взгляд или бей вспышкой.', face: 'Это не её лицо. Посвети на неё.' },
+	btn: { blink: 'bBlink', wind: 'bWind', bench: 'bFlash' },
+	show(k) { if (this.was[k] || this.left > 0) return; this.was[k] = 1; this.cur = k; this.left = 5.5; $('hint').textContent = this.q[k]; $('hint').classList.add('on'); if (this.btn[k]) $(this.btn[k]).classList.add('need'); },
+	done(k) { if (this.cur === k && this.left > 1 && k === 'light' && this.left < 4) this.left = 0.8; },
+	hide() { this.left = 0; $('hint').classList.remove('on'); for (const i of Object.values(this.btn)) $(i).classList.remove('need'); },
+	update(dt) { if (this.left > 0) { this.left -= dt; if (this.left <= 0) this.hide(); } if (S.time > 1.5) this.show('light'); if (S.fat > 0.6) this.show('blink'); if (S.wind < 0.3) this.show('wind'); if (Dolls.list.some(d => d.r === C.BENCH)) this.show('bench'); if (Dolls.list.some(d => d.inf && d.was)) this.show('face'); }
+};
+
+/* ============================================================
+   7. Game: цикл, правила, экраны, рекорды
+   ============================================================ */
+const Store = { get() { try { return JSON.parse(localStorage.getItem('komnata19') || '{}') || {}; } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('komnata19', JSON.stringify(v)); } catch (e) { /* хранилище закрыто */ } } };
+const clock = s => { const m = Math.min(360, Math.floor(s * 2)); return `0${m / 60 | 0}:${String(m % 60).padStart(2, '0')}`; };
+const Game = {
+	acc: 0, last: 0,
+	set(st) { S.state = st; S.st = 0; for (const i of ['title', 'dead', 'win']) $(i).classList.toggle('on', i === st); $('box').classList.toggle('play', st === 'play'); bus.emit('onState', { st }); },
+	begin(night) {
+		Object.assign(S, { night, time: 0, light: { x: 135, y: 250, tx: 135, ty: 250 }, cam: 20, lid: 1, fat: 0, sanity: 1, bat: 1, wind: 1, flash: 0, flashCd: 0, noise: 0, forced: 0, overwind: 0, silentFor: 0, danger: 0, shade: 0, shadeLook: null, glitch: 0, mirror: 0, ghost: 0, killer: null, shut: true, winding: false, ratchet: 0 });
+		Input.clear(); Input.mouseY = undefined; Hints.hide(); Dolls.reset(night); Director.reset(); Audio19.ni = 0; Audio19.noteT = 0; Audio19.beatT = 0; this.set('play');
+	},
+	flash() { if (S.state !== 'play' || S.flashCd > 0 || S.lid > 0.5) return; if (S.bat < 0.06) { Audio19.eyeClick(0, 0.4); return; } S.bat = Math.max(0, S.bat - 0.15); S.flash = 1; S.flashCd = 1.3; S.fat = Math.min(1, S.fat + 0.05); bus.emit('onFlash', {}); },
+	kill(d) { if (S.state !== 'play') return; S.killer = d; this.save(); Hints.hide(); this.set('scare'); bus.emit('onJumpscare', { d }); },
+	save(won) { const b = Store.get(), tot = (S.night - 1) * C.NIGHT_SEC + S.time; if (won) { b.nights = Math.max(b.nights || 0, S.night); } if (tot > (b.sec || 0)) b.sec = tot; Store.set(b); },
+	bestText() { const b = Store.get(); if (!b.sec) return ''; const n = Math.floor(b.sec / C.NIGHT_SEC); return n && b.sec % C.NIGHT_SEC < 0.1 ? `Рекорд: ночь ${n}, до утра` : `Рекорд: ночь ${n + 1}, ${clock(b.sec % C.NIGHT_SEC)}`; },
+	update(dt) {
+		S.t += dt; S.st += dt; S.glitch = Math.max(0, S.glitch - dt); S.ghost = Math.max(0, S.ghost - dt); S.mirror = Math.max(0, S.mirror - dt * 0.7);
+		const st = S.state;
+		if (st === 'scare' && S.st > 0.95) { Audio19.hush(0.01); this.set('silence'); }
+		if (st === 'silence' && S.st > 1.1) { $('dT').textContent = clock(S.time); $('dR').textContent = { porc: 'Ты отвёл взгляд слишком надолго.', clock: 'Шкатулка замолчала, и она тебя услышала.', eyeless: 'Ты смотрел на неё и не узнал.' }[S.killer.kind] || ''; $('dB').textContent = this.bestText(); this.set('dead'); }
+		if (st === 'dawn') { S.lid = Math.max(0, S.lid - dt * 2); if (S.st > 4.5) { $('wT').textContent = S.night === 1 ? 'Все куклы на местах. Вчера их было на одну меньше.' : `Ночь ${S.night} позади. На полке стоит новая, и у неё твой взгляд.`; this.set('win'); } }
+		if (st !== 'play') return;
+		Input.update(dt);
+		S.time += dt; if (S.time >= C.NIGHT_SEC) { S.time = C.NIGHT_SEC; this.save(true); Audio19.hush(0.4); Audio19.bell(); Hints.hide(); Dolls.list.forEach(d => { d.gx = 0; d.gy = 0; d.yaw = 0; d.inf = 0; d.mood = 0; if (d.r === C.BENCH) Dolls.retreat(d, 5); }); S.flash = 0; S.shade = 0; this.set('dawn'); return; }
+		// луч и камера идут плавно, без тряски
+		const L = S.light, k = Math.min(1, dt * 14); L.x += (L.tx - L.x) * k; L.y += (L.ty - L.y) * k; S.cam += (clamp(L.y - 215, 0, C.WORLD_H - H) - S.cam) * Math.min(1, dt * 5);
+		// веки
+		S.forced = Math.max(0, S.forced - dt); const shut = S.closed || S.forced > 0; S.lid = clamp(S.lid + (shut ? 8 : -5.5) * dt);
+		if (shut && !S.shut && S.lid > 0.6) { S.shut = true; bus.emit('onBlink', { forced: S.forced > 0 }); } if (!shut && S.shut && S.lid < 0.5) { S.shut = false; Audio19.lids(true); }
+		if (S.lid > 0.8) { S.fat = Math.max(0, S.fat - dt / 1.7); S.sanity = Math.min(1, S.sanity + dt * 0.075); S.bat = Math.min(1, S.bat + dt * 0.022); }
+		else S.fat += dt / (24 - Math.min(6, S.night * 1.5)) * (S.danger > 0.6 ? 1.15 : 1);
+		if (S.fat >= 1) { S.forced = 1.15; S.fat = 0.5; }
+		// шкатулка
+		if (S.overwind > 0) S.overwind -= dt; if (S.noise > 0) S.noise -= dt;
+		if (S.winding) { S.wind += dt * 0.3; S.ratchet -= dt; if (S.ratchet <= 0) { S.ratchet = 0.13; bus.emit('onMusicBoxWind', {}); } if (S.wind > 1.12) { S.wind = 0.55; S.overwind = 0.9; S.noise = 3.2; bus.emit('onMusicBoxWind', { snap: true }); } }
+		else S.wind = Math.max(0, S.wind - dt / (40 - Math.min(14, S.night * 3)));
+		S.silentFor = S.wind <= 0 ? S.silentFor + dt : 0;
+		// свет и рассудок
+		S.flash = Math.max(0, S.flash - dt * 1.15); S.flashCd = Math.max(0, S.flashCd - dt); if (S.lid < 0.8) S.bat = Math.max(0, S.bat - dt * 0.0028);
+		S.sanity = clamp(S.sanity - dt * (0.0052 + 0.016 * S.danger + (S.wind <= 0 ? 0.008 : 0) + (S.bat < 0.1 ? 0.008 : 0)));
+		if (S.sanity < 0.35 && Math.random() < dt * 0.12) bus.emit('onGlitch', { k: 0.4 });
+		Director.update(dt); if (S.state === 'play') Dolls.update(dt); if (S.state === 'play') Hints.update(dt);
+	},
+	frame(now) {
+		requestAnimationFrame(n => this.frame(n)); const dt = Math.min(0.1, (now - this.last) / 1000 || 0); this.last = now; if (document.hidden) return;
+		this.acc += dt; let n = 0; while (this.acc >= C.DT && n++ < 7) { this.update(C.DT); this.acc -= C.DT; } if (n >= 7) this.acc = 0;
+		Audio19.update(dt); Renderer.draw(); $('keyI').style.transform = `rotate(${(Renderer.keyA || 0) * 57}deg)`; $('keyI').style.opacity = 0.35 + 0.65 * clamp(S.wind * 1.6);
+	},
+	init() {
+		Renderer.init(); Input.init(); Dolls.reset(1); $('best').textContent = this.bestText(); let lock = 0;
+		const go = n => { const t = Date.now(); if (t - lock < 400) return; lock = t; Audio19.init(); this.begin(n); };
+		$('start').addEventListener('click', () => go(1)); $('dead').addEventListener('click', () => { if (S.st > 0.35) go(S.night); }); $('win').addEventListener('click', () => { if (S.st > 0.5) go(S.night + 1); });
+		document.addEventListener('visibilitychange', () => { if (document.hidden) { Audio19.sleep(); Input.clear(); } else { this.last = performance.now(); this.acc = 0; if (S.state !== 'title') Audio19.wake(); } });
+		requestAnimationFrame(n => { this.last = n; this.frame(n); });
+	}
+};
+Object.assign(C, { S, Renderer, AudioEngine: Audio19, Director, Input, DollSystem: Dolls, Game, Light });
+Game.init();
+}
+</script>
+</body>
+</html>
