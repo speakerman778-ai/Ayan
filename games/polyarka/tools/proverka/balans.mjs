@@ -1,0 +1,4 @@
+// баланс: node bal.mjs карта уровень bot|idle матчей
+const m0=await import('/home/user/Ayan/games/polyarka/mir.js');const [,,map,lv,mode='bot',N='2']=process.argv,T0=Date.now();const w=[0,0],why={},len=[],wk={};let my=0,rd=0,ms=0,st=0;
+for(let i=0;i<+N&&Date.now()-T0<45000;i++){const m=new m0.Match(lv,map);m.me.bot=mode!='idle';if(m.me.bot&&m.botBuy)m.botBuy(m.me);let g=0,lt=80;while(!m.over&&g++<90000&&Date.now()-T0<50000){const t=performance.now();m.update(1/60);ms+=performance.now()-t;st++;for(const e of m.ev){if(e.t=='end'){rd++;wk[e.w]=(wk[e.w]||0)+1;why[e.why]=(why[e.why]||0)+1;len.push(80-lt)}if(e.t=='kill'&&e.by===m.me)my++}m.ev=[];if(m.phase=='live')lt=m.t}w[m.score[0]>m.score[1]?0:1]++}
+len.sort((a,b)=>a-b);console.log(map,lv,mode,'матчи',w.join(':'),'раунды',JSON.stringify(wk),JSON.stringify(why),'сек',len[0]|0,len[len.length>>1]|0,len.at(-1)|0,'моих/раунд',(my/rd).toFixed(2),'шаг мс',(ms/st).toFixed(3))

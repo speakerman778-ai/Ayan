@@ -1,0 +1,7 @@
+// та же игра под строгой защитой страницы: без сети, без fetch, без воркеров
+const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), S = process.env.S;
+const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; worker-src 'none'";
+(async () => { const sv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.setHeader('content-security-policy', csp); r.end(fs.readFileSync('final.html')); }).listen(8123);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), pg = await b.newPage({ viewport: { width: 390, height: 844 } }); let n = 0;
+pg.on('console', m => !/GPU stall/.test(m.text()) && n++ < 10 && console.log(m.type(), m.text().slice(0, 300))); pg.on('pageerror', e => n++ < 10 && console.log('ОШИБКА', String(e.stack).slice(0, 400)));
+await pg.goto('http://localhost:8123/'); await pg.waitForFunction(() => window.POLYARKA && POLYARKA.st === 'menu', null, { timeout: 45000 }).catch(e => console.log('меню не открылось')); await pg.evaluate(() => { POLYARKA.begin(); }); await pg.waitForTimeout(9000); console.log(await pg.evaluate(() => POLYARKA.st)); await pg.screenshot({ path: 'csp.png' }); await b.close(); sv.close(); })();
