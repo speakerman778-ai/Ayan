@@ -211,7 +211,7 @@ export const VOX = .75, VN = 13, VH = 6;
 export class Match {
 	constructor(level = 'norm', mapId) {
 		loadMap(mapId || MAP && MAP.id); buildNav(); this.map = MAP.id; this.level = level; this.ev = []; this.time = 0; this.round = 0; this.score = [0, 0]; this.ents = []; this.smokes = []; this.fires = []; this.proj = []; this.bullets = []; this.noise = []; this.phase = 'buy'; this.t = 0; this.hold = [0, 0]; this.site = 0; this.over = false; this.lastSite = R() < .5 ? 0 : 1; this.streak = 0; this.propRay = null; this.pend = []; this.bid = 0; this.tick = 0; this.stat = { stuck: 0, embed: 0 };
-		for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) this.ents.push({ id: t * 4 + i, team: t, name: NAMES[t][i], bot: !(t === 0 && i === 0), money: RULES.start, k: 0, d: 0, inv: { prim: null, pist: 'iskra', smoke: 0, frag: 0, fire: 0, flash: 0 }, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, h: HS, sy: 0, hp: 100, arm: 0, helm: 0, alive: true, ground: true, aim: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, relEmpty: false, draw: 0, cool: 0, heat: 0, climb: 0, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 0, cl: null, cmd: {}, ai: {} });
+		for (let t = 0; t < 2; t++) for (let i = 0; i < 4; i++) this.ents.push({ id: t * 4 + i, team: t, name: NAMES[t][i], bot: !(t === 0 && i === 0), money: RULES.start, k: 0, d: 0, inv: { prim: null, pist: 'iskra', smoke: 0, frag: 0, fire: 0, flash: 0 }, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, h: HS, sy: 0, hp: 100, arm: 0, helm: 0, alive: true, ground: true, aim: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, relEmpty: false, draw: 0, cool: 0, heat: 0, climb: 0, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 9, burnK: 0, cl: null, cmd: {}, ai: {} });
 		this.order = this.ents.slice(); this.me = this.ents[0]; this.start();
 	}
 	emit(t, d) { this.ev.push({ t, ...d }); if (this.ev.length > 600) this.ev.shift(); }
@@ -221,7 +221,7 @@ export class Match {
 		const roles = [0, 1].map(() => shuffle(['entry', 'cover', 'flank', R() < .5 ? 'hold' : 'flank']));
 		for (const e of this.ents) {
 			const i = e.id % 4, s = MAP.spawns[e.team][i]; if (!e.alive) { e.inv.prim = null; e.arm = e.helm = 0; for (const k of NADES) e.inv[k] = 0; }
-			gather(s.x, s.z, RAD); Object.assign(e, { x: s.x, z: s.z, y: floorAt(s.x, s.z, .6), vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, alive: true, ground: true, gy: 0, h: HS, sy: 0, cool: 0, heat: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, draw: .4, aim: 0, latch: false, spot: 0, stride: 0, side: 1, climb: 0, cl: null, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 0, nadeK: null, nadeT: 0 }); e.gy = e.y;
+			gather(s.x, s.z, RAD); Object.assign(e, { x: s.x, z: s.z, y: floorAt(s.x, s.z, .6), vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, alive: true, ground: true, gy: 0, h: HS, sy: 0, cool: 0, heat: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, draw: .4, aim: 0, latch: false, spot: 0, stride: 0, side: 1, climb: 0, cl: null, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 9, burnK: 0, nadeK: null, nadeT: 0 }); e.gy = e.y;
 			e.yaw = Math.atan2(e.x - SITES[this.site].x, e.z - SITES[this.site].z); e.cur = e.inv.prim ? 0 : 1; e.ammo = {}; for (const g of [e.inv.prim, e.inv.pist]) if (g) e.ammo[g] = [GUNS[g].mag, GUNS[g].mag * 3]; e.cmd = {}; e.ai = this.plan(e, roles[e.team][i]);
 			if (e.bot) this.botBuy(e);
 		}
@@ -256,7 +256,7 @@ export class Match {
 		if (dt > .035) { const n = Math.ceil(dt / .025); for (let i = 0; i < n; i++) this.update(dt / n); return; }
 		if (this.over || !(dt > 0)) return; this.time += dt; this.t -= dt; this.tick++;
 		this.order.reverse(); this.paths = 1; // порядок чередуется, чтобы никто не ходил первым
-		for (const e of this.order) { e.hurtT = Math.max(0, e.hurtT - dt); e.tossT = Math.max(0, e.tossT - dt); e.blind = Math.max(0, e.blind - dt); if (e.alive) { if (e.bot) this.think(e, dt); this.move(e, dt); this.hands(e, dt); } }
+		for (const e of this.order) { e.hurtT = Math.max(0, e.hurtT - dt); e.tossT = Math.max(0, e.tossT - dt); e.blind = Math.max(0, e.blind - dt); e.burnT += dt; if (e.alive) { if (e.bot) this.think(e, dt); this.move(e, dt); this.hands(e, dt); } }
 		this.crowd(); this.fly(dt); this.objects(dt);
 		if (this.phase === 'buy') { if (this.t <= 0) { this.phase = 'live'; this.t = RULES.live; this.emit('live', {}); } return; }
 		if (this.phase === 'end') { if (this.t <= 0) { if (Math.max(...this.score) >= RULES.toWin) { this.over = true; this.emit('over', { win: this.score[0] > this.score[1] ? 0 : 1 }); } else this.start(); } return; }
@@ -517,7 +517,7 @@ export class Match {
 		if ((this.fireT += dt) >= .2) {
 			this.fireT -= .2;
 			for (const f of this.fires) if (!f.dead && this.smokes.length) { let k = 0, m = 0; for (let i = 0; i < f.max; i += 3) { m++; if (this.smokeAt(f.cells[i * 3], f.cells[i * 3 + 1] + .35, f.cells[i * 3 + 2])) k++; } if (k > m * .4) { f.dead = gone = true; this.emit('fizz', { p: { x: f.x, y: f.y, z: f.z }, f }); } }
-			for (const e of this.ents) { if (!e.alive) continue; let by; for (const f of this.fires) if (!f.dead && (!f.by || f.by === e || f.by.team !== e.team) && this.inFire2(f, e)) { by = f.by || e; break; } if (by) { e.burnT = Math.min(1, e.burnT + .25); this.hurt(e, 8 * (.4 + .6 * e.burnT), by, false, 'fire', 'leg'); } else e.burnT = Math.max(0, e.burnT - .2); }
+			for (const e of this.ents) { if (!e.alive) continue; let by; for (const f of this.fires) if (!f.dead && (!f.by || f.by === e || f.by.team !== e.team) && this.inFire2(f, e)) { by = f.by || e; break; } if (by) { e.burnT = 0; e.burnK = Math.min(1, e.burnK + .25); this.hurt(e, 8 * (.4 + .6 * e.burnK), by, false, 'fire', 'leg'); } else e.burnK = Math.max(0, e.burnK - .2); }
 		}
 		if (gone) { this.fires = this.fires.filter(f => !f.dead); this.fireNav(); }
 	}

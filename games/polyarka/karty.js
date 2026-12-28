@@ -128,7 +128,7 @@ const stanciya = make({
 	S.fbar(-12.4, -13.9, 2.4); S.wreck(17.4, -20.9, 'x', true);
 	S.fx('chimney', -9.55, -3.98, { y: 3.95, s: .5, k: .3 }); // печь в длинном вагончике
 	S.fx('steam', 1.4, -2.4, { y: 3.3, dx: .15, dy: -.35, dz: 1, s: .7 }); S.dec('leak', 1.4, -2.6, { y: 3.35 }); S.fx('steam', 8, -6.8, { y: 4, dx: .1, dy: 1, dz: 0, s: .5 }); S.hatch(-15.6, -.6, .7);
-	S.spark(-14.5, -8.41, 1.75, Math.PI, 5); S.dec('scorch', 22.4, -5.2, { r: 1.5 }); S.dec('scorch', -9.2, -10.4, { r: 1.1 });
+	S.spark(-14.5, -8.41, 1.75, Math.PI, 5); S.dec('scorch', 22.4, -5.2, { r: 1.5 });
 	S.mist(-22.5, -13.6, 7, .8, .3); S.mist(13, -14.5, 6.5, .7, .25); S.mist(-3, -20, 5.5, .7, .3); S.mist(24.5, -7, 5.5, .7, .25);
 }, S => {
 	S.dec('flue', -43, 12, { y: 5.9, h: 1.7, r: .16 }); S.fx('chimney', -43, 12, { y: 7.7, s: 1.2, k: .2 }); S.dec('flue', 41, 9.5, { y: 6.9, h: 1.7, r: .16 }); S.fx('chimney', 41, 9.5, { y: 8.7, s: 1.2, k: .3 });
@@ -181,7 +181,7 @@ const port = make({
 	S.b(0, 8.2, 2.2, .7, 1.05, 'sand', '#fff', 0, { hide: true }); S.dec('sand', 0, 8.2, { ax: 'x', len: 2.2, h: 1.05 }); S.dec('gates', 0, 22, { w: 4, h: 3.6, ry: Math.PI });
 	S.dec('far', 0, 0, { set: 'port' });
 }, S => {
-	S.fbar(20.9, -6.2, -.6); S.fbar(18.2, 12.6, 2.4); S.trash(31.1, -15, -Math.PI / 2);
+	S.fbar(22.1, -7.4, 2); S.fbar(18.2, 12.6, 2.4); S.trash(31.1, -15, -Math.PI / 2);
 	S.hatch(6.9, 1.2, .9); S.spark(12.69, 14.9, 2.05, -Math.PI / 2, 4); S.dec('scorch', 15.9, -11.2, { r: 1.4 }); S.dec('scorch', 9.4, 12.9, { r: 1.1, y: .001 });
 	S.mist(10, -20, 7.5, 1.1, .5); S.mist(24, -14, 7, 1, .45); S.mist(28.5, 0, 6.5, .9, .4); S.mist(13, -1, 7, .8, .35); S.mist(8, 8.5, 5.5, .7, .3); S.mist(22, 18.6, 7, 1, .45);
 }, S => {
@@ -259,7 +259,7 @@ const angar = make({
 	sites: [{ x: 0, z: -9.6, name: 'офис' }, { x: 0, z: 12, name: 'ворота' }], spawns: team(27.4),
 	vias: [[-14, -18.6], [14, -18.6], [-19, -.8], [19, -.8], [-10.4, -.6], [10.4, -.6], [-15, 10], [15, 10], [-14, 20.2], [14, 20.2]],
 	sun: { dir: [.42, .80, .43], color: [6.4, 5.5, 4.3], soft: .012 }, sky: { top: [.34, .5, .85], hor: [.7, .78, .9], gnd: [.2, .2, .2] },
-	fog: { color: '#8f959b', d: .007, vol: .0085, hk: .03, amt: .35, ray: 1.9 }, exposure: 1.35, indoor: true, snow: 0, fall: 0, wind: 0, ground: { a: 'floor', b: 'floor' },
+	fog: { color: '#8f959b', d: .007, vol: .006, hk: .03, amt: .35, ray: 2 }, exposure: 1.35, indoor: true, snow: 0, fall: 0, wind: 0, ground: { a: 'floor', b: 'floor' },
 	paths: [[[-29, 8], [29, 8]], [[-29, -5.6], [29, -5.6]], [[-19, -18], [-19, 18]], [[19, -18], [19, 18]], [[0, -6], [0, 8]]]
 }, false, S => {
 	const s = S.i;

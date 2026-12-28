@@ -375,7 +375,7 @@ export class Body {
 		if (mv) { this.ph = (this.ph + F * dt) % 1; // подстройка под звук шагов из mir.js: шаг стороны side слышен в миг касания
 			if (e.side && e.stride !== undefined && v > .8) { const t = (e.side > 0 ? .5 : 0) + .5 * cl(e.stride / (.5 + .21 * v)); let d = (t - this.ph) % 1; if (d > .5) d--; if (d < -.5) d++; this.ph = (this.ph + d * min(1, dt * 3) + 1) % 1; } }
 		this.moving = mv; this.mt = mv ? this.mt + dt : 0; const uns = max(S.bli[0] * .85, S.burn[0]);
-		const lat = mix(.1, .062, run), ox = -cy * S.eyeX[0] + sy * S.eyeZ[0] + this.ox, oz = sy * S.eyeX[0] + cy * S.eyeZ[0] + this.oz;
+		const brk = mv ? sm(-6, -16, S.mv[1]) : 0, lat = mix(.1, .062, run) + .05 * brk, eX = S.eyeX[0] + .045 * (1 - S.car[0]), eZ = S.eyeZ[0] - .04, ox = -cy * eX + sy * eZ + this.ox, oz = sy * eX + cy * eZ + this.oz; // голова должна стоять там, где зона попадания
 		for (const f of this.ft) {
 			const s = f.k ? 1 : -1, ph = (this.ph + .5 * f.k) % 1;
 			if (air) { // ноги висят относительно таза
@@ -385,7 +385,7 @@ export class Body {
 			}
 			if (f.st === 3) { f.st = 0; f.y = floorAt(f.x, f.z, e.y + .5); if (f.y < e.y - .5) f.y = e.y; f.pit = min(f.pit, .5); f.own = 0; }
 			// цели
-			let tx, tz, tw; if (mv) { const T0 = 1 / F, left = f.st === 1 && !f.own ? (ph < D ? 0 : (1 - ph) * T0) : f.own ? (1 - f.t) * f.dur : 0, ah = v * D * T0 * mix(.44, .4, run) * mix(.35, 1, sm(.05, .45, this.mt)), ux = e.vx / v, uz = e.vz / v; tx = e.x + ox + e.vx * left + ux * ah + cos(py) * lat * s; tz = e.z + oz + e.vz * left + uz * ah - sin(py) * lat * s; tw = py - s * .1; }
+			let tx, tz, tw; if (mv) { const T0 = 1 / F, left = f.st === 1 && !f.own ? (ph < D ? 0 : (1 - ph) * T0) : f.own ? (1 - f.t) * f.dur : 0; let ah = v * D * T0 * mix(.44, .4, run) * mix(.35, 1, sm(.05, .45, this.mt)); const ux = e.vx / v, uz = e.vz / v; if (brk > 0) { const g = this.ft[1 - f.k]; if ((g.x - e.x) * ux + (g.z - e.z) * uz > .08 && !(f.st === 0)) ah = mix(ah, -.12, brk); } /* тормозит одной ногой впереди, вторая остаётся сзади */ tx = e.x + ox + e.vx * left + ux * ah + cos(py) * lat * s; tz = e.z + oz + e.vz * left + uz * ah - sin(py) * lat * s; tw = py - s * .1; }
 			else { const kn = sm(.5, 1, cr), lx = s < 0 ? mix(-.125, -.16, kn) : mix(.135, .12, kn), lz = s < 0 ? mix(-.15, -.27, kn) : mix(.15, .33, kn), w = this.pistol ? .5 + .5 * kn : 1; tx = e.x + cy * lx + sy * lz * w; tz = e.z - sy * lx + cy * lz * w; tw = yaw + (s < 0 ? .04 : mix(-.5, -.2, kn)); if (uns > .1) { const n = floor(this.tm * mix(1.1, 2.6, S.burn[0]) + f.k * .5); tx += (hsh(n, this.i, f.k) - .5) * .3 * uns; tz += (hsh(n, f.k, this.i + 5) - .5) * .3 * uns; } }
 			if (this.first) { f.x = tx; f.z = tz; f.yaw = tw; f.y = e.y; f.pit = 0; f.st = 0; f.own = 0; }
 			const ty = () => { const h = floorAt(tx, tz, e.y + .5); return h < e.y - .5 ? e.y : h; };
@@ -399,7 +399,7 @@ export class Body {
 			if (f.st === 1) {
 				if (mv && !f.own && S.mv[1] < -9) { f.own = 1; f.t = f.uu || 0; f.dur = .27; } // резко тормозит: выставляет ногу, не дожидаясь шага
 				let u; if (f.own) { f.t += dt / f.dur; u = f.t; } else { u = mv ? (cl((ph - D) / (1 - D)) - f.u0) / (1 - f.u0) : 1; if (!mv || ph < D) { if (!mv) { f.own = 1; f.t = f.uu || .5; f.dur = .3; u = f.t; } else if (f.uu > .9) u = 1; else { f.own = 1; f.t = f.uu; f.dur = .2; u = f.t; } } }
-				f.uu = u; const w = cl(u), k = w * w * (3 - 2 * w), H = (mv ? mix(.07, .25, run) - .015 * cr : .065) * (f.own && mv ? .5 : 1), gy = ty();
+				f.uu = u; const w = cl(u), k = w * w * (3 - 2 * w), H = (mv ? mix(.07, .25, run) - .015 * cr : .065) * (this.back ? .55 : 1) * (f.own && mv ? .5 : 1), gy = ty();
 				f.x = mix(f.fx, tx, k); f.z = mix(f.fz, tz, k); f.y = mix(f.fy, gy, sm(.1, .8, w)) + H * sin(PI * w ** mix(.8, .66, run)) ** 1.15; f.yaw = f.fw + angd(f.fw, tw) * k;
 				const pk = mv ? f.fp + mix(.12, .5, run) * (this.back ? .3 : 1) : .3, en = mv ? pe : 0; f.pit = w < .3 ? mix(f.fp, pk, sm(0, .3, w)) : mix(pk, en, sm(.3, .95, w));
 				if (u >= 1) { f.st = 0; f.own = 0; f.x = tx; f.z = tz; f.y = gy; f.yaw = tw; }
@@ -446,12 +446,12 @@ export class Body {
 		const chain = () => { p[SPI].subVectors(BP[SPI], BP[PEL]).applyQuaternion(q[PEL]).add(p[PEL]); p[CHE].subVectors(BP[CHE], BP[SPI]).applyQuaternion(q[SPI]).add(p[SPI]); p[NEC].subVectors(BP[NEC], BP[CHE]).applyQuaternion(q[CHE]).add(p[CHE]); p[HEA].subVectors(BP[HEA], BP[NEC]).applyQuaternion(q[NEC]).add(p[NEC]); };
 		// ставим таз так, чтобы глаза были на высоте глаз игрока
 		p[PEL].set(0, 0, 0); chain(); t2.set(0, 1.645, -.1).sub(BP[HEA]).applyQuaternion(q[HEA]).add(p[HEA]);
-		const ex = spr(S.eyeX, (t2.x * cy - t2.z * sy) * .7, 14, dt), ez = spr(S.eyeZ, (-(t2.x * sy + t2.z * cy) - .1) * .72, 14, dt), lx = cos(this.py), lz = -sin(this.py);
-		p[PEL].set(e.x - cy * ex + sy * ez + lx * (sway + ws * .02) - sy * (unc * .06 - coil * .04) + this.ox * .4, 0, e.z + sy * ex + cy * ez + lz * (sway + ws * .02) - cy * (unc * .06 - coil * .04) + this.oz * .4); const eyeY = y0 + e.h - .15; p[PEL].y = eyeY - .012 - t2.y + bob + land * .5 - run * .042 - mvK * .012 + br * .002 - min(.09, bK * .05 + bu * .08 + sup * .05) * (1 - cr * .5) - max(0, -af) * mvK * .045;
+		const ex = spr(S.eyeX, (t2.x * cy - t2.z * sy) * .7, 14, dt) + .045 * (1 - car), ez = spr(S.eyeZ, (-(t2.x * sy + t2.z * cy) - .1) * .72, 14, dt) - .04, lx = cos(this.py), lz = -sin(this.py);
+		p[PEL].set(e.x - cy * ex + sy * ez + lx * (sway + ws * .02) - sy * (unc * .06 - coil * .04) + this.ox * .4, 0, e.z + sy * ex + cy * ez + lz * (sway + ws * .02) - cy * (unc * .06 - coil * .04) + this.oz * .4); const eyeY = y0 + e.h - .15; p[PEL].y = eyeY + .02 - S.back[0] * mvK * .03 - t2.y + bob + land * .5 - run * .042 - mvK * .012 + br * .002 - min(.09, bK * .05 + bu * .08 + sup * .05) * (1 - cr * .5) - max(0, -af) * mvK * .045;
 		// достаёт ли опорная нога: сначала поднимаем пятку, потом опускаем таз
 		let need = 0; const HIPp = [0, 1].map(() => null); void HIPp;
 		for (const f of this.ft) { const l = LEG[f.k], H = p[l + HIP]; H.subVectors(BP[l + HIP], BP[PEL]).applyQuaternion(q[PEL]).add(p[PEL]); let pt = f.pit; const mx = (L1 + L2) * .992; if (f.st === 0) { for (let i = 0; i < 6; i++) { const d = this.ankle(f, pt, t1).distanceTo(H); if (d <= mx || pt > 1.15) break; pt = max(pt, 0) + max(.02, (d - mx) * 5); } f.vp = pt; const d = this.ankle(f, pt, t1).distanceTo(H); if (d > mx) { const dy = H.y - t1.y, hr2 = d * d - dy * dy; need = max(need, dy - sqrt(max(.04, mx * mx - hr2))); } } else f.vp = pt; }
-		need = min(need, .13); const drop = spr(S.drop, need, need > S.drop[0] ? 38 : 14, dt); if (drop > 0) p[PEL].y -= min(drop, .3); chain();
+		need = min(need, .13); const drop = spr(S.drop, need, need > S.drop[0] ? 26 : 12, dt); if (drop > 0) p[PEL].y -= min(drop, .3); chain();
 		for (const f of this.ft) {
 			const k = f.k, l = LEG[k], s = k ? 1 : -1, H = p[l + HIP]; H.subVectors(BP[l + HIP], BP[PEL]).applyQuaternion(q[PEL]).add(p[PEL]); const AN = this.ankle(f, f.vp, p[l + FOO], q[l + FOO]); eul(q[l + TOE], f.yaw, f.st === 0 ? min(0, -f.vp * .12) : -f.vp * .55, 0); if (f.vp < 0) q[l + TOE].copy(q[l + FOO]);
 			t2.subVectors(AN, H); const d = t2.length(), mx = (L1 + L2) * .997; if (d > mx) { AN.copy(H).addScaledVector(t2, mx / d); f.over = d - mx; } else f.over = 0;
@@ -581,7 +581,7 @@ class Rag {
 	step(h) {
 		if (this.sleep) return; const p = this.p, o = this.o, t = this.t += this.touch || this.t < 1 ? h : h * .1, da = t < .8 ? .9992 : t < 1.4 ? .985 : t < 2.4 ? .96 : .92; let mv = 0; this.age += h; this.touch = 0;
 		// остаточный тонус мышц: руки и ноги не разлетаются шпагатом, а тянутся за корпусом
-		for (let a = 0; a < 3; a++) TV[a] = (p[a] - o[a] + p[3 + a] - o[3 + a] + p[6 + a] - o[6 + a] + p[9 + a] - o[9 + a]) / 4; const tn = t < 1.2 ? .035 : 0;
+		for (let a = 0; a < 3; a++) TV[a] = (p[a] - o[a] + p[3 + a] - o[3 + a] + p[6 + a] - o[6 + a] + p[9 + a] - o[9 + a]) / 4; const tn = t < 1.2 ? this.limp ? .004 : .035 : 0;
 		for (let i = 0; i < 54; i += 3) { const ti = i > 17 && i < 48 ? tn : 0; for (let a = 0; a < 3; a++) { let v = p[i + a] - o[i + a]; v = (v + (TV[a] - v) * ti) * da; if (v > .12) v = .12; if (v < -.12) v = -.12; o[i + a] = p[i + a]; p[i + a] += v; } p[i + 1] -= 9.81 * h * h; }
 		const ease = min(1, t / .3), vm = this.t > 2.6 ? .0045 : this.t > 1.3 ? .012 : .12;
 		for (let it = 0; it < 7; it++) {
@@ -618,8 +618,8 @@ Object.assign(Body.prototype, {
 	/** смерть: imp {ix,iy,iz,part} направление (или импульс) пули, part head|body|leg|boom */
 	die(e, imp, phys) {
 		phys = phys || PH; if (this.first) this.update({ ...e, alive: true }, 0, {}); const jv0 = this.Jv; for (let a = 0; a < 3; a++) { const m = (jv0[a] + jv0[3 + a] + jv0[6 + a] + jv0[9 + a]) / 4; for (let i = 0; i < 18; i++) jv0[i * 3 + a] = m + (jv0[i * 3 + a] - m) * .45; } const R = this.rag = new Rag(this.J, jv0, this.i * 7.7 + (e.x + e.z) * 3.1); this.phys = phys; if (phys) phys.rags.push(R);
-		if (imp) { const l = hypot(imp.ix, imp.iy, imp.iz) || 1, x = imp.ix / l, y = imp.iy / l, z = imp.iz / l, m = cl(l <= 1.5 ? 2.2 : 1.4 + l * .16, 1, l > 20 || imp.part === 'boom' ? 2.6 : 3.4), P = l > 20 ? 'boom' : imp.part, K = (i, k) => R.kick(i, x * m * k, y * m * k + (P === 'boom' ? m * k * .2 : 0), z * m * k);
-			if (P === 'boom') R.tone = [.03, .06]; if (P === 'head') { K(J.head, 1.5); K(J.neck, .8); K(J.shL, .4); K(J.shR, .4); } else if (P === 'leg') { const a = this.i % 2; K(J.knL + a, 1.5); K(J.anL + a, 1); K(J.hipL + a, .5); R.tone[a] = .05; R.tone[1 - a] = .4; } else if (P === 'boom') for (let i = 0; i < 18; i++) K(i, 1.1 + .35 * hsh(i, this.i, 1)); else { const a = this.i % 2; for (const i of [J.front, J.back, J.neck]) K(i, .8); K(J.shL + a, 1.35); K(J.shR - a, .5); K(J.hipL, .3); K(J.hipR, .3); } }
+		if (imp) { const l = hypot(imp.ix, imp.iy, imp.iz) || 1, x = imp.ix / l, y = imp.iy / l, z = imp.iz / l, m = cl(l <= 1.5 ? 2.2 : 1.4 + l * .16, 1, l > 20 || imp.part === 'boom' ? 1.6 : 3.4), P = l > 20 ? 'boom' : imp.part, K = (i, k) => R.kick(i, x * m * k, y * m * k + (P === 'boom' ? m * k * .2 : 0), z * m * k);
+			if (P === 'boom') { R.tone = [.03, .06]; R.limp = true; } if (P === 'head') { K(J.head, 1.5); K(J.neck, .8); K(J.shL, .4); K(J.shR, .4); } else if (P === 'leg') { const a = this.i % 2; K(J.knL + a, 1.5); K(J.anL + a, 1); K(J.hipL + a, .5); R.tone[a] = .05; R.tone[1 - a] = .4; } else if (P === 'boom') for (let i = 0; i < 18; i++) K(i, 1.1 + .35 * hsh(i, this.i, 1)); else { const a = this.i % 2; for (const i of [J.front, J.back, J.neck]) K(i, .8); K(J.shL + a, 1.35); K(J.shR - a, .5); K(J.hipL, .3); K(J.hipR, .3); } }
 		// оружие отдельно
 		if (phys) { const v = this.Jv, k = J.haR * 3; this.gunRb = phys.addGun(this.gunId, this.gun.position, this.gun.quaternion, v[k] * .7, v[k + 1] * .5 + .4, v[k + 2] * .7, this.A); }
 		this.mag.visible = this.nade.visible = false; this.held = ''; this.fo = cl(this.fo || 0); this.q0 = this.q.map(a => a.clone()); this.ragInit();
@@ -744,14 +744,14 @@ export class Phys {
 		const G = this.bang; G.x = x; G.y = y; G.z = z; G.p = power; G.n++;
 		for (const b of this.rb) {
 			const dx = b.p.x - x, dy = max(.25, b.p.y - y + .3), dz = b.p.z - z, d = hypot(dx, dy, dz) || .1; if (d > 7 || b.kind === 'burnt' && b.v.y > 3) continue;
-			const see = this.open(x, y + .15, z, b.p.x, b.p.y + .1, b.p.z), v = power * 7.5 * (1 - d / 7) ** 1.6 * min(1.1, (14 / b.m) ** .5) * see, j = v * b.m / d; if (v < .15) continue; b.wake();
+			const see = this.open(x, y + .15, z, b.p.x, b.p.y + .1, b.p.z), v = power * 7.5 * (1 - d / 7) ** 1.6 * min(b.gun ? .75 : 1.1, (14 / b.m) ** .5) * see, j = v * b.m / d; if (v < .15) continue; b.wake();
 			b.imp((hsh(b.p.x, 1, 1) - .5) * b.half[0], -b.half[1] * .5, (hsh(b.p.z, 1, 2) - .5) * b.half[2], dx * j, dy * j + v * b.m * .22, dz * j); const l = b.v.length(); if (l > 9) b.v.multiplyScalar(9 / l); if (b.w.lengthSq() > 200) b.w.setLength(14); if (b.kind === 'fuel' && d < 3.6 && see > .5 && !b.fuse) b.fuse = .12 + d * .06;
 		}
 		// тела: каждую часть толкает от взрыва по её расстоянию, поэтому ближнее к взрыву подлетает раньше
 		for (const r of this.rags) {
-			const p = r.p, cx = p[48], cy = p[49], cz = p[50], D = hypot(cx - x, cy - y, cz - z); if (D > 6) continue; const see = this.open(x, y + .15, z, cx, cy + .1, cz); if (see * power < .1) continue;
-			for (let i = 0; i < 18; i++) { const ax = p[i * 3] - x, ay = max(.1, p[i * 3 + 1] - y + .35), az = p[i * 3 + 2] - z, d = hypot(ax, ay, az) || .1, v = power * see * 4.4 * max(0, 1 - d / 6) ** 1.3 * (.85 + .3 * hsh(i, D, 1)) / d; r.kick(i, ax * v, ay * v, az * v); }
-			let m = 0; for (let i = 0; i < 54; i += 3) m = max(m, hypot(p[i] - r.o[i], p[i + 1] - r.o[i + 1], p[i + 2] - r.o[i + 2]) * 120); if (m > 6.5) for (let i = 0; i < 54; i++) r.o[i] = p[i] - (p[i] - r.o[i]) * 6.5 / m; r.t = min(r.t, .4); r.age = 0;
+			const p = r.p, cx = p[48], cy = p[49], cz = p[50], D = hypot(cx - x, cy - y, cz - z); if (D > 6) continue; const see = this.open(x, y + .15, z, cx, cy + .1, cz); if (see * power < .1) continue; const tip = (hsh(cx, cz, 5) < .7 ? .85 : -.6) * min(1, (max(p[16], p[1]) - min(p[37], p[40])) / 1.2);
+			for (let i = 0; i < 18; i++) { const ax = p[i * 3] - x, ay = max(.1, p[i * 3 + 1] - y + .35), az = p[i * 3 + 2] - z, d = hypot(ax, ay, az) || .1, v = power * see * 4.4 * max(0, 1 - d / 6) ** 1.3 * (.85 + .3 * hsh(i, D, 1)) * (1 + tip * cl((p[i * 3 + 1] - cy) / .8, -1, 1)) / d; r.kick(i, ax * v, ay * v, az * v); }
+			let m = 0; for (let i = 0; i < 54; i += 3) m = max(m, hypot(p[i] - r.o[i], p[i + 1] - r.o[i + 1], p[i + 2] - r.o[i + 2]) * 120); if (m > 6) for (let i = 0; i < 54; i++) r.o[i] = p[i] - (p[i] - r.o[i]) * 6 / m; r.t = min(r.t, .4); r.age = 0; r.limp = true; r.tone = [0, 0];
 		}
 		for (const s of this.shells) if (s.on) { const d = s.p.distanceTo(t1.set(x, y, z)); if (d < 5) { s.sl = false; s.v.set((s.p.x - x) / d * 5, 3, (s.p.z - z) / d * 5); } }
 	}
