@@ -47,7 +47,9 @@ const build = (name) => {
   for (const x of [-2.6, 2.6]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.7, 20, 14), new THREE.MeshBasicMaterial({color: '#ff3038', fog: false})); e.position.set(x, 4, 7.5); e.scale.y = .5; shadow.add(e); }
   shadow.visible = false; shadow.position.set(0, 0, -36); sc.add(shadow);
   const fog = sc.fog; look.apply(sc, name === 'roof' ? 'night' : 'sunset', V(0, 4.6, name === 'roof' ? 3.5 : name === 'parade' ? -8 : 4), {size: 16});
-  return (SETS[name] = {sc, c, water, sparks, red, shadow, fog});
+  // конфетти падает; на крупном плане прячем, чтобы не лезло в лицо
+  const conf = []; if (name === 'parade') sc.traverse((o) => { if (o.isInstancedMesh && o.geometry.type === 'PlaneGeometry') { o.base = o.instanceMatrix.array.slice(); o.frustumCulled = false; conf.push(o); } });
+  return (SETS[name] = {sc, c, water, sparks, red, shadow, fog, conf});
 };
 
 // ---------- камера ----------
@@ -122,6 +124,7 @@ window.shot = async (t) => {
     for (const a of Object.values(c)) { a.outer.visible = false; a.emo = 'calm'; a.mouth = undefined; a.wind = 0; arms(a); head(a); a.p.legs.forEach((l) => l.rotation.set(0, 0, 0)); }
     c.artem.stack.visible = false; c.vera.pie.visible = false; S.shadow.visible = false; put(S.water, () => null); put(S.sparks, () => null);
     const at = d.f(S, c, t, k);
+    for (const m of S.conf) { m.visible = cam.fov > 30; const a = m.instanceMatrix.array; for (let j = 0; j < m.count; j++) { const y = m.base[j * 16 + 13]; a[j * 16 + 13] = ((y - t * (.7 + (j % 7) * .09)) % 13 + 13) % 13; a[j * 16 + 12] = m.base[j * 16 + 12] + Math.sin(t * 1.5 + j) * .18; } m.instanceMatrix.needsUpdate = true; }
     Object.values(c).forEach((a, n) => {
       if (!a.outer.visible) return;
       const talking = TL.words.some((w) => CAST[a.id] && {artem: 'A', vera: 'V', grom: 'G'}[a.id] === w.who && t >= w.s && t < w.e);
