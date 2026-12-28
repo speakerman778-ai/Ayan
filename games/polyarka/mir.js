@@ -221,7 +221,7 @@ export class Match {
 		const roles = [0, 1].map(() => shuffle(['entry', 'cover', 'flank', R() < .5 ? 'hold' : 'flank']));
 		for (const e of this.ents) {
 			const i = e.id % 4, s = MAP.spawns[e.team][i]; if (!e.alive) { e.inv.prim = null; e.arm = e.helm = 0; for (const k of NADES) e.inv[k] = 0; }
-			gather(s.x, s.z, RAD); Object.assign(e, { x: s.x, z: s.z, y: floorAt(s.x, s.z, .6), vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, alive: true, ground: true, gy: 0, h: HS, sy: 0, cool: 0, heat: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, draw: .4, aim: 0, latch: false, spot: 0, stride: 0, side: 1, climb: 0, cl: null, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 0 }); e.gy = e.y;
+			gather(s.x, s.z, RAD); Object.assign(e, { x: s.x, z: s.z, y: floorAt(s.x, s.z, .6), vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, hp: 100, alive: true, ground: true, gy: 0, h: HS, sy: 0, cool: 0, heat: 0, rp: 0, ry: 0, kp: 0, kr: 0, reload: 0, reloadT: 1, draw: .4, aim: 0, latch: false, spot: 0, stride: 0, side: 1, climb: 0, cl: null, walk: 0, hurtT: 0, tossT: 0, slow: 0, blind: 0, burnT: 0, nadeK: null, nadeT: 0 }); e.gy = e.y;
 			e.yaw = Math.atan2(e.x - SITES[this.site].x, e.z - SITES[this.site].z); e.cur = e.inv.prim ? 0 : 1; e.ammo = {}; for (const g of [e.inv.prim, e.inv.pist]) if (g) e.ammo[g] = [GUNS[g].mag, GUNS[g].mag * 3]; e.cmd = {}; e.ai = this.plan(e, roles[e.team][i]);
 			if (e.bot) this.botBuy(e);
 		}
@@ -339,7 +339,7 @@ export class Match {
 		if (e.cmd.crouch) s *= .75; s += g.bloom * Math.min(e.heat, 12) * lerp(1, .7, e.aim) + g.mv * Math.pow(vr, 1.25) * lerp(1, .75, e.aim); if (!e.ground) s += .07; else s += .02 * Math.max(0, e.slow - .2); return s;
 	}
 	hands(e, dt) {
-		const c = e.cmd, id = this.gun(e), g = GUNS[id], am = e.ammo[id]; e.cool -= dt; e.draw = Math.max(0, e.draw - dt); const busy = !!e.cl; if (!c.nade) e.latchN = false; else if (!e.latchN) { e.latchN = true; this.toss(e, c.nade); }
+		const c = e.cmd, id = this.gun(e), g = GUNS[id], am = e.ammo[id]; e.cool -= dt; e.draw = Math.max(0, e.draw - dt); const busy = !!e.cl; if (!c.nade) e.latchN = false; else if (!e.latchN) { e.latchN = true; this.toss(e, c.nade); } if (e.nadeK && (e.nadeT -= dt) <= 0) this.release(e);
 		e.aim = clamp(e.aim + (c.aim && !e.reload && !e.draw && !busy ? (g.scoped !== undefined ? 4.2 : 5.5) : -7) * dt); e.spot = Math.max(0, (e.spot || 0) - dt);
 		// отдача: цель (kp, kr) скачет по таблице, взгляд (rp, ry) догоняет плавно
 		const calm = e.cool < -.05; e.heat = Math.max(0, e.heat - dt * (calm ? 11 : 0)); if (calm) { const b = Math.exp(-dt * 6.5); e.kp *= b; e.kr *= b; } else { const b = Math.exp(-dt * .5); e.kp *= b; }
@@ -356,7 +356,7 @@ export class Match {
 		if (c.fire && this.phase !== 'buy' && e.cool <= 0 && !e.reload && !e.draw && !busy && (g.auto || !e.latch)) { e.latch = true; if (am[0] > 0) this.shoot(e, id, g, am, dt); else { this.emit('dry', { e }); e.cool = .3; if (am[1] > 0) this.startReload(e); } }
 	}
 	startReload(e) { const id = this.gun(e), g = GUNS[id]; e.relEmpty = !e.ammo[id][0]; e.shellIn = false; e.reload = e.reloadT = g.shell ? g.relS : e.relEmpty ? g.relE : g.rel; this.emit('reload', { e, id, empty: e.relEmpty }); }
-	swap(e, to) { if (!e.alive || e.cl) return; const n = to === undefined ? 1 - e.cur : to; if (n === e.cur || n === 0 && !e.inv.prim) return; e.cur = n; e.reload = 0; e.draw = GUNS[this.gun(e)].draw; e.aim = 0; e.heat = 0; this.emit('swap', { e }); }
+	swap(e, to) { if (!e.alive || e.cl || e.nadeK) return; const n = to === undefined ? 1 - e.cur : to; if (n === e.cur || n === 0 && !e.inv.prim) return; e.cur = n; e.reload = 0; e.draw = GUNS[this.gun(e)].draw; e.aim = 0; e.heat = 0; this.emit('swap', { e }); }
 	shoot(e, id, g, am, dt) {
 		am[0]--; e.cool = Math.max(e.cool, -dt) + 60 / g.rpm; const o = this.eye(e), sm = this.spreadOf(e), n = e.heat + .01 | 0;
 		const Y = e.yaw + e.ry, P = e.pitch + e.rp, cp0 = Math.cos(P); this.emit('shot', { e, id, dx: -Math.sin(Y) * cp0, dy: Math.sin(P), dz: -Math.cos(Y) * cp0 }); this.loud(e, 45); e.spot = 1.2;
@@ -440,8 +440,12 @@ export class Match {
 
 	// ---------- гранаты, дым, взрывы ----------
 	toss(e, kind) {
-		if (!e.alive || this.phase !== 'live' || !FUSE[kind] || !e.inv[kind] || e.cl) return false; e.inv[kind] = 0; const o = this.eye(e), p = Math.min(1.5, e.pitch + LOB), cp = Math.cos(p); let k = .35; if (cast(o.x, o.y, o.z, -Math.sin(e.yaw) * cp, Math.sin(p), -Math.cos(e.yaw) * cp, .45, 0)) k = Math.max(0, hT - .1);
-		this.proj.push({ kind, x: o.x - Math.sin(e.yaw) * cp * k, y: o.y + Math.sin(p) * k, z: o.z - Math.cos(e.yaw) * cp * k, vx: -Math.sin(e.yaw) * cp * TV + e.vx * .5, vy: Math.sin(p) * TV, vz: -Math.cos(e.yaw) * cp * TV + e.vz * .5, t: FUSE[kind], by: e, id: ++this.bid, rest: false }); e.tossT = .5; e.draw = Math.max(e.draw, .45); e.reload = 0; e.aim = 0; this.emit('toss', { e, kind }); return true;
+		if (!e.alive || this.phase !== 'live' || !FUSE[kind] || !e.inv[kind] || e.cl || e.nadeK) return false; const w = e.bot ? .29 : kind === 'fire' ? .96 : .76; e.inv[kind] = 0; e.nadeK = kind; e.nadeT = w; e.nadeA = e.bot ? [e.yaw, e.pitch] : null; e.tossT = w + .35; e.draw = Math.max(e.draw, w + .3); e.reload = 0; e.aim = 0; this.emit('toss', { e, kind }); return true;
+	}
+	/** рука разжалась: предмет полетел туда, куда смотрим сейчас */
+	release(e) {
+		const kind = e.nadeK, yaw = e.nadeA ? e.nadeA[0] : e.yaw, o = this.eye(e), p = Math.min(1.5, (e.nadeA ? e.nadeA[1] : e.pitch) + LOB), cp = Math.cos(p); let k = .35; if (cast(o.x, o.y, o.z, -Math.sin(yaw) * cp, Math.sin(p), -Math.cos(yaw) * cp, .45, 0)) k = Math.max(0, hT - .1);
+		this.proj.push({ kind, x: o.x - Math.sin(yaw) * cp * k, y: o.y + Math.sin(p) * k, z: o.z - Math.cos(yaw) * cp * k, vx: -Math.sin(yaw) * cp * TV + e.vx * .5, vy: Math.sin(p) * TV, vz: -Math.cos(yaw) * cp * TV + e.vz * .5, t: FUSE[kind], by: e, id: ++this.bid, rest: false }); e.nadeK = null; this.emit('throw', { e, kind });
 	}
 	/** взрыв: давление и осколки, укрытия спасают */
 	explode(x, y, z, by = null, small = false) {

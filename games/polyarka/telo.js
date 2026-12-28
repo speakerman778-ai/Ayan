@@ -38,34 +38,26 @@ const noi = (x, y, z) => { const i = floor(x), j = floor(y), k = floor(z), f = t
 const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 /** веса вдоль оси: ключи [координата, кость] по возрастанию, между ними плавно */
 const along = (t, K) => { if (t <= K[0][0]) return [[K[0][1], 1]]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const k = sm(K[i - 1][0], K[i][0], t); return [[K[i - 1][1], 1 - k], [K[i][1], k]]; } return [[K[K.length - 1][1], 1]]; };
-const TOL = +(globalThis.TOL || .004);
 class Skin {
-	constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.m = []; this.si = []; this.sw = []; this.ix = []; }
+	constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.m = []; this.si = []; this.sw = []; this.ix = []; this.im = []; this.imp = 1; }
 	push(P, N, u, v, mt, W) {
-		this.p.push(P[0], P[1], P[2]); this.n.push(N[0], N[1], N[2]); this.u.push(u, v); this.c.push(mt[0][0], mt[0][1], mt[0][2]); this.m.push(mt[1], mt[2] || 0);
+		this.p.push(P[0], P[1], P[2]); this.n.push(N[0], N[1], N[2]); this.u.push(u, v); this.c.push(mt[0][0], mt[0][1], mt[0][2]); this.m.push(mt[1], mt[2] || 0); this.im.push(typeof this.imp === 'function' ? this.imp(P) : this.imp);
 		const w = W.filter(q => q[1] > .001).sort((a, b) => b[1] - a[1]).slice(0, 4); let s = 0; for (const q of w) s += q[1]; for (let i = 0; i < 4; i++) { this.si.push(w[i] ? w[i][0] : 0); this.sw.push(w[i] ? w[i][1] / s : 0); }
 		return this.p.length / 3 - 1;
 	}
 	/** сетка из рядов точек. o: wrap, w(i,j,P)|[[кость,1]], c(i,j,P)|[цвет,шер,мет], cap0, cap1, out(P)->наружу */
 	grid(G, o) {
-		const wr = o.wrap !== false, w0 = typeof o.w === 'function' ? o.w : () => o.w, c0 = typeof o.c === 'function' ? o.c : () => o.c, R0 = G.length, C0 = G[0].length, G0 = G, cenOf = A => A.map(r => { const c = [0, 0, 0]; for (const q of r) for (let i = 0; i < 3; i++) c[i] += q[i] / r.length; return c; }), nr = []; let ok = 0;
-		{ // нормали считаем по полной сетке, чтобы складки остались в свете
-			const cen = cenOf(G), at = (i, j) => G0[i][wr ? (j % C0 + C0) % C0 : cl(j, 0, C0 - 1)];
-			for (let i = 0; i < R0; i++) for (let j = 0; j < C0; j++) {
-				const a = at(i, j - 1), b = at(i, j + 1), c = at(max(0, i - 1), j), d = at(min(R0 - 1, i + 1), j), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2];
-				const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hypot(x, y, z) || 1, P = G0[i][j], q = o.out ? o.out(P) : [P[0] - cen[i][0], P[1] - cen[i][1], P[2] - cen[i][2]]; nr.push([x / l, y / l, z / l]); ok += sign(x * q[0] + y * q[1] + z * q[2]);
-			}
+		this.imp = o.im || 1;
+		const R = G.length, C = G[0].length, wr = o.wrap !== false, w = typeof o.w === 'function' ? o.w : () => o.w, col = typeof o.c === 'function' ? o.c : () => o.c, cen = G.map(r => { const c = [0, 0, 0]; for (const q of r) for (let i = 0; i < 3; i++) c[i] += q[i] / C; return c; });
+		const at = (i, j) => G[i][wr ? (j % C + C) % C : cl(j, 0, C - 1)], nr = []; let ok = 0;
+		for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+			const a = at(i, j - 1), b = at(i, j + 1), c = at(max(0, i - 1), j), d = at(min(R - 1, i + 1), j), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2];
+			const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hypot(x, y, z) || 1, P = G[i][j], q = o.out ? o.out(P) : [P[0] - cen[i][0], P[1] - cen[i][1], P[2] - cen[i][2]]; nr.push([x / l, y / l, z / l]); ok += sign(x * q[0] + y * q[1] + z * q[2]);
 		}
-		// лишние ряды и столбцы убираем там, где форма, веса и цвет и так идут ровно
-		const tol = o.tol || TOL, Wt = G.map((g, i) => g.map((P, j) => { const v = new Float32Array(NB); for (const [b, k] of w0(i, j, P)) v[b] += k; const c = c0(i, j, P)[0]; return [v, (c[0] + c[1] + c[2]) / 3]; }));
-		const bad = (a, m, b, wa, wm, wb) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], k = cl(((m[0] - a[0]) * x + (m[1] - a[1]) * y + (m[2] - a[2]) * z) / (x * x + y * y + z * z + 1e-9)); if (hypot(a[0] + x * k - m[0], a[1] + y * k - m[1], a[2] + z * k - m[2]) > tol) return true; for (let q = 0; q < NB; q++) if (abs(wa[0][q] + (wb[0][q] - wa[0][q]) * k - wm[0][q]) > .14) return true; return abs(wa[1] + (wb[1] - wa[1]) * k - wm[1]) > .05 + wm[1] * .3; };
-		const thin = (n, m, at, wt, cyc, least) => { const keep = [...Array(n).keys()]; for (let pass = 0; pass < 3; pass++) for (let x = cyc ? 0 : 1; x < keep.length - (cyc ? 0 : 1) && keep.length > least; x++) { const L = keep.length, a = keep[(x + L - 1) % L], b = keep[(x + 1) % L], hi = b <= a ? b + n : b; let no = false; for (let q = a + 1; q < hi && !no; q++) for (let y = 0; y < m && !no; y++) no = bad(at(a, y), at(q % n, y), at(b, y), wt(a, y), wt(q % n, y), wt(b, y)); if (!no) keep.splice(x, 1); } return keep; };
-		const all = n => [...Array(n).keys()], ri = R0 > 2 ? thin(R0, C0, (i, j) => G0[i][j], (i, j) => Wt[i][j], false, 2) : all(R0), ci = C0 > (wr ? 6 : 3) ? thin(C0, ri.length, (j, i) => G0[ri[i]][j], (j, i) => Wt[ri[i]][j], wr, wr ? 6 : 3) : all(C0); G = ri.map(i => ci.map(j => G0[i][j]));
-		const R = ri.length, C = ci.length, w = (i, j, P) => w0(ri[i], ci[j], P), col = (i, j, P) => c0(ri[i], ci[j], P), cen = cenOf(G), at = (i, j) => G[i][wr ? (j % C + C) % C : cl(j, 0, C - 1)];
 		const f = ok < 0 ? -1 : 1, base = this.p.length / 3, W = wr ? C + 1 : C; let v = 0;
 		for (let i = 0; i < R; i++) {
 			if (i) { const a = cen[i], b = cen[i - 1]; v += max(.002, wr ? hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : hypot(...[0, 1, 2].map(q => G[i][C >> 1][q] - G[i - 1][C >> 1][q]))); } let u = 0;
-			for (let j = 0; j < W; j++) { const P = at(i, j), n = nr[ri[i] * C0 + ci[j % C]]; if (j) { const a = at(i, j - 1); u += hypot(P[0] - a[0], P[1] - a[1], P[2] - a[2]); } this.push(P, [n[0] * f, n[1] * f, n[2] * f], u, v, col(i, j % C, P), w(i, j % C, P)); }
+			for (let j = 0; j < W; j++) { const P = at(i, j), n = nr[i * C + j % C]; if (j) { const a = at(i, j - 1); u += hypot(P[0] - a[0], P[1] - a[1], P[2] - a[2]); } this.push(P, [n[0] * f, n[1] * f, n[2] * f], u, v, col(i, j % C, P), w(i, j % C, P)); }
 		}
 		const t = (a, b, c) => f > 0 ? this.ix.push(a, b, c) : this.ix.push(a, c, b);
 		for (let i = 0; i < R - 1; i++) for (let j = 0; j < W - 1; j++) { const a = base + i * W + j, b = a + 1, c = a + W, d = c + 1; t(a, b, d); t(a, d, c); }
@@ -83,18 +75,52 @@ class Skin {
 		return this.grid(G, { c, w: W, cap1: .0015 });
 	}
 	/** любая геометрия Kit на одной кости (или с весами по точке) */
-	kit(g, W) { const A = g.attributes, f = typeof W === 'function' ? W : () => W; for (let i = 0; i < A.position.count; i++) { const G = (a, n) => Array.from({ length: n }, (_, q) => a.array[i * n + q]), P = G(A.position, 3), m = G(A.mr, 2); this.ix.push(this.push(P, G(A.normal, 3), ...G(A.uv, 2), [G(A.color, 3), m[0], m[1]], f(P))); } return this; }
+	kit(g, W) { this.imp = 1; const A = g.attributes, f = typeof W === 'function' ? W : () => W; for (let i = 0; i < A.position.count; i++) { const G = (a, n) => Array.from({ length: n }, (_, q) => a.array[i * n + q]), P = G(A.position, 3), m = G(A.mr, 2); this.ix.push(this.push(P, G(A.normal, 3), ...G(A.uv, 2), [G(A.color, 3), m[0], m[1]], f(P))); } return this; }
 	/** затенение складок и стыков: сумма перекрытий от соседних точек */
-	shade(R = .11, F = 1) {
+	shade(ao, R = .11, F = 1) {
+		if (ao) { for (let i = 0; i < ao.length; i++) for (let q = 0; q < 3; q++) this.c[i * 3 + q] *= ao[i]; return ao; } ao = new Float32Array(this.p.length / 3);
 		const p = this.p, n = this.n, N = p.length / 3, ar = new Float32Array(N), ix = this.ix; for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3], ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], s = hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 6; ar[ix[i]] += s; ar[ix[i + 1]] += s; ar[ix[i + 2]] += s; }
 		const H = new Map(), key = (x, y, z) => (x + 40) * 10000 + (y + 40) * 100 + z + 40; for (let i = 0; i < N; i++) { const k = key(floor(p[i * 3] / R), floor(p[i * 3 + 1] / R), floor(p[i * 3 + 2] / R)); let a = H.get(k); if (!a) H.set(k, a = []); a.push(i); }
 		for (let i = 0; i < N; i++) {
 			const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], a = n[i * 3], b = n[i * 3 + 1], c = n[i * 3 + 2], X = floor(x / R), Y = floor(y / R), Z = floor(z / R); let o = 0;
 			for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (let w = -1; w < 2; w++) { const L = H.get(key(X + u, Y + v, Z + w)); if (L) for (const j of L) { const dx = p[j * 3] - x, dy = p[j * 3 + 1] - y, dz = p[j * 3 + 2] - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > R * R || d2 < 1e-7) continue; const d = sqrt(d2), h = (dx * a + dy * b + dz * c) / d; if (h > .12) o += ar[j] * h * (1 - d / R) / (d2 + ar[j] + .0004); } }
-			const k = mix(.34, 1, exp(-o * 1.15 * F)); this.c[i * 3] *= k; this.c[i * 3 + 1] *= k; this.c[i * 3 + 2] *= k;
+			const k = ao[i] = mix(.34, 1, exp(-o * 1.15 * F)); this.c[i * 3] *= k; this.c[i * 3 + 1] *= k; this.c[i * 3 + 2] *= k;
 		}
-		return this;
+		return ao;
 	}
+	/** упростить: стягиваем рёбра там, где форма, веса и цвет меняются меньше всего. targets по убыванию; возвращает [{id: взятые вершины, n, ix}] */
+	slim(targets) {
+		const out = [], N = this.p.length / 3, p = this.p, C = this.c, n = Float32Array.from(this.n), wd = new Int32Array(N), H = new Map(), G = [], D = [0, 1, 2]; for (let i = 0; i < N; i++) { const k = Math.round(p[i * 3] * 2e4) + 40000 + (Math.round(p[i * 3 + 1] * 2e4) + 40000) * 131072 + (Math.round(p[i * 3 + 2] * 2e4) + 40000) * 131072 * 65536 * 2; let g = H.get(k); if (g === undefined) { H.set(k, g = G.length); G.push([]); } wd[i] = g; G[g].push(i); }
+		let ix = Int32Array.from(this.ix), nt = ix.length / 3, target = targets[0]; const M = G.length, Q = new Float64Array(M * 10), W = new Float32Array(M * NB), X = new Float64Array(M * 3), im = new Float32Array(M), F = [0, 0, 0, 0], h0 = [0, 0, 0, 0];
+		for (let g = 0; g < M; g++) { const i = G[g][0]; for (let q = 0; q < 3; q++) X[g * 3 + q] = p[i * 3 + q]; for (let k = 0; k < 4; k++) W[g * NB + this.si[i * 4 + k]] += this.sw[i * 4 + k]; let h = 0; for (const b of [ARM[0] + HAN, ARM[1] + HAN, FI1, FI2, THU]) h += W[g * NB + b]; let o = 0; for (const j of G[g]) o = max(o, this.im[j]); im[g] = o * (1 + h * 7 + (X[g * 3 + 1] > 1.53 ? .8 : 0)); }
+		const plane = (g, a, b, c, d, w) => { const v = [a, b, c, d]; let k = g * 10; for (let i = 0; i < 4; i++) for (let j = i; j < 4; j++) Q[k++] += v[i] * v[j] * w; };
+		const nrm = (a, b, c, o) => { a *= 3; b *= 3; c *= 3; const ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = sqrt(x * x + y * y + z * z), m = l || 1; o[0] = x / m; o[1] = y / m; o[2] = z / m; o[3] = l; return o; };
+		const snap = () => { const id = new Int32Array(N).fill(-1), v = [], nn = [], x = []; for (const i of ix) { if (id[i] < 0) { id[i] = v.length; v.push(i); nn.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]); } x.push(id[i]); } out.push({ id: v, n: nn, ix: x }); };
+		const HS = 1 << 16, hk = new Float64Array(HS), hc = new Uint8Array(HS), st = new Int32Array(M + 1), edge = new Uint8Array(M), busy = new Uint8Array(M), to = new Int32Array(N), mark = new Int32Array(M); let mk = 0;
+		for (let pass = 0; pass < 90; pass++) {
+			if (nt <= target) { snap(); if (out.length === targets.length) return out; target = targets[out.length]; }
+			// треугольники у каждой точки и счёт рёбер
+			st.fill(0); hk.fill(-1); hc.fill(0); edge.fill(0); busy.fill(0); to.fill(-1); for (let t = 0; t < ix.length; t++) st[wd[ix[t]] + 1]++; for (let g = 0; g < M; g++) st[g + 1] += st[g]; const ls = new Int32Array(ix.length), at = st.slice(); for (let t = 0; t < ix.length; t++) ls[at[wd[ix[t]]]++] = t - t % 3;
+			for (let t = 0; t < ix.length; t += 3) { const a = wd[ix[t]], b = wd[ix[t + 1]], c = wd[ix[t + 2]]; for (let q = 0; q < 3; q++) { const u = q === 0 ? a : q === 1 ? b : c, v = q === 0 ? b : q === 1 ? c : a, k = u < v ? u * 65536 + v : v * 65536 + u; let h = (u + v) * 7919 + u * v * 31 & HS - 1; while (hk[h] !== -1 && hk[h] !== k) h = h + 1 & HS - 1; hk[h] = k; hc[h]++; } if (!pass) { nrm(a, b, c, F); const d = -(F[0] * X[a * 3] + F[1] * X[a * 3 + 1] + F[2] * X[a * 3 + 2]); plane(a, F[0], F[1], F[2], d, 1); plane(b, F[0], F[1], F[2], d, 1); plane(c, F[0], F[1], F[2], d, 1); } }
+			for (let h = 0; h < HS; h++) if (hc[h] === 1) { const a = floor(hk[h] / 65536), b = hk[h] % 65536; edge[a] = edge[b] = 1; if (!pass) { let t = 0; for (let e = st[a]; e < st[a + 1]; e++) { t = ls[e]; if (wd[ix[t]] === b || wd[ix[t + 1]] === b || wd[ix[t + 2]] === b) break; } nrm(wd[ix[t]], wd[ix[t + 1]], wd[ix[t + 2]], F); const ex = X[b * 3] - X[a * 3], ey = X[b * 3 + 1] - X[a * 3 + 1], ez = X[b * 3 + 2] - X[a * 3 + 2]; let x = ey * F[2] - ez * F[1], y = ez * F[0] - ex * F[2], z = ex * F[1] - ey * F[0]; const l = hypot(x, y, z) || 1; x /= l; y /= l; z /= l; const d = -(x * X[a * 3] + y * X[a * 3 + 1] + z * X[a * 3 + 2]); plane(a, x, y, z, d, 1.5); plane(b, x, y, z, d, 1.5); } }
+			// цена каждого стягивания u -> v
+			const cs = [], cu = [], cv = []; for (let h = 0; h < HS; h++) { const c = hc[h]; if (!c) continue; const a = floor(hk[h] / 65536), b = hk[h] % 65536, i = G[a][0] * 3, j = G[b][0] * 3; let dw = 0, dc = 0, dn = 0, ln = 0; for (let q = 0; q < NB; q++) dw += abs(W[a * NB + q] - W[b * NB + q]); for (let q = 0; q < 3; q++) { dc += abs(C[i + q] - C[j + q]) / (.04 + C[i + q] + C[j + q]); dn += n[i + q] * n[j + q]; ln += (X[a * 3 + q] - X[b * 3 + q]) ** 2; } const add = (dw * .006) ** 2 + (dc * .0035) ** 2 + ((1 - dn) * .0025) ** 2 + ln * .0009;
+				for (let s = 0; s < 2; s++) { const u = s ? b : a, v = s ? a : b; if (edge[u] && c !== 1) continue; const x = X[v * 3], y = X[v * 3 + 1], z = X[v * 3 + 2], U = u * 10, V = v * 10, e = (Q[U] + Q[V]) * x * x + (Q[U + 4] + Q[V + 4]) * y * y + (Q[U + 7] + Q[V + 7]) * z * z + Q[U + 9] + Q[V + 9] + 2 * ((Q[U + 1] + Q[V + 1]) * x * y + (Q[U + 2] + Q[V + 2]) * x * z + (Q[U + 3] + Q[V + 3]) * x + (Q[U + 5] + Q[V + 5]) * y * z + (Q[U + 6] + Q[V + 6]) * y + (Q[U + 8] + Q[V + 8]) * z); cs.push((e + add) * im[u]); cu.push(u); cv.push(v); } }
+			const sm2 = Float64Array.from(cs.filter((_, i) => i % 8 === 0)).sort(), stop = sm2[min(sm2.length - 1, floor(sm2.length * .33))], od = []; for (let i = 0; i < cs.length; i++) if (cs[i] <= stop) od.push(i); od.sort((a, b) => cs[a] - cs[b]); let left = nt;
+			for (const o of od) {
+				if (left <= target) break; const u = cu[o], v = cv[o]; if (busy[u] || busy[v]) continue;
+				const m = mk += 2; for (let e = st[u]; e < st[u + 1]; e++) for (let q = 0; q < 3; q++) mark[wd[ix[ls[e] + q]]] = m; let sh = 0; for (let e = st[v]; e < st[v + 1]; e++) for (let q = 0; q < 3; q++) { const g = wd[ix[ls[e] + q]]; if (mark[g] === m && g !== u && g !== v) { sh++; mark[g] = m + 1; } } if (sh > (edge[u] ? 1 : 2)) continue;
+				const mp = []; let ok = true; for (const i of G[u]) { let j = -1, used = false; for (let e = st[u]; e < st[u + 1]; e++) { const t = ls[e]; if (ix[t] !== i && ix[t + 1] !== i && ix[t + 2] !== i) continue; used = true; for (let q = 0; q < 3; q++) if (wd[ix[t + q]] === v) j = ix[t + q]; } if (used && j < 0) { ok = false; break; } if (used) mp.push(i, j); } if (!ok) continue; let gone = 0;
+				for (let e = st[u]; e < st[u + 1]; e++) { const t = ls[e], a = wd[ix[t]], b = wd[ix[t + 1]], c = wd[ix[t + 2]]; if (a === v || b === v || c === v) { gone++; continue; } nrm(a, b, c, F); nrm(a === u ? v : a, b === u ? v : b, c === u ? v : c, h0); if (h0[3] < 1e-8 || F[0] * h0[0] + F[1] * h0[1] + F[2] * h0[2] < .45) { ok = false; break; } } if (!ok) continue;
+				for (const w of [u, v]) for (let e = st[w]; e < st[w + 1]; e++) for (let q = 0; q < 3; q++) busy[wd[ix[ls[e] + q]]] = 1;
+				for (let k = 0; k < mp.length; k += 2) { const i = mp[k] * 3, j = mp[k + 1] * 3; to[mp[k]] = mp[k + 1]; for (const q of D) n[j + q] += n[i + q] * .6; const l = hypot(n[j], n[j + 1], n[j + 2]) || 1; for (const q of D) n[j + q] /= l; } for (let q = 0; q < 10; q++) Q[v * 10 + q] += Q[u * 10 + q]; left -= gone;
+			}
+			let w = 0; for (let t = 0; t < ix.length; t += 3) { const a = to[ix[t]] < 0 ? ix[t] : to[ix[t]], b = to[ix[t + 1]] < 0 ? ix[t + 1] : to[ix[t + 1]], c = to[ix[t + 2]] < 0 ? ix[t + 2] : to[ix[t + 2]]; if (wd[a] !== wd[b] && wd[b] !== wd[c] && wd[c] !== wd[a]) { ix[w++] = a; ix[w++] = b; ix[w++] = c; } } if (w === ix.length) break; ix = ix.slice(0, w); nt = w / 3; for (let g = 0; g < M; g++) if (G[g].length > 1) { const k = G[g].filter(i => to[i] < 0); if (k.length) G[g] = k; }
+		}
+		while (out.length < targets.length) snap(); return out;
+	}
+	/** взять отобранные вершины в новую кожу */
+	pick({ id, n, ix }) { const S = new Skin(); S.n = n; S.ix = ix; for (const i of id) for (const [A, B, k] of [[S.p, this.p, 3], [S.u, this.u, 2], [S.c, this.c, 3], [S.m, this.m, 2], [S.si, this.si, 4], [S.sw, this.sw, 4]]) for (let q = 0; q < k; q++) A.push(B[i * k + q]); return S; }
 	geo() { const g = new T.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new T.Float32BufferAttribute(a, k)); f('position', this.p, 3); f('normal', this.n, 3); f('uv', this.u, 2); f('color', this.c, 3); f('mr', this.m, 2); g.setAttribute('skinIndex', new T.Uint8BufferAttribute(this.si, 4)); f('skinWeight', this.sw, 4); g.setIndex(this.ix); return g; }
 }
 
@@ -113,11 +139,11 @@ const PAL = [
 	{ jac: '#7c8894', pan: '#56606b', ves: '#3a424b', pou: '#4a545f', hel: '#8b96a1', glo: '#2a3038', boo: '#2b2d31', bal: '#3a444f', band: '#2174b4', web: '#2c343e', pack: '#4a5767', lens: '#20344a' },
 	{ jac: '#7a6a46', pan: '#514630', ves: '#3f3a26', pou: '#544a30', hel: '#6d6040', glo: '#3b2f22', boo: '#33271c', bal: '#4a3e2a', band: '#c95f14', web: '#322c1e', pack: '#5a4e33', lens: '#3a2a16' }
 ];
-const cache = new Map();
+const cache = new Map(), SHAPE = [], LODT = globalThis.LODT || [6400, 3000]; // треугольников вблизи и вдали
 /** фигура: команда 0/1, вариант 0..2 */
 export function soldierGeo(team, va) {
 	const key = team * 8 + va; if (cache.has(key)) return cache.get(key);
-	const K = new Skin(), pal = PAL[team], seed = team * 7.3 + va * 3.1, C = {}; for (const k in pal) C[k] = lin(pal[k]);
+	const K = new Skin(), pal = PAL[team], seed = va * 3.1, C = {}; for (const k in pal) C[k] = lin(pal[k]);
 	/** ткань: пятна выцветания, грязь снизу; d: тень складки */
 	const cloth = (c, ro = .93, d = 0, P) => { const n = noi(P[0] * 14 + seed, P[1] * 14, P[2] * 14 + 9) * .6 + noi(P[0] * 38, P[1] * 38 + seed, P[2] * 38) * .4, m = (.84 + n * .32) * (1 - d) * (P[1] < .5 ? mix(.8, 1, sm(.05, .5, P[1])) : 1); return [[c[0] * m, c[1] * m, c[2] * m], ro, 0]; };
 	const M = (c, ro = .9, me = 0) => (i, j, P) => { const m = .92 + noi(P[0] * 30, P[1] * 30, P[2] * 30 + seed) * .16; return [[c[0] * m, c[1] * m, c[2] * m], ro, me]; };
@@ -141,8 +167,8 @@ export function soldierGeo(team, va) {
 		const ring = (t, off, C2, wr) => { const [c, U, V] = fr(t), [, ra, rf, rb] = RT(t); return Array.from({ length: C2 }, (_, j) => { const th = j / C2 * PI * 2, d = off + (wr ? fold(t, th) : 0), x = cos(th) * (ra + d), y = sin(th) * ((sin(th) > 0 ? rf : rb) + d); return [c.x + U.x * x + V.x * y, c.y + U.y * x + V.y * y, c.z + U.z * x + V.z * y]; }); };
 		const wA = t => along(t, [[-.09, CHE], [-.045, a + CLA], [.0, a + SHO], [.075, a + UAR], [A1 - .055, a + UAR], [A1, a + ELB], [A1 + .055, a + FAR], [2, a + FAR]]);
 		const ts = [-.07, -.04, -.01, .02, .05, .08, .11, .15, .19, .215, .238, .258, .276, .293, .31, .33, .355, .38, .405, .43, .455, .475, .495, .524], CA = 11;
-		K.grid(ts.map(t => ring(t, 0, CA, t < .46)), { w: i => wA(ts[i]), c: (i, j, P) => cloth(C.jac, .92, cl(-fold(ts[i], j / CA * PI * 2) * 45, -.05, .3) + (i > 22 ? .25 : 0), P) });
-		const bt = [.112, .114, .148, .182, .184], bo = [-.003, .0045, .006, .0045, -.003]; K.grid(bt.map((t, i) => ring(t, bo[i], 12)), { w: i => wA(bt[i]), c: M(C.band, .75) });
+		K.grid(ts.map(t => ring(t, 0, CA, t < .46)), { im: P => { const t = hypot(P[0] - S.x, P[1] - S.y, P[2] - S.z); return t > .07 && t < .23 ? 9 : 1; }, w: i => wA(ts[i]), c: (i, j, P) => cloth(C.jac, .92, cl(-fold(ts[i], j / CA * PI * 2) * 45, -.05, .3) + (i > 22 ? .25 : 0), P) });
+		const bt = [.112, .114, .148, .182, .184], bo = [-.003, .006, .0075, .006, -.003]; K.grid(bt.map((t, i) => ring(t, bo[i], 12)), { im: 400, w: i => wA(bt[i]), c: M(C.band, .75) });
 		// карман на плече
 		{ const [c, U, V] = fr(.06), o = U.clone().multiplyScalar(-1).addScaledVector(V, -.1).normalize(); if (o.x * s < 0) o.multiplyScalar(-1); const q = c.clone().addScaledVector(o, .076), up = d1.clone().negate(); K.pouch(q.toArray(), o.toArray(), up.toArray(), .062, .072, .012, M(C.pou), wA(.06)); }
 		// перчатка
@@ -189,7 +215,7 @@ export function soldierGeo(team, va) {
 	}
 	// ---- ремень с подсумками
 	const onT = (t, y, off = 0) => surf(TOR, t, y, off), nT = (t, y) => surfN(TOR, t, y), up = [0, 1, 0], wv = P => torW(P);
-	K.grid([[-.024, .004], [-.021, .015], [.021, .015], [.024, .004]].map(([d, o]) => ringY(TOR, .985 + d, 20, o)), { w: [[PEL, .85], [SPI, .15]], c: M(C.web, .8) });
+	K.grid([[-.024, .004], [-.021, .015], [.021, .015], [.024, .004]].map(([d, o]) => ringY(TOR, .985 + d, 20, o)), { im: 400, w: [[PEL, .85], [SPI, .15]], c: M(C.web, .8) });
 	K.pouch(onT(PI / 2, .985, .012), nT(PI / 2, .985), up, .062, .05, .01, M([.05, .052, .055], .45, .5), [[PEL, .85], [SPI, .15]]);
 	const belt = (t, w, h, d, y = .955, c = C.pou) => { const P = onT(t, y, .008), N = nT(t, y), W = [[PEL, 1]]; N[1] = 0; K.pouch(P, N, up, w, h, d, M(c), W).pouch([P[0] + N[0] * d * .3, y + h * .3, P[2] + N[2] * d * .3], N, up, w * 1.05, h * .42, d * .76, M(c.map(v => v * .86)), W); };
 	belt(PI * .82, .07, .11, .045); belt(PI * 1.22, .12, .13, .06, .945); belt(PI * 1.72, .085, .1, .05); if (va === 1) belt(PI * 1.47, .15, .11, .055, .96);
@@ -233,9 +259,9 @@ export function soldierGeo(team, va) {
 		// каска: край выше над ушами, ниже на затылке
 		const full = va === 2, a = .118, bf = .126, bb = .142, top = 1.808, RH = 8, CH = 22, rim = t => { const s = sin(t), c = abs(cos(t)); return s > 0 ? mix(full ? 1.645 : 1.672, 1.69, s ** 1.5) : mix(full ? 1.645 : 1.672, full ? 1.605 : 1.628, (-s) ** .7); }, he = (t, v, off = 0) => { const y0 = rim(t), ang = v * PI / 2, r = cos(ang) ** .82, y = y0 + (top - y0) * sin(ang) ** 1.02, fl = 1 + .035 * (1 - v) ** 6; return [(a + off) * r * fl * spw(cos(t), 2.15), y + off * sin(ang), .0 - ((sin(t) > 0 ? bf : bb) + off) * r * fl * spw(sin(t), 2.1)]; };
 		const hv = [0, .07, .2, .36, .53, .71, .88], G = [Array.from({ length: CH }, (_, j) => { const P = he(j / CH * PI * 2, 0); return [P[0] * .68, P[1] + .03, P[2] * .7]; }), Array.from({ length: CH }, (_, j) => { const P = he(j / CH * PI * 2, 0); return [P[0] * .965, P[1] - .002, P[2] * .965]; }), ...hv.map((v, i) => Array.from({ length: CH }, (_, j) => { const t = j / CH * PI * 2; return he(t, v, i > 1 ? .0025 * ridge(t * 3 + v * 5 + noi(cos(t) * 2, v * 4, sin(t) * 2 + seed) * 3) : 0); }))];
-		K.grid(G, { w: HW, c: (i, j, P) => i < 2 ? M(C.web)(i, j, P) : cloth(C.hel, .88, i === 2 ? .18 : 0, P), cap1: .004, out: P => [P[0], P[1] - 1.66, P[2]] });
+		K.grid(G, { im: 5, w: HW, c: (i, j, P) => i < 2 ? M(C.web)(i, j, P) : cloth(C.hel, .88, i === 2 ? .18 : 0, P), cap1: .004, out: P => [P[0], P[1] - 1.66, P[2]] });
 		// резинка-лента с цветом команды, рельсы, крепление, подсумок-противовес
-		K.grid([[.15, .001], [.17, .0055], [.29, .0055], [.31, .001]].map(([v, o]) => Array.from({ length: CH }, (_, j) => he(j / CH * PI * 2, v, o))), { w: HW, c: (i, j, P) => { const t = j % CH, bk = t > 13 && t < 20; return M(bk || t === 2 || t === 9 ? C.band : C.web, .8)(i, j, P); } });
+		K.grid([[.15, .001], [.17, .0055], [.29, .0055], [.31, .001]].map(([v, o]) => Array.from({ length: CH }, (_, j) => he(j / CH * PI * 2, v, o + .002))), { im: 400, w: HW, c: (i, j, P) => { const t = j % CH, bk = t > 13 && t < 20; return M(bk || t === 2 || t === 9 ? C.band : C.web, .8)(i, j, P); } });
 		K.pouch(he(PI / 2, .42, -.002), [0, .45, -1], up, .046, .05, .013, M([.05, .052, .055], .5, .3), HW).pouch(he(-PI / 2, .3, -.004), [0, .3, 1], up, .075, .062, .024, M(C.pou), HW);
 		if (!full) for (const s of [-1, 1]) {
 			const e = [], kk = new Kit(), dk = ['#1b1e22', .6, .1]; K.pouch(he(s > 0 ? 0 : PI, .1, -.004), [s, .1, 0], up, .1, .022, .014, M([.03, .032, .035], .55, .2), HW);
@@ -245,7 +271,7 @@ export function soldierGeo(team, va) {
 		// ремешок под подбородком
 		for (const s of [-1, 1]) { const P0 = [s * .083, 1.655, .02], P1 = [s * .062, 1.555, -.03], P2 = [0, 1.518, -.072], Gs = []; for (let i = 0; i < 7; i++) { const v = i / 6, q = [0, 1, 2].map(c => (1 - v) ** 2 * P0[c] + 2 * v * (1 - v) * P1[c] + v * v * P2[c]); const w = .0075; Gs.push([[q[0] + s * .006, q[1], q[2] - w], [q[0] + s * .008, q[1] - .002 - v * .003, q[2] + w]]); } K.grid(Gs, { wrap: false, out: P => [P[0], -.05, 0], w: HW, c: M(C.web) }); }
 	}
-	K.shade(); const g = K.geo(); g.computeBoundingSphere(); cache.set(key, g); return g;
+	const SH = SHAPE[va] ||= {}; SH.ao = K.shade(SH.ao); SH.lod ||= K.slim(LODT); const g = K.pick(SH.lod[0]).geo(); g.computeBoundingSphere(); g.userData.far = K.pick(SH.lod[1]).geo(); g.userData.far.boundingSphere = g.boundingSphere; cache.set(key, g); return g;
 }
 
 // ====================================================== анимация ======================================================
@@ -305,6 +331,7 @@ export class Body {
 		this.q = this.b.map(() => Q4()); this.p = BP.map(v => v.clone());
 		const inv = BP.map(v => new T.Matrix4().makeTranslation(-v.x, -v.y, -v.z)); this.sk = new T.Skeleton(this.b, inv);
 		const g = soldierGeo(team, this.va), m = this.mesh = new T.SkinnedMesh(g, mat('cloth')); m.bind(this.sk, new T.Matrix4()); m.boundingSphere = new T.Sphere(V3(0, .95, 0), 1.7); m.castShadow = m.receiveShadow = true; this.root.add(m);
+		this.near = g; this.cd = 0; this.lo = false; m.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements, p = this.p[CHE]; this.cd = hypot(e[12] - p.x, e[13] - p.y, e[14] - p.z) / (c.projectionMatrix.elements[5] * .7 || 1); }; // расстояние с учётом увеличения прицела
 		this.gun = new T.Mesh(undefined, mat('gun')); this.gun.castShadow = this.gun.receiveShadow = true; this.root.add(this.gun); this.mag = new T.Mesh(undefined, mat('gun')); this.mag.castShadow = true; this.mag.visible = false; this.root.add(this.mag); this.nade = new T.Mesh(undefined, mat('gun')); this.nade.castShadow = true; this.nade.visible = false; this.root.add(this.nade);
 		this.muzzle = V3(); this.eject = V3(); this.palm = V3(); this.held = ''; this.fp = V3(); this.fq = Q4(); this.fe = V3(); this.lp = V3(); this.lq = Q4(); this.fl = FLM.map(() => V3()); this.gunId = ''; this.J = new Float64Array(54); this.Jv = new Float64Array(54);
 		this.ft = [0, 1].map(k => ({ k, x: 0, y: 0, z: 0, yaw: 0, pit: 0, st: 0, fx: 0, fy: 0, fz: 0, fw: 0, fp: 0, u0: 0, t: 0, dur: .3, rx: 0, ry: 0, rz: 0, slip: 0 }));
@@ -328,9 +355,11 @@ export class Body {
 		if (this.rag) this.reset();
 		dt = min(dt, .1); this.pose(e, dt, id, time); this.write(); this.keep(dt);
 	}
+	/** вдали лёгкая сетка */
+	detail() { const lo = this.cd > (this.lo ? 17 : 20); if (lo !== this.lo) { this.lo = lo; this.mesh.geometry = lo ? this.near.userData.far : this.near; } }
 	/** запомнить суставы и их скорости: из них стартует падение */
 	keep(dt) { const J = this.J, v = this.Jv; for (let i = 0; i < 18; i++) { const { b, p } = JB[i]; t1.subVectors(p, BP[b]).applyQuaternion(this.q[b]).add(this.p[b]); for (let a = 0; a < 3; a++) { const n = t1.getComponent(a), k = i * 3 + a; if (dt > 1e-4) v[k] = this.fresh ? 0 : mix(v[k], (n - J[k]) / dt, .6); J[k] = n; } } this.fresh = false; }
-	write() { for (let i = 0; i < NB; i++) this.b[i].matrixWorld.compose(this.p[i], this.q[i], ONE); this.mesh.position.set(this.p[PEL].x, this.p[PEL].y - .95, this.p[PEL].z); }
+	write() { this.detail(); for (let i = 0; i < NB; i++) this.b[i].matrixWorld.compose(this.p[i], this.q[i], ONE); this.mesh.position.set(this.p[PEL].x, this.p[PEL].y - .95, this.p[PEL].z); }
 
 	// ---------- ноги ----------
 	gait(e, dt, y0) {
@@ -707,7 +736,7 @@ export class Phys {
 	ray(ox, oy, oz, dx, dy, dz, mx = 1e3) {
 		let best = mx, hit = null; for (const b of this.rb) { if (b.gun || b.mag) continue; const px = ox - b.p.x, py = oy - b.p.y, pz = oz - b.p.z, tc = -(px * dx + py * dy + pz * dz); if (tc < -b.rad || tc - b.rad > best) continue; const cc = px * px + py * py + pz * pz - tc * tc; if (cc > b.rad * b.rad) continue; const R = b.R, H = b.half, a = R[0] * px + R[3] * py + R[6] * pz, c = R[1] * px + R[4] * py + R[7] * pz, e = R[2] * px + R[5] * py + R[8] * pz, u = R[0] * dx + R[3] * dy + R[6] * dz, v = R[1] * dx + R[4] * dy + R[7] * dz, w = R[2] * dx + R[5] * dy + R[8] * dz; let t0 = -1e9, t1_ = 1e9, k = 0; const slab = (o, d, h, i) => { if (abs(d) < 1e-9) { if (abs(o) > h) t1_ = -1e9; return; } let p = (-h - o) / d, q = (h - o) / d; if (p > q) { const r = p; p = q; q = r; } if (p > t0) { t0 = p; k = i; } if (q < t1_) t1_ = q; }; slab(c, v, H[1], 1); if (b.cyl) { const A = u * u + w * w, B = a * u + e * w, C = a * a + e * e - H[0] * H[0], D = B * B - A * C; if (D < 0 || A < 1e-9 && C > 0) continue; if (A > 1e-9) { const s = sqrt(D), p = (-B - s) / A, q = (-B + s) / A; if (p > t0) { t0 = p; k = 0; } if (q < t1_) t1_ = q; } } else { slab(a, u, H[0], 0); slab(e, w, H[2], 2); } if (t0 > t1_ || t0 < 0 || t0 >= best) continue; best = t0; hit = b; HN[0] = k; HN[1] = a + u * t0; HN[2] = c + v * t0; HN[3] = e + w * t0; }
 		if (!hit) return null; const b = hit, k = HN[0], R = b.R, u = k === 1 ? 0 : b.cyl ? HN[1] / b.half[0] : k === 0 ? sign(HN[1]) : 0, v = k === 1 ? sign(HN[2]) : 0, w = k === 1 ? 0 : b.cyl ? HN[3] / b.half[0] : k === 2 ? sign(HN[3]) : 0, x = ox + dx * best, y = oy + dy * best, z = oz + dz * best;
-		return { t: best, mat: b.mat, kind: b.kind, nx: R[0] * u + R[1] * v + R[2] * w, ny: R[3] * u + R[4] * v + R[5] * w, nz: R[6] * u + R[7] * v + R[8] * w, push: (ix, iy, iz) => { const l = hypot(ix, iy, iz) || 1, j = min(l <= 1.5 ? 7 : l * 2.4, 5.5 * b.m) / l; b.wake(); b.imp(x - b.p.x, y - b.p.y, z - b.p.z, ix * j, iy * j, iz * j); if (b.kind === 'fuel' && ++b.hits >= 3 && !b.fuse) b.fuse = .05; } };
+		return { t: best, mat: b.mat, kind: b.kind, nx: R[0] * u + R[1] * v + R[2] * w, ny: R[3] * u + R[4] * v + R[5] * w, nz: R[6] * u + R[7] * v + R[8] * w, push: (ix, iy, iz) => { const l = hypot(ix, iy, iz) || 1, j = min(l <= 1.5 ? 7 : l * 2.4, 5.5 * b.m) / l; b.wake(); b.imp(x - b.p.x, y - b.p.y, z - b.p.z, ix * j, iy * j, iz * j); if (b.kind === 'fuel' && !b.fuse) b.fuse = .05; } };
 	}
 	pop(b) { b.fuse = 0; if (b.kind !== 'fuel') return; const { x, y, z } = b.p; b.kind = 'burnt'; b.wake(); b.v.set(hsh(x, 1, 1) * 3 - 1.5, 5.5, hsh(z, 2, 1) * 3 - 1.5); b.w.set(hsh(x, z, 1) * 10 - 5, 2, hsh(z, x, 2) * 10 - 5); if (this.onFuel) this.onFuel(x, y, z); }
 	/** взрыв: раскидывает предметы и тела, поджигает соседние бочки */

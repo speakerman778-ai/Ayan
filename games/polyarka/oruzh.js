@@ -333,13 +333,13 @@ function fuse(P, y, r, len, col) {
 	const o = r + 4; l.tr(0, 0, 0, 0, -.8, 0, () => { l.ext('x', col, [[-10, y + 19.4, 1], [6, y + 20.6, 4], [o - 3, y + 11, 7], [o + .6, y - 6, 8], [o + .4, y - len, 3], [o - 1.4, y - len, .5], [o - 1.2, y - 6, 8], [o - 5, y + 9.4, 7], [5, y + 18.6, 4], [-10, y + 17.6]], 12, .7); if (!lo) for (const s of [-1, 1]) l.ext('x', col, [[-9, y + 19], [5, y + 19, 2], [8, y + 16], [5, y + 11, 2], [-9, y + 11]], 1.4, .4, s * 6.4); });
 	// шплинт сквозь головку и кольцо
 	g.rod(N_.za, [[-13, 1.2], [12, 1.2]], [0, y + 13, 0], 'x', lo ? 6 : 8); if (!lo) { g.rod(N_.za, [[-20, 0], [-19.6, .9], [-13, 1.1]], [0, y + 13, 1], 'x', 6); g.rod(N_.za, [[9.4, 2.2], [13, 2.2]], [0, y + 13, 0], 'x', 8); }
-	const R = 13, n = lo ? 8 : 26, ux = .83, uz = -.55; g.tube(N_.za, Array.from({ length: n }, (_, i) => { const a = i / n * PI * 2, d = R + Math.cos(a) * R; return [12.4 + ux * d, y + 13 + Math.sin(a) * R, uz * d]; }), lo ? 1.3 : 1.15, lo ? 3 : 7, n, true); P.ring0 = [12.4 + ux * R, y + 13, uz * R];
+	const R = 13, n = lo ? 8 : 26, ux = .72, uz = -.69; g.tube(N_.za, Array.from({ length: n }, (_, i) => { const a = i / n * PI * 2, d = R + Math.cos(a) * R; return [12.4 + ux * d, y + 13 + Math.sin(a) * R, uz * d]; }), lo ? 1.3 : 1.15, lo ? 3 : 7, n, true); P.ring0 = [12.4 + ux * R, y + 13, uz * R];
 }
 const NB = {
 	frag(P) { // чугунная рубашка бочонком: восемь долей, четыре ряда
 		const b = P.body, lo = b.lo, pt = lo ? 2 : 6, seg = 8 * pt, f = y => 28.5 * Math.pow(Math.max(.05, 1 - Math.pow(Math.abs((y + 3) / 33.5), 2.5)), .5), R = [], ring = (y, k, gr) => R.push(Array.from({ length: seg }, (_, i) => { const a = (i + .5) / seg * PI * 2, m = i % pt, r = f(y) * k * (m === 0 ? gr : 1); return [Math.cos(a) * r, y, Math.sin(a) * r]; }));
 		ring(-34, .92, 1); for (let j = 0; j < 4; j++) { const y = -31.5 + j * 14.6; if (j) ring(y - 1.3, .9, .97); if (lo) { ring(y + .8, 1, .87); ring(y + 11.2, 1, .87); } else for (const [d, k] of [[.4, .955], [1.7, 1], [6, 1.012], [10.3, 1], [11.6, .955]]) ring(y + d, k, .885); } ring(28, 1, 1); b.loft(N_.ol, R, 1, (j, i) => i % pt === 0 ? 0 : .5);
-		b.rod(N_.och, [[25.6, 17.6], [28.6, 14.6], [31, 13.4]], [0, 0, 0], 'y', lo ? 19 : 28, { nw: 1 }); fuse(P, 30, 25, 46, N_.lv); P.prims = [{ c: [0, -3, 0], h: [27.5, 32, 27.5], r: 25, rx: 0 }]; P.fit = { p: [-34, -38, 76], F: [.16, .34, -.93], N: [.97, .24, 0], thumb: [-17, 24, 24] };
+		b.rod(N_.och, [[25.6, 17.6], [28.6, 14.6], [31, 13.4]], [0, 0, 0], 'y', lo ? 19 : 28, { nw: 1 }); fuse(P, 30, 25, 46, N_.lv); P.prims = [{ c: [0, -3, 0], h: [27.5, 32, 27.5], r: 25, rx: 0 }]; P.fit = { p: [-50, -42, 78], F: [.16, .34, -.93], N: [.97, .24, 0], thumb: [-17, 24, 24] };
 	},
 	smoke(P) { // жестяной баллон с закатанными краями, сверху и снизу отверстия для дыма
 		const b = P.body, lo = b.lo, s = lo ? 31 : 40;
@@ -347,7 +347,7 @@ const NB = {
 		b.rod(N_.wh, [[17, lo ? 29.9 : 29.15], [33, lo ? 29.9 : 29.15]], [0, 0, 0], 'y', s, { nw: 1 }); if (!lo) b.rod(N_.wh, [[11, 29.15], [13.6, 29.15]], [0, 0, 0], 'y', s, { nw: 1 });
 		for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .1, c = Math.cos(a) * 20, d = Math.sin(a) * 20; if (!lo) b.rod(N_.za, [[54.3, 4.8], [55, 4.6], [55, 3.4]], [c, 0, d], 'y', 12); b.rod(M.ho, [[55.1, 3.8], [55.2, 0]], [c, 0, d], 'y', lo ? 12 : 12, { nw: 1 }); }
 		for (let i = 0; i < 6; i++) b.tr(0, -48, 0, 0, i * PI / 3 + .3, 0, () => b.rod(M.ho, [[lo ? 29.6 : 29.1, 3.6], [lo ? 29.7 : 29.2, 0]], [0, 0, 0], 'x', 10, { nw: 1 }));
-		fuse(P, 54, 25, 66, N_.lv); P.prims = [{ c: [0, -5, 0], h: [29.4, 61, 29.4], r: 29.4, rx: 0 }]; P.fit = { p: [-45, -38, 76], F: [.22, .3, -.93], N: [.98, .2, .05], thumb: [0, 22, 30] };
+		fuse(P, 54, 25, 66, N_.lv); P.prims = [{ c: [0, -5, 0], h: [29.4, 61, 29.4], r: 29.4, rx: 0 }]; P.fit = { p: [-63, -42, 78], F: [.22, .3, -.93], N: [.98, .2, .05], thumb: [0, 22, 30] };
 	},
 	flash(P) { // гранёная труба с прорезями, внутри тёмный заряд
 		const b = P.body, lo = b.lo, ap = 20, w = 2 * ap * Math.tan(PI / 8), oc = (r) => Array.from({ length: 8 }, (_, i) => { const a = (i + .5) * PI / 4; return [Math.cos(a) * r, Math.sin(a) * r, 1]; }), R = ap / Math.cos(PI / 8);
@@ -355,7 +355,7 @@ const NB = {
 		if (lo) { b.ext('y', N_.fs, oc(R), 108, 0, -3); for (let i = 0; i < 8; i++) b.tr(0, 0, 0, 0, i * PI / 4, 0, () => { for (const y of [-26, 22]) { const n = [1, 0, 0], x = ap + .3; b.quad(M.ho, [x, y - 16, -3], [x, y + 16, -3], [x, y + 16, 3], [x, y - 16, 3], n, n, n, n, 0, 0, 0, 0); } }); }
 		else for (let i = 0; i < 8; i++) b.tr(0, 0, 0, 0, i * PI / 4, 0, () => { const h = w / 2 + .3, sl = y => [[3.4, y - 17, 3.2], [3.4, y + 17, 3.2], [-3.4, y + 17, 3.2], [-3.4, y - 17, 3.2]]; b.ext('x', N_.fs, [[h, -56], [h, 50], [-h, 50], [-h, -56]], 2.4, .5, ap - 1.2, { holes: [sl(-25), sl(20)], hseg: 4 }); });
 		b.ext('y', N_.fs, oc(R + 1.8), 10, 1.4, -61); b.ext('y', N_.fs, oc(R + 1.8), 9, 1.4, 53); b.ext('y', N_.bl, oc(R + .5), 5, .4, 45);
-		fuse(P, 57, 19, 74, N_.lv); P.prims = [{ c: [0, -4, 0], h: [20.6, 61, 20.6], r: 20, rx: 0 }]; P.fit = { p: [-37, -38, 78], F: [.17, .3, -.93], N: [.98, .2, .05], thumb: [2, 20, 24] };
+		fuse(P, 57, 19, 74, N_.lv); P.prims = [{ c: [0, -4, 0], h: [20.6, 61, 20.6], r: 20, rx: 0 }]; P.fit = { p: [-52, -42, 80], F: [.17, .3, -.93], N: [.98, .2, .05], thumb: [2, 20, 24] };
 	},
 	fire(P) { // короткая бутылка тёмного стекла, жидкость до плеч, в горле тряпка
 		const b = P.body, lo = b.lo, s = lo ? 28 : 40, nw = { nw: 1 };
@@ -366,7 +366,7 @@ const NB = {
 		// фитиль: скрученная тряпка, конец обожжён
 		const k = P.wick, C = [[0, 96, 0, 8.6, 8], [0, 106, 0, 9.4, 8.6], [.4, 111, .2, 12.6, 11.2], [1.4, 117, .6, 10.6, 8.6], [3.4, 125, 1.4, 11.4, 6.6], [6.6, 133, 2.4, 9.6, 6.4], [10, 141, 3, 9.8, 4.6], [13, 148, 3.4, 7.6, 3.8], [15, 154, 3.6, 4.4, 2.4]], sg = lo ? 7 : 20, rg = C.map(([x, y, z, a, c], j) => { const tw = j * .32; return Array.from({ length: sg }, (_, i) => { const t = i / sg * PI * 2, w = 1 + (lo ? 0 : .17 * Math.sin(t * 5 + j * 1.3) + .1 * Math.sin(t * 3 - j)), X = Math.cos(t) * a * w, Z = Math.sin(t) * c * w; return [x + X * Math.cos(tw) - Z * Math.sin(tw), y + (lo ? 0 : 1.2 * Math.sin(t * 3 + j)), z + X * Math.sin(tw) + Z * Math.cos(tw)]; }); });
 		k.loft(N_.ra, rg.slice(0, 7), 0); k.loft(N_.ch, rg.slice(6), 2); P.tip = [15, 154, 3.6]; if (!lo) { k.loft(N_.ra, [[13, 111.5], [15.4, 108], [16.2, 101], [15.2, 95]].map(([r, y], j) => Array.from({ length: 14 }, (_, i) => { const t = -2.3 + i / 13 * 1.5, w = r + 1.3 * Math.sin(i * 1.9) * (j / 3); return [Math.cos(t) * w, y - (j === 3 ? 3 * noise(i * .7, 1, 2) : 0), Math.sin(t) * w]; }).concat(Array.from({ length: 14 }, (_, i) => { const t = -.8 - i / 13 * 1.5, w = r - 1.2 + 1.3 * Math.sin((13 - i) * 1.9) * (j / 3); return [Math.cos(t) * w, y - (j === 3 ? 3 * noise((13 - i) * .7, 1, 2) : 0), Math.sin(t) * w]; }))), 2); }
-		P.prims = [{ c: [0, -14, 0], h: [31.2, 52, 31.2], r: 31.2, rx: 0 }]; P.fit = { p: [-47, -40, 76], F: [.22, .3, -.93], N: [.98, .2, .05], thumb: [2, 18, 32] };
+		P.prims = [{ c: [0, -14, 0], h: [31.2, 52, 31.2], r: 31.2, rx: 0 }]; P.fit = { p: [-65, -44, 78], F: [.22, .3, -.93], N: [.98, .2, .05], thumb: [2, 18, 32] };
 	},
 };
 const NP = ['body', 'wick', 'lever', 'ring'], NC = new Map(), nbuild = (kind, lo) => { const P = {}; for (const n of NP) P[n] = new K(lo); (NB[kind] || NB.frag)(P); return P; };
@@ -523,15 +523,15 @@ const CFG = {
 // ---------- бросок: дорожка предмета в осях камеры [с, x,y,z, rx,ry,rz, стоп] ----------
 const TK = {
 	pin: { L: [[.10, -.16, -.40, -.28, .4, .1, .2, 1], [.33, -.060, -.082, -.355, .18, -.34, .05, 1], [.40, -.060, -.082, -.355, .18, -.34, .05, 1], [.50, -.118, -.080, -.350, .24, -.12, .22], [.63, -.262, .022, -.335, .70, .15, .42, 1], [.76, -.064, .040, -.54, -.30, 0, .04], [.84, -.015, -.045, -.57, -.95, -.1, -.06], [1.12, -.02, -.26, -.44, -1.3, -.1, -.1, 1]],
-		P: [[.10, -.11, -.44, -.31, .4, .1, .2, 1], [.33, -.034, -.100, -.42, .18, -.30, .05, 1], [.40, -.034, -.100, -.42, .18, -.30, .05, 1], [.50, -.068, -.094, -.41, .24, -.12, .2], [.63, -.128, .040, -.37, .7, .3, .4, 1], [.76, -.030, .070, -.56, -.30, 0, .04], [.84, -.005, -.04, -.59, -.95, -.1, -.06], [1.12, -.01, -.28, -.5, -1.3, -.1, -.1, 1]] },
+		P: [[.10, -.11, -.44, -.31, .4, .1, .2, 1], [.33, -.034, -.100, -.42, .18, -.30, .05, 1], [.40, -.034, -.100, -.42, .18, -.30, .05, 1], [.50, -.068, -.094, -.41, .24, -.12, .2], [.63, -.108, .036, -.38, .7, .3, .4, 1], [.76, -.030, .070, -.56, -.30, 0, .04], [.84, -.005, -.04, -.59, -.95, -.1, -.06], [1.12, -.01, -.28, -.5, -1.3, -.1, -.1, 1]] },
 	fire: { L: [[.10, -.16, -.46, -.28, .3, .1, .2, 1], [.36, -.078, -.138, -.37, .10, .04, .04, 1], [.66, -.074, -.134, -.37, .08, .02, .02], [.84, -.262, .000, -.34, .72, .2, .45, 1], [.96, -.066, .018, -.54, -.25, 0, .04], [1.04, -.015, -.06, -.57, -.9, -.1, -.06], [1.34, -.02, -.28, -.44, -1.3, -.1, -.1, 1]],
-		P: [[.10, -.11, -.50, -.31, .3, .1, .2, 1], [.36, -.040, -.150, -.43, .10, .04, .04, 1], [.66, -.038, -.146, -.43, .08, .02, .02], [.84, -.130, .020, -.35, .75, .3, .42, 1], [.96, -.034, .045, -.56, -.25, 0, .04], [1.04, -.005, -.05, -.59, -.9, -.1, -.06], [1.34, -.01, -.30, -.5, -1.3, -.1, -.1, 1]] },
+		P: [[.10, -.11, -.50, -.31, .3, .1, .2, 1], [.36, -.040, -.150, -.43, .10, .04, .04, 1], [.66, -.038, -.146, -.43, .08, .02, .02], [.84, -.112, .012, -.38, .75, .3, .42, 1], [.96, -.034, .045, -.56, -.25, 0, .04], [1.04, -.005, -.05, -.59, -.9, -.1, -.06], [1.34, -.01, -.30, -.5, -1.3, -.1, -.1, 1]] },
 };
 /** плавный проход по точкам: скорость в точках не гаснет, если нет отметки «стоп» */
 const trk = (K, t, o) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], d = b[0] - a[0], u = clamp((t - a[0]) / d), u2 = u * u, u3 = u2 * u, A = K[i - 1], B = K[i + 2]; for (let k = 0; k < 6; k++) { const ma = a[7] || !A ? 0 : (b[k + 1] - A[k + 1]) / (b[0] - A[0]) * d, mb = b[7] || !B ? 0 : (B[k + 1] - a[k + 1]) / (B[0] - a[0]) * d; o[k] = (2 * u3 - 3 * u2 + 1) * a[k + 1] + (u3 - 2 * u2 + u) * ma + (3 * u2 - 2 * u3) * b[k + 1] + (u3 - u2) * mb; } return o; };
 /** указательный палец продет в кольцо, остальные в кулаке; в осях предмета */
 const HOOK = { f: [[.03, .16, .52, .42], [0, 1.28, 1.62, .9], [-.03, 1.32, 1.6, .9], [-.08, 1.36, 1.55, .9]], t: { q: basis([-.66, .12, -.74], [.1, -.75, -.65]), a: [.35, .75] } };
-function hook(c) { const q = basis([-.55, .04, -.83], [-.76, -.40, .5]), j = fk(HOOK).C[0], m = v3().lerpVectors(j[1], j[2], .86); return { p: v3(...c).sub(m.applyQuaternion(q)).multiplyScalar(.001), q, h: poseQ(HOOK) }; }
+function hook(c) { const q = basis([-.69, .06, -.72], [-.62, -.42, .56]), j = fk(HOOK).C[0], m = v3().lerpVectors(j[1], j[2], .86); return { p: v3(...c).sub(m.applyQuaternion(q)).multiplyScalar(.001), q, h: poseQ(HOOK) }; }
 // Дорожки перезарядки. g: положение оружия [доля, x,y,z, rx,ry,rz]; L: левая рука [доля, хват, сдвиг предмета x,y,z(мм), наклон rx, rz]; mag: где магазин; ev: события
 const POUCH = { L: [-.17, -.40, -.27], P: [-.10, -.44, -.31] };
 const RL = {
@@ -581,7 +581,7 @@ export class View {
 		for (const n in P.geo) { const m = r.m[n] = new T.Mesh(P.geo[n], this.mat('gun')); m.visible = false; m.frustumCulled = false; this.obj.add(m); r.ms.push(m); } return r;
 	}
 	/** хват зажигалки и её место у фитиля */
-	liGrip() { return this.lg ||= (() => { const G = fit({ s: 1, p: [30, -64, 70], F: [-.2, .34, -.92], N: [-.95, -.28, 0], prims: [{ c: [0, -16, 0], h: [12, 30, 5.6], r: 4, rx: 0 }], thumb: [6, 17, 7], tp: [.3, -.75, -.55] }); return { G, gi: G.q.clone().invert(), q: new T.Quaternion().setFromEuler(new T.Euler(0, -.25, .55)), f: v3(-.003, .038, 0) }; })(); }
+	liGrip() { return this.lg ||= (() => { const G = fit({ s: 1, p: [39, -74, 72], F: [-.2, .34, -.92], N: [-.95, -.28, 0], prims: [{ c: [0, -16, 0], h: [12, 30, 5.6], r: 4, rx: 0 }], thumb: [6, 17, 7], tp: [.3, -.75, -.55] }); return { G, gi: G.q.clone().invert(), q: new T.Quaternion().setFromEuler(new T.Euler(0, -.25, .55)), f: v3(-.003, .038, 0) }; })(); }
 	nadeGrip() { for (const k in TOSS) this.nadeKit(k); this.liGrip(); }
 	/** выстрел: толчок, затвор, гильза */
 	shot(id = this.id) {
@@ -603,7 +603,7 @@ const f = c.f, q = Math.min(1, this.shN / 6); this.shN++; this.heat[id] = Math.m
 		if (t < .20) { this.pch(w); this.mix(w, w2, ease((t - .10) / .10)); } else { w.p.copy(w2.p); w.q.copy(w2.q); w.h = w2.h; const r = ease((t - J.out - .09) / (J.T - J.out - .09)); if (r > 0) this.mix(w, this.at(w2, 'fore'), r, -.03); }
 		if (this.nA < .1 && this.nT > this.nA + .02) { this.at(w2, 'fore'); this.mix(w, w2, 1 - ease(this.nA / .1)); } // показ с середины: рука сперва уходит с цевья
 		if (t < J.out) { for (const m of N.ms) this.stick(m, w, G, N.gi); if (N.tip && t > .57) { const m = N.m.body; this.flame = this.fv.copy(N.tip).applyQuaternion(m.quaternion).add(m.position); } n.lv.copy(N.m.body.position); n.lq.copy(N.m.body.quaternion); }
-		else { for (const m of N.ms) m.visible = false; const l = N.m.lever, u = t - J.out; if (l && u < .3) { l.visible = true; l.position.copy(n.lv); l.position.x -= .55 * u; l.position.y += .9 * u - 4.9 * u * u; l.position.z -= 1.1 * u; l.quaternion.copy(n.lq).multiply(this.q[1].setFromEuler(this.e.set(u * 14, 0, u * 9))); } } // рычаг отлетает
+		else { for (const m of N.ms) m.visible = false; const l = N.m.lever, u = t - J.out; if (l && u < .2) { l.visible = true; l.position.copy(n.lv); l.position.x -= 1.5 * u; l.position.y += .7 * u - 4.9 * u * u; l.position.z -= 1.1 * u; l.quaternion.copy(n.lq).multiply(this.q[1].setFromEuler(this.e.set(u * 14, 0, u * 9))); } } // рычаг отлетает
 	}
 	/** правая рука в броске: снимает кольцо или подносит зажигалку. true, если уже на рукояти */
 	tossR(w, w2, t) {
@@ -616,7 +616,7 @@ const f = c.f, q = Math.min(1, this.shN / 6); this.shN++; this.heat[id] = Math.m
 		} else {
 			const L = this.liGrip(), G = L.G, on = .36, off = .66; if (t > .94) return; n.hp.set(P ? .10 : .17, -.42, -.24); if (t < .15) { w2.p.copy(n.hp); w2.q.copy(w.q); w2.h = G.h; this.mix(w, w2, ease(t / .15)); return; }
 			// зажигалка: огонёк у кончика фитиля
-			n.rq.copy(b.quaternion).multiply(L.q); n.rp.copy(L.f).applyQuaternion(n.rq).negate().add(n.v.copy(N.tip).applyQuaternion(b.quaternion).add(b.position)); const a = ease((t - on - .05) / .10) * (1 - ease((t - .58) / .08)); n.rp.x += .020 * (1 - a); n.rp.y -= .012 * (1 - a);
+			n.rq.copy(b.quaternion).multiply(L.q); n.rp.copy(L.f).applyQuaternion(n.rq).negate().add(n.v.copy(N.tip).applyQuaternion(b.quaternion).add(b.position)); const a = ease((t - on) / .10) * (1 - ease((t - .62) / .06)); n.rp.x += .020 * (1 - a); n.rp.y -= .012 * (1 - a);
 			w2.p.copy(G.p).applyQuaternion(n.rq).add(n.rp); w2.q.copy(n.rq).multiply(G.q); w2.h = G.h; const f = t < off ? ease((t - .15) / (on - .15)) : 1 - ease((t - off) / .15);
 			if (t < .81) { n.hq.copy(w2.q); w.p.copy(n.hp); w.q.copy(n.hq); w.h = G.h; this.mix(w, w2, f); this.stick(this.li, w, G, L.gi); this.lf.visible = t > .42 && t < off; this.lf.scale.set(1, .85 + .25 * Math.sin(t * 70) * Math.sin(t * 43), 1); this.lf.rotation.z = -.5; } else { w2.p.copy(n.hp); this.mix(w2, w, ease((t - .81) / .13)); w.p.copy(w2.p); w.q.copy(w2.q); w.h = w2.h; }
 		}
