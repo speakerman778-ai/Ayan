@@ -1,6 +1,8 @@
 // Последний проход: свечение, точный AgX Blender (LUT), контраст, резкость, виньетка
 import * as THREE from 'three';
+import {uskorit} from './bystro.js';
 export const makePost = (r, W, H, lutData, opt = {}) => {
+  uskorit(r);
   const lt = new THREE.Data3DTexture(lutData, 48, 48, 48); lt.format = THREE.RGBAFormat; lt.minFilter = lt.magFilter = THREE.LinearFilter; lt.wrapS = lt.wrapT = lt.wrapR = THREE.ClampToEdgeWrapping; lt.needsUpdate = true;
   const rt = (w, h, s = 0) => new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: s, depthBuffer: w === W, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false});
   const A = rt(W, H, window.MSAA ?? 4), B = [270, 135, 68, 34].map((w) => [rt(w, Math.round(w * 16 / 9)), rt(w, Math.round(w * 16 / 9))]), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), S = new THREE.Scene(), C = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; S.add(q);
