@@ -53,11 +53,28 @@ class Side {
 		if (v) { B(-L / 2, L / 2, w / 2, .3, 1.05); B(-L / 2, L / 2 - 1.05, w / 2, 1.05, 2.25); } else { B(-L / 2, L / 2, w / 2, .25, .92); B(-1.75, .85, w / 2 - .12, .92, 1.46); }
 		this.dec('car', x, z, { type, paint, ry: (ax === 'x' ? Math.PI / 2 : 0) + (flip ? Math.PI : 0) });
 	}
+	// ---- живые источники (рисует effekt.js) и предметы к ним. Все новые коробки hide:true, чтобы не сдвинуть раскладку света
+	/** источник: dx, dz отражаются вместе с половиной */
+	fx(kind, x, z, o = {}) { const q = { kind, x: O(x * this.sx), z: O(z * this.sz), ...o }; if (o.dx) q.dx = O(o.dx * this.sx); if (o.dz) q.dz = O(o.dz * this.sz); this.m.fx.push(q); }
+	/** горящая бочка с дровами; ry: где лежат дрова (0 = +X) */
+	fbar(x, z, ry = 0, s = 1.05) { this.b(x, z, .6, .6, .9, 'steel', '#6d3d25', 0, { hide: true }); this.dec('firebarrel', x, z, { ry }); this.fx('fire', x, z, { y: .62, s, light: 1 }); }
+	/** сгоревшая легковая: тлеет мотор, над ней чёрный дым; s: высота пламени, 0 = только дым */
+	wreck(x, z, ax, flip, s = .5) { const f = flip ? -1 : 1, B = (l0, l1, hw, y0, y1) => { if (f < 0) [l0, l1] = [-l1, -l0]; const o = { hide: true }; ax === 'x' ? this.box(x + l0, x + l1, z - hw, z + hw, y0, y1, 'steel', '#5a3a28', o) : this.box(x - hw, x + hw, z + l0, z + l1, y0, y1, 'steel', '#5a3a28', o); };
+		B(-2.2, 2.2, .88, .12, .9); B(-1.75, .85, .7, .9, 1.4); this.dec('burnt', x, z, { ry: (ax === 'x' ? Math.PI / 2 : 0) + (flip ? Math.PI : 0) }); const X = ax === 'x' ? x + f * 1.55 : x, Z = ax === 'x' ? z : z + f * 1.55; if (s) this.fx('fire', X, Z, { y: .9, s, light: .55 }); this.fx('chimney', ax === 'x' ? x + f * .6 : x, ax === 'x' ? z : z + f * .6, { y: 1.3, s: .9, k: .9 }); }
+	/** тлеющий мусорный бак */
+	trash(x, z, ry = 0) { this.b(x, z, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true }); this.dec('trash', x, z, { ry, tint: '#3f6b4b' }); this.fx('chimney', x, z, { y: 1, s: .45, k: .55 }); }
+	/** искрящий щиток на стене; y: середина */
+	spark(x, z, y, ry, every) { this.dec('sparkbox', x, z, { y, ry }); this.fx('sparks', x + Math.sin(ry) * .26 + Math.cos(ry) * .08, z + Math.cos(ry) * .26 - Math.sin(ry) * .08, { y: O(y - 1.05), every }); }
+	/** люк с паром */
+	hatch(x, z, s = .8) { this.dec('hatch', x, z, { ry: x }); this.fx('steam', x, z, { y: .05, dx: .1, dy: 1, dz: 0, s }); }
+	mist(x, z, r, h, d) { this.fx('mist', x, z, { r, h, d }); }
 }
-function make(o, rot, half, once) {
-	const m = { ghosts: [], boxes: [], lamps: [], props: [], decor: [], paths: [], snow: 0, fall: 0, wind: 0, indoor: false, ...o };
+/** halfB, onceB: добавка в самом конце, чтобы старые предметы не поменяли случайный вид */
+function make(o, rot, half, once, halfB, onceB) {
+	const m = { fx: [], ghosts: [], boxes: [], lamps: [], props: [], decor: [], paths: [], snow: 0, fall: 0, wind: 0, indoor: false, ...o };
 	half(new Side(m, 1, 1, 0)); half(new Side(m, -1, rot ? -1 : 1, 1)); once(new Side(m, 1, 1, 0));
 	m.sites.forEach((s, i) => { m.boxes.push({ x0: O(s.x - .85), x1: O(s.x + .85), y0: 0, y1: 2.1, z0: O(s.z - .85), z1: O(s.z + .85), m: 'gen', tint: '#ffffff', hide: true }); m.decor.push({ kind: 'gen', x: s.x, z: s.z, ry: 0, i }); });
+	if (halfB) { halfB(new Side(m, 1, 1, 0)); halfB(new Side(m, -1, rot ? -1 : 1, 1)); } if (onceB) onceB(new Side(m, 1, 1, 0));
 	return m;
 }
 const team = (x, z = 0, dz = 2.7) => [-1, 1].map(s => [0, 1, 2, 3].map(i => ({ x: O(s * (x - (i % 2) * 1.5)), z: O(z + (i - 1.5) * dz) })));
@@ -69,7 +86,7 @@ const stanciya = make({
 	sites: [{ x: 0, z: -14.5, name: 'север' }, { x: 0, z: 14.5, name: 'юг' }], spawns: team(27),
 	vias: [[-17, -7.6], [17, 7.6], [-20.2, -16.9], [20.2, 16.9], [0, -4.2], [0, 4.2], [-18.4, 8], [18.4, -8], [-3.6, 0], [3.6, 0]],
 	sun: { dir: [-.80, .235, .55], color: [7.2, 3.5, 1.45], soft: .02 }, sky: { top: [.13, .22, .46], hor: [.86, .52, .42], gnd: [.3, .3, .38] },
-	fog: { color: '#b9a3ab', d: .009 }, exposure: 1.0, snow: 1, fall: .35, wind: .5, ground: { a: 'snow', b: 'snowt' },
+	fog: { color: '#b9a3ab', d: .009, vol: .0055, hk: .28, amt: .5, ray: 1 }, exposure: 1.0, snow: 1, fall: .35, wind: .5, ground: { a: 'snow', b: 'snowt' },
 	paths: [[[-27, -6], [-20, -8.4], [-12, -11.5], [0, -14]], [[27, 6], [20, 8.4], [12, 11.5], [0, 14]], [[-26, 7], [-18, 9], [-8, 11], [0, 14]], [[26, -7], [18, -9], [8, -11], [0, -14]], [[-18, 0], [0, 2.8], [18, 0]], [[0, -14], [1, -5], [3, 0], [-1, 5], [0, 14]]]
 }, true, S => {
 	// вагончики: А длинный с перегородкой, Б короткий; входят и выходят на разные стороны
@@ -107,6 +124,14 @@ const stanciya = make({
 	for (const x of [-1.3, 1.3]) for (const z of [-1.3, 1.3]) S.b(x, z, .28, .28, 3.4, 'steel', '#b8452f', .42, { hide: true }); S.dec('mast', 0, 0, { y: .42, h: 27, w: 2.6 });
 	S.ghost(-.5, .5, -.5, .5, 9, 27, 'steel', '#b8452f'); S.dec('far', 0, 0, { set: 'polar' }); S.dec('radome', -44, -31, { r: 6 }); S.dec('turbine', 43, -40, { h: 26, ry: .6 }); S.dec('turbine', 52, -22, { h: 26, ry: .6 }); S.dec('farhut', -40, 12, { w: 14, d: 7, h: 5, tint: ORG }); S.dec('farhut', 41, 14, { w: 9, d: 16, h: 6, tint: BLU });
 	S.dec('tankv', 40, -8, { r: 4.5, h: 7 }); S.dec('tankv', 40, 2.6, { r: 4.5, h: 7 }); S.dec('wind', -9, -21.8, { h: 5 });
+}, S => {
+	S.fbar(-12.4, -13.9, 2.4); S.wreck(17.4, -20.9, 'x', true);
+	S.fx('chimney', -9.55, -3.98, { y: 3.95, s: .5, k: .3 }); // печь в длинном вагончике
+	S.fx('steam', 1.4, -2.4, { y: 3.3, dx: .15, dy: -.35, dz: 1, s: .7 }); S.dec('leak', 1.4, -2.6, { y: 3.35 }); S.fx('steam', 8, -6.8, { y: 4, dx: .1, dy: 1, dz: 0, s: .5 }); S.hatch(-15.6, -.6, .7);
+	S.spark(-14.5, -8.41, 1.75, Math.PI, 5); S.dec('scorch', 22.4, -5.2, { r: 1.5 }); S.dec('scorch', -9.2, -10.4, { r: 1.1 });
+	S.mist(-22.5, -13.6, 7, .8, .3); S.mist(13, -14.5, 6.5, .7, .25); S.mist(-3, -20, 5.5, .7, .3); S.mist(24.5, -7, 5.5, .7, .25);
+}, S => {
+	S.dec('flue', -43, 12, { y: 5.9, h: 1.7, r: .16 }); S.fx('chimney', -43, 12, { y: 7.7, s: 1.2, k: .2 }); S.dec('flue', 41, 9.5, { y: 6.9, h: 1.7, r: .16 }); S.fx('chimney', 41, 9.5, { y: 8.7, s: 1.2, k: .3 });
 });
 
 // ================= 2. ПОРТ: пасмурно, туман, мокрый асфальт =================
@@ -116,7 +141,7 @@ const port = make({
 	sites: [{ x: 0, z: -12.6, name: 'причал' }, { x: 0, z: 15.4, name: 'склад' }], spawns: team(29.4),
 	vias: [[-20, -18.4], [20, -18.4], [-17.5, 0], [17.5, 0], [-5.4, .5], [5.4, .5], [-16, 18.4], [16, 18.4], [-12, 9], [12, 9]],
 	sun: { dir: [.35, .85, .4], color: [.42, .44, .47], soft: .5 }, sky: { top: [.62, .66, .72], hor: [.5, .54, .6], gnd: [.14, .15, .17] },
-	fog: { color: '#8d969e', d: .017 }, exposure: 1.4, snow: .25, fall: .2, wind: .3, ground: { a: 'asph', b: 'snowt' },
+	fog: { color: '#8d969e', d: .017, vol: .013, hk: .14, amt: .8, ray: .35 }, exposure: 1.4, snow: .25, fall: .2, wind: .3, ground: { a: 'asph', b: 'snowt' },
 	paths: [[[-31, -9.8], [31, -9.8]], [[-31, 9.6], [31, 9.6]], [[-27, 9], [-27, -9]], [[27, 9], [27, -9]], [[-7, 9], [-6.8, -9]], [[7, 9], [6.8, -9]]]
 }, false, S => {
 	const s = S.i;
@@ -155,6 +180,12 @@ const port = make({
 	S.dec('crane', 0, -12.6, { h: 10.5, w: 11.4, d: 9.6 }); S.ghost(-6.2, 6.2, -17.8, -17, 9.6, 10.6, 'steel', '#c79a35'); S.ghost(-6.2, 6.2, -8.2, -7.4, 9.6, 10.6, 'steel', '#c79a35'); S.ghost(-3, 3, -15, -10, 11, 14.5, 'steel', '#c79a35');
 	S.b(0, 8.2, 2.2, .7, 1.05, 'sand', '#fff', 0, { hide: true }); S.dec('sand', 0, 8.2, { ax: 'x', len: 2.2, h: 1.05 }); S.dec('gates', 0, 22, { w: 4, h: 3.6, ry: Math.PI });
 	S.dec('far', 0, 0, { set: 'port' });
+}, S => {
+	S.fbar(20.9, -6.2, -.6); S.fbar(18.2, 12.6, 2.4); S.wreck(30.8, 17.8, 'z', true, 0); S.trash(31.1, -15, -Math.PI / 2);
+	S.hatch(6.9, 1.2, .9); S.hatch(27, -5.6, .7); S.spark(12.69, 14.9, 2.05, -Math.PI / 2, 4); S.dec('scorch', 15.9, -11.2, { r: 1.4 }); S.dec('scorch', 9.4, 12.9, { r: 1.1, y: .001 });
+	S.mist(10, -20, 7.5, 1.1, .5); S.mist(24, -14, 7, 1, .45); S.mist(28.5, 0, 6.5, .9, .4); S.mist(13, -1, 7, .8, .35); S.mist(8, 8.5, 5.5, .7, .3); S.mist(22, 18.6, 7, 1, .45);
+}, S => {
+	S.fx('chimney', -26, -29.5, { y: 20.6, s: 2.4, k: .55 }); S.mist(0, -19.5, 6, 1.1, .5); S.mist(0, -6, 5, .7, .3); // труба судна
 });
 
 // ================= 3. ДВОР: спальный район, солнечное зимнее утро =================
@@ -164,7 +195,7 @@ const dvor = make({
 	sites: [{ x: 0, z: -14, name: 'парковка' }, { x: 0, z: 14, name: 'площадка' }], spawns: team(29.2),
 	vias: [[-22, -11], [22, -11], [-7.4, 1], [7.4, 1], [-22, 10], [22, 10], [-12.9, -2.4], [12.9, -2.4], [-13, 19.6], [13, 19.6]],
 	sun: { dir: [.52, .43, .74], color: [5.6, 4.75, 3.75], soft: .012 }, sky: { top: [.2, .36, .72], hor: [.62, .72, .86], gnd: [.4, .42, .48] },
-	fog: { color: '#c3d0de', d: .006 }, exposure: .92, snow: .9, fall: 0, wind: .15, ground: { a: 'snow', b: 'snowt' },
+	fog: { color: '#c3d0de', d: .006, vol: .0045, hk: .32, amt: .45, ray: 1.1 }, exposure: .92, snow: .9, fall: 0, wind: .15, ground: { a: 'snow', b: 'snowt' },
 	paths: [[[-31, -9.6], [31, -9.6]], [[-24, -18.2], [24, -18.2]], [[-26, 9], [-26, -10]], [[26, 9], [26, -10]], [[-26, 8.6], [0, 9.4], [26, 8.6]], [[-5.6, -9], [-5.4, 9]], [[5.6, -9], [5.4, 9]], [[0, 9], [0, 14]], [[12.9, -9], [12.9, 3]], [[-12.9, -9], [-12.9, 3]]]
 }, false, S => {
 	const s = S.i;
@@ -212,6 +243,14 @@ const dvor = make({
 	S.box(-2.2, 2.2, 8.6, 8.8, 0, .95, 'wood', '#c0803c'); S.dec('playwall', 0, 8.7, { w: 4.4, h: .95 }); S.dec('spring', 2.9, 17.2, {}); S.dec('carousel', -4.6, 17.6, { r: 1 }); S.b(-4.6, 17.6, 1.5, 1.5, .4, 'steel', '#b04a34', 0, { hide: true });
 	S.dec('panel', 0, 52, { len: 62, fl: 5, ry: Math.PI, far: 1, box: 12 }); S.ghost(-31, 31, 52, 64, 0, 14.6, 'plast', PAN); S.dec('panel', 48, -4, { len: 46, fl: 9, ry: -Math.PI / 2, far: 1, box: 12, tint: '#b9c4cc' }); S.dec('panel', -48, 2, { len: 46, fl: 5, ry: Math.PI / 2, far: 1, box: 12, tint: '#cdbfa6' }); S.ghost(48, 60, -27, 19, 0, 25.8, 'plast', PAN); S.ghost(-60, -48, -21, 25, 0, 14.6, 'plast', PAN);
 	S.dec('far', 0, 0, { set: 'town' });
+}, S => {
+	S.fbar(16.9, 1.4, .5); S.wreck(13.4, -15.6, 'x', true, .6); S.trash(30.9, -16.4, 0);
+	S.dec('flue', 24.4, -3.6, { y: 3.26, h: 1.3 }); S.fx('chimney', 24.4, -3.6, { y: 4.7, s: .5, k: .08 });
+	S.fx('steam', 15.6, 5.2, { y: 2.6, dx: 0, dy: -.4, dz: 1, s: .7 }); S.dec('leak', 15.6, 5.15, { y: 2.78 }); S.hatch(11.4, 7.3, .9); S.hatch(3.6, -7.4, .7);
+	S.spark(3.21, -1.5, 1.75, Math.PI / 2, 5); S.dec('scorch', 25.4, -8.4, { r: 1.3 }); S.dec('scorch', 7.4, 6.6, { r: 1.1 });
+	S.mist(27, 13, 7, .9, .22); S.mist(14.5, 12.5, 6.5, .8, .2); S.mist(27, -14, 6, .8, .2); S.mist(17.5, -17.5, 6, .7, .18); S.mist(8, 20.5, 5.5, .9, .25);
+}, S => {
+	S.fx('chimney', -84, -20, { y: 62.5, s: 4, k: .2 }); S.mist(0, 15, 6, .8, .2); // труба котельной за домами
 });
 
 // ================= 4. АНГАР: внутри склада, солнце через световые окна =================
@@ -220,7 +259,7 @@ const angar = make({
 	sites: [{ x: 0, z: -9.6, name: 'офис' }, { x: 0, z: 12, name: 'ворота' }], spawns: team(27.4),
 	vias: [[-14, -18.6], [14, -18.6], [-19, -.8], [19, -.8], [-10.4, -.6], [10.4, -.6], [-15, 10], [15, 10], [-14, 20.2], [14, 20.2]],
 	sun: { dir: [.42, .80, .43], color: [6.4, 5.5, 4.3], soft: .012 }, sky: { top: [.34, .5, .85], hor: [.7, .78, .9], gnd: [.2, .2, .2] },
-	fog: { color: '#8f959b', d: .007 }, exposure: 1.35, indoor: true, snow: 0, fall: 0, wind: 0, ground: { a: 'floor', b: 'floor' },
+	fog: { color: '#8f959b', d: .007, vol: .0085, hk: .03, amt: .35, ray: 1.9 }, exposure: 1.35, indoor: true, snow: 0, fall: 0, wind: 0, ground: { a: 'floor', b: 'floor' },
 	paths: [[[-29, 8], [29, 8]], [[-29, -5.6], [29, -5.6]], [[-19, -18], [-19, 18]], [[19, -18], [19, 18]], [[0, -6], [0, 8]]]
 }, false, S => {
 	const s = S.i;
@@ -262,6 +301,14 @@ const angar = make({
 	S.dec('forklift', 0, 3.6, { ry: Math.PI / 2 }); S.box(-1.1, 1.0, 3, 4.2, .1, 1.05, 'steel', '#c79a35', { hide: true }); S.box(-.9, .5, 3.05, 4.15, 1.05, 2.1, 'steel', '#c79a35', { hide: true });
 	S.b(0, -4.6, 2.4, 1, 1.1, 'wood', '#b89c72', 0, { hide: true }); S.dec('pallets', 0, -4.6, { nx: 2, nz: 1, h: 1.1, load: 'sack' }); S.b(0, -.7, 2.3, 1.4, 1.2, 'wood', '#b89c72', 0, { hide: true }); S.dec('pallets', 0, -.7, { nx: 2, nz: 1, h: 1.2, load: 'box' });
 	S.b(0, 18.6, 2.6, 1, 1.05, 'wood', '#b89c72', 0, { hide: true }); S.dec('pallets', 0, 18.6, { nx: 2, nz: 1, h: 1.05, load: 'sack' }); S.dec('gates', 0, 21, { w: 4.4, h: 4.6, ry: Math.PI }); S.dec('beamcrane', 0, 0, { y: 7.4, z0: -21, z1: 21 }); S.dec('trusses', 0, 0, { y: 8.4 });
+}, S => {
+	S.fbar(12.1, 13.2, -.4, .95);
+	S.b(15.45, -10.6, .56, 1.1, .8, 'steel', '#b5532a', 0, { hide: true }); S.dec('coilheater', 15.45, -10.6, { ry: 0 }); // тепловая пушка дует в проход
+	S.spark(8.6, 7.62, 1.95, 0, 4); S.dec('scorch', 7.2, -5.2, { r: 1.2 }); S.dec('scorch', 25.4, 13.4, { r: 1.3 });
+	S.mist(13, 0, 8, 1.4, .08); S.mist(24.5, -13, 6.5, 1.2, .07); S.mist(8, 14.5, 7, 1.2, .08);
+}, S => {
+	// пыль в столбах света: x, y, z — середина коробки w×h×d; лучи сносит к −x −z, как светит солнце
+	for (const a of [-21.3, -13.5, -5.7, 5.7, 13.5, 21.3]) for (const z of [-11.5, 6.8]) S.fx('dust', O(a - 2.3), z, { y: 4.4, w: 5, h: 8.6, d: 16.5 });
 });
 
 export const MAPS = { stanciya, port, dvor, angar };

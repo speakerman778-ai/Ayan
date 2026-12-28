@@ -133,7 +133,7 @@ function frame(t) {
 	whiteT = Math.max(0, whiteT - (live ? raw : 0)); $('white').style.opacity = clamp(whiteT / 1.5) ** 1.3 * .96; eye(raw, e); vid.particles(st === 'pause' ? 0 : raw, [], now); vid.fx.update(st === 'pause' ? 0 : raw, now, play ? G : null, flames()); const own = e && e === G.me; if (own) { const cp = Math.cos(cam.rotation.x), fx = -Math.sin(cam.rotation.y) * cp, fy = Math.sin(cam.rotation.x), fz = -Math.cos(cam.rotation.y) * cp; near = rayMap(cam.position.x, cam.position.y, cam.position.z, fx, fy, fz, 3).t; view.update(e, live ? raw : 0, { id: G.gun(e), portrait: vh > vw, dx: d0[0], dy: d0[1], near }); shells(); }
 	const sco = own && GUNS[G.gun(e)].scoped !== undefined && e.aim > .85; vid.render(raw, now, { vm: own && !sco }); if (live) screen(raw, e);
 	// подстройка чёткости под телефон
-	if (live) { if (raw > .024) { slow++; fast = 0; } else { fast++; if (fast > 90) slow = 0; } if (slow > 40 && px > .6) { px = Math.max(.6, px * .86); slow = 0; size(); } }
+	if (live) { if (raw > .024) { slow++; fast = 0; } else { fast++; if (fast > 90) slow = 0; } if (slow > 40 && px > .6) { px = Math.max(.6, px * .86); slow = 0; size(); } else if (slow > 90 && !vid.fx.low) { vid.fx.low = true; slow = 0; } }
 }
 /** пламя на горящих бойцах и на фитиле в руке */
 function flames() { const o = []; if (st === 'menu' || !G) return o; G.ents.forEach((q, i) => { if (q.burnT !== undefined && q.burnT < .5 && q !== who() && men[i].flames) men[i].flames().forEach((p, k) => o.push({ x: p.x, y: p.y - .1, z: p.z, s: .5, a: .75, id: .13 + k * .21, l: k ? 0 : .5 })); }); for (const p of G.proj) if (p.kind === 'fire') o.push({ x: p.x, y: p.y, z: p.z, s: .28, id: .4, l: .3 }); return o; }

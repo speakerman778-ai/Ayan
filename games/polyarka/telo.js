@@ -38,6 +38,7 @@ const noi = (x, y, z) => { const i = floor(x), j = floor(y), k = floor(z), f = t
 const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 /** веса вдоль оси: ключи [координата, кость] по возрастанию, между ними плавно */
 const along = (t, K) => { if (t <= K[0][0]) return [[K[0][1], 1]]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const k = sm(K[i - 1][0], K[i][0], t); return [[K[i - 1][1], 1 - k], [K[i][1], k]]; } return [[K[K.length - 1][1], 1]]; };
+const TOL = +(globalThis.TOL || .004);
 class Skin {
 	constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.m = []; this.si = []; this.sw = []; this.ix = []; }
 	push(P, N, u, v, mt, W) {
@@ -47,16 +48,24 @@ class Skin {
 	}
 	/** сетка из рядов точек. o: wrap, w(i,j,P)|[[кость,1]], c(i,j,P)|[цвет,шер,мет], cap0, cap1, out(P)->наружу */
 	grid(G, o) {
-		const R = G.length, C = G[0].length, wr = o.wrap !== false, w = typeof o.w === 'function' ? o.w : () => o.w, col = typeof o.c === 'function' ? o.c : () => o.c, cen = G.map(r => { const c = [0, 0, 0]; for (const q of r) for (let i = 0; i < 3; i++) c[i] += q[i] / C; return c; });
-		const at = (i, j) => G[i][wr ? (j % C + C) % C : cl(j, 0, C - 1)], nr = []; let ok = 0;
-		for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
-			const a = at(i, j - 1), b = at(i, j + 1), c = at(max(0, i - 1), j), d = at(min(R - 1, i + 1), j), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2];
-			const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hypot(x, y, z) || 1, P = G[i][j], q = o.out ? o.out(P) : [P[0] - cen[i][0], P[1] - cen[i][1], P[2] - cen[i][2]]; nr.push([x / l, y / l, z / l]); ok += sign(x * q[0] + y * q[1] + z * q[2]);
+		const wr = o.wrap !== false, w0 = typeof o.w === 'function' ? o.w : () => o.w, c0 = typeof o.c === 'function' ? o.c : () => o.c, R0 = G.length, C0 = G[0].length, G0 = G, cenOf = A => A.map(r => { const c = [0, 0, 0]; for (const q of r) for (let i = 0; i < 3; i++) c[i] += q[i] / r.length; return c; }), nr = []; let ok = 0;
+		{ // нормали считаем по полной сетке, чтобы складки остались в свете
+			const cen = cenOf(G), at = (i, j) => G0[i][wr ? (j % C0 + C0) % C0 : cl(j, 0, C0 - 1)];
+			for (let i = 0; i < R0; i++) for (let j = 0; j < C0; j++) {
+				const a = at(i, j - 1), b = at(i, j + 1), c = at(max(0, i - 1), j), d = at(min(R0 - 1, i + 1), j), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2];
+				const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hypot(x, y, z) || 1, P = G0[i][j], q = o.out ? o.out(P) : [P[0] - cen[i][0], P[1] - cen[i][1], P[2] - cen[i][2]]; nr.push([x / l, y / l, z / l]); ok += sign(x * q[0] + y * q[1] + z * q[2]);
+			}
 		}
+		// лишние ряды и столбцы убираем там, где форма, веса и цвет и так идут ровно
+		const tol = o.tol || TOL, Wt = G.map((g, i) => g.map((P, j) => { const v = new Float32Array(NB); for (const [b, k] of w0(i, j, P)) v[b] += k; const c = c0(i, j, P)[0]; return [v, (c[0] + c[1] + c[2]) / 3]; }));
+		const bad = (a, m, b, wa, wm, wb) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], k = cl(((m[0] - a[0]) * x + (m[1] - a[1]) * y + (m[2] - a[2]) * z) / (x * x + y * y + z * z + 1e-9)); if (hypot(a[0] + x * k - m[0], a[1] + y * k - m[1], a[2] + z * k - m[2]) > tol) return true; for (let q = 0; q < NB; q++) if (abs(wa[0][q] + (wb[0][q] - wa[0][q]) * k - wm[0][q]) > .14) return true; return abs(wa[1] + (wb[1] - wa[1]) * k - wm[1]) > .05 + wm[1] * .3; };
+		const thin = (n, m, at, wt, cyc, least) => { const keep = [...Array(n).keys()]; for (let pass = 0; pass < 3; pass++) for (let x = cyc ? 0 : 1; x < keep.length - (cyc ? 0 : 1) && keep.length > least; x++) { const L = keep.length, a = keep[(x + L - 1) % L], b = keep[(x + 1) % L], hi = b <= a ? b + n : b; let no = false; for (let q = a + 1; q < hi && !no; q++) for (let y = 0; y < m && !no; y++) no = bad(at(a, y), at(q % n, y), at(b, y), wt(a, y), wt(q % n, y), wt(b, y)); if (!no) keep.splice(x, 1); } return keep; };
+		const all = n => [...Array(n).keys()], ri = R0 > 2 ? thin(R0, C0, (i, j) => G0[i][j], (i, j) => Wt[i][j], false, 2) : all(R0), ci = C0 > (wr ? 6 : 3) ? thin(C0, ri.length, (j, i) => G0[ri[i]][j], (j, i) => Wt[ri[i]][j], wr, wr ? 6 : 3) : all(C0); G = ri.map(i => ci.map(j => G0[i][j]));
+		const R = ri.length, C = ci.length, w = (i, j, P) => w0(ri[i], ci[j], P), col = (i, j, P) => c0(ri[i], ci[j], P), cen = cenOf(G), at = (i, j) => G[i][wr ? (j % C + C) % C : cl(j, 0, C - 1)];
 		const f = ok < 0 ? -1 : 1, base = this.p.length / 3, W = wr ? C + 1 : C; let v = 0;
 		for (let i = 0; i < R; i++) {
 			if (i) { const a = cen[i], b = cen[i - 1]; v += max(.002, wr ? hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : hypot(...[0, 1, 2].map(q => G[i][C >> 1][q] - G[i - 1][C >> 1][q]))); } let u = 0;
-			for (let j = 0; j < W; j++) { const P = at(i, j), n = nr[i * C + j % C]; if (j) { const a = at(i, j - 1); u += hypot(P[0] - a[0], P[1] - a[1], P[2] - a[2]); } this.push(P, [n[0] * f, n[1] * f, n[2] * f], u, v, col(i, j % C, P), w(i, j % C, P)); }
+			for (let j = 0; j < W; j++) { const P = at(i, j), n = nr[ri[i] * C0 + ci[j % C]]; if (j) { const a = at(i, j - 1); u += hypot(P[0] - a[0], P[1] - a[1], P[2] - a[2]); } this.push(P, [n[0] * f, n[1] * f, n[2] * f], u, v, col(i, j % C, P), w(i, j % C, P)); }
 		}
 		const t = (a, b, c) => f > 0 ? this.ix.push(a, b, c) : this.ix.push(a, c, b);
 		for (let i = 0; i < R - 1; i++) for (let j = 0; j < W - 1; j++) { const a = base + i * W + j, b = a + 1, c = a + W, d = c + 1; t(a, b, d); t(a, d, c); }
@@ -351,7 +360,7 @@ export class Body {
 			else { const kn = sm(.5, 1, cr), lx = s < 0 ? mix(-.125, -.16, kn) : mix(.135, .12, kn), lz = s < 0 ? mix(-.15, -.27, kn) : mix(.15, .33, kn), w = this.pistol ? .5 + .5 * kn : 1; tx = e.x + cy * lx + sy * lz * w; tz = e.z - sy * lx + cy * lz * w; tw = yaw + (s < 0 ? .04 : mix(-.5, -.2, kn)); if (uns > .1) { const n = floor(this.tm * mix(1.1, 2.6, S.burn[0]) + f.k * .5); tx += (hsh(n, this.i, f.k) - .5) * .3 * uns; tz += (hsh(n, f.k, this.i + 5) - .5) * .3 * uns; } }
 			if (this.first) { f.x = tx; f.z = tz; f.yaw = tw; f.y = e.y; f.pit = 0; f.st = 0; f.own = 0; }
 			const ty = () => { const h = floorAt(tx, tz, e.y + .5); return h < e.y - .5 ? e.y : h; };
-			const lift = (own, dur) => { f.st = 1; f.own = own; f.t = 0; f.dur = dur; f.fx = f.x; f.fy = f.y; f.fz = f.z; f.fw = f.yaw; f.fp = f.pit; f.u0 = own ? 0 : cl((ph - D) / (1 - D)); };
+			const lift = (own, dur) => { f.st = 1; f.own = own; f.t = 0; f.dur = dur; f.fx = f.x; f.fy = f.y; f.fz = f.z; f.fw = f.yaw; f.fp = f.pit; f.u0 = own ? 0 : cl((ph - D) / (1 - D)); f.uu = 0; };
 			if (f.st === 0) {
 				const far = hypot(f.x - e.x, f.z - e.z);
 				if (mv && ph >= D && ph < D + (1 - D) * .75) lift(0, 0); else if (mv && (far > mix(.78, .86, run) || f.over > .035)) lift(1, .15);
@@ -359,7 +368,8 @@ export class Body {
 			}
 			const pl = mix(.5, .98, run) * (this.back ? .4 : 1) * (1 - .35 * cr) * sm(.4, 1.4, sp), pe = this.back ? .3 * sm(.4, 1.5, sp) : mix(-.24, -.08, run) * sm(.4, 1.4, sp);
 			if (f.st === 1) {
-				let u; if (f.own) { f.t += dt / f.dur; u = f.t; } else { u = mv ? (cl((ph - D) / (1 - D)) - f.u0) / (1 - f.u0) : 1; if (!mv || ph < D) { if (!mv) { f.own = 1; f.t = f.uu || .5; f.dur = .3; u = f.t; } else u = 1; } }
+				if (mv && !f.own && S.mv[1] < -9) { f.own = 1; f.t = f.uu || 0; f.dur = .27; } // резко тормозит: выставляет ногу, не дожидаясь шага
+				let u; if (f.own) { f.t += dt / f.dur; u = f.t; } else { u = mv ? (cl((ph - D) / (1 - D)) - f.u0) / (1 - f.u0) : 1; if (!mv || ph < D) { if (!mv) { f.own = 1; f.t = f.uu || .5; f.dur = .3; u = f.t; } else if (f.uu > .9) u = 1; else { f.own = 1; f.t = f.uu; f.dur = .2; u = f.t; } } }
 				f.uu = u; const w = cl(u), k = w * w * (3 - 2 * w), H = (mv ? mix(.07, .25, run) - .015 * cr : .065) * (f.own && mv ? .5 : 1), gy = ty();
 				f.x = mix(f.fx, tx, k); f.z = mix(f.fz, tz, k); f.y = mix(f.fy, gy, sm(.1, .8, w)) + H * sin(PI * w ** mix(.8, .66, run)) ** 1.15; f.yaw = f.fw + angd(f.fw, tw) * k;
 				const pk = mv ? f.fp + mix(.12, .5, run) * (this.back ? .3 : 1) : .3, en = mv ? pe : 0; f.pit = w < .3 ? mix(f.fp, pk, sm(0, .3, w)) : mix(pk, en, sm(.3, .95, w));
@@ -408,7 +418,7 @@ export class Body {
 		// ставим таз так, чтобы глаза были на высоте глаз игрока
 		p[PEL].set(0, 0, 0); chain(); t2.set(0, 1.645, -.1).sub(BP[HEA]).applyQuaternion(q[HEA]).add(p[HEA]);
 		const ex = spr(S.eyeX, (t2.x * cy - t2.z * sy) * .7, 14, dt), ez = spr(S.eyeZ, (-(t2.x * sy + t2.z * cy) - .1) * .72, 14, dt), lx = cos(this.py), lz = -sin(this.py);
-		p[PEL].set(e.x - cy * ex + sy * ez + lx * (sway + ws * .02) - sy * (unc * .06 - coil * .04) + this.ox * .4, 0, e.z + sy * ex + cy * ez + lz * (sway + ws * .02) - cy * (unc * .06 - coil * .04) + this.oz * .4); const eyeY = y0 + e.h - .15; p[PEL].y = eyeY - .012 - t2.y + bob + land * .5 - run * .042 - mvK * .012 + br * .002 - min(.09, bK * .05 + bu * .08 + sup * .05) * (1 - cr * .5);
+		p[PEL].set(e.x - cy * ex + sy * ez + lx * (sway + ws * .02) - sy * (unc * .06 - coil * .04) + this.ox * .4, 0, e.z + sy * ex + cy * ez + lz * (sway + ws * .02) - cy * (unc * .06 - coil * .04) + this.oz * .4); const eyeY = y0 + e.h - .15; p[PEL].y = eyeY - .012 - t2.y + bob + land * .5 - run * .042 - mvK * .012 + br * .002 - min(.09, bK * .05 + bu * .08 + sup * .05) * (1 - cr * .5) - max(0, -af) * mvK * .045;
 		// достаёт ли опорная нога: сначала поднимаем пятку, потом опускаем таз
 		let need = 0; const HIPp = [0, 1].map(() => null); void HIPp;
 		for (const f of this.ft) { const l = LEG[f.k], H = p[l + HIP]; H.subVectors(BP[l + HIP], BP[PEL]).applyQuaternion(q[PEL]).add(p[PEL]); let pt = f.pit; const mx = (L1 + L2) * .992; if (f.st === 0) { for (let i = 0; i < 6; i++) { const d = this.ankle(f, pt, t1).distanceTo(H); if (d <= mx || pt > 1.15) break; pt = max(pt, 0) + max(.02, (d - mx) * 5); } f.vp = pt; const d = this.ankle(f, pt, t1).distanceTo(H); if (d > mx) { const dy = H.y - t1.y, hr2 = d * d - dy * dy; need = max(need, dy - sqrt(max(.04, mx * mx - hr2))); } } else f.vp = pt; }

@@ -447,7 +447,7 @@ export class Sound {
 		for (const V of P) V.use = -1;
 		for (let j = 0; j < n; j++) { const p = L[I[j]]; for (const V of P) if (V.s && V.use < 0 && V.kind === p.kind && this.nearP(V, p)) { V.use = I[j]; I[j] = -1; break; } }
 		for (const V of P) if (V.s && V.use < 0) this.freeP(V, t, .1);
-		for (let j = 0; j < n; j++) if (I[j] >= 0) { const b = this.buf(L[I[j]].kind + '_loop#0'); if (!b) continue; for (const V of P) if (!V.s && t >= V.free) { const s = V.s = x.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = .94 + R() * .12; s.connect(V.f); s.start(t, R() * b.duration); V.kind = L[I[j]].kind; V.use = I[j]; V.wt = 0; V.w = -1; break; } }
+		for (let j = 0; j < n; j++) if (I[j] >= 0) { const b = this.buf(L[I[j]].kind + '_loop#0'); if (!b) continue; for (const V of P) if (!V.s && t >= V.free) { const s = V.s = x.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = L[I[j]].kind === 'hum' ? .995 + R() * .01 : .94 + R() * .12; s.connect(V.f); s.start(t, R() * b.duration); V.kind = L[I[j]].kind; V.use = I[j]; V.wt = 0; V.w = -1; break; } }
 		for (const V of P) if (V.use >= 0) {
 			const p = L[V.use], q = PLACE[V.kind], y = p.y || 0, d = Math.hypot(p.x - e.x, y - ey, p.z - e.z), k = p.k === undefined ? 1 : Math.min(1.6, p.k), one = V.w < 0;
 			if (t >= V.wt) { V.wt = t + .3 + R() * .12; const w = this.occ(p); V.w = one ? w : V.w + (w - V.w) * .7; }

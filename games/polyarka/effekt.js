@@ -3,10 +3,10 @@ import { T } from './kit.js';
 import { RANGE } from './svet.js';
 const R = Math.random, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, u = v => ({ value: v });
 const HEAD = `precision highp float;precision highp sampler2D;precision highp sampler3D;
-uniform sampler2D tD;uniform vec2 uNF,uTan,uFx;uniform mat4 uCW;uniform vec3 uCP;uniform sampler3D tPr;uniform vec4 uPr;uniform vec3 uPn;uniform sampler2D tSt;uniform mat4 uStM;uniform float uStK,uT,uE;uniform sampler3D tNo;uniform vec3 uSunD,uSunC,uFogC;uniform float uFogD;uniform vec4 uL[3];uniform vec3 uLc[3];
+uniform sampler2D tD;uniform vec2 uNF,uTan,uFx;uniform mat4 uCW;uniform vec3 uCP;uniform sampler3D tPr;uniform vec4 uPr;uniform vec3 uPn;uniform sampler2D tSv;uniform mat4 uStM;uniform float uStK,uT,uE;uniform sampler3D tNo;uniform vec3 uSunD,uSunC,uFogC;uniform float uFogD;uniform vec4 uL[3];uniform vec3 uLc[3];
 float zAt(vec2 q){float d=texture2D(tD,q).r;return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}
 vec4 prb(vec3 p){float y=p.y;float l=y<.25?0.:y<.95?(y-.25)/.7:y<1.65?1.+(y-.95)/.7:y<2.6?2.+(y-1.65)/.95:y<4.2?3.+(y-2.6)/1.6:y<7.?4.+(y-4.2)/2.8:5.;vec4 t=texture(tPr,vec3((p.x-uPr.x+.5)/uPn.x,(l+.5)/uPn.y,(p.z-uPr.y+.5)/uPn.z));return vec4(t.rgb*t.rgb*${RANGE.toFixed(1)},t.a);}
-float sunAt(vec3 p){if(uStK<.5)return 1.;vec3 q=(uStM*vec4(p,1.)).xyz*.5+.5;if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.||q.z>=1.)return 1.;return step(q.z,texture2D(tSt,q.xy).r);}
+float sunAt(vec3 p){if(uStK<.5)return 1.;vec3 q=(uStM*vec4(p,1.)).xyz*.5+.5;if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.||q.z>=1.)return 1.;return step(q.z,texture2D(tSv,q.xy).r);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float hg(float c,float g){float k=1.+g*g-2.*g*c;return (1.-g*g)/(12.566*k*sqrt(k));}
 vec3 fires(vec3 p,float k){vec3 s=vec3(0.);for(int i=0;i<3;i++){vec3 d=uL[i].xyz-p;s+=uLc[i]*uL[i].w/(1.+dot(d,d)*k);}return s;}
@@ -33,7 +33,7 @@ const MAX = 520, SM = 4, NX = 13, NY = 6;
 export class Effects {
 	constructor(vid) {
 		this.v = vid; const U = vid.U, q = vid.q, no = this.no = noise3(q > 1 ? 40 : 28), g0 = new T.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); g0.needsUpdate = true;
-		this.u = { tD: u(null), uNF: u(new T.Vector2(vid.cam.near, vid.cam.far)), uTan: u(new T.Vector2(1, 1)), uFx: u(new T.Vector2(1, 1)), uCW: u(new T.Matrix4()), uCP: u(new T.Vector3()), tPr: U.tPr, uPr: U.uPr, uPn: U.uPn, tSt: U.tSt, uStM: U.uStM, uStK: U.uStK, uT: u(0), uE: u(1), tNo: u(no), uSunD: U.uSunD, uSunC: U.uSunC, uFogC: U.uFogC, uFogD: U.uFogD, uL: u([0, 0, 0].map(() => new T.Vector4(0, -99, 0, 0))), uLc: u([0, 0, 0].map(() => new T.Color(5, 1.9, .5))), uV: u(new T.Vector4(.006, .3, .6, 1)), uM: u(Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1, 0))), uMh: u([1, 1, 1, 1, 1, 1]), tB: u(g0), tF: u(g0), tS: u(g0), d: U.tDet };
+		this.u = { tD: u(null), uNF: u(new T.Vector2(vid.cam.near, vid.cam.far)), uTan: u(new T.Vector2(1, 1)), uFx: u(new T.Vector2(1, 1)), uCW: u(new T.Matrix4()), uCP: u(new T.Vector3()), tPr: U.tPr, uPr: U.uPr, uPn: U.uPn, tSv: U.tSv, uStM: U.uStM, uStK: U.uStK, uT: u(0), uE: u(1), tNo: u(no), uSunD: U.uSunD, uSunC: U.uSunC, uFogC: U.uFogC, uFogD: U.uFogD, uL: u([0, 0, 0].map(() => new T.Vector4(0, -99, 0, 0))), uLc: u([0, 0, 0].map(() => new T.Color(5, 1.9, .5))), uV: u(new T.Vector4(.006, .3, .6, 1)), uM: u(Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1, 0))), uMh: u([1, 1, 1, 1, 1, 1]), tB: u(g0), tF: u(g0), tS: u(g0), d: U.tDet };
 		const pre = { premultipliedAlpha: true, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation };
 		const tri = vid.fq.geometry, vs = 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 		// ---- объёмный туман и лучи
@@ -62,7 +62,7 @@ vec4 two(sampler2D t,vec2 q,float f,float lp){float a=floor(f),b=a+1.;b=lp>.5?mo
 void main(){float zs=zAt(gl_FragCoord.xy*uFx);float sf=clamp((zs-z)/max(.12,.5*k.a),0.,1.)*smoothstep(.1,.7,z);if(sf<=0.)discard;vec2 q=vec2(c.x*.5+.5,.5-c.y*.5);vec4 o;float fg=exp(-pow(z*uFogD,1.35));
 if(r.y<.5){float l=length(c);if(l>1.)discard;float n=texture2D(d,c*.16+r.x*.37).r*.6+texture2D(d,c*.43+r.x).r*.4;float a=k.a*smoothstep(1.,.15,l+(n-.5)*1.5);vec3 e=k.rgb*(.72+.56*n);o=vec4(mix(uFogC,e,fg)*a,a);}
 else if(r.y<1.5){vec4 t=two(tB,q,r.z,0.);float a=min(1.,t.b*1.45)*k.a;float n=texture2D(d,c*.21+r.x+.3).r*.6+texture2D(d,c*.55-r.x).r*.4;float h=-log(1.-min(t.r,.995))*.62*(.35+1.1*n)*clamp(1.25-r.z*.028,0.,1.);vec3 e=k.rgb*(.2+1.25*t.g)*(.7+.6*n);o=vec4(mix(uFogC,e,fg)*a+vec3(pow(h,1.3)*4.6,pow(h,2.1)*3.,pow(h,3.4)*2.2)*r.w*fg*k.a*uE,a);}
-else if(r.y<2.5){float y=1.-q.y;vec2 w=vec2((texture2D(d,vec2(c.x*.12+r.w*3.,y*.22-uT*.55+r.w)).r-.5)*.34*y,0.);vec4 t=two(tF,q+w,r.z,1.);float h=-log(1.-min(t.r,.995))*.62;float n=texture2D(d,vec2(c.x*.17+r.w*7.,y*.2-uT*.42)).r*.6+texture2D(d,vec2(c.x*.4-r.w,y*.42-uT*.8)).r*.4;float ed=abs(c.x)*1.9+.12;float m=smoothstep(0.,.34,1.18-ed*(.55+y*1.2)-y*1.02+(n-.5)*2.5*(.3+y*1.1));h*=m*smoothstep(0.,.09,y);float hh=h*(.62+.75*n)*(1.12-.5*y);vec3 e=vec3(pow(hh,1.3)*3.7,pow(hh,2.05)*2.5,pow(hh,3.4)*1.7);float al=clamp(hh*2.3-.05,0.,.93)*k.a;o=vec4(e*k.a*fg*k.rgb*uE,al);}
+else if(r.y<2.5){float y=1.-q.y;vec2 w=vec2((texture2D(d,vec2(c.x*.12+r.w*3.,y*.22-uT*.55+r.w)).r-.5)*.34*y,0.);vec4 t=two(tF,q+w,r.z,1.);float h=-log(1.-min(t.r,.995))*.62;float n=texture2D(d,vec2(c.x*.17+r.w*7.,y*.2-uT*.42)).r*.6+texture2D(d,vec2(c.x*.4-r.w,y*.42-uT*.8)).r*.4;float ed=abs(c.x)*1.9+.12;float m=smoothstep(0.,.34,1.18-ed*(.55+y*1.2)-y*1.02+(n-.5)*2.5*(.3+y*1.1));h*=m*smoothstep(0.,.2,y+(n-.5)*.12)*(1.-.55*smoothstep(.45,1.,abs(c.x)*2.2)*(1.-y));float hh=h*(.62+.75*n)*(1.12-.5*y);vec3 e=vec3(pow(hh,1.3)*3.7,pow(hh,2.05)*2.5,pow(hh,3.4)*1.7);float al=clamp(hh*2.3-.05,0.,.93)*k.a;o=vec4(e*k.a*fg*k.rgb*uE,al);}
 else{vec4 t=two(tS,q,r.z,0.);float a=t.b*k.a;vec3 e=k.rgb*(.3+1.15*t.g);o=vec4(mix(uFogC,e,fg)*a+fires(vec3(0.,-99.,0.),1.)*0.,a);}
 gl_FragColor=o*sf;}` })); this.pm.frustumCulled = false; this.pm.renderOrder = 5; this.sc.add(this.pm);
 		this.list = []; this.ord = []; this.n = 0; this.pool = []; this.em = []; this.haze = [new T.Vector4(), new T.Vector4()]; this.boomT = 0; this.boomP = new T.Vector3(); this.lum = [0, 0, 0, 0]; this.pt = new T.Vector3();
@@ -98,7 +98,7 @@ gl_FragColor=o*sf;}` })); this.pm.frustumCulled = false; this.pm.renderOrder = 5
 		}
 		// горючка
 		for (const f of (G && G.fires) || []) {
-			const L = f.life - f.age, N = Math.min(f.n, f.max); let cx = 0, cz = 0; const id = f.id || 1; for (let i = 0; i < N; i++) { const x = f.cells[i * 3], y = f.cells[i * 3 + 1], z = f.cells[i * 3 + 2], h = Math.sin(id * 12.9 + i * 78.233) * 43758.5, r1 = h - Math.floor(h), r2 = (r1 * 97.3) % 1; cx += x; cz += z; const g = clamp((N - i) / 5 + .25) * clamp(L / .9), H = (.5 + 1.05 * r1 * r1) * (.55 + .45 * g) * (1.25 - .5 * i / f.max); flame(x + (r1 - .5) * .42, y - .03, z + (r2 - .5) * .42, H * 1.25, .9 * g, r1 + i * .071); }
+			const L = f.life - f.age, N = Math.min(f.n, f.max); let cx = 0, cz = 0; const id = f.id || 1; for (let i = 0; i < N; i++) { const x = f.cells[i * 3], y = f.cells[i * 3 + 1], z = f.cells[i * 3 + 2], h = Math.sin(id * 12.9 + i * 78.233) * 43758.5, r1 = h - Math.floor(h), r2 = (r1 * 97.3) % 1; cx += x; cz += z; const g = clamp((N - i) / 5 + .25) * clamp(L / .9), H = (.5 + 1.05 * r1 * r1) * (.55 + .45 * g) * (1.25 - .5 * i / f.max); flame(x + (r1 - .5) * .42, y - .13 * H, z + (r2 - .5) * .42, H * 1.25, .9 * g, r1 + i * .071); }
 			if (!N) continue; cx /= N; cz /= N; const d2 = far(cx, cz); fl.push([d2 * .4, cx, f.y + .7, cz, 1.7 * clamp(N / 14) * (.86 + .1 * Math.sin(t * 13) + .08 * Math.sin(t * 21.7)), 1.5]);
 			f._s = (f._s || 0) - dt; if (f._s <= 0 && dt) { f._s = .07; const i = (R() * N | 0) * 3, x = f.cells[i], y = f.cells[i + 1], z = f.cells[i + 2]; ember(x, y + .4, z, .5); if (R() < .75) this.add({ x, y: y + .9, z, vx: (R() - .5) * .3 + .15, vy: 1.35, vz: (R() - .5) * .3, dr: .3, s: .35, gs: .55, c: [.11, .105, .1], a: .5, life: 2.4 + R() * 1.6, f0: R() * 12, fps: 14, fin: .4 }); }
 		}
@@ -125,6 +125,6 @@ gl_FragColor=o*sf;}` })); this.pm.frustumCulled = false; this.pm.renderOrder = 5
 	/** точка огня для звука */
 	places() { const o = []; for (const e of this.em) if (e.kind === 'fire') o.push({ kind: 'fire', x: e.x, y: e.y, z: e.z, k: .45 * (e.s || 1) }); else if (e.kind === 'steam') o.push({ kind: 'steam', x: e.x, y: e.y, z: e.z, k: .5 }); else if (e.kind === 'sparks') o.push({ kind: 'hum', x: e.x, y: e.y, z: e.z, k: .4 }); return o; }
 	render() {
-		const v = this.v, c = v.cam, U = this.u, r = v.ren; U.uCW.value.copy(c.matrixWorld); U.uCP.value.setFromMatrixPosition(c.matrixWorld); const t = Math.tan(c.fov * Math.PI / 360) / c.zoom; U.uTan.value.set(t * c.aspect, t); U.uE.value = clamp(Math.pow(1.7 / Math.max(.2, v.exposure * (v.ad || 1)), .85), .8, 2.6); this.fq.visible = v.q > 0; r.setRenderTarget(this.rt); r.setClearColor(0, 0); r.clear(); r.render(this.sc, c);
+		const v = this.v, c = v.cam, U = this.u, r = v.ren; U.uCW.value.copy(c.matrixWorld); U.uCP.value.setFromMatrixPosition(c.matrixWorld); const t = Math.tan(c.fov * Math.PI / 360) / c.zoom; U.uTan.value.set(t * c.aspect, t); U.uE.value = clamp(Math.pow(1.7 / Math.max(.2, v.exposure * (v.ad || 1)), .85), .8, 2.6); this.fq.visible = v.q > 0 && !this.low; r.setRenderTarget(this.rt); r.setClearColor(0, 0); r.clear(); r.render(this.sc, c);
 	}
 }
