@@ -38,12 +38,19 @@ class Setka:
         self.bvh = BVHTree.FromPolygons(self.v, self.t)
         self.lo = Vector([min(p[i] for p in self.v) for i in range(3)])
         self.hi = Vector([max(p[i] for p in self.v) for i in range(3)])
+        # швы развёртки: вершины с одним местом считаем одной
+        nom, wm = {}, []
+        for p in self.v:
+            wm.append(nom.setdefault((round(p.x, 5), round(p.y, 5), round(p.z, 5)), len(nom)))
         kr = {}
         for a, b, c in self.t:
+            a, b, c = wm[a], wm[b], wm[c]
             for e in ((a, b), (b, c), (c, a)):
-                e = tuple(sorted(e))
-                kr[e] = kr.get(e, 0) + 1
-        self.zakryta = all(n == 2 for n in kr.values())
+                if e[0] != e[1]:
+                    e = tuple(sorted(e))
+                    kr[e] = kr.get(e, 0) + 1
+        # небольшой открытый край (срез запястья, низ штанины) счёту не мешает: решает голосование трёх лучей
+        self.zakryta = sum(n == 1 for n in kr.values()) <= .02 * max(1, len(kr))
 
     def vnutri(self, p):
         """Внутри ли точка: по трём лучам, голосованием."""
@@ -125,8 +132,8 @@ def prover(objects=None, dopusk=.0006, mozhno=(), kasanie=(), kasanie_dopusk=.00
                 if frozenset((a, b)) in skip:
                     continue
                 r = para(S[a], S[b], dopusk)
-                plohо = r["glubina"] > dopusk
-                if plohо:
+                ploho = r["glubina"] > dopusk
+                if ploho:
                     out["naskvoz"].append({"a": a, "b": b, "mm": round(r["glubina"] * 1000, 2), "gde": r["gde"], "kadr": k})
                 elif r["peresechenie"] and not (S[a].zakryta and S[b].zakryta):
                     out["ne_zakryty"].append({"a": a, "b": b, "kadr": k})
