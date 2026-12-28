@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "${BLENDER_VENV:-/tmp/blender-venv}/bin/python" "$(dirname "$(readlink -f "$0")")/_exe.py" "$@"
