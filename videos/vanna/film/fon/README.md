@@ -1,0 +1,1 @@
+Материалы и вещи сняты с настоящих, Poly Haven, лицензия CC0. Бревно и краска собраны из Rough Wood и Wood Peeling Paint Weathered, доски Raw Plank Wall, ткань Gingham Check (цвет заменён на красный). В `veshi/` готовые модели в натуральную величину, текстуры уменьшены.
