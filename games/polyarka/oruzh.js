@@ -514,11 +514,11 @@ class Sp { constructor(k, z = .8) { this.x = this.v = 0; this.k = k; this.z = z;
 // p: место рукояти в кадре (по ширине: L горизонтально, P вертикально), eye: расстояние глаз–прицел, m: масса, k: [назад, вверх, вбок, крен]
 // f: характер: z,p пружины отдачи [жёсткость, затухание], lag отставание при повороте, step отклик на шаг, dr увод при очереди, ht нагрев за выстрел
 const CFG = {
-	iskra: { L: [.110, -.132, -.42], P: [.082, -.206, -.52], r: [.02, .05, 0], eye: .345, m: .75, k: [.95, 3.9, .7, 1.3], rel: 1.5, sh: [.8, 1.5, .1], f: { z: [330, .6], p: [250, .5], lag: .8, step: .8, dr: .5, ht: .14 } },
-	osa: { L: [.134, -.178, -.34], P: [.098, -.236, -.46], r: [.012, .05, .01], eye: .235, m: 1, k: [.66, .8, .5, .8], rel: 2, sh: [1.5, 1, .3], f: { z: [420, .55], p: [330, .55], lag: .9, step: .9, dr: .7, ht: .09 } },
-	kuvalda: { L: [.134, -.170, -.34], P: [.108, -.264, -.48], dp: .068, r: [.02, .055, .01], eye: .29, m: 1.35, k: [1.55, 2.7, .5, 1.6], rel: 2.7, sh: [1.4, .9, .5], f: { z: [125, .66], p: [105, .58], lag: 1.15, step: 1.15, dr: .3, ht: .5 } },
-	granit: { L: [.134, -.182, -.34], P: [.100, -.260, -.48], dp: .034, r: [.014, .055, .01], eye: .26, m: 1.2, k: [1, 1.15, .6, 1], rel: 2.4, sh: [1.7, 1.1, .3], f: { z: [280, .6], p: [215, .55], lag: 1.05, step: 1.05, dr: 1, ht: .12 } },
-	iceberg: { L: [.138, -.196, -.33], P: [.114, -.290, -.48], dp: .062, r: [.018, .055, .01], eye: .075, m: 1.6, k: [1.6, 2.5, .4, 1.6], rel: 3, sh: [1.2, .9, .6], f: { z: [90, .7], p: [80, .62], lag: 1.35, step: 1.3, dr: .3, ht: .6 } },
+	iskra: { L: [.110, -.132, -.42], P: [.082, -.206, -.52], r: [.02, .05, 0], eye: .345, m: .75, k: [.95, 6, .8, 1.5], rel: 1.5, sh: [.8, 1.5, .1], f: { z: [330, .6], p: [250, .5], lag: .8, step: .8, dr: .5, ht: .14 } },
+	osa: { L: [.134, -.178, -.34], P: [.098, -.236, -.46], r: [.012, .05, .01], eye: .235, m: 1, k: [.60, 1.2, .5, .8], rel: 2, sh: [1.5, 1, .3], f: { z: [420, .55], p: [330, .55], lag: .9, step: .9, dr: .7, ht: .09 } },
+	kuvalda: { L: [.134, -.170, -.34], P: [.108, -.264, -.48], dp: .068, r: [.02, .055, .01], eye: .29, m: 1.35, k: [1.45, 5, .6, 1.9], rel: 2.7, sh: [1.4, .9, .5], f: { z: [125, .66], p: [105, .58], lag: 1.15, step: 1.15, dr: .3, ht: .5 } },
+	granit: { L: [.134, -.182, -.34], P: [.100, -.260, -.48], dp: .034, r: [.014, .055, .01], eye: .26, m: 1.2, k: [.95, 1.9, .7, 1.1], rel: 2.4, sh: [1.7, 1.1, .3], f: { z: [280, .6], p: [215, .55], lag: 1.05, step: 1.05, dr: 1, ht: .12 } },
+	iceberg: { L: [.138, -.196, -.33], P: [.114, -.290, -.48], dp: .062, r: [.018, .055, .01], eye: .075, m: 1.6, k: [1.4, 4, .5, 1.8], rel: 3, sh: [1.2, .9, .6], f: { z: [90, .7], p: [80, .62], lag: 1.35, step: 1.3, dr: .3, ht: .6 } },
 };
 // ---------- бросок: дорожка предмета в осях камеры [с, x,y,z, rx,ry,rz, стоп] ----------
 const TK = {
@@ -587,7 +587,7 @@ export class View {
 	shot(id = this.id) {
 		if (!id) return; if (id !== this.id) this.take(id); const c = CFG[id], a = this.aim || 0, s = this.s, r = Math.random() * 2 - 1, n = 1 - .55 * a; this.shT = 0; this.tp = 1; this.sw = Math.max(this.sw, .8); this.ej = 0;
 const f = c.f, q = Math.min(1, this.shN / 6); this.shN++; this.heat[id] = Math.min(1, (this.heat[id] || 0) + f.ht); if (this.nT < 9) this.nT = Math.max(this.nT, TOSS[this.nk].T - .12);
-		s.kz.v += c.k[0] * lerp(1, .8, a) * (.92 + Math.random() * .16); s.kp.v += c.k[1] * lerp(1, .3, a) * lerp(1.12, .9, q); s.ky.v += c.k[2] * (r + .25 * Math.sin(this.shN * 1.7)) * n; s.kr.v += c.k[3] * (r * .7 + (Math.random() - .5)) * n; s.fw.v += c.k[0] * .12 * n;
+		s.kz.v += c.k[0] * lerp(1, .8, a) * (.92 + Math.random() * .16); s.kp.v += c.k[1] * lerp(1, .3, a) * lerp(1.12, .9, q); s.ky.v += c.k[2] * (r + .25 * Math.sin(this.shN * 1.7)) * n; s.kr.v += c.k[3] * (r * .7 + (Math.random() - .5)) * n; s.fw.v += c.k[0] * .05 * n;
 	}
 	/** бросок. lead: через сколько секунд предмет должен уйти из руки (по умолчанию весь показ, TOSS[kind].out) */
 	toss(kind = 'frag', lead) { this.cancel(); this.nk = TOSS[kind] ? kind : 'frag'; this.nadeKit(this.nk); const o = TOSS[this.nk].out; this.nT = o - clamp(lead ?? o, 0, o); this.nA = 0; this.nE = 0; while (this.nE < 2 && this.nT > [this.nk === 'fire' ? .43 : .41, o][this.nE]) this.nE++; }
@@ -663,7 +663,7 @@ const f = c.f, q = Math.min(1, this.shN / 6); this.shN++; this.heat[id] = Math.m
 		// ---- положение оружия ----
 		const K6 = one ? key(R.g, .3, this.k6) : rel ? key(tac ? R.g2 : R.g, p, this.k6) : this.k6.fill(0), H = this.por ? c.P : c.L, sw = this.sw, dn = sw < .3 ? ease(sw / .3) : 1 - ease((sw - .3) / .7), tr2 = 1 + this.tir * 1.3, bt0 = this.bph = (this.bph || 0) + dt * (1.5 + this.tir * 1.2), brth = Math.sin(bt0) * lerp(.0014, .0002, a) * tr2, dfx = (noise(this.t * .45, 3, 1) - .5) * .016 * fc.lag * free, dfy = (noise(this.t * .38, 9, 4) - .5) * .020 * fc.lag * free, nr = clamp(s.nr.x), bk = cid === 'iceberg' && !rel ? ease((this.shT - .12) / .2) * (1 - ease((this.shT - 1.05) / .25)) * free : 0, cl = s.cl.x, pis = cid === 'iskra';
 		if (one) for (let i = 0; i < 6; i++) K6[i] *= ease(this.su); if (bk > 0) { K6[0] -= .03 * bk; K6[1] += .012 * bk; K6[4] += .09 * bk; K6[5] -= .12 * bk; } if (rel && !this.por) K6[1] += .034 * ease(clamp(Math.min(p / .12, (1 - p) / .14))); // в альбоме магазин должен быть виден
-		let rx = (c.r[0] - (this.por ? c.dp || 0 : 0) * (1 - Math.max(rel ? 1 : 0, one ? 1 : 0))) * free + s.kp.x * lerp(.030, .010, a) * 33 / 10 + s.sp.x * lerp(1, .35, a) + s.dp.x * .1 * lerp(1, .3, a) + C2 * .0045 * bob + dfx + Math.sin(bt0 - .7) * .0022 * tr2 * free - s.az.x * 1.5 * free + K6[3] - nr * (pis ? .30 : .62) - cl * .55 - dn * .75 - lw * (pis ? .85 : .30) - s.cr.x * .008 * free;
+		let rx = (c.r[0] - (this.por ? c.dp || 0 : 0) * (1 - Math.max(rel ? 1 : 0, one ? 1 : 0))) * free + s.kp.x * lerp(.205, .033, a) + s.sp.x * lerp(1, .35, a) + s.dp.x * .1 * lerp(1, .3, a) + C2 * .0045 * bob + dfx + Math.sin(bt0 - .7) * .0022 * tr2 * free - s.az.x * 1.5 * free + K6[3] - nr * (pis ? .30 : .62) - cl * .55 - dn * .75 - lw * (pis ? .85 : .30) - s.cr.x * .008 * free;
 		let ry = c.r[1] * free + s.ky.x * .06 * free + s.sy.x * lerp(1, .35, a) + S1 * .008 * bob + dfy - s.ax.x * 1.2 * free + K6[4] + nr * (pis ? .12 : .52) + cl * .35 + dn * .12 + lw * .16 - wu * .10;
 		let rz = c.r[2] * free + s.kr.x * .05 * free + s.rl.x * lerp(1, .35, a) + S1 * .012 * bob + K6[5] - s.sy.x * .5 * free + cl * .35 - dn * .25 - s.cr.x * .05 * free + nr * (pis ? .10 : .22) - s.ax.x * 2.2 * free + lw * .20 - wu * .06;
 		const hold = this.hold, Q = hold.quaternion.setFromEuler(this.e.set(rx, ry, rz, 'YXZ')), v0 = this.v[0], v1 = this.v[1];

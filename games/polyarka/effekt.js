@@ -4,7 +4,7 @@ import { RANGE } from './svet.js';
 const R = Math.random, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, u = v => ({ value: v });
 const HEAD = `precision highp float;precision highp sampler2D;precision highp sampler3D;
 uniform sampler2D tD;uniform vec2 uNF,uTan,uFx;uniform mat4 uCW;uniform vec3 uCP;uniform sampler3D tPr;uniform vec4 uPr;uniform vec3 uPn;uniform sampler2D tSv;uniform mat4 uStM;uniform float uStK,uT,uE;uniform sampler3D tNo;uniform vec3 uSunD,uSunC,uFogC;uniform float uFogD;uniform vec4 uL[3];uniform vec3 uLc[3];
-float zAt(vec2 q){float d=texture2D(tD,q).r;return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}
+float zAt(vec2 q){float d=texture2D(tD,q).r;/* под оружием берём глубину рядом: само оружие вырезает mFin в полном разрешении */if(d<.008)for(int i=1;i<9;i++){float a=float(i)*2.4,r=.012*float(i);float n=texture2D(tD,q+vec2(cos(a)*r,abs(sin(a))*r*1.8)).r;if(n>=.008){d=n;break;}}if(d<.008)d=.9995;return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}
 vec4 prb(vec3 p){float y=p.y;float l=y<.25?0.:y<.95?(y-.25)/.7:y<1.65?1.+(y-.95)/.7:y<2.6?2.+(y-1.65)/.95:y<4.2?3.+(y-2.6)/1.6:y<7.?4.+(y-4.2)/2.8:5.;vec4 t=texture(tPr,vec3((p.x-uPr.x+.5)/uPn.x,(l+.5)/uPn.y,(p.z-uPr.y+.5)/uPn.z));return vec4(t.rgb*t.rgb*${RANGE.toFixed(1)},t.a);}
 float sunAt(vec3 p){if(uStK<.5)return 1.;vec3 q=(uStM*vec4(p,1.)).xyz*.5+.5;if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.||q.z>=1.)return 1.;return step(q.z,texture2D(tSv,q.xy).r);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}

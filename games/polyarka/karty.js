@@ -61,8 +61,8 @@ class Side {
 	/** сгоревшая легковая: тлеет мотор, над ней чёрный дым; s: высота пламени, 0 = только дым */
 	wreck(x, z, ax, flip, s = .5) { const f = flip ? -1 : 1, B = (l0, l1, hw, y0, y1) => { if (f < 0) [l0, l1] = [-l1, -l0]; const o = { hide: true }; ax === 'x' ? this.box(x + l0, x + l1, z - hw, z + hw, y0, y1, 'steel', '#5a3a28', o) : this.box(x - hw, x + hw, z + l0, z + l1, y0, y1, 'steel', '#5a3a28', o); };
 		B(-2.2, 2.2, .88, .12, .9); B(-1.75, .85, .7, .9, 1.4); this.dec('burnt', x, z, { ry: (ax === 'x' ? Math.PI / 2 : 0) + (flip ? Math.PI : 0) }); const X = ax === 'x' ? x + f * 1.55 : x, Z = ax === 'x' ? z : z + f * 1.55; if (s) this.fx('fire', X, Z, { y: .9, s, light: .55 }); this.fx('chimney', ax === 'x' ? x + f * .6 : x, ax === 'x' ? z : z + f * .6, { y: 1.3, s: .9, k: .9 }); }
-	/** тлеющий мусорный бак */
-	trash(x, z, ry = 0) { this.b(x, z, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true }); this.dec('trash', x, z, { ry, tint: '#3f6b4b' }); this.fx('chimney', x, z, { y: 1, s: .45, k: .55 }); }
+	/** тлеющий мусорный бак; box=false: коробка там уже есть */
+	trash(x, z, ry = 0, box = true) { if (box) this.b(x, z, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true }); this.dec('trash', x, z, { ry, tint: '#3f6b4b' }); this.fx('chimney', x, z, { y: 1, s: .45, k: .55 }); }
 	/** искрящий щиток на стене; y: середина */
 	spark(x, z, y, ry, every) { this.dec('sparkbox', x, z, { y, ry }); this.fx('sparks', x + Math.sin(ry) * .26 + Math.cos(ry) * .08, z + Math.cos(ry) * .26 - Math.sin(ry) * .08, { y: O(y - 1.05), every }); }
 	/** люк с паром */
@@ -215,7 +215,7 @@ const dvor = make({
 	for (const x of [6.4, 18.6]) { S.box(x - 1.7, x - 1.5, -23, -21.3, 0, 2.5, 'plast', '#aab0ae'); S.box(x + 1.5, x + 1.7, -23, -21.3, 0, 2.5, 'plast', '#aab0ae'); S.box(x - 1.9, x + 1.9, -23, -21, 2.5, 2.68, 'conc', '#d9d9d6'); S.box(x - 1.5, x + 1.5, -23, -21.5, 0, .16, 'conc', '#d9d9d6'); S.dec('porch', x, -23, { ry: 0 }); }
 	S.b(12.5, -20.6, 7.4, .08, .62, 'steel', '#5e7f63', 0, { hide: true }); S.dec('lowfence', 12.5, -20.6, { len: 7.4, h: .62, ax: 'x', tint: '#5e7f63' });
 	// мусорная площадка
-	S.b(28.6, -17.6, 5.4, .2, 1.3, 'conc', '#fff'); S.dec('bin', 27.4, -16.5, { ry: 0, tint: '#3f6b4b' }); S.dec('bin', 29.2, -16.5, { ry: 0, tint: '#3f6b4b' }); S.b(27.4, -16.5, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true }); S.b(29.2, -16.5, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true });
+	S.b(28.6, -17.6, 5.4, .2, 1.3, 'conc', '#fff'); S.dec('bin', 27.4, -16.5, { ry: 0, tint: '#3f6b4b' }); S.b(27.4, -16.5, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true }); S.b(29.2, -16.5, 1.3, 1, 1.15, 'steel', '#3f6b4b', 0, { hide: true });
 	S.b(20.9, -6.9, 1.5, 1.5, 1.8, 'conc', '#ffffff', 0, { hide: true }); S.dec('rings', 20.9, -6.9, { r: .78, h: 1.8 }); S.block(27.6, 7.6, 'x', 2.6);
 	// площадка: горка с помостом, песочница, качели, беседка, лавки
 	S.box(9.4, 11.4, 17.2, 19.2, 0, 1.5, 'wood', '#b98f5a'); S.steps(12.9, 18.2, '-x', 1.6, 5, .3, .3, 'wood', '#a9804e'); S.b(10.4, 19.15, 2, .1, .85, 'wood', '#b04a34', 1.5); S.dec('slide', 9.4, 18.2, { h: 1.5, len: 3.4, w: 1.1, ry: -Math.PI / 2 });
@@ -244,10 +244,10 @@ const dvor = make({
 	S.dec('panel', 0, 52, { len: 62, fl: 5, ry: Math.PI, far: 1, box: 12 }); S.ghost(-31, 31, 52, 64, 0, 14.6, 'plast', PAN); S.dec('panel', 48, -4, { len: 46, fl: 9, ry: -Math.PI / 2, far: 1, box: 12, tint: '#b9c4cc' }); S.dec('panel', -48, 2, { len: 46, fl: 5, ry: Math.PI / 2, far: 1, box: 12, tint: '#cdbfa6' }); S.ghost(48, 60, -27, 19, 0, 25.8, 'plast', PAN); S.ghost(-60, -48, -21, 25, 0, 14.6, 'plast', PAN);
 	S.dec('far', 0, 0, { set: 'town' });
 }, S => {
-	S.fbar(16.9, 1.4, .5); S.wreck(13.4, -15.6, 'x', true, .6); S.trash(30.9, -16.4, 0);
+	S.fbar(16.9, 1.4, .5); S.wreck(13.4, -15.6, 'x', true, .6); S.trash(29.2, -16.5, 0, false);
 	S.dec('flue', 24.4, -3.6, { y: 3.26, h: 1.3 }); S.fx('chimney', 24.4, -3.6, { y: 4.7, s: .5, k: .08 });
 	S.fx('steam', 15.6, 5.2, { y: 2.6, dx: 0, dy: -.4, dz: 1, s: .7 }); S.dec('leak', 15.6, 5.15, { y: 2.78 }); S.hatch(11.4, 7.3, .9);
-	S.spark(3.21, -1.5, 1.75, Math.PI / 2, 5); S.dec('scorch', 25.4, -8.4, { r: 1.3 });
+	S.spark(3.21, -1.5, 1.75, Math.PI / 2, 5); 
 	S.mist(27, 13, 7, .9, .22); S.mist(14.5, 12.5, 6.5, .8, .2); S.mist(27, -14, 6, .8, .2); S.mist(17.5, -17.5, 6, .7, .18); S.mist(8, 20.5, 5.5, .9, .25);
 }, S => {
 	S.fx('chimney', -84, -20, { y: 62.5, s: 4, k: .2 }); S.mist(0, 15, 6, .8, .2); // труба котельной за домами
