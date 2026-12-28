@@ -11,15 +11,16 @@ const smp = (h, x, z) => { let u = x / KUS * 1024 - .5, v = z / KUS * 1024 - .5;
 export const snegY = (x, z, tr = 0) => (1 - tr) * (smp(HB, x, z) - .55) * .055 + tr * ((smp(HA, x, z) - .42) * .11 - .05);
 
 const NZ = 'float mH(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }';
+// sdvig: {value: метры} — общий сдвиг рисунка вдоль x, когда земля едет мимо (поезд).
 // Материал для всего снега. На земле вершинам дать атрибут tr (0..1): где протоптано.
-export const snegMat = ({rel = .8, iskry = 1, glub = .10} = {}) => { const m = new THREE.MeshStandardMaterial({color: '#e6eeff', roughness: .82}), U = {...Object.fromEntries(Object.entries(TX).map(([k, v]) => [k, {value: v}])), mR: {value: rel}, mI: {value: iskry}, mG: {value: glub}};
+export const snegMat = ({rel = .8, iskry = 1, glub = .10, sdvig = {value: 0}} = {}) => { const m = new THREE.MeshStandardMaterial({color: '#e6eeff', roughness: .82}), U = {...Object.fromEntries(Object.entries(TX).map(([k, v]) => [k, {value: v}])), mR: {value: rel}, mI: {value: iskry}, mG: {value: glub}, mD: sdvig};
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tr; varying float mTr; varying vec3 mW,mN;').replace('#include <project_vertex>', `#include <project_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tr; uniform float mD; varying float mTr; varying vec3 mW,mN;').replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 q=vec4(transformed,1.); vec3 k=objectNormal;
       #ifdef USE_INSTANCING
       q=instanceMatrix*q; k=mat3(instanceMatrix)*k;
       #endif
-      mW=(modelMatrix*q).xyz; mN=mat3(modelMatrix)*k; mTr=tr; }`);
+      mW=(modelMatrix*q).xyz; mW.x+=mD; mN=mat3(modelMatrix)*k; mTr=tr; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float mTr; varying vec3 mW,mN; uniform sampler2D cA,nA,cB,nB; uniform float mR,mI,mG; vec3 mw; vec2 u1,u2,u3; ${NZ}`)
       .replace('#include <map_fragment>', `vec3 mq=normalize(mN); mw=pow(abs(mq),vec3(4.)); mw/=mw.x+mw.y+mw.z; u1=vec2(mW.z,mW.y)/2.; u2=vec2(mW.x,-mW.z)/2.; u3=vec2(mW.x,mW.y)/2.;
       vec3 mc=texture2D(cB,u1).rgb*mw.x+mix(texture2D(cB,u2).rgb,texture2D(cA,u2).rgb,mTr)*mw.y+texture2D(cB,u3).rgb*mw.z; diffuseColor.rgb*=mc;`)
