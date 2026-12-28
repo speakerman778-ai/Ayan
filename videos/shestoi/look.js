@@ -7,8 +7,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c)
 export const PRESETS = {
   sunset: {
     hemi: ['#e8b0d8', '#50203a', .9], key: ['#ffd4d8', 1.6, [4, 5, 9]], fill: ['#c878e0', 1.05, [-8, 1, 5]], back: ['#ff8a4a', 2.0, [7, 5, -7]],
-    bounce: ['#ffd0e8', 4, [.2, -1.5, 1.9]], rim: ['#ff9a80', 1.0], env: {top: '#8a5a90', mid: '#ff9a78', bot: '#4a1c28', int: .45}, fog: ['#8a3a48', 26, 90],
-    post: {exposure: .93, lift: [.012, -.004, .016], gamma: [1, 1.01, 1], gain: [.97, .965, 1.05], sat: .94, contrast: 1.12, shadow: '#4a1848', high: '#ffd8e4', split: .2,
+    bounce: ['#ffd8ec', 11, [.2, -1.5, 1.9]], rim: ['#ff9a80', 1.0], env: {top: '#8a5a90', mid: '#ff9a78', bot: '#4a1c28', int: .45}, fog: ['#8a3a48', 26, 90],
+    post: {exposure: 1.06, lift: [.012, -.004, .016], gamma: [1, 1.01, 1], gain: [.97, .965, 1.05], sat: .94, contrast: 1.12, shadow: '#4a1848', high: '#ffd8e4', split: .2,
       vig: .78, top: .5, bloom: .55, thresh: .86, knee: .25, ao: .8, aperture: 26, maxCoc: 11},
   },
   scream: {
