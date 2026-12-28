@@ -259,7 +259,7 @@ const angar = make({
 	sites: [{ x: 0, z: -9.6, name: 'офис' }, { x: 0, z: 12, name: 'ворота' }], spawns: team(27.4),
 	vias: [[-14, -18.6], [14, -18.6], [-19, -.8], [19, -.8], [-10.4, -.6], [10.4, -.6], [-15, 10], [15, 10], [-14, 20.2], [14, 20.2]],
 	sun: { dir: [.42, .80, .43], color: [6.4, 5.5, 4.3], soft: .012 }, sky: { top: [.34, .5, .85], hor: [.7, .78, .9], gnd: [.2, .2, .2] },
-	fog: { color: '#8f959b', d: .007, vol: .006, hk: .03, amt: .35, ray: 2 }, exposure: 1.35, indoor: true, snow: 0, fall: 0, wind: 0, ground: { a: 'floor', b: 'floor' },
+	fog: { color: '#8f959b', d: .007, vol: .006, hk: .03, amt: .35, ray: 2.7 }, exposure: 1.35, indoor: true, snow: 0, fall: 0, wind: 0, ground: { a: 'floor', b: 'floor' },
 	paths: [[[-29, 8], [29, 8]], [[-29, -5.6], [29, -5.6]], [[-19, -18], [-19, 18]], [[19, -18], [19, 18]], [[0, -6], [0, 8]]]
 }, false, S => {
 	const s = S.i;

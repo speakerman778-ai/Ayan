@@ -440,7 +440,7 @@ export class Match {
 
 	// ---------- гранаты, дым, взрывы ----------
 	toss(e, kind) {
-		if (!e.alive || this.phase !== 'live' || !FUSE[kind] || !e.inv[kind] || e.cl || e.nadeK) return false; const w = e.bot ? .29 : kind === 'fire' ? .96 : .76; e.inv[kind] = 0; e.nadeK = kind; e.nadeT = w; e.nadeA = e.bot ? [e.yaw, e.pitch] : null; e.tossT = w + .35; e.draw = Math.max(e.draw, w + .3); e.reload = 0; e.aim = 0; this.emit('toss', { e, kind }); return true;
+		if (!e.alive || this.phase !== 'live' || !FUSE[kind] || !e.inv[kind] || e.cl || e.nadeK) return false; const w = e.bot ? .29 : kind === 'fire' ? .96 : .76; e.inv[kind] = 0; e.nadeK = kind; e.nadeT = w; e.nadeA = e.bot ? [e.yaw, e.pitch] : null; e.tossT = w + .35; e.draw = Math.max(e.draw, w + (e.bot ? .3 : .37)); e.reload = 0; e.aim = 0; this.emit('toss', { e, kind }); return true;
 	}
 	/** рука разжалась: предмет полетел туда, куда смотрим сейчас */
 	release(e) {
