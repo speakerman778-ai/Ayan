@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Полярка</title>
-<meta name="claude:search" content="Тактический 3D-шутер от первого лица про полярную станцию. Бой 4 на 4 с ботами: раунды, одна жизнь, закупка оружия, отдача, выстрелы в голову, дым и гранаты. Побеждает команда, которая выбила соперника или удержала генератор 12 секунд. Работает на телефоне и на компьютере.">
+<meta name="claude:search" content="Реалистичный тактический 3D-шутер от первого лица, четыре карты русского Севера. Бой 4 на 4 с ботами: раунды, одна жизнь, закупка оружия, отдача, выстрелы в голову, дым и гранаты. Побеждает команда, которая выбила соперника или удержала генератор 12 секунд. Работает на телефоне и на компьютере.">
 <meta name="theme-color" content="#141c2c">
 <style>
 :root{color-scheme:dark;--ink:#0f1626;--pan:#141d30e8;--ln:#8fa9d833;--tx:#eef4ff;--mut:#a9b8d6;--ice:#5fc0f2;--org:#ff8a42;--gold:#ffd257;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
@@ -52,6 +52,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 h1{font-size:clamp(56px,19vw,92px);line-height:.88;font-weight:800;letter-spacing:-.02em}
 .scr p{color:#d3def4;font-size:17px;max-width:44ch}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#0b1120a8;border-radius:8px;padding:4px}.seg button{min-height:46px;border-radius:6px;color:var(--mut)}.seg button[aria-pressed=true]{background:#dfeaff;color:#101828;font-weight:700}
+#maps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mp{min-height:86px;border-radius:8px;background:#26344f center/cover;text-align:left;padding:8px 10px;display:grid;align-content:end;position:relative;overflow:hidden;isolation:isolate}.mp::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b112000 10%,#0b1120e0)}.mp b{font-size:18px;line-height:1.1}.mp span{font-size:13px;line-height:1.2;color:#dbe6fb}.mp[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--org)}
+#load{align-items:flex-end;background:#0f1626}.bar{width:100%}#load .bar i{background:var(--org)}
 .go{min-height:58px;border-radius:8px;background:var(--org);color:#1c0d04;font-weight:800;font-size:21px}.go:active{transform:scale(.98)}.sec{min-height:50px;border-radius:8px;background:#dbe7ff1f;font-weight:700}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px}.row input[type=range]{width:52%;accent-color:var(--org);height:32px}.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--org)}
 #keys{font-size:14px!important;color:var(--mut)!important}.touch #keys{display:none}
@@ -62,7 +64,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 .gr{display:grid;grid-template-columns:1fr 1fr;gap:7px}.gr.s{grid-template-columns:repeat(3,1fr)}
 .it{background:#dbe7ff14;border-radius:8px;padding:8px 10px;text-align:left;min-height:62px;display:grid;gap:1px;align-content:center}.it b{display:flex;justify-content:space-between;font-size:17px}.it b i{font-style:normal;color:var(--gold)}.it span{color:var(--mut);font-size:13px;line-height:1.2}.it.no{opacity:.42}.it.own{box-shadow:inset 0 0 0 2px var(--ice)}
 .two{display:grid;grid-template-columns:1fr 1.4fr;gap:7px}
-@media (orientation:landscape) and (max-height:560px){#menu .in{max-width:860px;grid-template-columns:1fr 1fr;align-items:end}#menu .in>div:first-child{align-self:center}h1{font-size:64px}#bS,#bG{bottom:calc(196px + var(--sb))}#msg{top:20%}#tip{top:calc(104px + var(--st))}.gr{grid-template-columns:repeat(4,1fr)}#buy{width:min(100%,780px);max-height:88vh}#menu{background:linear-gradient(90deg,#0f1626e0,#0f1626b0)}#rad{width:80px;height:80px}}
+@media (orientation:landscape) and (max-height:560px){#menu .in{max-width:900px;grid-template-columns:1fr 1fr;align-items:end}#maps{grid-template-columns:repeat(4,1fr);grid-column:1/-1}.mp span{display:none}.mp{min-height:64px}#menu .in>div:first-child{align-self:center}h1{font-size:64px}#bS,#bG{bottom:calc(196px + var(--sb))}#msg{top:20%}#tip{top:calc(104px + var(--st))}.gr{grid-template-columns:repeat(4,1fr)}#buy{width:min(100%,780px);max-height:88vh}#menu{background:linear-gradient(90deg,#0f1626e0,#0f1626b0)}#rad{width:80px;height:80px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -83,9 +85,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 	<button id="ps" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
 <section id="buy" aria-label="Закупка"><header><h2>Закупка <span id="bt"></span></h2><span id="mon"></span></header><div class="gr" id="g1"></div><div class="gr s" id="g2"></div><div class="two"><button class="sec" id="auto">Подобрать</button><button class="go" id="rdy">В бой</button></div></section>
-<section class="scr on" id="menu"><div class="in"><div><h1>Полярка</h1></div><p>Бой 4 на 4 на полярной станции. Выбей всех соперников или удержи генератор 12 секунд. Кто первым возьмёт 6 раундов, тот победил.</p><div class="seg" role="group" aria-label="Сложность"><button data-l="easy" aria-pressed="true">Лёгкий</button><button data-l="norm" aria-pressed="false">Обычный</button><button data-l="hard" aria-pressed="false">Сложный</button></div><button class="go" id="play">Играть</button><p id="keys">WASD ходить, мышь целиться и стрелять, правая кнопка прицел, R перезарядка, Ctrl присесть, Shift тихо, 4 дым, 5 граната, Q сменить оружие.</p></div></section>
-<section class="scr" id="pause"><div class="in"><h2>Пауза</h2><label class="row">Скорость прицела<input type="range" id="sens" min=".4" max="2.4" step=".1"></label><label class="row">Громкость<input type="range" id="vol" min="0" max="1" step=".05"></label><label class="row">Стрелять самому, когда враг в прицеле<input type="checkbox" id="af"></label><button class="go" id="res">Продолжить</button><button class="sec" id="quit">Выйти в меню</button></div></section>
+<section class="scr on" id="load"><div class="in"><h1>Полярка</h1><p>Загружаю карту: <span id="ln"></span></p><div class="bar"><i id="lb"></i></div></div></section>
+<section class="scr" id="menu"><div class="in"><div><h1>Полярка</h1></div><p>Бой 4 на 4. Выбей всех соперников или удержи генератор 12 секунд. Кто первым возьмёт 6 раундов, тот победил.</p><div class="seg" role="group" aria-label="Сложность"><button data-l="easy" aria-pressed="true">Лёгкий</button><button data-l="norm" aria-pressed="false">Обычный</button><button data-l="hard" aria-pressed="false">Сложный</button></div><div id="maps" role="group" aria-label="Карта"></div><button class="go" id="play">Играть</button><p id="keys">WASD ходить, мышь целиться и стрелять, правая кнопка прицел, R перезарядка, Ctrl присесть, Shift тихо, пробел прыгнуть или перелезть, 4 дым, 5 граната, Q сменить оружие.</p></div></section>
+<section class="scr" id="pause"><div class="in"><h2>Пауза</h2><label class="row">Скорость прицела<input type="range" id="sens" min=".4" max="2.4" step=".1"></label><label class="row">Громкость<input type="range" id="vol" min="0" max="1" step=".05"></label><label class="row">Стрелять самому, когда враг в прицеле<input type="checkbox" id="af"></label><div class="row">Графика<div class="seg" style="width:60%" role="group" aria-label="Графика"><button data-q="0">Быстро</button><button data-q="1">Средне</button><button data-q="2">Красиво</button></div></div><button class="go" id="res">Продолжить</button><button class="sec" id="quit">Выйти в меню</button></div></section>
 <section class="scr" id="over"><div class="in"><h2 id="ot"></h2><table><thead><tr><th>Боец</th><th>Выбил</th><th>Выбыл</th></tr></thead><tbody id="tb"></tbody></table><button class="go" id="again">Ещё матч</button><button class="sec" id="tom">В меню</button></div></section>
+/*FILES*/
 <script type="module">/*GAME*/</script>
 </body>
 </html>
