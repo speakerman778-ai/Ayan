@@ -12,9 +12,10 @@ const unlight = (sc) => { const L = []; sc.traverse((o) => (o.isHemisphereLight 
 
 const SHOTS = {
   // Вера крупно на вечерней улице
+  verac: () => { window.TONE = 'copper'; const s = SHOTS.vera(); window.TONE = ''; return s; },
   vera: () => { const sc = new THREE.Scene(); square(sc, {evening: true}); unlight(sc);
-    const v = hero(sc, 'vera', 0, 7, -.04, 0, {f: {who: 'vera', emo: 'calm'}}); v.head.rotation.set(.07, .06, -.11); v.arms[0].rotation.z = -.1; v.arms[1].rotation.z = .1;
-    return {sc, preset: 'sunset', cam: cam(25, [0, 4.75, 17.4], [0, 4.5, 7]), head: V(0, 4.6, 7.6), sub: ['НЕ СПАЛ?', '#ff9ac8']}; },
+    const v = hero(sc, 'vera', 0, 7, -.04, 0, {f: {who: 'vera', emo: 'calm'}}); v.head.rotation.set(.04, 0, -.03); v.arms[0].rotation.z = -.1; v.arms[1].rotation.z = .1;
+    return {sc, preset: 'sunset', cam: cam(21, [0, 4.75, 17.4], [0, 4.52, 7]), head: V(0, 4.6, 7.6), sub: ['НЕ СПАЛ?', '#ff9ac8']}; },
   // Артём крупно, позади падает Гром
   hook: () => { const sc = new THREE.Scene(); square(sc, {evening: true}); unlight(sc);
     const a = hero(sc, 'artem', -.55, 8, .2); a.head.rotation.set(.1, -.05, -.09);

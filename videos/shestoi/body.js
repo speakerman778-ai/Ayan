@@ -3,6 +3,7 @@ import {THREE, V, M, rnd, pick, tex, speck, add, box, cyl, ball, plane, group, r
 import {strand, cap} from './head.js';
 import {face} from './face.js';
 import {LOOK, hairGirl, hairBoy} from './hair.js';
+import {refHair, TONES} from './refhair.js';
 
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 // ткань: цвет, плетение, нарисованные тени у краёв и складки
@@ -79,7 +80,7 @@ export const hairCrowd = (col, long) => (head) => { const h = group(head); cap(h
 
 const faces = new Map();
 const F = {artem: {who: 'artem', emo: 'smile', mouth: 'smirk'}, vera: {who: 'vera', emo: 'smile'}, grom: {who: 'grom', emo: 'scream'}};
-const HAIR = {artem: (h) => hairBoy(h, LOOK.artem), vera: (h) => hairGirl(h, LOOK.vera), grom: (h) => hairBoy(h, {dark: '#8a5a10', mid: '#e8b030', light: '#ffe08a', spec: '#fff4c0', rim: '#e090ff', ring: .72, gloss: .14})};
+const HAIR = {artem: (h) => hairBoy(h, LOOK.artem), vera: (h) => refHair(h, TONES[globalThis.TONE || 'ash']), grom: (h) => hairBoy(h, {dark: '#8a5a10', mid: '#e8b030', light: '#ffe08a', spec: '#fff4c0', rim: '#e090ff', ring: .72, gloss: .14})};
 
 export const person = (kind, {col, style = 0, skin = '#f3c3a4', hair, f, detail = true} = {}) => {
   const o = OUT[kind](col, style), g = new THREE.Group(), sk = M(skin, {roughness: .6, emissive: skin, emissiveIntensity: .07});
