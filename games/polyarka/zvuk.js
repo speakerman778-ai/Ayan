@@ -41,6 +41,8 @@ function dsp() {
 	function modes(o, t0, L, g = 1, jit = .02) { const k = t0 * SR | 0; for (const [f0, a, d] of L) { const f = f0 * (1 + bi() * jit); if (f > SR * .46) continue; const n = min(d * 8 * SR | 0, o.length - k), r = exp(-1 / (d * SR)), w = PI2 * f / SR, c1 = 2 * r * cos(w), c2 = -r * r; let y1 = 0, y2 = 0, e = a * g * sin(w) * (1 + bi() * .2); for (let i = 0; i < n; i++) { const y = c1 * y1 + c2 * y2 + e; e = 0; y2 = y1; y1 = y; o[k + i] += y; } } return o; }
 	/** россыпь мелких щелчков: крупинки снега, крошка, осколки. when() даёт время каждой */
 	function grains(o, N, when, f0, f1, d0, d1, g, p = 3, fa = 0) { for (let i = 0; i < N; i++) { const t = when(i / N); if (t < 0) continue; const k = t * SR | 0, f = lr(f0, f1), d = lr(d0, d1), n = min(d * 6 * SR | 0, o.length - k), a = g * pow(rnd(), p) * (fa ? exp(-t / fa) : 1) * (rnd() < .5 ? -1 : 1), w = PI2 * f / SR, r = exp(-1 / (d * SR)), c1 = 2 * r * cos(w), c2 = -r * r; let y1 = 0, y2 = 0, e = a * sin(w); for (let j = 0; j < n; j++) { const y = c1 * y1 + c2 * y2 + e; e = 0; y2 = y1; y1 = y; o[k + j] += y; } } return o; }
+	/** плавная случайная кривая 0..1 */
+	const drift = (T, step) => { const n = Math.ceil(T / step) + 3, p = []; for (let i = 0; i < n; i++) p.push(rnd()); return t => { const k = max(0, t) / step, i = min(n - 2, k | 0), u = k - i, w = u * u * (3 - 2 * u); return p[i] + (p[i + 1] - p[i]) * w; }; };
 	const sat = (x, d) => { const k = 1 / tanh(d); for (let i = 0; i < x.length; i++) x[i] = tanh(x[i] * d) * k; return x; };
 	const peak = c => { let m = 0; for (const x of c) for (let i = 0; i < x.length; i++) { const v = abs(x[i]); if (v > m) m = v; } return m; };
 	const fade = (x, s) => { const n = min(x.length, s * SR | 0), k = x.length - n; for (let i = 0; i < n; i++) x[k + i] *= .5 + .5 * cos(Math.PI * i / n); return x; };
@@ -148,6 +150,12 @@ function dsp() {
 	function harm(o, t0, T, f0, H, form, wd, g, rough, env) { let p = 0, r = 0, am = 1; const A = new Float64Array(H + 1), k = t0 * SR | 0, n = T * SR | 0; for (let i = 0; i < n && k + i < o.length; i++) { const u = i / n, f = f0(u); if (!(i & 63)) { r = r * .85 + bi() * .15; am = 1 + rough * bi(); for (let h = 1; h <= H; h++) { const d = Math.log(h * f / form) / wd; A[h] = h * f > SR * .45 ? 0 : exp(-d * d); } } p += PI2 * f * (1 + r * rough * .12) / SR; let s = 0; for (let h = 1; h <= H; h++) if (A[h] > .003) s += sin(p * h) * A[h]; o[k + i] += g * s * env(u) * am; } }
 	const tone = (o, t, f, g, d) => { const k = t * SR | 0, n = min(d * 7 * SR | 0, o.length - k), A = .007 * SR; for (let i = 0; i < n; i++) { const s = i / SR; o[k + i] += g * min(1, i / A) * (exp(-s / d) * sin(PI2 * f * s) + .22 * exp(-s / d * 2.6) * sin(PI2 * f * 2.003 * s) + .09 * exp(-s / d * 6) * sin(PI2 * f * 3.98 * s)); } };
 	const hiss = (T, f0, f1, a, r) => { const x = noise(T); lpt(x, t => f0 + (f1 - f0) * t / T, 1); bq(x, 'hp', 900); let w = 0; for (let i = 0; i < x.length; i++) { const t = i / SR; w += (bi() - w) * .004; x[i] *= min(1, t / a) * min(1, (T - t) / r) * (1 + 3 * w); } return x; };
+	/** трепет пламени: неровная кривая около 1, никогда не ноль */
+	const flutter = (T, st) => { const a = drift(T, st), b = drift(T, st * 4.3); return t => .35 + .65 * a(t) + .75 * b(t) * b(t); };
+	/** гул и дыхание пламени: низ, середина, чуть шипения; e(t) — сила */
+	function flame(T, e, g = 1) { const x = noise(T), y = noise(T), z = noise(T); lpt(x, t => 95 + 130 * min(1.4, e(t))); bq(x, 'hp', 38); env(x, t => 4.2 * e(t)); lpt(y, t => 240 + 620 * min(1.5, e(t))); bq(y, 'hp', 170); env(y, t => 1.9 * pow(e(t), 1.5)); bq(z, 'hp', 2200); bq(z, 'lp', 9000); env(z, t => .085 * pow(e(t), 1.3)); add(x, y); add(x, z); return gain(x, g); }
+	/** треск: редкие сухие щелчки разной силы, у крупных слышно «тело» полена */
+	function crackle(o, t0, T, N, g) { for (let i = 0; i < N; i++) { const t = t0 + T * rnd(), a = g * pow(rnd(), 2.6); burst(o, t, { a: .0002, d: [[1, lr(.0004, .0016)]], lo: lr(700, 2200), hi: 9500, g: a * 1.5 }); if (a > g * .22) { modes(o, t, [[lr(420, 900), 1, .006], [lr(1100, 2300), .8, .004]], a * .7, .1); if (rnd() < .5) grains(o, 5, () => t + .03 * rnd(), 1500, 6000, .0004, .0015, a * .6, 2); } } return o; }
 	function boom(kind) {
 		const o = [], far = kind === 'f', len = far ? 3.2 : 2.7, P = buf(.34); blast(P, 0, .0006, 1.1); blast(P, 0, .0028, 1.1); blast(P, 0, .011, 1); blast(P, .0004, .024, .5); burst(P, .0004, { d: [[1, .014], [.42, .075]], lo: 90, hi: far ? 1300 : 7200, g: 1.2, rough: .55, rf: 700 }); if (far) lpt(P, () => 900, 2); fade(P, .1);
 		for (let c = 0; c < 2; c++) {
@@ -183,7 +191,29 @@ function dsp() {
 		toss: () => mono(.42, o => { const x = noise(.3); sweep(x, t => 500 + 1300 * sin(Math.PI * min(1, t / .3)), 1.4); for (let i = 0; i < x.length; i++) x[i] *= pow(sin(Math.PI * i / x.length), 2); add(o, x, .02, 1); cloth(o, 0, .3, .5); }, -35, .1),
 		smoke: () => { const T = 4.2, x = hiss(T, 7200, 3000, .09, 1.9), o = buf(T); burst(o, 0, { d: [[1, .004], [.3, .05]], lo: 300, hi: 5200, g: 1.5 }); add(o, x, .01, .8); return level([o], -27); },
 		gen_start: () => mono(1.6, o => { let t = 0, d = .16; while (t < 1.3) { thud(o, t, .5, 210, .02); burst(o, t, { d: [[1, .01]], lo: 200, hi: 1500, g: .25, rough: .5 }); t += d; d = max(.04, d * .86); } }, -27, .4),
-		ring: () => { SR = 48000; const o = buf(3), h = noise(3); sweep(h, () => 4100, 60); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] = min(1, t / .06) * exp(-t / .85) * (.55 * sin(PI2 * 4130 * t) + .3 * sin(PI2 * 4148 * t) + .12 * sin(PI2 * 6240 * t) + h[i] * 2); } return level([fade(o, .8)], -37); },
+		// звон в ушах: невысокий, мягкий, два близких тона с медленным биением и узкий шум
+		ring: () => { SR = 24000; const T = 4.4, o = buf(T), h = noise(T); sweep(h, () => 2380, 40); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] = min(1, t / .09) * exp(-t / 1.25) * (.5 * sin(PI2 * 2410 * t) + .34 * sin(PI2 * 2417.3 * t) + .16 * sin(PI2 * 1630 * t) + h[i] * 1.6); } return level([fade(o, 1.4)], -43.5); },
+		// ---------- огонь, гранаты, искры
+		/** бутылка разбилась: стекло, плеск, вспышка паров, первое пламя */
+		fire_break: () => mono(2.3, o => {
+			blast(o, 0, .0004, .8); burst(o, 0, { d: [[1, .0026], [.24, .032]], lo: 2300, hi: 13000, g: .9 }); modes(o, 0, [[610, .8, .010], [1180, .9, .014], [2140, .7, .012], [3420, .6, .010]], .6, .09); grains(o, 130, falling(.001, .55, 2), 2200, 9500, .002, .020, .55, 3.4, .20);
+			burst(o, .008, { a: .010, d: [[1, .030], [.30, .085]], lo: 420, hi: 4600, g: .85, rough: .85, rf: 420 }); for (let i = 0; i < 9; i++) { const f = lr(520, 1700); chirp(o, .05 + .30 * rnd(), rr(.012, .03), u => f * (1 + .6 * u), .11 * rnd(), 0); }
+			const t0 = rr(.075, .10), x = noise(2.15), y = noise(.7), w = flutter(2.15, .045); lpt(x, t => 170 + 2100 * exp(-pow((t - .10) / .13, 2)) + 420 * exp(-t / .7)); env(x, t => 3.4 * (pow(min(1, t / .075), 1.6) * exp(-max(0, t - .075) / .17) + .26 * min(1, t / .2) * exp(-t / .75) * w(t))); add(o, x, t0);
+			bq(y, 'lp', 120, .8); bq(y, 'hp', 36); env(y, t => 9 * pow(min(1, t / .05), 2) * exp(-max(0, t - .05) / .085)); add(o, y, t0); blast(o, t0 + .035, .013, .55); crackle(o, .35, 1.7, 26, .32); sat(o, 1.7);
+		}, -15, .7),
+		/** порыв пламени */
+		fire: () => mono(1.25, o => { const T = 1.25, c = rr(.28, .42), w = flutter(T, .05), e = t => pow(min(1, t / c), 1.7) * exp(-pow(max(0, t - c) / .36, 1.4)); add(o, flame(T, t => e(t) * w(t), .9)); crackle(o, .08, .95, 13, .34); }, -25.5, .35),
+		/** шипение и треск на бойце: горит четверть секунды за раз, поэтому коротко */
+		burn: () => mono(.5, o => { const x = noise(.5), w = flutter(.5, .018); bq(x, 'hp', 1500); bq(x, 'lp', 6800); env(x, t => .55 * min(1, t / .025) * exp(-t / .15) * w(t)); add(o, x); add(o, flame(.5, t => min(1, t / .04) * exp(-t / .17) * w(t), .8)); crackle(o, .01, .34, 14, .5); }, -26.5, .16),
+		/** огонь залило: густое шипение пара, оно глохнет и рассыпается на бульканье */
+		fizz: () => mono(2.6, o => { const x = noise(2.6), y = noise(2.6), w = flutter(2.6, .06); lpt(x, t => 1500 + 6200 * exp(-t / .55)); bq(x, 'hp', 750); env(x, t => min(1, t / .035) * (exp(-t / .34) + .30 * exp(-t / .95)) * (.55 + .45 * w(t))); add(o, x); lpt(y, t => 160 + 420 * exp(-t / .3)); bq(y, 'hp', 55); env(y, t => 2.1 * pow(min(1, t / .06), 2) * exp(-t / .26)); add(o, y); grains(o, 190, () => .05 + 2 * pow(rnd(), 1.7), 1600, 7000, .0006, .004, .30, 3.4, .8); for (let i = 0; i < 26; i++) { const f = lr(330, 1100); chirp(o, .12 + 1.6 * pow(rnd(), 1.4), rr(.012, .04), u => f * (1 + .7 * u), .10 * rnd(), 0); } }, -23, .8),
+		/** вспышка: сухой резкий хлопок, почти без хвоста */
+		flash: () => mono(.75, o => { const P = buf(.12); blast(P, 0, .00022, 1.5, 1.2); blast(P, 0, .0009, 1.1); blast(P, 0, .0034, .75); burst(P, .0002, { d: [[1, .0032], [.20, .016]], lo: 620, hi: 14500, g: 2.0, rough: .5, rf: 1500 }); fade(P, .03); add(o, P); add(o, bq(P.slice(), 'lp', 4200), .0052, .4); add(o, bq(P.slice(), 'lp', 2200), .0125, -.22); add(o, bq(P.slice(), 'lp', 1500), .024, .14); burst(o, .0008, { a: .003, d: [[1, .026]], lo: 50, hi: 230, g: 2.4 }); modes(o, 0, [[1830, .7, .018], [2960, .8, .014], [4310, .5, .010]], .16, .06); burst(o, .01, { a: .012, d: [[1, .05], [.22, .13]], lo: 260, hi: 2300, g: .20 }); sat(o, 2.5); blast(o, 0, .0002, .8, 1.2); }, -12.2, .25),
+		/** канистра: бензин хлопнул, жесть порвало, пламя ушло вверх */
+		boom_small: () => mono(1.9, o => { const P = buf(.26); blast(P, 0, .0005, 1); blast(P, 0, .0021, 1.05); blast(P, 0, .0075, .85); burst(P, .0004, { d: [[1, .009], [.34, .045]], lo: 120, hi: 6800, g: 1.1, rough: .6, rf: 800 }); fade(P, .08); add(o, P); add(o, bq(P.slice(), 'lp', 1700), .0085, .42); for (let i = 0; i < 4; i++) add(o, bq(P.slice(), 'lp', 850), .025 + .11 * rnd(), .3 * rr(.4, 1));
+			modes(o, .002, PL.map(([f, a, d]) => [f * .72, a, d * 1.5]), .20, .09); clack(o, rr(.05, .09), .22, .6); const x = noise(1.8), w = flutter(1.8, .04); lpt(x, t => 190 + 1900 * exp(-pow((t - .10) / .16, 2)) + 300 * exp(-t / .6)); bq(x, 'hp', 42); env(x, t => 2.5 * min(1, t / .05) * (.8 * exp(-t / .16) + .25 * exp(-t / .5)) * (.5 + .5 * w(t))); add(o, x, .02); for (let i = 0; i < 4; i++) { const t = rr(.35, 1.2); modes(o, t, PL.map(([f, a, d]) => [f * rr(.9, 1.2), a, d * .7]), .05 * rnd(), .06); } grains(o, 90, () => .15 + 1.3 * pow(rnd(), 1.5), 900, 5600, .0006, .004, .2, 4, .5); sat(o, 1.9); }, -11.2, .6),
+		/** провод искрит: сухие разряды и жужжание на 100 Гц между ними */
+		spark: () => mono(.62, o => { let t = 0; const N = 3 + (rnd() * 4 | 0); for (let i = 0; i < N && t < .4; i++) { const g = rr(.35, 1), T = rr(.03, .09), x = noise(T), p = rnd(); blast(o, t, .00013, g * .9); burst(o, t, { d: [[1, .0008], [.24, .006]], lo: 1700, hi: 13500, g: g * 1.1 }); bq(x, 'hp', 1400); bq(x, 'lp', 8500); for (let k = 0; k < x.length; k++) x[k] *= g * .55 * pow(abs(sin(Math.PI * (100 * k / SR + p))), 5) * (1 - k / x.length); add(o, x, t); t += T * rr(.5, 1.1) + rr(.005, .07); } grains(o, 40, () => .02 + .5 * rnd(), 3000, 9000, .0004, .002, .16, 3); }, -29, .15),
 		// интерфейс: тихие мягкие сигналы
 		hit: () => mono(.12, o => { burst(o, 0, { a: .0008, d: [[1, .006]], lo: 500, hi: 3400 }); modes(o, 0, [[410, 1, .012], [880, .5, .008]], .7); }, -27),
 		head: () => mono(.5, o => { burst(o, 0, { d: [[1, .002]], lo: 1500, hi: 9000, g: .8 }); modes(o, 0, [[1420, .5, .02], [1980, .8, .045], [2170, .6, .04], [3130, .7, .038], [3480, .5, .03], [4720, .45, .022]], .7, .02); thud(o, 0, .3, 300, .012); }, -23),
@@ -215,8 +245,6 @@ function dsp() {
 
 	// ---------- петли и эхо карт (24 кГц: верхов там нет)
 	const loopEnd = (x, s) => { const n = s * SR | 0, L = x.length - n, y = x.slice(0, L); for (let i = 0; i < n; i++) { const u = i / n * Math.PI / 2; y[i] = x[i] * sin(u) + x[L + i] * cos(u); } return y; };
-	/** плавная случайная кривая 0..1 */
-	const drift = (T, step) => { const n = Math.ceil(T / step) + 3, p = []; for (let i = 0; i < n; i++) p.push(rnd()); return t => { const k = max(0, t) / step, i = min(n - 2, k | 0), u = k - i, w = u * u * (3 - 2 * u); return p[i] + (p[i + 1] - p[i]) * w; }; };
 	function windy(T, G, c, { f0 = 130, f1 = 520, wh = 0, sn = 0, g = 1 }) {
 		const x = noise(T), e = t => G(t + c * .35); lpt(x, t => f0 + f1 * e(t)); bq(x, 'hp', 45); env(x, t => g * 3 * (.25 + 1.1 * pow(e(t), 1.6)));
 		if (wh) for (const [b, q, a] of [[430, 13, 1], [760, 17, .5]]) { const y = noise(T); sweep(y, t => b * (.8 + .55 * e(t)), q); env(y, t => wh * a * 2.4 * pow(e(t), 3)); add(x, y); }
@@ -231,30 +259,40 @@ function dsp() {
 	const LA = { stanciya: -36, port: -39, dvor: -42, angar: -39 };
 	function amb(id) { SR = 24000; const T = 15, X = 1.5, G = drift(T + 1, 1.9), H = drift(T + 1, .55), e = t => min(1, max(0, .78 * G(t) + .3 * H(t))), o = []; for (let c = 0; c < 2; c++) o.push(loopEnd((AMB[id] || AMB.stanciya)(T, e, c), X)); return level(o, LA[id] || -38); }
 	// эхо: [первые отражения: от, до, сколько, сила], [спад на 60 дБ, сила хвоста], срез верхов, отдельные «шлепки» [время, сила]
+	// flap — дрожащее эхо между параллельными стенками: [шаг с, сила, спад, сколько]; pk — окраска [частота, добротность, дБ]
 	const IR = {
-		stanciya: { e: [.012, .11, 9, .32], t: [.95, .10], f: [3600, 700], s: [[.17, .16], [.29, .10]] },
-		port: { e: [.006, .13, 22, .42], t: [1.5, .17], f: [6200, 900], s: [[.12, .26], [.21, .17], [.36, .12]] },
-		dvor: { e: [.010, .16, 20, .46], t: [1.75, .21], f: [5200, 850], s: [[.095, .30], [.18, .22], [.27, .15], [.41, .09]] },
-		angar: { e: [.004, .09, 30, .46], t: [2.7, .33], f: [5000, 800], s: [[.055, .24], [.10, .18]] }
+		stanciya: { e: [.013, .075, 6, .17], t: [.55, .050], f: [2500, 480], s: [[.155, .085]] }, // снег глотает почти всё, отвечает одна стена
+		port: { e: [.006, .10, 20, .38], t: [1.35, .15], f: [6800, 950], s: [[.125, .27], [.215, .19], [.37, .13], [.56, .06]], flap: [.0305, .27, .74, 9], pk: [[430, 2.2, 5], [1250, 2.5, 5]] }, // железные борта
+		dvor: { e: [.012, .15, 14, .34], t: [1.7, .17], f: [4700, 780], s: [[.10, .40], [.19, .30], [.305, .22], [.44, .15], [.61, .09]] }, // панельные дома: отчётливые повторы
+		angar: { e: [.004, .10, 34, .46], t: [3.1, .56], f: [4600, 720], s: [[.055, .24], [.105, .20], [.165, .14]], pk: [[92, 1.6, 4], [210, 1.6, 4]] } // долгий густой гул
 	};
 	function ir(id) {
 		SR = 48000; const q = IR[id] || IR.stanciya, len = min(2.6, q.t[0] * .95), o = [];
 		for (let c = 0; c < 2; c++) { const x = buf(len), n = noise(len), w = 6.9 / q.t[0], pre = q.e[1] * .5; lpt(n, t => q.f[1] + (q.f[0] - q.f[1]) * exp(-t / (q.t[0] * .22))); for (let i = 0; i < n.length; i++) { const t = i / SR; n[i] *= min(1, t / pre) * exp(-w * t); } let E = 0; for (const v of n) E += v * v; add(x, n, 0, q.t[1] / sqrt(E));
 			const tap = (t, g, f, d) => { const y = buf(d); for (let i = 0; i < y.length; i++) y[i] = bi() * exp(-i / (d * .22 * SR)); y[0] += 2; lpt(y, () => f, 1); let S = 0; for (const v of y) S += v * v; add(x, y, t, g / sqrt(S)); };
-			for (let i = 0; i < q.e[2]; i++) { const u = (i + rnd()) / q.e[2]; tap(q.e[0] + (q.e[1] - q.e[0]) * pow(u, 1.2), q.e[3] / sqrt(q.e[2]) * (1.3 - u) * rr(.5, 1.3), q.f[0] * (1.2 - .5 * u), .003); } for (const [t, g] of q.s) tap(t * rr(.95, 1.05), g * rr(.7, 1.1), q.f[0] * .55, .022); o.push(fade(x, len * .25)); }
+			for (let i = 0; i < q.e[2]; i++) { const u = (i + rnd()) / q.e[2]; tap(q.e[0] + (q.e[1] - q.e[0]) * pow(u, 1.2), q.e[3] / sqrt(q.e[2]) * (1.3 - u) * rr(.5, 1.3), q.f[0] * (1.2 - .5 * u), .003); } for (const [t, g] of q.s) tap(t * rr(.95, 1.05), g * rr(.7, 1.1), q.f[0] * .55, .022); if (q.flap) for (let i = 1; i <= q.flap[3]; i++) tap(q.flap[0] * i * (1 + .06 * c), q.flap[1] * pow(q.flap[2], i - 1), q.f[0] * pow(.9, i), .005); for (const [f, k, db] of q.pk || []) bq(x, 'pk', f, k, db); o.push(fade(x, len * .25)); }
 		return o;
 	}
 	/** дизель-генератор: 50 вспышек в секунду, ровно 2 с, без шва */
 	function genLoop() { SR = 24000; const T = 2, n = T * SR, x = new Float32Array(n * 2), am = [1, .86, 1.08, .93]; for (let i = 0; i < 200; i++) { const t = i / 50 + (i % 100 ? bi() * .0006 : 0), g = am[i % 4] * rr(.85, 1.12); if (t < 0) continue; modes(x, t, [[74, 1, .016], [131, .9, .013], [248, .55, .009], [415, .3, .006]], g, .02); burst(x, t, { a: .001, d: [[1, .004]], lo: 300, hi: 2600, g: g * .22 }); burst(x, t + .009, { d: [[1, .0014]], lo: 1500, hi: 7000, g: .07 * g }); } const y = noise(T + .25); bq(y, 'bp', 640, .7); const z = loopEnd(y, .25), o = x.slice(n, n * 2); for (let i = 0; i < n; i++) { const t = i / SR; o[i] += z[i] * .30 + .10 * sin(PI2 * 100 * t) + .04 * sin(PI2 * 300 * t); } return level([o], -29); }
+
+	/** постоянные звуки мест: без шва, 24 кГц */
+	const LOOP = {
+		fire: () => { const T = 7.2, a = flutter(T, .07), b = drift(T, .9), x = flame(T, t => (.5 + .6 * b(t)) * (.45 + .55 * a(t)), 1); crackle(x, 0, T - .02, 74, 1.15); return [x, .7, -26]; },
+		steam: () => { const T = 4.6, x = noise(T), y = noise(T), w = drift(T, .7), k = drift(T, .02); bq(x, 'hp', 1500); bq(x, 'pk', 4300, 1.1, 5); bq(x, 'lp', 8200); env(x, t => .8 * (.72 + .35 * w(t)) * (.86 + .28 * k(t))); bq(y, 'bp', 520, .8); env(y, t => .5 * (.6 + .5 * k(t))); return [add(x, y), .6, -31]; },
+		hum: () => { const T = 3.3, x = noise(T); bq(x, 'bp', 1900, .7); const N = SR / 100, tb = new Float32Array(N); for (const [h, a] of [[1, 1], [2, .62], [3, .40], [4, .26], [5, .07], [6, .16], [7, .06], [8, .07], [10, .035]]) { const p = rnd() * 6.28; for (let i = 0; i < N; i++) tb[i] += a * sin(PI2 * h * i / N + p); } for (let i = 0; i < x.length; i++) x[i] *= .09 * pow(abs(sin(PI2 * 50 * i / SR)), 3); return [x, .3, -36, y => { for (let i = 0; i < y.length; i++) y[i] += tb[i % N] * .3 * (1 + .05 * sin(PI2 * i / SR)); }]; }, // гармоники 100 Гц таблицей, петля ровно 3 с: шва нет
+		wind: () => { const T = 11, a = drift(T, 1.3), b = drift(T, .33), e = t => min(1, max(0, 1.15 * pow(a(t), 1.3) + .28 * b(t) - .08)); return [windy(T, e, 0, { f0: 120, f1: 760, wh: .5, sn: .10 }), 1.2, -31]; }
+	};
+	function place(id) { SR = 24000; const [x, s, L, post] = LOOP[id](), y = loopEnd(x, s); if (post) post(y); return level([y], L); }
 
 	// что и сколько вариантов; порядок — порядок расчёта (самое нужное раньше)
 	const LIST = [], put = (n, k) => { for (let v = 0; v < k; v++) LIST.push([n, v]); };
 	['draw', 'dry', 'go', 'tick', 'buy', 'no', 'hit', 'head', 'kill', 'ow'].forEach(n => put(n, 1)); put('iskra_o', 5); put('granit_o', 6); put('osa_o', 6); put('step_snow', 6); put('step_conc', 5); put('step_asph', 5); put('iskra_n', 3); put('osa_n', 4); put('granit_n', 4); put('kuvalda_o', 3); put('iceberg_o', 3); put('kuvalda_n', 3); put('iceberg_n', 2); put('step_steel', 5); put('step_wood', 5); put('step_glass', 3);
 	['conc', 'steel', 'corr', 'wood', 'brick', 'snow', 'plast', 'sand', 'glass'].forEach(m => put('hit_' + m, m === 'conc' || m === 'snow' ? 4 : 3)); put('crack', 4); put('whiz', 5); put('ric', 5);
 	['mag_out', 'mag_in', 'bolt', 'shell_in', 'pump', 'bolt_r', 'cloth', 'land', 'jump', 'fall', 'body', 'armor', 'helmet'].forEach(n => put(n, n === 'cloth' || n === 'body' || n === 'shell_in' ? 3 : 2)); for (const g in W) { put(g + '_m', 2); put(g + '_f', 2); }
-	['conc', 'steel', 'wood', 'snow'].forEach(m => { put('shell_' + m, m === 'wood' ? 2 : 4); put('bounce_' + m, 3); }); put('boom_n', 2); put('boom_f', 2); ['fuel', 'ring', 'pin', 'toss', 'smoke', 'climb', 'aim', 'zoom', 'mag_drop', 'gen_start', 'win', 'lose', 'zone', 'bad'].forEach(n => put(n, 1)); put('gen_loop', 1);
+	['conc', 'steel', 'wood', 'snow'].forEach(m => { put('shell_' + m, m === 'wood' ? 2 : 4); put('bounce_' + m, 3); }); put('boom_n', 2); put('boom_f', 2); ['flash', 'boom_small', 'fire_break'].forEach(n => put(n, 2)); put('burn', 4); put('fire', 3); put('spark', 4); ['fire_loop', 'steam_loop', 'hum_loop', 'wind_loop', 'fizz', 'fuel', 'ring', 'pin', 'toss', 'smoke', 'climb', 'aim', 'zoom', 'mag_drop', 'gen_start', 'win', 'lose', 'zone', 'bad'].forEach(n => put(n, 1)); put('gen_loop', 1);
 	['gull', 'creak', 'clank', 'drip', 'tit', 'sparrow', 'crow'].forEach(n => put(n, 3)); ['horn', 'groan', 'car'].forEach(n => put(n, 2));
-	const make = (name, v) => { SR = 48000; seed(name + '#' + v); let ch; if (/^(gull|horn|creak|clank|groan|crow|car|boom_f)$/.test(name)) SR = 24000; const m = /^(iskra|osa|kuvalda|granit|iceberg)_([onmf])$/.exec(name); if (m) { if (m[2] === 'f') SR = 24000; ch = shot(m[1], m[2]); } else if (name.startsWith('amb_')) ch = amb(name.slice(4)); else if (name.startsWith('ir_')) ch = ir(name.slice(3)); else if (name === 'gen_loop') ch = genLoop(); else if (M[name]) ch = M[name](v); else return null; return { name, v, ch, sr: SR }; };
+	const make = (name, v) => { SR = 48000; seed(name + '#' + v); let ch; if (/^(gull|horn|creak|clank|crow|win|lose|boom_f)$/.test(name)) SR = 24000; if (/^(horn|groan|car)$/.test(name)) SR = 12000; const m = /^(iskra|osa|kuvalda|granit|iceberg)_([onmf])$/.exec(name); if (m) { if (m[2] === 'f') SR = 24000; ch = shot(m[1], m[2]); } else if (name.startsWith('amb_')) ch = amb(name.slice(4)); else if (name.startsWith('ir_')) ch = ir(name.slice(3)); else if (name === 'gen_loop') ch = genLoop(); else if (name.endsWith('_loop')) ch = place(name.slice(0, -5)); else if (M[name]) ch = M[name](v); else return null; return { name, v, ch, sr: SR }; };
 	return { LIST, make };
 }
 
@@ -266,8 +304,8 @@ const VB = { granit: 860, iceberg: 900 };
 // чем считать поверхность, если для неё нет своего звука
 const SAME = { stone: 'conc', concrete: 'conc', plast: 'conc', brick: 'conc', gen: 'steel', corr: 'steel', metal: 'steel', barrel: 'steel', fuel: 'steel', can: 'steel', asph: 'conc', asphalt: 'asph', ground: 'conc', ice: 'snow', sand: 'snow', crate: 'wood', pallet: 'wood', cone: 'wood', tyre: 'wood', hut: 'wood', mast: 'steel', pipe: 'steel', fence: 'steel', red: 'steel', teal: 'steel', yel: 'steel', glass: 'conc' };
 // как звук слышен в мире: [сила, половинная дальность м, степень спада, важность, доля эха]
-const K = { shot: [1.05, 15, 1.3, 8, .75], boom: [1.1, 24, 1.25, 10, .8], crack: [1, 9, 1.1, 7, .45], whiz: [1.4, 4, 1.2, 6, .1], ric: [1.1, 9, 1.35, 4, .5], hit: [1.1, 8, 1.45, 4, .4], step: [2.1, 5.5, 1.75, 5, .2], shell: [1.3, 3, 1.6, 1, .25], mech: [1.6, 4.5, 1.7, 3, .2], body: [1.2, 7, 1.5, 5, .25], nade: [1.6, 7, 1.5, 6, .3], amb: [1, 40, 1, 1, .9], ui: [1, 9, 1, 9, 0] };
-const KIND = { crack: 'crack', whiz: 'whiz', ric: 'ric', body: 'body', armor: 'body', helmet: 'body', fall: 'body', ow: 'body', land: 'step', jump: 'step', climb: 'step', cloth: 'step', pin: 'nade', toss: 'nade', smoke: 'nade', fuel: 'boom', gen_start: 'nade' };
+const K = { shot: [1.05, 15, 1.3, 8, .75], boom: [1.1, 24, 1.25, 10, .8], crack: [1, 9, 1.1, 7, .45], whiz: [1.4, 4, 1.2, 6, .1], ric: [1.1, 9, 1.35, 4, .5], hit: [1.1, 8, 1.45, 4, .4], step: [2.1, 5.5, 1.75, 5, .2], shell: [1.3, 3, 1.6, 1, .25], mech: [1.6, 4.5, 1.7, 3, .2], body: [1.2, 7, 1.5, 5, .25], nade: [1.6, 7, 1.5, 6, .3], fire: [1.35, 9, 1.45, 5, .35], bang: [1.1, 18, 1.3, 9, .75], amb: [1, 40, 1, 1, .9], ui: [1, 9, 1, 9, 0] };
+const KIND = { crack: 'crack', whiz: 'whiz', ric: 'ric', body: 'body', armor: 'body', helmet: 'body', fall: 'body', ow: 'body', land: 'step', jump: 'step', climb: 'step', cloth: 'step', pin: 'nade', toss: 'nade', smoke: 'nade', fuel: 'boom', boom_small: 'bang', flash: 'bang', fire_break: 'fire', fire: 'fire', burn: 'fire', fizz: 'fire', spark: 'mech', gen_start: 'nade' };
 for (const n of ['hit', 'head', 'kill', 'buy', 'no', 'tick', 'go', 'win', 'lose', 'zone', 'bad', 'ring', 'zoom']) KIND[n] = 'ui';
 const kindOf = n => KIND[n] || (n.startsWith('step_') ? 'step' : n.startsWith('hit_') ? 'hit' : n.startsWith('shell_') && n !== 'shell_in' ? 'shell' : n.startsWith('bounce_') ? 'nade' : n.startsWith('boom') ? 'boom' : 'mech');
 // составные звуки: [звук, задержка, сила]
@@ -277,11 +315,15 @@ const LIFE = {
 	stanciya: [['clank', 9, 24, .8, 14, 30], ['creak', 16, 40, .55, 12, 25]], port: [['gull', 7, 20, .8, 18, 45], ['horn', 38, 95, .9, 60, 90], ['creak', 10, 26, .9, 12, 28], ['clank', 18, 42, .6, 20, 40]],
 	dvor: [['sparrow', 5, 14, .9, 9, 25], ['tit', 9, 26, .9, 12, 30], ['crow', 20, 50, .8, 25, 50], ['car', 14, 38, .9, 40, 60]], angar: [['drip', 4, 13, .8, 6, 18], ['groan', 18, 45, .9, 15, 30], ['clank', 25, 60, .5, 18, 30]]
 };
-const MAXV = 24, C = 343;
+// среда карты: tail — сколько оставить от «открытого» раската, вшитого в сам выстрел (остальное даёт эхо карты); air — как быстро воздух глотает верха
+const ROOM = { stanciya: { tail: .34, air: .040 }, port: { tail: .75, air: .024 }, dvor: { tail: .62, air: .028 }, angar: { tail: .55, air: .015 } };
+// постоянные звуки мест: [сила, половинная дальность м, степень спада, вес при выборе ближайших]
+const PLACE = { fire: [1.3, 3.6, 1.65, 1.6], steam: [1.6, 2.8, 1.6, 1], hum: [.9, 1.9, 1.7, .7], wind: [1, 7, 1.3, .8] };
+const FTOP = 20000, MAXV = 24, MAXP = 4, C = 343;
 
 export class Sound {
 	constructor() {
-		this.x = null; this.vol = 1; this._ear = { x: 0, y: null, z: 0, yaw: 0 }; this.occl = null; this.autoMech = true; this.surf = 'snow'; this.map = 'stanciya'; this.raw = new Map(); this.bufs = new Map(); this.last = {}; this.vs = []; this.lifeT = 0; this.stat = { ready: 0, total: 0, mode: '' };
+		this.x = null; this.vol = 1; this._ear = { x: 0, y: null, z: 0, yaw: 0 }; this.occl = null; this.autoMech = true; this.surf = 'snow'; this.map = 'stanciya'; this.raw = new Map(); this.bufs = new Map(); this.last = {}; this.vs = []; this.pl = null; this.plT = 0; this.lifeT = 0; this.stat = { ready: 0, total: 0, mode: '' };
 		if (typeof window !== 'undefined' && typeof document !== 'undefined') setTimeout(() => this.warm(), 60);
 	}
 	// ---------- расчёт заготовок в фоне
@@ -309,9 +351,11 @@ export class Sound {
 		this.off = !!ctx; const G = (v, to) => { const g = x.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
 		// выход: ограничитель (его встроенный подъём громкости возвращаем обратно) и мягкий предел, выше .97 сигнал не уйдёт
 		this.out = G(this.vol, x.destination); const clip = x.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const v = (i / 1024 - 1) * 2, a = Math.abs(v); cv[i] = Math.sign(v) * (a < .8 ? a : .8 + .165 * Math.tanh((a - .8) / .165)); } clip.curve = cv; clip.connect(this.out);
-		const lim = this.lim = x.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .0015; lim.release.value = .14; const post = G(.5 * .95, clip); lim.connect(post);
-		this.main = G(1, lim); this.ears = x.createBiquadFilter(); this.ears.type = 'lowpass'; this.ears.frequency.value = 20000; this.ears.Q.value = .5; this.earG = G(1, this.main); this.ears.connect(this.earG); this.dry = G(1, this.ears); this.ui = G(1, this.main); this.ambG = G(1, this.ears); this.ambV = G(0, this.ambG);
-		this.rev = x.createConvolver(); this.rev.normalize = false; this.revIn = G(1, this.rev); this.revOut = G(1, this.ears); this.rev.connect(this.revOut);
+		const lim = this.lim = x.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = .02; lim.release.value = .2; const post = G(.46, clip); lim.connect(post); // фронт выстрела (1-2 мс) проходит целым, его пик держит мягкий предел; долгий грохот прижимает ограничитель
+		this.main = G(1, lim); const lp = to => { const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = FTOP; f.Q.value = .5; f.connect(to); return f; };
+		this.dfG = G(1, this.main); this.dfF = lp(this.dfG); // глухота после вспышки: через неё идёт всё, кроме звона
+		this.earG = G(1, this.dfF); this.ears = lp(this.earG); this.dry = G(1, this.ears); this.ui = G(1, this.dfF); this.plG = G(0, this.ears); this.plW = G(.22); this.plG.connect(this.plW); this.ambG = G(1, this.ears); this.ambV = G(0, this.ambG);
+		this.rev = x.createConvolver(); this.rev.normalize = false; this.revIn = G(1, this.rev); this.revOut = G(1, this.ears); this.rev.connect(this.revOut); this.plW.connect(this.revIn);
 		const L = x.listener; if (L.upY) { L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; } const nav = typeof navigator !== 'undefined' ? navigator : {}; this.hr = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 6 : (nav.hardwareConcurrency || 4) >= 4 ? 16 : 8; this.hear();
 		this.genG = G(0); this.genP = x.createPanner(); this.genP.panningModel = 'HRTF'; this.genP.rolloffFactor = 0; this.genP.positionZ && (this.genP.positionZ.value = -3); this.genG.connect(this.dry);
 		this.warm(); this.scene(); this.genStart(); if (!this.off) { this.wake(); this.tm = setInterval(() => this.life(), 700); }
@@ -328,7 +372,7 @@ export class Sound {
 	/** map — объект карты из karty.js или её id */
 	setMap(map) {
 		const m = typeof map === 'string' ? { id: map } : map || {}, id = LIFE[m.id] ? m.id : m.indoor ? 'angar' : 'stanciya'; if (m.id !== undefined || m.snow !== undefined) this.surf = (m.snow === undefined ? id === 'stanciya' : m.snow > .5) ? 'snow' : id === 'angar' ? 'conc' : 'asph';
-		if (id !== this.map) for (const n of ['amb_', 'ir_']) { this.raw.delete(n + this.map + '#0'); this.bufs.delete(n + this.map + '#0'); } this.map = id; this.next = null; if (this.job) { this.need('ir_' + id); this.need('amb_' + id); } this.scene();
+		if (id !== this.map) for (const n of ['amb_', 'ir_']) { this.raw.delete(n + this.map + '#0'); this.bufs.delete(n + this.map + '#0'); } this.map = id; this.next = null; this.quiet(.1); if (this.job) { this.need('ir_' + id); this.need('amb_' + id); } this.scene();
 	}
 	scene() {
 		if (!this.x) return; const x = this.x, t = x.currentTime, k = this.map; if (this.irOn !== k) { const b = this.buf(`ir_${k}#0`); if (b) { this.rev.buffer = b; this.irOn = k; } }
@@ -338,6 +382,7 @@ export class Sound {
 	life() {
 		if (!this.x || this.x.state !== 'running') return; const t = this.x.currentTime, L = LIFE[this.map]; if (!this.next) this.next = L.map(q => t + 2 + R() * q[1]);
 		L.forEach((q, i) => { if (t < this.next[i]) return; this.next[i] = t + q[1] + R() * (q[2] - q[1]); const a = R() * 6.283, d = q[4] + R() * (q[5] - q[4]), e = this._ear; this.raws(q[0], { x: e.x + Math.cos(a) * d, y: 6 + R() * 6, z: e.z + Math.sin(a) * d }, q[3] * (.6 + R() * .5), 'amb', 0, { noOccl: 1 }); });
+		if (this.pl && t > this.plT + 1.5) this.quiet(.1); // places() давно не звали: пауза или меню, источники отпустить
 		if (this.amb && t > this.lifeT) { this.lifeT = t + 4 + R() * 5; for (const s of this.amb) s[1].gain.setTargetAtTime(s[2] * (.6 + R() * .5), t, 1.8); }
 	}
 
@@ -350,7 +395,7 @@ export class Sound {
 		const x = this.x; if (!x || (!this.off && x.state !== 'running') || !(k > 0)) return; p = p || null; const dl = o && o.delay || 0;
 		if (GUN[name]) return this.shot(name, p, k, dl);
 		if (MIX[name]) { for (const [n, d, g] of MIX[name]) this.raws(n, p, k * g, kindOf(n), d + dl, o); return; }
-		if (name === 'boom' || name === 'fuel') return this.boom(name, p, k, dl);
+		if (name === 'boom' || name === 'fuel' || name === 'boom_small' || name === 'flash') return this.boom(name, p, k, dl);
 		if (name === 'whiz') { const d = o && o.d !== undefined ? o.d : p ? Math.hypot(p.x - this._ear.x, p.z - this._ear.z) : 1, g = k * clamp(1.25 - d * .22, .25, 1.2); if (!o || !o.id || VB[o.id]) this.raws('crack', p, g, 'crack', dl, { noOccl: 1 }); this.raws('whiz', p, g, 'whiz', dl, { noOccl: 1 }); return; }
 		if (name === 'step' || name === 'land' || name === 'shell' || name === 'bounce') name = name === 'land' ? 'land_' + this.surf : name + '_' + this.surf;
 		if (name.startsWith('land_')) { this.raws('land', p, k, 'step', dl, o); this.raws(this.fit('step_', name.slice(5)), p, k * 1.5, 'step', dl + .004, o); return; }
@@ -364,24 +409,67 @@ export class Sound {
 		// щелчок пули приходит раньше самого выстрела, если стреляют в нашу сторону
 		const v = VB[id]; if (v && p.yaw !== undefined && d > 12) { const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), al = dx * fx + dz * fz, miss = Math.abs(dx * fz - dz * fx); if (al > 8 && miss > 2.5 && miss < al * .7) { const t = al / v + miss * Math.sqrt(1 - (C / v) ** 2) / C, u = al - miss * .4; this.raws('crack', { x: p.x + fx * u, y: 1.5, z: p.z + fz * u }, k * .9 / Math.pow(1 + miss / 3, .75), 'crack', dl + t, { dry: 1, d: miss }); } }
 		const w = this.occ(src), q = d + w * 14, a = clamp((q - 14) / 9), b = clamp((q - 38) / 16); this.duck(1 - .5 * clamp(1 - d / 45));
-		if (a < 1) this.raws(id + '_n', src, k * Math.sqrt(1 - a), 'shot', dl, { w }); if (a > 0 && b < 1) this.raws(id + '_m', src, k * Math.sqrt(a * (1 - b)), 'shot', dl, { w }); if (b > 0) this.raws(id + '_f', src, k * 1.3 * Math.sqrt(b), 'shot', dl, { w });
+		if (a < 1) this.raws(id + '_n', src, k * Math.sqrt(1 - a), 'shot', dl, { w, tail: 1 }); if (a > 0 && b < 1) this.raws(id + '_m', src, k * Math.sqrt(a * (1 - b)), 'shot', dl, { w, tail: 1 }); if (b > 0) this.raws(id + '_f', src, k * 1.3 * Math.sqrt(b), 'shot', dl, { w, tail: 6 });
 		if (this.autoMech && d < 14) { if (id === 'kuvalda') this.raws('pump', src, k, 'mech', dl + .3, { w }); if (id === 'iceberg') this.raws('bolt_r', src, k, 'mech', dl + .32, { w }); }
 	}
 	boom(name, p, k, dl) {
-		const e = this._ear, d = p ? Math.hypot(p.x - e.x, p.z - e.z) : 0, w = p ? this.occ(p) : 0, b = clamp((d + w * 12 - 22) / 16), n = name === 'fuel' ? 'fuel' : 'boom_n'; if (b < 1) this.raws(n, p, k * Math.sqrt(1 - b), 'boom', dl, { w }); if (b > 0) this.raws('boom_f', p, k * 1.4 * Math.sqrt(b), 'boom', dl, { w }); this.duck(.15);
-		const q = clamp(1 - d / 11) * (1 - .6 * w); if (q > .12) { const t = this.x.currentTime + dl + d / C + .05, f = this.ears.frequency, g = this.earG.gain; f.cancelScheduledValues(t); f.setTargetAtTime(20000 * Math.pow(.035, q), t, .03); f.setTargetAtTime(20000, t + .5 + 1.1 * q, .55); g.cancelScheduledValues(t); g.setTargetAtTime(1 - .5 * q, t, .05); g.setTargetAtTime(1, t + .5 + 1.1 * q, .5); this.raws('ring', null, q, 'ui', dl + d / C + .08); }
+		const e = this._ear, big = name === 'boom' || name === 'fuel', d = p ? Math.hypot(p.x - e.x, p.z - e.z) : 0, w = p ? this.occ(p) : 0, b = clamp((d + w * 12 - (big ? 22 : 18)) / 16), n = name === 'boom' ? 'boom_n' : name, kd = big ? 'boom' : 'bang';
+		if (b < 1) this.raws(n, p, k * Math.sqrt(1 - b), kd, dl, { w, tail: 1 }); if (b > 0) this.raws('boom_f', p, k * (big ? 1.4 : name === 'flash' ? .5 : .8) * Math.sqrt(b), kd, dl, { w, rate: big ? 1 : name === 'flash' ? 1.7 : 1.3 }); this.duck(big ? .15 : .3);
+		if (name === 'flash') return; // уши после вспышки закладывает deaf()
+		const q = clamp(1 - d / (big ? 11 : 6)) * (1 - .6 * w) * (big ? 1 : .6); if (q > .12) { const t = this.x.currentTime + dl + d / C + .05, f = this.ears.frequency, g = this.earG.gain; f.cancelScheduledValues(t); f.setTargetAtTime(FTOP * Math.pow(.035, q), t, .03); f.setTargetAtTime(FTOP, t + .5 + 1.1 * q, .55); g.cancelScheduledValues(t); g.setTargetAtTime(1 - .5 * q, t, .05); g.setTargetAtTime(1, t + .5 + 1.1 * q, .5); this.ring(q * .8, dl + d / C + .08); }
 	}
+	/** звон в ушах: всегда не больше одного */
+	ring(k, dl = 0) { const t = this.x.currentTime, V = this.rg; if (V && V.end > t && !V.cut) { if (V.v * Math.exp((V.t - t) / 1.25) > k) return; this.kill(V, t + dl, .06); } this.rg = this.raws('ring', null, k, 'ui', dl); }
+	/**
+	 * глухота после вспышки: k 0..1, спадает сама за 1.5-4 с. Можно звать один раз или каждый кадр с убывающим k:
+	 * вызов слабее того, что ещё не прошло, ничего не меняет.
+	 */
+	deaf(k) {
+		const x = this.x; if (!x || !(k > .03)) return; k = Math.min(1, k); const t = x.currentTime, D = this.df || (this.df = { k: 0, t0: 0, h: 0, T: 1, call: -9, last: 0 }), u = clamp((t - D.t0 - D.h) / (D.T - D.h)), cur = D.k * (1 - u), fresh = t - D.call > .2 || k > D.last + .08; D.call = t; D.last = k; if (!fresh || k <= cur + .06) return;
+		const f = this.dfF.frequency, g = this.dfG.gain, f0 = FTOP * Math.pow(.02, cur), g0 = Math.pow(.26, cur), h = .2 + .6 * k, T = 1.5 + 2.5 * k; D.k = k; D.t0 = t; D.h = h; D.T = T;
+		for (const [q, a, b, z] of [[f, f0, FTOP * Math.pow(.02, k), FTOP], [g, g0, Math.pow(.26, k), 1]]) { q.cancelScheduledValues(t); q.setValueAtTime(a, t); q.exponentialRampToValueAtTime(b, t + .03); q.setValueAtTime(b, t + h); q.exponentialRampToValueAtTime(z, t + T); }
+		this.ring(k, .02); if (this.rg && !this.rg.cut) { const V = this.rg, n = V.t + T - .9; if (n + .2 < V.end) this.kill(V, n, .22); }
+	}
+
+	// ---------- постоянные звуки мест
+	/**
+	 * L — [{kind: fire|steam|hum|wind, x, y, z, k}] раз в кадр. Играют не больше четырёх ближайших.
+	 * Если вызовы прекратились (пауза), всё само стихает за полсекунды.
+	 */
+	places(L) {
+		const x = this.x; if (!x || !this.off && x.state !== 'running') return; const t = x.currentTime; if (t < this.plT) return; this.plT = t + .07;
+		if (!this.pl) { this.pl = []; this.plI = new Int32Array(MAXP); this.plS = new Float64Array(MAXP); for (let i = 0; i < MAXP; i++) { const f = x.createBiquadFilter(), g = x.createGain(), pn = x.createPanner(); f.type = 'lowpass'; f.Q.value = .5; g.gain.value = 0; pn.rolloffFactor = 0; pn.panningModel = this.hr > 8 ? 'HRTF' : 'equalpower'; f.connect(g); g.connect(pn); pn.connect(this.plG); this.pl.push({ f, g, pn, s: null, kind: '', x: 0, y: 0, z: 0, k: 0, w: 0, wt: 0, free: 0, use: -1 }); } }
+		const P = this.pl, I = this.plI, S = this.plS, e = this._ear, ey = e.y == null ? 1.6 : e.y, m = this.plG.gain; m.cancelScheduledValues(t); m.setTargetAtTime(1, t, .06); m.setTargetAtTime(0, t + .35, .12); // не позовут снова — стихнет само
+		let n = 0; for (let i = 0; i < L.length; i++) {
+			const p = L[i], q = PLACE[p.kind]; if (!q || !(p.k === undefined || p.k > .01)) continue; let d = Math.hypot(p.x - e.x, (p.y || 0) - ey, p.z - e.z); if (d > q[1] * 14) continue; d /= q[3]; for (const V of P) if (V.s && V.kind === p.kind && this.nearP(V, p)) d *= .8;
+			if (n === MAXP && d >= S[n - 1]) continue; let j = n < MAXP ? n++ : n - 1; for (; j > 0 && S[j - 1] > d; j--) { S[j] = S[j - 1]; I[j] = I[j - 1]; } S[j] = d; I[j] = i;
+		}
+		for (const V of P) V.use = -1;
+		for (let j = 0; j < n; j++) { const p = L[I[j]]; for (const V of P) if (V.s && V.use < 0 && V.kind === p.kind && this.nearP(V, p)) { V.use = I[j]; I[j] = -1; break; } }
+		for (const V of P) if (V.s && V.use < 0) this.freeP(V, t, .1);
+		for (let j = 0; j < n; j++) if (I[j] >= 0) { const b = this.buf(L[I[j]].kind + '_loop#0'); if (!b) continue; for (const V of P) if (!V.s && t >= V.free) { const s = V.s = x.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = .94 + R() * .12; s.connect(V.f); s.start(t, R() * b.duration); V.kind = L[I[j]].kind; V.use = I[j]; V.wt = 0; V.w = -1; break; } }
+		for (const V of P) if (V.use >= 0) {
+			const p = L[V.use], q = PLACE[V.kind], y = p.y || 0, d = Math.hypot(p.x - e.x, y - ey, p.z - e.z), k = p.k === undefined ? 1 : Math.min(1.6, p.k), one = V.w < 0;
+			if (t >= V.wt) { V.wt = t + .3 + R() * .12; const w = this.occ(p); V.w = one ? w : V.w + (w - V.w) * .7; }
+			if (one || V.x !== p.x || V.y !== y || V.z !== p.z) { V.x = p.x; V.y = y; V.z = p.z; const u = V.pn; if (u.positionX) { u.positionX.value = p.x; u.positionY.value = y; u.positionZ.value = p.z; } else u.setPosition(p.x, y, p.z); }
+			const fc = Math.min(11500, FTOP / (1 + d * 1.6 * ROOM[this.map].air) * Math.pow(.06, V.w)), v = q[0] * k / (1 + Math.pow(d / q[1], q[2])) * (1 - .6 * V.w); if (one) V.f.frequency.setValueAtTime(fc, t); else V.f.frequency.setTargetAtTime(fc, t, .12); V.g.gain.setTargetAtTime(v, t, one ? .2 : .1);
+		}
+	}
+	nearP(V, p) { const a = V.x - p.x, b = V.y - (p.y || 0), c = V.z - p.z; return a * a + b * b + c * c < 4; }
+	freeP(V, t, T) { V.g.gain.cancelScheduledValues(t); V.g.gain.setTargetAtTime(0, t, T); V.s.stop(t + T * 7); V.s = null; V.free = t + T * 7 + .02; }
+	quiet(T) { if (!this.x || !this.pl) return; for (const V of this.pl) if (V.s) this.freeP(V, this.x.currentTime, T); }
+
 	/** приглушить фон на время стрельбы */
 	duck(v) { const g = this.ambG.gain, t = this.x.currentTime; if (v > .98 || (this.dk && t < this.dk[0] && v >= this.dk[1])) return; this.dk = [t + .12, v]; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .025); g.setTargetAtTime(1, t + .45, .8); }
 	occ(p) { if (!this.occl) return 0; const v = +this.occl(p); return v > 0 ? Math.min(1, v) : 0; }
 	/** один голос: источник, сила, глушение, сторона, эхо */
 	raws(n, p, k, kd, dl = 0, o) {
-		const x = this.x, q = K[kd], e = this._ear, now = x.currentTime; let v = k * (.93 + R() * .14), d = 0, w = 0, py = 0, fc = 20000, pri = q[3];
-		if (p) { py = (p.y || 0) + (p.h ? p.h * .5 : 0); const ey = e.y == null ? 1.6 : e.y; d = Math.hypot(p.x - e.x, py - ey, p.z - e.z); w = o && o.w !== undefined ? o.w : o && o.noOccl ? 0 : this.occ(p); v *= q[0] / (1 + Math.pow((o && o.dry ? 0 : d) / q[1], q[2])) * (1 - .62 * w); if (v * (kd === 'shot' || kd === 'boom' ? 1 : 1.6) < .012) return; fc = 20000 / (1 + d * .022) * Math.pow(.045, w); if (d > 1) dl += o && o.dry ? 0 : d / C; } else pri += 2;
+		const x = this.x, q = K[kd], e = this._ear, now = x.currentTime; let v = k * (.93 + R() * .14), d = 0, w = 0, py = 0, fc = FTOP, pri = q[3]; const rm = ROOM[this.map];
+		if (p) { py = (p.y || 0) + (p.h ? p.h * .5 : 0); const ey = e.y == null ? 1.6 : e.y; d = Math.hypot(p.x - e.x, py - ey, p.z - e.z); w = o && o.w !== undefined ? o.w : o && o.noOccl ? 0 : this.occ(p); v *= q[0] / (1 + Math.pow((o && o.dry ? 0 : d) / q[1], q[2])) * (1 - .62 * w); if (v * (kd === 'shot' || kd === 'boom' ? 1 : 1.6) < .012) return; fc = FTOP / (1 + d * rm.air) * Math.pow(.045, w); if (d > 1) dl += o && o.dry ? 0 : d / C; } else pri += 2;
 		const b = this.pick(n); if (!b) return; if (!this.room(pri + Math.min(1, v), now, o && o.own ? n : null)) return;
-		const s = x.createBufferSource(), g = x.createGain(), t = now + dl; s.buffer = b; s.playbackRate.value = (o && o.rate || 1) * (kd === 'ui' ? 1 : .975 + R() * .05); g.gain.value = v; s.connect(g); let out = g, pre = g, pn = null, wet = q[4]; // pre — точка перед панорамой: эхо приходит со всех сторон
+		const s = x.createBufferSource(), g = x.createGain(), t = now + dl, out0 = n === 'ring' ? this.main : kd === 'ui' ? this.ui : this.dry; s.buffer = b; s.playbackRate.value = (o && o.rate || 1) * (kd === 'ui' ? 1 : .975 + R() * .05); g.gain.value = v; if (o && (o.own || o.tail) && rm.tail < 1) g.gain.setTargetAtTime(v * rm.tail, t + (kd === 'shot' ? .045 * (o.tail || 1) : .22), kd === 'shot' ? .035 * (o.tail || 1) : .16); s.connect(g); let out = g, pre = g, pn = null, wet = q[4]; // pre — точка перед панорамой: эхо приходит со всех сторон
 		if (p) { if (fc < 17000) { const f = x.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .5; f.frequency.value = fc; out.connect(f); out = pre = f; } wet *= .35 + .65 * Math.min(1, d / 28) + w * .5; if (d > .4) { pn = x.createPanner(); pn.rolloffFactor = 0; pn.panningModel = this.nh < this.hr && kd !== 'amb' && kd !== 'shell' ? 'HRTF' : 'equalpower'; if (pn.positionX) { pn.positionX.value = p.x; pn.positionY.value = py; pn.positionZ.value = p.z; } else pn.setPosition(p.x, py, p.z); out.connect(pn); out = pn; } } else wet *= kd === 'shot' ? .62 : 1;
-		out.connect(kd === 'ui' ? this.ui : this.dry); if (wet && kd !== 'ui') { const r = x.createGain(); r.gain.value = wet; pre.connect(r); r.connect(this.revIn); }
+		out.connect(out0); if (wet && kd !== 'ui') { const r = x.createGain(); r.gain.value = wet; pre.connect(r); r.connect(this.revIn); }
 		const V = { s, g, v, pri: pri + Math.min(1, v), end: t + b.duration / s.playbackRate.value, t, n, h: pn && pn.panningModel === 'HRTF' }; this.vs.push(V); s.onended = () => { const i = this.vs.indexOf(V); if (i >= 0) this.vs.splice(i, 1); g.disconnect(); out.disconnect(); }; s.start(t); return V;
 	}
 	/** место для голоса: не больше MAXV; лишним становится наименее важный. Старые хвосты своей очереди гаснут */
@@ -389,7 +477,7 @@ export class Sound {
 		const L = this.vs; this.nh = 0; let lo = null, c = 0; for (let i = L.length - 1; i >= 0; i--) { const V = L[i]; if (V.end < t) { L.splice(i, 1); continue; } if (V.h) this.nh++; if (own && V.n === own && !V.cut && ++c >= 3) this.kill(V, t, .05); if (!lo || V.pri - (V.t < t - .3 ? 2 : 0) < lo.pri - (lo.t < t - .3 ? 2 : 0)) lo = V; }
 		if (L.length < MAXV) return true; if (!lo || lo.pri - (lo.t < t - .3 ? 2 : 0) > pri) return false; this.kill(lo, t, .008); L.splice(L.indexOf(lo), 1); return true;
 	}
-	kill(V, t, T) { V.cut = 1; V.end = Math.min(V.end, Math.max(t, V.t) + T * 6); V.g.gain.setTargetAtTime(0, Math.max(t, V.t), T); try { V.s.stop(V.end); } catch (e) { /* уже остановлен */ } }
+	kill(V, t, T) { V.cut = 1; const g = V.g.gain, q = Math.max(t, V.t); g.cancelScheduledValues(q); V.end = Math.min(V.end, Math.max(t, V.t) + T * 6); g.setTargetAtTime(0, q, T); try { V.s.stop(V.end); } catch (e) { /* уже остановлен */ } }
 	genStart() { if (!this.x || this.genS) return; const b = this.buf('gen_loop#0'); if (!b) return; const s = this.genS = this.x.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = .8; s.connect(this.genG); s.start(); }
 	/** генератор: k — слышимость 0..1, own — насколько раскручен, p — где стоит (необязательно) */
 	gen(k, own, p) { if (!this.x) return; const t = this.x.currentTime; this.genG.gain.setTargetAtTime(1.5 * k, t, .2); if (this.genS) this.genS.playbackRate.setTargetAtTime(own ? .96 + .22 * own : .8, t, .4); if (p && this.genP.positionX) { if (!this.gp) { this.gp = 1; this.genG.disconnect(); this.genG.connect(this.genP); this.genP.connect(this.dry); } this.genP.positionX.value = p.x; this.genP.positionY.value = 1; this.genP.positionZ.value = p.z; } }

@@ -317,6 +317,74 @@ const GC = new Map();
 /** одна лёгкая геометрия для третьего лица */
 export function gunGeo(id) { let g = GC.get(id); if (g) return g; const { P } = build(id, true), k = new Kit(); for (const n of PN) { for (const a of ['p', 'n', 'u', 'c', 'm']) for (const v of P[n][a]) k[a].push(v); } g = k.geo(); GC.set(id, g); return g; }
 
+// ---------- предметы для броска (мм, ось Y вверх, начало координат там, где держит рука) ----------
+const N_ = {
+	ol: ['#394031', .58, .25], lv: ['#565a55', .4, .9], za: ['#8d9196', .34, 1], och: ['#a9812f', .6, 0], sm: ['#4a5350', .55, .3], wh: ['#c9c7bb', .7, 0], fs: ['#3a3e42', .42, .9], bl: ['#5f8296', .55, .2],
+	gl: ['#1d2a18', .07, 0], lq: ['#2f1a07', .06, 0], ln: ['#6b4714', .1, 0], pa: ['#8c8168', .93, 0], ra: ['#8f8672', .96, 0], ch: ['#15110d', 1, 0], li: ['#9b9ea0', .27, 1],
+};
+/** время броска: T вся длительность, out когда предмет отпущен, с */
+export const TOSS = { frag: { T: 1.12, out: .76 }, smoke: { T: 1.12, out: .76 }, flash: { T: 1.12, out: .76 }, fire: { T: 1.34, out: .96 } };
+export const NADES = Object.keys(TOSS);
+/** запал: головка, рычаг вдоль корпуса (к ладони), чека с кольцом (к правой руке) */
+function fuse(P, y, r, len, col) {
+	const { body: b, lever: l, ring: g } = P, lo = b.lo;
+	b.rod(N_.za, lo ? [[y - 1, 13], [y + 6, 13], [y + 8, 10], [y + 17, 9.5], [y + 18, 0]] : [[y - 1, 13.5], [y + 5, 13.5], [y + 6.5, 12.4], [y + 8, 10], [y + 9, 9.4], [y + 16.5, 9.4], [y + 18, 8], [y + 18, 0]], [0, 0, 0], 'y', lo ? 17 : 20);
+	if (!lo) for (let i = 0; i < 12; i++) b.tr(0, 0, 0, 0, i * PI / 6, 0, () => b.ext('y', N_.za, [[12.6, -1.6], [12.6, 1.6], [14.4, 1.2], [14.4, -1.2]], 5, .3, y + 2.4)); // накатка
+	const o = r + 4; l.tr(0, 0, 0, 0, -.8, 0, () => { l.ext('x', col, [[-10, y + 19.4, 1], [6, y + 20.6, 4], [o - 3, y + 11, 7], [o + .6, y - 6, 8], [o + .4, y - len, 3], [o - 1.4, y - len, .5], [o - 1.2, y - 6, 8], [o - 5, y + 9.4, 7], [5, y + 18.6, 4], [-10, y + 17.6]], 12, .7); if (!lo) for (const s of [-1, 1]) l.ext('x', col, [[-9, y + 19], [5, y + 19, 2], [8, y + 16], [5, y + 11, 2], [-9, y + 11]], 1.4, .4, s * 6.4); });
+	// шплинт сквозь головку и кольцо
+	g.rod(N_.za, [[-13, 1.2], [12, 1.2]], [0, y + 13, 0], 'x', lo ? 6 : 8); if (!lo) { g.rod(N_.za, [[-20, 0], [-19.6, .9], [-13, 1.1]], [0, y + 13, 1], 'x', 6); g.rod(N_.za, [[9.4, 2.2], [13, 2.2]], [0, y + 13, 0], 'x', 8); }
+	const R = 13, n = lo ? 8 : 26, ux = .83, uz = -.55; g.tube(N_.za, Array.from({ length: n }, (_, i) => { const a = i / n * PI * 2, d = R + Math.cos(a) * R; return [12.4 + ux * d, y + 13 + Math.sin(a) * R, uz * d]; }), lo ? 1.3 : 1.15, lo ? 3 : 7, n, true); P.ring0 = [12.4 + ux * R, y + 13, uz * R];
+}
+const NB = {
+	frag(P) { // чугунная рубашка бочонком: восемь долей, четыре ряда
+		const b = P.body, lo = b.lo, pt = lo ? 2 : 6, seg = 8 * pt, f = y => 28.5 * Math.pow(Math.max(.05, 1 - Math.pow(Math.abs((y + 3) / 33.5), 2.5)), .5), R = [], ring = (y, k, gr) => R.push(Array.from({ length: seg }, (_, i) => { const a = (i + .5) / seg * PI * 2, m = i % pt, r = f(y) * k * (m === 0 ? gr : 1); return [Math.cos(a) * r, y, Math.sin(a) * r]; }));
+		ring(-34, .92, 1); for (let j = 0; j < 4; j++) { const y = -31.5 + j * 14.6; if (j) ring(y - 1.3, .9, .97); if (lo) { ring(y + .8, 1, .87); ring(y + 11.2, 1, .87); } else for (const [d, k] of [[.4, .955], [1.7, 1], [6, 1.012], [10.3, 1], [11.6, .955]]) ring(y + d, k, .885); } ring(28, 1, 1); b.loft(N_.ol, R, 1, (j, i) => i % pt === 0 ? 0 : .5);
+		b.rod(N_.och, [[25.6, 17.6], [28.6, 14.6], [31, 13.4]], [0, 0, 0], 'y', lo ? 19 : 28, { nw: 1 }); fuse(P, 30, 25, 46, N_.lv); P.prims = [{ c: [0, -3, 0], h: [27.5, 32, 27.5], r: 25, rx: 0 }]; P.fit = { p: [-34, -38, 76], F: [.16, .34, -.93], N: [.97, .24, 0], thumb: [-8, 27, 27] };
+	},
+	smoke(P) { // жестяной баллон с закатанными краями, сверху и снизу отверстия для дыма
+		const b = P.body, lo = b.lo, s = lo ? 31 : 40;
+		b.rod(N_.sm, lo ? [[-66, 0], [-66, 29.5], [56, 29.5], [56, 26], [54, 25], [54, 0]] : [[-64.5, 0], [-64.5, 26], [-66, 27], [-66, 29.6], [-64.8, 30.4], [-62.6, 30.2], [-61.4, 29], [-36, 29], [-35, 28.3], [-33.6, 28.3], [-32.6, 29], [40, 29], [41, 28.3], [42.4, 28.3], [43.4, 29], [52.4, 29], [53.4, 30.2], [55.4, 30.4], [56.6, 29.6], [56.6, 27.2], [54.4, 26], [54.4, 0]], [0, 0, 0], 'y', s);
+		b.rod(N_.wh, [[17, lo ? 29.9 : 29.15], [33, lo ? 29.9 : 29.15]], [0, 0, 0], 'y', s, { nw: 1 }); if (!lo) b.rod(N_.wh, [[11, 29.15], [13.6, 29.15]], [0, 0, 0], 'y', s, { nw: 1 });
+		for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .1, c = Math.cos(a) * 20, d = Math.sin(a) * 20; if (!lo) b.rod(N_.za, [[54.3, 4.8], [55, 4.6], [55, 3.4]], [c, 0, d], 'y', 12); b.rod(M.ho, [[55.1, 3.8], [55.2, 0]], [c, 0, d], 'y', lo ? 12 : 12, { nw: 1 }); }
+		for (let i = 0; i < 6; i++) b.tr(0, -48, 0, 0, i * PI / 3 + .3, 0, () => b.rod(M.ho, [[lo ? 29.6 : 29.1, 3.6], [lo ? 29.7 : 29.2, 0]], [0, 0, 0], 'x', 10, { nw: 1 }));
+		fuse(P, 54, 25, 66, N_.lv); P.prims = [{ c: [0, -5, 0], h: [29.4, 61, 29.4], r: 29.4, rx: 0 }]; P.fit = { p: [-45, -38, 76], F: [.22, .3, -.93], N: [.98, .2, .05], thumb: [0, 22, 30] };
+	},
+	flash(P) { // гранёная труба с прорезями, внутри тёмный заряд
+		const b = P.body, lo = b.lo, ap = 20, w = 2 * ap * Math.tan(PI / 8), oc = (r) => Array.from({ length: 8 }, (_, i) => { const a = (i + .5) * PI / 4; return [Math.cos(a) * r, Math.sin(a) * r, 1]; }), R = ap / Math.cos(PI / 8);
+		b.rod(['#0b0c0e', .9, 0], [[-56, 15], [50, 15]], [0, 0, 0], 'y', 14, { nw: 1 });
+		if (lo) { b.ext('y', N_.fs, oc(R), 108, 0, -3); for (let i = 0; i < 8; i++) b.tr(0, 0, 0, 0, i * PI / 4, 0, () => { for (const y of [-26, 22]) { const n = [1, 0, 0], x = ap + .3; b.quad(M.ho, [x, y - 16, -3], [x, y + 16, -3], [x, y + 16, 3], [x, y - 16, 3], n, n, n, n, 0, 0, 0, 0); } }); }
+		else for (let i = 0; i < 8; i++) b.tr(0, 0, 0, 0, i * PI / 4, 0, () => { const h = w / 2 + .3, sl = y => [[3.4, y - 17, 3.2], [3.4, y + 17, 3.2], [-3.4, y + 17, 3.2], [-3.4, y - 17, 3.2]]; b.ext('x', N_.fs, [[h, -56], [h, 50], [-h, 50], [-h, -56]], 2.4, .5, ap - 1.2, { holes: [sl(-25), sl(20)], hseg: 4 }); });
+		b.ext('y', N_.fs, oc(R + 1.8), 10, 1.4, -61); b.ext('y', N_.fs, oc(R + 1.8), 9, 1.4, 53); b.ext('y', N_.bl, oc(R + .5), 5, .4, 45);
+		fuse(P, 57, 19, 74, N_.lv); P.prims = [{ c: [0, -4, 0], h: [20.6, 61, 20.6], r: 20, rx: 0 }]; P.fit = { p: [-37, -38, 78], F: [.17, .3, -.93], N: [.98, .2, .05], thumb: [2, 20, 24] };
+	},
+	fire(P) { // короткая бутылка тёмного стекла, жидкость до плеч, в горле тряпка
+		const b = P.body, lo = b.lo, s = lo ? 28 : 40, nw = { nw: 1 };
+		b.rod(N_.lq, lo ? [[-66, 0], [-66, 24], [-61, 31], [27, 31]] : [[-64, 0], [-64, 18], [-66, 22], [-66, 25], [-64.5, 28.4], [-61, 30.6], [-57, 31], [27, 31]], [0, 0, 0], 'y', s, nw); b.rod(N_.ln, [[27, 31.02], [29.2, 31.02]], [0, 0, 0], 'y', s, nw);
+		b.rod(N_.gl, lo ? [[29, 31], [40, 30], [58, 18], [70, 13.4], [97, 12.4], [97, 14.6], [105, 14.6], [106, 9]] : [[29, 31], [35, 30.8], [42, 28.8], [49, 24.8], [56, 19.6], [63, 15.6], [70, 13.6], [82, 12.8], [95, 12.4], [96, 14], [97.5, 14.8], [103, 14.8], [105, 14], [106, 12.4], [106, 9]], [0, 0, 0], 'y', s, nw);
+		// бумажная наклейка без надписей, край оборван
+		const n = lo ? 6 : 16, q = i => { const a = lerp(-1.15, 1.35, i / n), t = lo ? 0 : 2.2 * noise(i * .9, 3, 1), x = Math.cos(a), z = Math.sin(a); return [[x * 31.35, -34 + t, z * 31.35], [x * 31.35, 13 - 1.6 * t, z * 31.35], [x, 0, z]]; }; for (let i = 0; i < n; i++) { const [a, c, u] = q(i), [d, e, v] = q(i + 1); b.quad(N_.pa, a, c, e, d, u, u, v, v, 0, 0, 0, 0); }
+		// фитиль: скрученная тряпка, конец обожжён
+		const k = P.wick, C = [[0, 96, 0, 8.6, 8], [0, 106, 0, 9.4, 8.6], [.4, 111, .2, 12.6, 11.2], [1.4, 117, .6, 10.6, 8.6], [3.4, 125, 1.4, 11.4, 6.6], [6.6, 133, 2.4, 9.6, 6.4], [10, 141, 3, 9.8, 4.6], [13, 148, 3.4, 7.6, 3.8], [15, 154, 3.6, 4.4, 2.4]], sg = lo ? 7 : 20, rg = C.map(([x, y, z, a, c], j) => { const tw = j * .32; return Array.from({ length: sg }, (_, i) => { const t = i / sg * PI * 2, w = 1 + (lo ? 0 : .17 * Math.sin(t * 5 + j * 1.3) + .1 * Math.sin(t * 3 - j)), X = Math.cos(t) * a * w, Z = Math.sin(t) * c * w; return [x + X * Math.cos(tw) - Z * Math.sin(tw), y + (lo ? 0 : 1.2 * Math.sin(t * 3 + j)), z + X * Math.sin(tw) + Z * Math.cos(tw)]; }); });
+		k.loft(N_.ra, rg.slice(0, 7), 0); k.loft(N_.ch, rg.slice(6), 2); P.tip = [15, 154, 3.6]; if (!lo) { k.loft(N_.ra, [[13, 111.5], [15.4, 108], [16.2, 101], [15.2, 95]].map(([r, y], j) => Array.from({ length: 14 }, (_, i) => { const t = -2.3 + i / 13 * 1.5, w = r + 1.3 * Math.sin(i * 1.9) * (j / 3); return [Math.cos(t) * w, y - (j === 3 ? 3 * noise(i * .7, 1, 2) : 0), Math.sin(t) * w]; }).concat(Array.from({ length: 14 }, (_, i) => { const t = -.8 - i / 13 * 1.5, w = r - 1.2 + 1.3 * Math.sin((13 - i) * 1.9) * (j / 3); return [Math.cos(t) * w, y - (j === 3 ? 3 * noise((13 - i) * .7, 1, 2) : 0), Math.sin(t) * w]; }))), 2); }
+		P.prims = [{ c: [0, -14, 0], h: [31.2, 52, 31.2], r: 31.2, rx: 0 }]; P.fit = { p: [-47, -40, 76], F: [.22, .3, -.93], N: [.98, .2, .05], thumb: [2, 18, 32] };
+	},
+};
+const NP = ['body', 'wick', 'lever', 'ring'], NC = new Map(), nbuild = (kind, lo) => { const P = {}; for (const n of NP) P[n] = new K(lo); (NB[kind] || NB.frag)(P); return P; };
+/** геометрия предмета для мира: до 700 треугольников. bare: уже брошен, без рычага и кольца */
+export function nadeGeo(kind, bare = false) {
+	const id = kind + bare; let g = NC.get(id); if (g) return g; const P = nbuild(kind, true), k = new Kit(); for (const n of NP) if (!bare || n === 'body' || n === 'wick') for (const a of ['p', 'n', 'u', 'c', 'm']) for (const v of P[n][a]) k[a].push(v); g = k.geo(); NC.set(id, g); return g;
+}
+const NPC = new Map();
+/** подробные части для рук */
+function nadeParts(kind) { let r = NPC.get(kind); if (r) return r; const P = nbuild(kind, false), geo = {}; for (const n of NP) if (P[n].p.length) geo[n] = P[n].geo(); r = { geo, ring0: P.ring0, tip: P.tip, prims: P.prims, fit: P.fit }; NPC.set(kind, r); return r; }
+/** зажигалка: корпус, откинутая крышка, колёсико, огонёк отдельно */
+function lighterGeo() {
+	const k = new K(), f = new K(); k.ext('y', N_.li, [[-12, -6, 3], [-12, 6, 3], [12, 6, 3], [12, -6, 3]], 37, 1.2, -4); k.ext('y', N_.za, [[-10.6, -4.8, 2], [-10.6, 4.8, 2], [10.6, 4.8, 2], [10.6, -4.8, 2]], 3, .4, 15.6);
+	k.ext('y', N_.li, [[-9, -4.6, 1], [-9, 4.6, 1], [3, 4.6, 1], [3, -4.6, 1]], 13, .5, 23); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) k.rod(M.ho, [[s * 4.55, 1.3], [s * 4.66, 0]], [-7 + (i % 3) * 4, 20 + (i / 3 | 0) * 5, 0], 'z', 8, { nw: 1 });
+	k.rod(M.sd, [[-3, 0], [-3, 4.4], [3, 4.4], [3, 0]], [7.4, 21, 0], 'z', 14); 
+	const R = [], G = []; for (const [y, r] of [[27, .6], [29, 2.6], [32, 3.6], [36, 3], [41, 1.7], [46, .3]]) R.push(oval([-3, y, 0], r, r * .8, 2, 10)); f.loft(['#ffb044'], R); for (const [y, r] of [[28, .5], [31, 1.7], [35, 1.5], [40, .3]]) G.push(oval([-3, y, 0], r * 2.4, r * 2.1, 2, 8)); return { body: k.geo(), fl: f.geo() };
+}
+
 // ---------- кисть: 5 пальцев, 4 по три фаланги и большой с двумя ----------
 // Правая кисть, мм: запястье в нуле, пальцы в -Z, ладонь смотрит в -X, большой палец сверху (+Y). Левая: зеркало по X.
 const FB = [[2, 31, -90], [3.5, 10.2, -95], [2.5, -10.8, -90], [-1, -30.5, -80]], FL = [[45, 26, 20], [49, 30, 21], [45, 28, 21], [35, 21, 18]], FR = [[11.4, 10.1, 9.2, 8], [11.6, 10.2, 9.3, 8.1], [11.2, 9.8, 8.9, 7.8], [10, 8.7, 8, 7]], SP0 = [.13, .03, -.08, -.2];
@@ -444,13 +512,26 @@ function grasps(id) {
 /** пружина с затуханием; k жёсткость, z относительное затухание */
 class Sp { constructor(k, z = .8) { this.x = this.v = 0; this.k = k; this.z = z; } step(dt, to = 0) { this.v += (-(this.x - to) * this.k - this.v * 2 * this.z * Math.sqrt(this.k)) * dt; this.x += this.v * dt; } }
 // p: место рукояти в кадре (по ширине: L горизонтально, P вертикально), eye: расстояние глаз–прицел, m: масса, k: [назад, вверх, вбок, крен]
+// f: характер: z,p пружины отдачи [жёсткость, затухание], lag отставание при повороте, step отклик на шаг, dr увод при очереди, ht нагрев за выстрел
 const CFG = {
-	iskra: { L: [.110, -.132, -.42], P: [.082, -.206, -.52], r: [.02, .05, 0], eye: .345, m: .75, k: [.85, 3.4, .5, 1.1], rel: 1.5, sh: [.8, 1.5, .1] },
-	osa: { L: [.134, -.178, -.34], P: [.098, -.236, -.46], r: [.012, .05, .01], eye: .235, m: 1, k: [.6, .7, .35, .6], rel: 2, sh: [1.5, 1, .3] },
-	kuvalda: { L: [.134, -.170, -.34], P: [.108, -.264, -.48], dp: .068, r: [.02, .055, .01], eye: .29, m: 1.35, k: [1.9, 3.1, .5, 1.6], rel: 2.7, sh: [1.4, .9, .5] },
-	granit: { L: [.134, -.182, -.34], P: [.100, -.260, -.48], dp: .034, r: [.014, .055, .01], eye: .26, m: 1.2, k: [.9, 1.05, .45, .9], rel: 2.4, sh: [1.7, 1.1, .3] },
-	iceberg: { L: [.138, -.196, -.33], P: [.114, -.290, -.48], dp: .062, r: [.018, .055, .01], eye: .075, m: 1.6, k: [2.1, 3.2, .4, 1.6], rel: 3, sh: [1.2, .9, .6] },
+	iskra: { L: [.110, -.132, -.42], P: [.082, -.206, -.52], r: [.02, .05, 0], eye: .345, m: .75, k: [.95, 3.9, .7, 1.3], rel: 1.5, sh: [.8, 1.5, .1], f: { z: [330, .6], p: [250, .5], lag: .8, step: .8, dr: .5, ht: .14 } },
+	osa: { L: [.134, -.178, -.34], P: [.098, -.236, -.46], r: [.012, .05, .01], eye: .235, m: 1, k: [.66, .8, .5, .8], rel: 2, sh: [1.5, 1, .3], f: { z: [420, .55], p: [330, .55], lag: .9, step: .9, dr: .7, ht: .09 } },
+	kuvalda: { L: [.134, -.170, -.34], P: [.108, -.264, -.48], dp: .068, r: [.02, .055, .01], eye: .29, m: 1.35, k: [1.55, 2.7, .5, 1.6], rel: 2.7, sh: [1.4, .9, .5], f: { z: [125, .66], p: [105, .58], lag: 1.15, step: 1.15, dr: .3, ht: .5 } },
+	granit: { L: [.134, -.182, -.34], P: [.100, -.260, -.48], dp: .034, r: [.014, .055, .01], eye: .26, m: 1.2, k: [1, 1.15, .6, 1], rel: 2.4, sh: [1.7, 1.1, .3], f: { z: [280, .6], p: [215, .55], lag: 1.05, step: 1.05, dr: 1, ht: .12 } },
+	iceberg: { L: [.138, -.196, -.33], P: [.114, -.290, -.48], dp: .062, r: [.018, .055, .01], eye: .075, m: 1.6, k: [1.6, 2.5, .4, 1.6], rel: 3, sh: [1.2, .9, .6], f: { z: [90, .7], p: [80, .62], lag: 1.35, step: 1.3, dr: .3, ht: .6 } },
 };
+// ---------- бросок: дорожка предмета в осях камеры [с, x,y,z, rx,ry,rz, стоп] ----------
+const TK = {
+	pin: { L: [[.10, -.16, -.40, -.28, .4, .1, .2, 1], [.33, -.066, -.092, -.36, .14, .02, .05, 1], [.40, -.066, -.092, -.36, .14, .02, .05, 1], [.50, -.120, -.090, -.345, .2, .2, .22], [.63, -.245, .030, -.27, .75, .3, .42, 1], [.76, -.060, .055, -.54, -.30, 0, .04], [.84, -.015, -.045, -.57, -.95, -.1, -.06], [1.12, -.02, -.26, -.44, -1.3, -.1, -.1, 1]],
+		P: [[.10, -.11, -.44, -.31, .4, .1, .2, 1], [.33, -.036, -.105, -.42, .14, .02, .05, 1], [.40, -.036, -.105, -.42, .14, .02, .05, 1], [.50, -.070, -.098, -.41, .2, .15, .2], [.63, -.128, .045, -.33, .7, .3, .4, 1], [.76, -.030, .070, -.56, -.30, 0, .04], [.84, -.005, -.04, -.59, -.95, -.1, -.06], [1.12, -.01, -.28, -.5, -1.3, -.1, -.1, 1]] },
+	fire: { L: [[.10, -.16, -.46, -.28, .3, .1, .2, 1], [.36, -.078, -.138, -.37, .10, .04, .04, 1], [.66, -.074, -.134, -.37, .08, .02, .02], [.84, -.255, .005, -.29, .8, .3, .45, 1], [.96, -.065, .030, -.54, -.25, 0, .04], [1.04, -.015, -.06, -.57, -.9, -.1, -.06], [1.34, -.02, -.28, -.44, -1.3, -.1, -.1, 1]],
+		P: [[.10, -.11, -.50, -.31, .3, .1, .2, 1], [.36, -.040, -.150, -.43, .10, .04, .04, 1], [.66, -.038, -.146, -.43, .08, .02, .02], [.84, -.130, .020, -.35, .75, .3, .42, 1], [.96, -.034, .045, -.56, -.25, 0, .04], [1.04, -.005, -.05, -.59, -.9, -.1, -.06], [1.34, -.01, -.30, -.5, -1.3, -.1, -.1, 1]] },
+};
+/** плавный проход по точкам: скорость в точках не гаснет, если нет отметки «стоп» */
+const trk = (K, t, o) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], d = b[0] - a[0], u = clamp((t - a[0]) / d), u2 = u * u, u3 = u2 * u, A = K[i - 1], B = K[i + 2]; for (let k = 0; k < 6; k++) { const ma = a[7] || !A ? 0 : (b[k + 1] - A[k + 1]) / (b[0] - A[0]) * d, mb = b[7] || !B ? 0 : (B[k + 1] - a[k + 1]) / (B[0] - a[0]) * d; o[k] = (2 * u3 - 3 * u2 + 1) * a[k + 1] + (u3 - 2 * u2 + u) * ma + (3 * u2 - 2 * u3) * b[k + 1] + (u3 - u2) * mb; } return o; };
+/** указательный палец продет в кольцо, остальные в кулаке; в осях предмета */
+const HOOK = { f: [[.03, .16, .52, .42], [0, 1.28, 1.62, .9], [-.03, 1.32, 1.6, .9], [-.08, 1.36, 1.55, .9]], t: { q: basis([-.66, .12, -.74], [.1, -.75, -.65]), a: [.35, .75] } };
+function hook(c) { const q = basis([-.55, .04, -.83], [-.76, -.40, .5]), j = fk(HOOK).C[0], m = v3().lerpVectors(j[1], j[2], .86); return { p: v3(...c).sub(m.applyQuaternion(q)).multiplyScalar(.001), q, h: poseQ(HOOK) }; }
 // Дорожки перезарядки. g: положение оружия [доля, x,y,z, rx,ry,rz]; L: левая рука [доля, хват, сдвиг предмета x,y,z(мм), наклон rx, rz]; mag: где магазин; ev: события
 const POUCH = { L: [-.17, -.40, -.27], P: [-.10, -.44, -.31] };
 const RL = {
@@ -475,9 +556,10 @@ export class View {
 		this.mat = mat; { const g = mat('glass'); if (g.transparent && g.opacity > .06) g.opacity = .06; } this.obj = new T.Group(); this.hold = new T.Group(); this.obj.add(this.hold); this.muzzle = v3(0, 0, -.8); this.out = []; this.guns = {}; this.id = null; this.t = 0; this.ph = 0; this.old = -1;
 		this.R = new Hand(mat('glove'), 1); this.L = new Hand(mat('glove'), -1); this.sR = new T.Mesh(sleeveGeo(), mat('cloth')); this.sL = new T.Mesh(sleeveGeo(), mat('cloth')); for (const m of [this.sR, this.sL]) m.frustumCulled = false; this.obj.add(this.R.m, this.L.m, this.sR, this.sL);
 		const k = new K(); k.rod(M.red, [[-28, 0], [-28, 8], [-26, 10.1], [16, 10.1]], [0, 0, 0], 'z', 18); k.rod(M.brs, [[16, 10.2], [26, 10.2], [26, 11.2], [28, 11.2], [28.5, 10.4], [28.5, 0]], [0, 0, 0], 'z', 18); this.shell = new T.Mesh(k.geo(), mat('gun')); this.shell.visible = false; this.shell.frustumCulled = false; this.obj.add(this.shell);
-		const n = new K(); n.rod(['#3d4437', .6, .2], [[-34, 0], [-34, 14], [-29, 22], [-14, 27.5], [8, 27.5], [22, 21], [27, 14], [27, 0]], [0, 0, 0], 'y', 22); n.rod(M.sd, [[27, 13], [36, 13], [37, 11], [44, 9], [44, 0]], [0, 0, 0], 'y', 16); n.ext('x', M.sd, [[8, 44, 2], [22, 40, 5], [32, 6, 8], [29, -8, 2], [26, -8, 1], [28, 6, 8], [19, 36, 5], [8, 40]], 9, 1); n.rod(['#c8a23a', .5, 0], [[2, 27.7], [6, 27.7]], [0, 0, 0], 'y', 22); this.nade = new T.Mesh(n.geo(), mat('gun')); this.nade.visible = false; this.nade.frustumCulled = false; this.obj.add(this.nade);
-		this.gn = null; // хват гранаты считается при первом броске
-		this.s = { kz: new Sp(260, .62), kp: new Sp(210, .55), ky: new Sp(230, .5), kr: new Sp(180, .45), sy: new Sp(130, .7), sp: new Sp(130, .7), rl: new Sp(70, .75), lx: new Sp(60, .9), dy: new Sp(120, .55), dp: new Sp(110, .55), nr: new Sp(90, .95), cl: new Sp(80, .95), cr: new Sp(90, .8) };
+		{ const g = lighterGeo(); this.li = new T.Mesh(g.body, mat('gun')); this.li.add(this.lf = new T.Mesh(g.fl, mat('emit'))); this.li.visible = false; this.li.frustumCulled = this.lf.frustumCulled = false; this.obj.add(this.li); }
+		this.nd = {}; this.nk = 'frag'; this.nT = 99; this.nA = 0; this.nE = 0; this.out0 = 0; this.k7 = [0, 0, 0, 0, 0, 0]; this.n = { ip: v3(), iq: new T.Quaternion(), rp: v3(), rq: new T.Quaternion(), hp: v3(), hq: new T.Quaternion(), lv: v3(), lq: new T.Quaternion(), rv: v3(), rr: new T.Quaternion(), e: v3(), q: new T.Quaternion(), v: v3() };
+		/** кончик горящего фитиля в осях камеры или null */ this.flame = null; this.fv = v3(); /** дуло для дымка и нагрев ствола 0..1 */ this.smokeAt = v3(0, 0, -.8); this.hot = 0; this.heat = {}; this.shN = 0;
+		this.s = { kz: new Sp(260, .62), kp: new Sp(210, .55), ky: new Sp(230, .5), kr: new Sp(180, .45), sy: new Sp(130, .7), sp: new Sp(130, .7), rl: new Sp(70, .75), lx: new Sp(60, .9), dy: new Sp(120, .55), dp: new Sp(110, .55), nr: new Sp(90, .95), cl: new Sp(80, .95), cr: new Sp(90, .8), ax: new Sp(75, .62), az: new Sp(75, .62), fw: new Sp(26, .8) };
 		this.sw = 1; this.su = 0; this.lt = -9; this.rk = 9; this.dT = .42; this.shT = 9; this.tp = 0; this.nT = 9; this.vis = 1; this.lu = 0; this.k6 = [0, 0, 0, 0, 0, 0]; this.qa = poseQ(BIND); this.qb = poseQ(BIND);
 		this.v = Array.from({ length: 8 }, () => v3()); this.q = Array.from({ length: 8 }, () => new T.Quaternion()); this.e = new T.Euler(0, 0, 0, 'YXZ'); this.w = { p: v3(), q: new T.Quaternion(), h: null }; this.w2 = { p: v3(), q: new T.Quaternion(), h: null };
 	}
@@ -493,15 +575,53 @@ export class View {
 		}
 		g.grp.visible = false; this.hold.add(g.grp); return g;
 	}
-	nadeGrip() { return this.gn ||= fit({ s: -1, p: [-30, -34, 78], F: [.12, .3, -.95], N: [.93, .36, 0], prims: [{ c: [0, 0, 0], h: [27, 34, 27], r: 26, rx: 0 }], thumb: [-12, 24, 26] }); }
+	/** предмет для броска: сетки, хват левой, хват правой за кольцо */
+	nadeKit(kind) {
+		let r = this.nd[kind]; if (r) return r; const P = nadeParts(kind); r = this.nd[kind] = { m: {}, ms: [], tip: P.tip && v3(...P.tip).multiplyScalar(.001), G: fit({ s: -1, prims: P.prims, ...P.fit }) }; r.gi = r.G.q.clone().invert(); if (P.ring0) { r.H = hook(P.ring0); r.hi = r.H.q.clone().invert(); }
+		for (const n in P.geo) { const m = r.m[n] = new T.Mesh(P.geo[n], this.mat('gun')); m.visible = false; m.frustumCulled = false; this.obj.add(m); r.ms.push(m); } return r;
+	}
+	/** хват зажигалки и её место у фитиля */
+	liGrip() { return this.lg ||= (() => { const G = fit({ s: 1, p: [31, -40, 73], F: [-.2, .34, -.92], N: [-.95, -.28, 0], prims: [{ c: [0, -3, 0], h: [12, 19, 6], r: 4, rx: 0 }], thumb: [7.4, 27, 3], tp: [.3, -.75, -.55] }); return { G, gi: G.q.clone().invert(), q: new T.Quaternion().setFromEuler(new T.Euler(0, -.25, .55)), f: v3(-.003, .038, 0) }; })(); }
+	nadeGrip() { for (const k in TOSS) this.nadeKit(k); this.liGrip(); }
 	/** выстрел: толчок, затвор, гильза */
 	shot(id = this.id) {
 		if (!id) return; if (id !== this.id) this.take(id); const c = CFG[id], a = this.aim || 0, s = this.s, r = Math.random() * 2 - 1, n = 1 - .55 * a; this.shT = 0; this.tp = 1; this.sw = Math.max(this.sw, .8); this.ej = 0;
-		s.kz.v += c.k[0] * lerp(1, .8, a); s.kp.v += c.k[1] * lerp(1, .3, a); s.ky.v += c.k[2] * r * n; s.kr.v += c.k[3] * (r * .7 + (Math.random() - .5)) * n;
+const f = c.f, q = Math.min(1, this.shN / 6); this.shN++; this.heat[id] = Math.min(1, (this.heat[id] || 0) + f.ht); if (this.nT < 9) this.nT = Math.max(this.nT, TOSS[this.nk].T - .12);
+		s.kz.v += c.k[0] * lerp(1, .8, a) * (.92 + Math.random() * .16); s.kp.v += c.k[1] * lerp(1, .3, a) * lerp(1.12, .9, q); s.ky.v += c.k[2] * (r + .25 * Math.sin(this.shN * 1.7)) * n; s.kr.v += c.k[3] * (r * .7 + (Math.random() - .5)) * n; s.fw.v += c.k[0] * .12 * n;
 	}
-	/** бросок гранаты левой рукой (если игра не позвала, замечается по e.inv) */
-	toss(kind = 'frag') { this.nT = 0; this.nk = kind; }
-	take(id) { if (this.id) this.guns[this.id].grp.visible = false; this.id = id; this.gun(id).grp.visible = true; this.rT = 0; this.evi = 0; this.shT = 9; this.empty = false; }
+	/** бросок. lead: через сколько секунд предмет должен уйти из руки (по умолчанию весь показ, TOSS[kind].out) */
+	toss(kind = 'frag', lead) { this.cancel(); this.nk = TOSS[kind] ? kind : 'frag'; this.nadeKit(this.nk); const o = TOSS[this.nk].out; this.nT = o - clamp(lead ?? o, 0, o); this.nA = 0; this.nE = 0; while (this.nE < 2 && this.nT > [this.nk === 'fire' ? .43 : .41, o][this.nE]) this.nE++; }
+	/** прервать бросок (смерть, новый раунд) */
+	cancel() { this.nT = 99; this.flame = null; this.li.visible = false; for (const k in this.nd) for (const m of this.nd[k].ms) m.visible = false; }
+	/** сетка m в позе «кисть · обратный хват» */
+	stick(m, w, G, gi) { const n = this.n; n.q.copy(w.q).multiply(gi); m.position.copy(n.v.copy(G.p).negate().applyQuaternion(n.q).add(w.p)); m.quaternion.copy(n.q); m.visible = true; }
+	/** левая рука в броске: ремень → предмет → чека или огонь → замах → бросок → цевьё */
+	tossL(w, w2, t) {
+		const n = this.n, N = this.nadeKit(this.nk), J = TOSS[this.nk], G = N.G, K = TK[N.H ? 'pin' : 'fire'][this.por ? 'P' : 'L'], k = trk(K, t, this.k7); this.flame = null;
+		n.ip.set(k[0], k[1], k[2]); n.iq.setFromEuler(this.e.set(k[3], k[4], k[5], 'YXZ')); if (t < .10) { this.at(w, 'fore'); this.mix(w, this.pch(w2), ease(t / .10)); for (const m of N.ms) m.visible = false; return; }
+		w2.p.copy(G.p).applyQuaternion(n.iq).add(n.ip); w2.q.copy(n.iq).multiply(G.q); w2.h = G.h; const op = ease((t - J.out + .02) / .07); if (op > 0) { for (let i = 0; i < 15; i++) this.qb[i].copy(G.h[i]).slerp(BQ[i], op); w2.h = this.qb; }
+		if (t < .20) { this.pch(w); this.mix(w, w2, ease((t - .10) / .10)); } else { w.p.copy(w2.p); w.q.copy(w2.q); w.h = w2.h; const r = ease((t - J.out - .09) / (J.T - J.out - .09)); if (r > 0) this.mix(w, this.at(w2, 'fore'), r, -.03); }
+		if (this.nA < .1 && this.nT > this.nA + .02) { this.at(w2, 'fore'); this.mix(w, w2, 1 - ease(this.nA / .1)); } // показ с середины: рука сперва уходит с цевья
+		if (t < J.out) { for (const m of N.ms) this.stick(m, w, G, N.gi); if (N.tip && t > .57) { const m = N.m.body; this.flame = this.fv.copy(N.tip).applyQuaternion(m.quaternion).add(m.position); } n.lv.copy(N.m.body.position); n.lq.copy(N.m.body.quaternion); }
+		else { for (const m of N.ms) m.visible = false; const l = N.m.lever, u = t - J.out; if (l && u < .3) { l.visible = true; l.position.copy(n.lv); l.position.x -= .55 * u; l.position.y += .9 * u - 4.9 * u * u; l.position.z -= 1.1 * u; l.quaternion.copy(n.lq).multiply(this.q[1].setFromEuler(this.e.set(u * 14, 0, u * 9))); } } // рычаг отлетает
+	}
+	/** правая рука в броске: снимает кольцо или подносит зажигалку. true, если уже на рукояти */
+	tossR(w, w2, t) {
+		const n = this.n, N = this.nadeKit(this.nk), b = N.m.body, P = this.por; this.at(w, 'grip'); this.li.visible = false;
+		if (N.H) {
+			const tp = .40, back = .72, H = N.H, k = trk(TK.pin[P ? 'P' : 'L'], Math.min(t, tp), this.k7); if (t < tp || !this.ringOn) { this.ringOn = t >= tp; } if (t > back) { N.m.ring.visible = false; return; }
+			n.rp.set(k[0], k[1], k[2]); n.rq.setFromEuler(this.e.set(k[3], k[4], k[5], 'YXZ')); w2.p.copy(H.p).applyQuaternion(n.rq).add(n.rp); w2.q.copy(n.rq).multiply(H.q); w2.h = H.h; const u = ease5((t - tp + .01) / .11), d = ease((t - .53) / (back - .53));
+			w2.p.x += (P ? .034 : .062) * u; w2.p.y -= .010 * u; w2.p.z += .030 * u; if (t < tp) this.mix(w, w2, ease((t - .08) / .22), .02); else { this.mix(w2, w, d, .01); w.p.copy(w2.p); w.q.copy(w2.q); w.h = w2.h; }
+			const r = N.m.ring; if (t >= tp && this.nT - this.nA < tp) { if (t < .56) { this.stick(r, w, H, N.hi); n.rv.copy(r.position); n.rr.copy(r.quaternion); } else { const f = t - .56; r.visible = f < .25; r.position.copy(n.rv); r.position.x += .12 * f; r.position.y -= .2 * f + 4.9 * f * f; r.quaternion.copy(n.rr).multiply(this.q[1].setFromEuler(this.e.set(f * 7, f * 5, 0))); } } else if (t >= tp) r.visible = false;
+		} else {
+			const L = this.liGrip(), G = L.G, on = .36, off = .66; if (t > .94) return; n.hp.set(P ? .10 : .17, -.42, -.24); if (t < .15) { w2.p.copy(n.hp); w2.q.copy(w.q); w2.h = G.h; this.mix(w, w2, ease(t / .15)); return; }
+			// зажигалка: огонёк у кончика фитиля
+			n.rq.copy(b.quaternion).multiply(L.q); n.rp.copy(L.f).applyQuaternion(n.rq).negate().add(n.v.copy(N.tip).applyQuaternion(b.quaternion).add(b.position)); const a = ease((t - on - .05) / .10) * (1 - ease((t - .58) / .08)); n.rp.x += .020 * (1 - a); n.rp.y -= .012 * (1 - a);
+			w2.p.copy(G.p).applyQuaternion(n.rq).add(n.rp); w2.q.copy(n.rq).multiply(G.q); w2.h = G.h; const f = t < off ? ease((t - .15) / (on - .15)) : 1 - ease((t - off) / .15);
+			if (t < .81) { n.hq.copy(w2.q); w.p.copy(n.hp); w.q.copy(n.hq); w.h = G.h; this.mix(w, w2, f); this.stick(this.li, w, G, L.gi); this.lf.visible = t > .42 && t < off; this.lf.scale.set(1, .85 + .25 * Math.sin(t * 70) * Math.sin(t * 43), 1); this.lf.rotation.z = -.5; } else { w2.p.copy(n.hp); this.mix(w2, w, ease((t - .81) / .13)); w.p.copy(w2.p); w.q.copy(w2.q); w.h = w2.h; }
+		}
+	}
+	take(id) { if (this.id) this.guns[this.id].grp.visible = false; this.id = id; this.gun(id).grp.visible = true; this.rT = 0; this.evi = 0; this.shT = 9; this.shN = 0; this.empty = false; const f = CFG[id].f, s = this.s; s.kz.k = f.z[0]; s.kz.z = f.z[1]; s.kp.k = f.p[0]; s.kp.z = f.p[1]; }
 	emit(t, p, snd) { if (this.out.length > 23) this.out.shift(); this.out.push({ t, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, id: this.id, s: snd }); return this.out[this.out.length - 1]; }
 	/** хват из осей оружия в оси камеры: в w */
 	at(w, n, off, bo) {
@@ -514,8 +634,8 @@ export class View {
 		w.p.applyQuaternion(m.quaternion).add(m.position); w.q.premultiply(m.quaternion); return w;
 	}
 	mix(a, b, f, arc) { a.p.lerp(b.p, f); if (arc) a.p.y += arc * Math.sin(f * PI); a.q.slerp(b.q, f); if (a.h !== b.h) { for (let i = 0; i < 15; i++) this.qa[i].copy(a.h[i]).slerp(b.h[i], f); a.h = this.qa; } return a; }
-	arm(H, S, w, r) {
-		H.m.position.copy(w.p); H.m.quaternion.copy(w.q); H.set(w.h); const P = this.por, E = this.v[5], q = this.q[5], v = this.v[4]; if (r) E.set(P ? .17 : .27, P ? -.34 : -.30, P ? .03 : .06); else E.set(P ? -.20 : -.30, P ? -.42 : -.36, P ? -.02 : -.02); E.x += (w.p.x - (r ? .1 : 0)) * .5; v.copy(E).sub(w.p).normalize();
+	arm(H, S, w, r, up = 0) {
+		H.m.position.copy(w.p); H.m.quaternion.copy(w.q); H.set(w.h); const P = this.por, E = this.v[5], q = this.q[5], v = this.v[4]; if (r) E.set(P ? .17 : .27, P ? -.34 : -.30, P ? .03 : .06); else E.set(P ? -.20 : -.30, P ? -.42 : -.36, P ? -.02 : -.02); E.x += (w.p.x - (r ? .1 : 0)) * .5 - .10 * up; E.y += .20 * up; v.copy(E).sub(w.p).normalize();
 		// рукав смотрит в локоть, крен берём от кисти
 		const m = this.m4 ||= new T.Matrix4(), X = this.v[2].set(1, 0, 0).applyQuaternion(w.q), Y = this.v[3]; X.addScaledVector(v, -X.dot(v)).normalize(); Y.crossVectors(v, X); m.makeBasis(X, Y, v); q.setFromRotationMatrix(m); S.position.copy(w.p); S.quaternion.copy(q); H.b[16].quaternion.copy(w.q).invert().multiply(q);
 	}
@@ -529,21 +649,28 @@ export class View {
 		const yaw = e.yaw || 0, pit = e.pitch || 0; let wy = 0, wp = 0; if (this.yw !== undefined && dt > 0) { let d = yaw - this.yw; d = Math.atan2(Math.sin(d), Math.cos(d)); wy = clamp(d / dt, -9, 9); wp = clamp((pit - this.pt) / dt, -7, 7); if (Math.abs(d) > .7) wy = 0; } this.yw = yaw; this.pt = pit;
 		const vx = e.vx || 0, vz = e.vz || 0, sy = Math.sin(yaw), cy = Math.cos(yaw), side = vx * cy - vz * sy, fwd = -vx * sy - vz * cy, sp = clamp(hyp(vx, vz) / 5, 0, 1.2), gr = e.ground !== false;
 		if (this.gr !== undefined && gr !== this.gr) { if (gr) this.land(-(this.vy || 0)); else if ((e.vy || 0) > 2) { s.dy.v -= .22; s.dp.v += .7; } } this.gr = gr; this.vy = e.vy || 0;
-		const cr = clamp((1.75 - (e.h || 1.75)) / .55), inv = e.inv && ((e.inv.frag || 0) + (e.inv.smoke || 0)); if (this.inv !== undefined && inv < this.inv && e.alive !== false && this.nT > .6) this.toss(); this.inv = inv;
-		const M0 = c.m, len = -A.a.muzzle[2] / 1000 + .3, near = o.near === undefined ? 9 : o.near, nk = clamp((len + .12 - near) / .42), ck = clamp(e.climb || 0) > 0 ? Math.sin(clamp(e.climb) * PI) ** .5 : 0;
-		const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n; for (let i = 0; i < n && dt > 0; i++) { s.kz.step(h); s.kp.step(h); s.ky.step(h); s.kr.step(h); s.sy.step(h / Math.sqrt(M0), clamp(-wy * .012, -.075, .075)); s.sp.step(h / Math.sqrt(M0), clamp(-wp * .011, -.06, .06)); s.rl.step(h, clamp(-side * .011, -.06, .06)); s.lx.step(h, clamp(-side * .0016, -.01, .01)); s.dy.step(h, gr ? 0 : clamp((e.vy || 0) * -.0026, -.012, .02)); s.dp.step(h); s.nr.step(h, nk); s.cl.step(h, ck); s.cr.step(h, cr); }
-		this.ph += sp * dt * 7.6; const am0 = clamp(e.aim || 0) * (1 - clamp(s.cl.x * 2)) * (1 - clamp(s.nr.x * 1.4)), a = this.aim = ease5(am0), free = 1 - a, bob = sp * (gr ? 1 : .25) * lerp(1, .13, a), S1 = Math.sin(this.ph), C2 = Math.cos(this.ph * 2);
+		const cr = clamp((1.75 - (e.h || 1.75)) / .55);
+		if (this.ex !== undefined && hyp(e.x - this.ex, e.z - this.ez) > 3) this.cancel(); this.ex = e.x; this.ez = e.z; // новый раунд
+		// ---- бросок: оружие повисает на ремне, пистолет уходит вниз ----
+		this.nT += dt; this.nA += dt; const TJ = TOSS[this.nk], tos = this.nT < TJ.T, rb = this.nk === 'fire' ? .80 : .58, lw = tos ? ease(Math.min(this.nT / .22, this.nA / .12)) * (1 - ease((this.nT - rb) / (TJ.T - .06 - rb))) : 0, wu = tos ? ease((this.nT - TJ.out + .26) / .13) * (1 - ease((this.nT - TJ.out + .10) / .14)) : 0; if (!tos && this.nT < 90) this.cancel();
+		// ---- разгон и торможение: оружие отстаёт от тела; шаг: лёгкий толчок ----
+		if (dt > 0) { const q = Math.min(1, dt * 14); this.as = lerp(this.as || 0, clamp((side - (this.ps ?? side)) / dt, -30, 30), q); this.af = lerp(this.af || 0, clamp((fwd - (this.pf ?? fwd)) / dt, -30, 30), q); this.ps = side; this.pf = fwd; }
+		const fc = c.f, sp0 = sp * 5; if (e.stride !== undefined && e.side) { if (this.sd0 !== undefined && e.side !== this.sd0) { this.sc = (this.sc || 0) + 1; if (gr) { s.dy.v -= .055 * sp * fc.step; s.dp.v -= .42 * sp * fc.step; s.rl.v += .10 * sp * e.side * fc.step; } } this.sd0 = e.side; const to = ((this.sc || 0) + clamp(e.stride / (.5 + .21 * sp0))) * PI; this.ph += (to - this.ph) * Math.min(1, dt * 22); } else this.ph += sp * dt * 7.6;
+		this.tir = clamp((this.tir || 0) + dt * (sp > .8 ? .16 : -.2)); if (this.shT > .22) this.shN = 0; const bu = Math.min(1, this.shN / 7) * fc.dr;
+		const M0 = c.m, len = -A.a.muzzle[2] / 1000 + .3, near = o.near === undefined ? 9 : o.near, nk = clamp((len + .12 - near) / .42) * (this.shT < .3 ? .3 : 1), ck = clamp(e.climb || 0) > 0 ? Math.sin(clamp(e.climb) * PI) ** .5 : 0;
+		const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n; for (let i = 0; i < n && dt > 0; i++) { s.kz.step(h, bu * .007); s.kp.step(h, bu * .10); s.ky.step(h, bu * .25 * Math.sin(this.t * 7.3)); s.fw.step(h); s.ax.step(h / Math.sqrt(M0), clamp(-this.as * .00115 * fc.lag, -.022, .022)); s.az.step(h / Math.sqrt(M0), clamp(this.af * .0013 * fc.lag, -.026, .026)); s.kr.step(h); s.sy.step(h / Math.sqrt(M0), clamp(-wy * .0135 * fc.lag, -.10, .10)); s.sp.step(h / Math.sqrt(M0), clamp(-wp * .012 * fc.lag, -.075, .075)); s.rl.step(h, clamp(-side * .0135 * fc.lag, -.085, .085)); s.lx.step(h, clamp(-side * .0016, -.01, .01)); s.dy.step(h, gr ? 0 : clamp((e.vy || 0) * -.0026, -.012, .02)); s.dp.step(h); s.nr.step(h, nk); s.cl.step(h, ck); s.cr.step(h, cr); }
+		const am0 = clamp(e.aim || 0) * (1 - clamp(s.cl.x * 2)) * (1 - clamp(s.nr.x * 1.4)), a = this.aim = ease5(am0), free = 1 - a, bob = sp * (gr ? 1 : .25) * lerp(1, .13, a), S1 = Math.sin(this.ph), C2 = Math.cos(this.ph * 2);
 		// ---- положение оружия ----
-		const K6 = one ? key(R.g, .3, this.k6) : rel ? key(tac ? R.g2 : R.g, p, this.k6) : this.k6.fill(0), H = this.por ? c.P : c.L, sw = this.sw, dn = sw < .3 ? ease(sw / .3) : 1 - ease((sw - .3) / .7), brth = Math.sin(this.t * 1.55) * lerp(.0013, .0002, a), nr = clamp(s.nr.x), bk = cid === 'iceberg' && !rel ? ease((this.shT - .12) / .2) * (1 - ease((this.shT - 1.05) / .25)) * free : 0, cl = s.cl.x, toss = this.nT < .7 ? Math.sin(clamp(this.nT / .7) * PI) : 0;
+		const K6 = one ? key(R.g, .3, this.k6) : rel ? key(tac ? R.g2 : R.g, p, this.k6) : this.k6.fill(0), H = this.por ? c.P : c.L, sw = this.sw, dn = sw < .3 ? ease(sw / .3) : 1 - ease((sw - .3) / .7), tr2 = 1 + this.tir * 1.3, bt0 = this.bph = (this.bph || 0) + dt * (1.5 + this.tir * 1.2), brth = Math.sin(bt0) * lerp(.0014, .0002, a) * tr2, dfx = (noise(this.t * .45, 3, 1) - .5) * .016 * fc.lag * free, dfy = (noise(this.t * .38, 9, 4) - .5) * .020 * fc.lag * free, nr = clamp(s.nr.x), bk = cid === 'iceberg' && !rel ? ease((this.shT - .12) / .2) * (1 - ease((this.shT - 1.05) / .25)) * free : 0, cl = s.cl.x, pis = cid === 'iskra';
 		if (one) for (let i = 0; i < 6; i++) K6[i] *= ease(this.su); if (bk > 0) { K6[0] -= .03 * bk; K6[1] += .012 * bk; K6[4] += .09 * bk; K6[5] -= .12 * bk; } if (rel && !this.por) K6[1] += .034 * ease(clamp(Math.min(p / .12, (1 - p) / .14))); // в альбоме магазин должен быть виден
-		let rx = (c.r[0] - (this.por ? c.dp || 0 : 0) * (1 - Math.max(rel ? 1 : 0, one ? 1 : 0))) * free + s.kp.x * lerp(.030, .010, a) * 33 / 10 + s.sp.x * lerp(1, .35, a) + s.dp.x * .1 * lerp(1, .3, a) + C2 * .0045 * bob + K6[3] + nr * .95 - cl * .55 - dn * .75 + toss * .05 - s.cr.x * .008 * free;
-		let ry = c.r[1] * free + s.ky.x * .06 * free + s.sy.x * lerp(1, .35, a) + S1 * .008 * bob + K6[4] + nr * .18 + cl * .35 + dn * .12;
-		let rz = c.r[2] * free + s.kr.x * .05 * free + s.rl.x * lerp(1, .35, a) + S1 * .012 * bob + K6[5] - s.sy.x * .5 * free + cl * .35 - dn * .25 - toss * .06 - s.cr.x * .05 * free - nr * .12;
+		let rx = (c.r[0] - (this.por ? c.dp || 0 : 0) * (1 - Math.max(rel ? 1 : 0, one ? 1 : 0))) * free + s.kp.x * lerp(.030, .010, a) * 33 / 10 + s.sp.x * lerp(1, .35, a) + s.dp.x * .1 * lerp(1, .3, a) + C2 * .0045 * bob + dfx + Math.sin(bt0 - .7) * .0022 * tr2 * free - s.az.x * 1.5 * free + K6[3] - nr * (pis ? .30 : .62) - cl * .55 - dn * .75 - lw * (pis ? .85 : .40) - s.cr.x * .008 * free;
+		let ry = c.r[1] * free + s.ky.x * .06 * free + s.sy.x * lerp(1, .35, a) + S1 * .008 * bob + dfy - s.ax.x * 1.2 * free + K6[4] + nr * (pis ? .12 : .52) + cl * .35 + dn * .12 + lw * .16 - wu * .10;
+		let rz = c.r[2] * free + s.kr.x * .05 * free + s.rl.x * lerp(1, .35, a) + S1 * .012 * bob + K6[5] - s.sy.x * .5 * free + cl * .35 - dn * .25 - s.cr.x * .05 * free + nr * (pis ? .10 : .22) - s.ax.x * 2.2 * free + lw * .20 - wu * .06;
 		const hold = this.hold, Q = hold.quaternion.setFromEuler(this.e.set(rx, ry, rz, 'YXZ')), v0 = this.v[0], v1 = this.v[1];
 		// от плеча: поворот идёт вокруг приклада, поэтому дуло ходит, а затыльник стоит
 		const st = A.a.stock; v0.set(st[0], st[1], Math.min(st[2], 200)).multiplyScalar(.001 * .75); v1.copy(v0).applyQuaternion(Q); v0.sub(v1); v0.x += H[0]; v0.y += H[1]; v0.z += H[2];
 		const sg = A.a.sight; v1.set(sg[0], sg[1], sg[2]).multiplyScalar(.001).applyQuaternion(Q); v1.set(-v1.x, -v1.y, -c.eye - v1.z); hold.position.lerpVectors(v0, v1, a);
-		hold.position.x += S1 * .0065 * bob + s.lx.x * free - s.sy.x * .10 * free + K6[0] - nr * .02 - dn * .02; hold.position.y += -Math.abs(C2 * .5 + .5) * .006 * bob + brth - s.sp.x * .06 * free + s.dy.x * lerp(1, .4, a) + K6[1] - nr * .05 - cl * .13 - dn * .20 + s.cr.x * .006 * free - toss * .015; hold.position.z += s.kz.x * lerp(1, .55, a) + fwd * .0012 * free + K6[2] + nr * .13 + cl * .03;
+		hold.position.x += S1 * .0065 * bob + s.lx.x * free + s.ax.x * free - s.sy.x * .10 * free + K6[0] - nr * (pis ? .02 : .035) - dn * .02 + lw * .035 + wu * .018; hold.position.y += -Math.abs(C2 * .5 + .5) * .006 * bob + brth - s.sp.x * .06 * free + s.dy.x * lerp(1, .4, a) + K6[1] - nr * (pis ? .02 : .045) - cl * .13 - dn * .20 + s.cr.x * .006 * free - lw * (pis ? .27 : this.por ? .10 : .13); hold.position.z += s.kz.x * lerp(1, .55, a) + s.fw.x * free + s.az.x * free + fwd * .0012 * free + K6[2] + nr * (pis ? .16 : .11) + cl * .03 + lw * .03;
 		// ---- затвор, спуск ----
 		this.shT += dt; let bo = 0, lift = 0; const tr = A.travel / 1000, auto = cid === 'osa' || cid === 'granit', empty = am && am[0] === 0;
 		if (cid === 'iskra' || auto) { const t = this.shT; bo = t < .028 ? t / .028 : t < .085 ? 1 - ease((t - .028) / .057) : 0; if (cid === 'iskra') { if (!rel) this.lock = empty; if (this.lock && (rel ? !tac && p < .885 : t > .02)) bo = Math.max(bo, .93); } if (rel && !tac) { const [x, y, z] = R.pull; if (p > x && p < z) bo = Math.max(bo, ease((p - x) / (y - x))); else if (p >= z) bo = Math.max(0, 1 - (p - z) * T0 / .05); } if (this.ej === 0 && t > .018) { this.ej = 1; this.eject(A, c, Q); } }
@@ -566,15 +693,16 @@ export class View {
 		if (mg) { if (hm) { const G = g.gr.mag, qi = this.q[1].copy(G.q).invert(), q = mg.quaternion.copy(hold.quaternion).invert(); mg.position.copy(w.p).sub(hold.position).applyQuaternion(q); q.multiply(w.q).multiply(qi); mg.position.sub(v1.copy(G.p).applyQuaternion(q)); mg.visible = true; } else if (off) { const t = off < 1 ? (p - R.drop[0]) * T0 : 9; mg.quaternion.identity(); mg.position.set(0, A.max[1], A.max[2]).multiplyScalar(Math.min(1, 5.5 * t * t + .25 * t)); mg.visible = off < 1 && t < .42; } else { mg.position.set(0, 0, 0); mg.quaternion.identity(); mg.visible = true; } }
 		if (g.m.rnd) g.m.rnd.visible = !(empty && (!rel || p < R.take));
 		if (rel && R.ev) while (this.evi < R.ev.length && p >= R.ev[this.evi][0]) { const [, t, sn] = R.ev[this.evi++]; this.emit(t, t === 'mag' && !R.drop ? w.p : this.pt3(A.a.mag), sn); }
-		// граната: рука выходит снизу слева, мах вперёд, пальцы раскрываются
-		this.nT += dt; this.nade.visible = false; if (this.nT < .7) { const t = this.nT, G = this.nadeGrip(), P = this.por, k = w2; this.pch(k); const fl = ease(t / .13), bk = ease((t - .30) / .36), z = this.v[2], hq = this.q[2]; z.set(P ? -.055 : -.13, lerp(-.20, P ? -.035 : -.03, fl), lerp(-.24, -.46, fl)); hq.copy(this.nq ||= basis([.1, .75, -.65], [-.75, .5, .45])).slerp(this.nq2 ||= basis([.2, -.35, -.92], [-.3, .93, -.2]), fl); w.h = G.h; const op = ease((t - .07) / .08); k.p.copy(z); k.q.copy(hq); k.h = G.h; if (op > 0) { for (let i = 0; i < 15; i++) this.qb[i].copy(G.h[i]).slerp(BQ[i], op); k.h = this.qb; } const f = t < .04 ? 1 : 1 - bk; const back = this.at(w, 'fore'); if (bk > 0) this.mix(k, back, bk, -.05); w.p.copy(k.p); w.q.copy(k.q); w.h = k.h; if (t < .1) { const q = this.q[1].copy(G.q).invert(); this.nade.visible = true; this.nade.position.copy(v1.copy(G.p).negate().applyQuaternion(q).applyQuaternion(w.q).add(w.p)); this.nade.quaternion.copy(w.q).multiply(q); } }
-		this.arm(this.L, this.sL, w, false);
+		// ---- бросок ----
+		if (tos) { this.tossL(w, w2, this.nT); const E = this.nk === 'fire' ? .43 : .41; if (this.nE === 0 && this.nT >= E) { this.nE = 1; this.emit('click', w.p, this.nk === 'fire' ? 'spark' : 'pin'); } if (this.nE === 1 && this.nT >= TJ.out) { this.nE = 2; s.rl.v += .55; s.dp.v -= .8; s.lx.v += .05; } }
+		this.arm(this.L, this.sL, w, false, wu);
 		// ---- правая рука ----
-		this.at(w, 'grip'); if (bt > 0 && bt < 1) { let i = 0; while (i < BOLT.length - 2 && bt > BOLT[i + 1][0]) i++; const x = BOLT[i], y = BOLT[i + 1], f = ease((bt - x[0]) / (y[0] - x[0])); this.kn(w, x[1], tr); this.kn(w2, y[1], tr); this.mix(w, w2, f, x[1] === 'grip' || y[1] === 'grip' ? .012 : 0); }
-		if (tq > 0 && !(bt > 0)) { for (let i = 0; i < 15; i++) this.qb[i].copy(w.h[i]); this.qb[1].multiply(this.q[1].set(0, Math.sin(tq * .07), 0, 1).normalize()); this.qb[2].multiply(this.q[1].set(0, Math.sin(tq * .05), 0, 1).normalize()); w.h = this.qb; } this.arm(this.R, this.sR, w, true);
+		if (tos) this.tossR(w, w2, this.nT); else this.at(w, 'grip'); if (!tos && bt > 0 && bt < 1) { let i = 0; while (i < BOLT.length - 2 && bt > BOLT[i + 1][0]) i++; const x = BOLT[i], y = BOLT[i + 1], f = ease((bt - x[0]) / (y[0] - x[0])); this.kn(w, x[1], tr); this.kn(w2, y[1], tr); this.mix(w, w2, f, x[1] === 'grip' || y[1] === 'grip' ? .012 : 0); }
+		if (tq > 0 && !tos && !(bt > 0)) { for (let i = 0; i < 15; i++) this.qb[i].copy(w.h[i]); this.qb[1].multiply(this.q[1].set(0, Math.sin(tq * .07), 0, 1).normalize()); this.qb[2].multiply(this.q[1].set(0, Math.sin(tq * .05), 0, 1).normalize()); w.h = this.qb; } this.arm(this.R, this.sR, w, true);
 		// марка коллиматора
 		if (g.dot) { const W = A.win, q = this.q[1].copy(hold.quaternion).invert(), y = v1.copy(hold.position).negate().applyQuaternion(q), z = W.z / 1000, d = Math.abs(y.z - z); const ok = Math.abs(y.x) < W.x / 1000 && y.y > W.y0 / 1000 && y.y < W.y1 / 1000; g.dot.visible = ok && a > .5; if (ok) { g.dot.position.set(y.x, y.y, z + .001); g.dot.scale.setScalar(d * (cid === 'granit' ? .072 : .066)); } }
-		this.muzzle.set(A.a.muzzle[0], A.a.muzzle[1], A.a.muzzle[2]).multiplyScalar(.001).applyQuaternion(hold.quaternion).add(hold.position);
+		this.muzzle.set(A.a.muzzle[0], A.a.muzzle[1], A.a.muzzle[2]).multiplyScalar(.001).applyQuaternion(hold.quaternion).add(hold.position); this.smokeAt.copy(this.muzzle);
+		for (const i in this.heat) { const v = this.heat[i] * Math.exp(-dt * 1.55); this.heat[i] = v < .03 ? 0 : v; } this.hot = this.heat[cid] || 0;
 	}
 	/** точка оружия (мм) в осях камеры */
 	pt3(a) { return this.v[3].set(a[0], a[1], a[2]).multiplyScalar(.001).applyQuaternion(this.hold.quaternion).add(this.hold.position); }
