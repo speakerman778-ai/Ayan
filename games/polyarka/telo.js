@@ -113,12 +113,12 @@ export function soldierGeo(team, va) {
 
 	// ---- куртка: торс, низ, ворот
 	{
-		const ys = [.835, .84, .865, .895, .925, .955, .985, 1.015, 1.045, 1.075, 1.11, 1.27, 1.36, 1.42, 1.45, 1.48, 1.505], CC = 24, wr = (t, y) => { const e = sm(.9, .96, y) * (1 - sm(1.1, 1.2, y)); return e * .0075 * ridge(y * 44 + sin(t * 2 + 1) * 1.2 + noi(cos(t) * 2, y * 8, sin(t) * 2 + seed) * 3) + (1 - e) * .004 * (noi(cos(t) * 3 + 5, y * 18, sin(t) * 3 + seed) - .5) * 2; };
+		const ys = [.835, .84, .865, .895, .925, .955, .985, 1.015, 1.045, 1.075, 1.11, 1.27, 1.36, 1.42, 1.45, 1.48, 1.505], CC = 22, wr = (t, y) => { const e = sm(.9, .96, y) * (1 - sm(1.1, 1.2, y)); return e * .0075 * ridge(y * 44 + sin(t * 2 + 1) * 1.2 + noi(cos(t) * 2, y * 8, sin(t) * 2 + seed) * 3) + (1 - e) * .004 * (noi(cos(t) * 3 + 5, y * 18, sin(t) * 3 + seed) - .5) * 2; };
 		K.grid([ys.map((y, i) => ringY(TOR, y, CC, i ? .004 + .012 * sm(.95, .84, y) : -.01, t => i ? wr(t, y) : 0))].flat(), { w: (i, j, P) => { const s = P[0], w = torW(P); if (P[1] < .95) { const k = sm(.97, .85, P[1]) * .95, r = sm(-.06, .06, s); return [[PEL, 1 - k], [LEG[0] + HIP, k * (1 - r)], [LEG[1] + HIP, k * r]]; } return w; }, c: (i, j, P) => { const t = j / CC * PI * 2; return cloth(C.jac, .92, cl(-wr(t, P[1]) * 40, -.06, .3), P); } });
 		// ворот-валик и капюшон сзади
 		const col = []; for (let i = 0; i < 5; i++) { const a = i / 4 * PI, r = .017 + .004 * sin(a); col.push(Array.from({ length: 16 }, (_, j) => { const t = j / 16 * PI * 2, bk = max(0, -sin(t)), R = .079 + cos(PI - a) * r * (i === 0 ? .6 : 1) + bk * .012; return [cos(t) * R * 1.02, 1.5 + i * .013 - (sin(t) > 0 ? .012 * sin(t) : 0) + bk * .006, .008 - sin(t) * R * 1.03]; })); }
 		K.grid(col, { w: (i, j, P) => [[CHE, 1 - i * .14], [NEC, i * .14]], c: (i, j, P) => cloth(C.jac, .92, i === 4 ? .3 : 0, P) });
-		const hood = []; for (let i = 0; i < 7; i++) { const a = i / 6 * PI * 1.15; hood.push(Array.from({ length: 11 }, (_, j) => { const t = PI + (j / 10) * PI, e = sin(j / 10 * PI) ** .6, R = .1 + (.052 * e) * (1 - cos(a)) * .5, y = 1.505 - .085 * e * (1 - cos(a)) * .55 + .03 * sin(a) * e; return [cos(t) * R * 1.12, y + .006 * sin(j * 1.9 + i), .02 - sin(t) * (R + .012 * sin(a))]; })); }
+		const hood = []; for (let i = 0; i < 7; i++) { const a = i / 6 * PI * 1.15; hood.push(Array.from({ length: 11 }, (_, j) => { const t = PI + (j / 10) * PI, e = sin(j / 10 * PI) ** .6, R = .078 + .02 * e + (.052 * e) * (1 - cos(a)) * .5, y = 1.505 - .085 * e * (1 - cos(a)) * .55 + .03 * sin(a) * e; return [cos(t) * R * 1.06, y + .006 * sin(j * 1.9 + i), .02 - sin(t) * (R + .012 * sin(a))]; })); }
 		K.grid(hood, { wrap: false, out: P => [P[0], .06, P[2]], w: [[CHE, 1]], c: (i, j, P) => cloth(C.jac, .94, .05 + .12 * (.5 + .5 * sin(j * 1.9 + i)), P) });
 	}
 	// ---- рукава, нарукавные повязки, кисти
@@ -129,8 +129,8 @@ export function soldierGeo(team, va) {
 		const fold = (t, th) => { const e = exp(-(((t - A1) / .075) ** 2)), w = exp(-(((t - .47) / .05) ** 2)), u = exp(-(((t - .05) / .05) ** 2)); return (e * (.0055 + .004 * max(0, sin(th))) + w * .0045 + u * .004 + .0018) * ridge(t * 56 + sin(th + k * 2) * 1.3 + noi(t * 14, cos(th), sin(th) + seed + k * 5) * 2.4); };
 		const ring = (t, off, C2, wr) => { const [c, U, V] = fr(t), [, ra, rf, rb] = RT(t); return Array.from({ length: C2 }, (_, j) => { const th = j / C2 * PI * 2, d = off + (wr ? fold(t, th) : 0), x = cos(th) * (ra + d), y = sin(th) * ((sin(th) > 0 ? rf : rb) + d); return [c.x + U.x * x + V.x * y, c.y + U.y * x + V.y * y, c.z + U.z * x + V.z * y]; }); };
 		const wA = t => along(t, [[-.09, CHE], [-.045, a + CLA], [.0, a + SHO], [.075, a + UAR], [A1 - .055, a + UAR], [A1, a + ELB], [A1 + .055, a + FAR], [2, a + FAR]]);
-		const ts = [-.07, -.04, -.01, .02, .05, .08, .11, .15, .19, .215, .238, .258, .276, .293, .31, .33, .355, .38, .405, .43, .455, .475, .495, .524], CA = 12;
-		K.grid(ts.map(t => ring(t, 0, CA, t < .5)), { w: i => wA(ts[i]), c: (i, j, P) => cloth(C.jac, .92, cl(-fold(ts[i], j / CA * PI * 2) * 45, -.05, .3) + (i > 22 ? .25 : 0), P) });
+		const ts = [-.07, -.04, -.01, .02, .05, .08, .11, .15, .19, .215, .238, .258, .276, .293, .31, .33, .355, .38, .405, .43, .455, .475, .495, .524], CA = 11;
+		K.grid(ts.map(t => ring(t, 0, CA, t < .46)), { w: i => wA(ts[i]), c: (i, j, P) => cloth(C.jac, .92, cl(-fold(ts[i], j / CA * PI * 2) * 45, -.05, .3) + (i > 22 ? .25 : 0), P) });
 		const bt = [.112, .114, .148, .182, .184], bo = [-.003, .0045, .006, .0045, -.003]; K.grid(bt.map((t, i) => ring(t, bo[i], 12)), { w: i => wA(bt[i]), c: M(C.band, .75) });
 		// карман на плече
 		{ const [c, U, V] = fr(.06), o = U.clone().multiplyScalar(-1).addScaledVector(V, -.1).normalize(); if (o.x * s < 0) o.multiplyScalar(-1); const q = c.clone().addScaledVector(o, .076), up = d1.clone().negate(); K.pouch(q.toArray(), o.toArray(), up.toArray(), .062, .072, .012, M(C.pou), wA(.06)); }
@@ -150,34 +150,35 @@ export function soldierGeo(team, va) {
 		}
 		// накладка на костяшки и манжета
 		{ const [c, r] = k ? [[.046, -.006, .02], [1, 0, .15]] : [[-.012, -.066, .006], [-.35, -1, 0]], n = V3(...r).normalize().applyQuaternion(H.q), u = V3(...(k ? [0, 1, 0] : [0, 0, -1])).applyQuaternion(H.q); K.pouch(put(c), n.toArray(), u.toArray(), .03, .072, .0065, M(C.web, .7), hw, { r: .008 }); }
-		const ct = [.468, .472, .5, .522, .54, .552], cr = [.01, .0075, .0035, .003, .001, -.004]; K.grid(ct.map((t, i) => { const [c, U, V] = fr(t), r = RT(min(t, .5))[1] + cr[i] - (t > .52 ? (t - .52) * .5 : 0); return Array.from({ length: 12 }, (_, j) => { const th = j / 12 * PI * 2, x = cos(th) * r, y = sin(th) * r; return [c.x + U.x * x + V.x * y, c.y + U.y * x + V.y * y, c.z + U.z * x + V.z * y]; }); }), { w: i => along(ct[i], [[.5, a + FAR], [.56, a + HAN]]), c: (i, j, P) => i === 2 || i === 3 ? M(C.web, .8)(i, j, P) : gc(i, j, P) });
+		const ct = [.468, .472, .5, .522, .54, .552], cr = [.0145, .0145, .012, .006, .001, -.004]; K.grid(ct.map((t, i) => { const [c, U, V] = fr(t), r = RT(min(t, .5))[1] + cr[i] - (t > .52 ? (t - .52) * .5 : 0); return Array.from({ length: 12 }, (_, j) => { const th = j / 12 * PI * 2, x = cos(th) * r, y = sin(th) * r; return [c.x + U.x * x + V.x * y, c.y + U.y * x + V.y * y, c.z + U.z * x + V.z * y]; }); }), { w: i => along(ct[i], [[.5, a + FAR], [.56, a + HAN]]), c: (i, j, P) => i === 2 || i === 3 ? M(C.web, .8)(i, j, P) : gc(i, j, P) });
 	}
 	// ---- штаны
 	{
-		const PT = table([[.8, .15, .125, .145, .008, 2.3], [.9, .176, .13, .148, .008, 2.4], [.99, .165, .12, .12, .006, 2.4]]); K.grid([.8, .84, .9, .96].map(y => ringY(PT, y, 18)), { w: (i, j, P) => { const k = sm(.95, .82, P[1]) * .95, r = sm(-.05, .05, P[0]); return [[PEL, 1 - k], [LEG[0] + HIP, k * (1 - r)], [LEG[1] + HIP, k * r]]; }, c: (i, j, P) => cloth(C.pan, .94, .1, P), cap0: .01 });
+		const PT = table([[.8, .15, .125, .145, .008, 2.3], [.9, .176, .13, .148, .008, 2.4], [.99, .165, .12, .12, .006, 2.4]]); K.grid([.8, .84, .9, .96].map(y => ringY(PT, y, 14)), { w: (i, j, P) => { const k = sm(.95, .82, P[1]) * .95, r = sm(-.05, .05, P[0]); return [[PEL, 1 - k], [LEG[0] + HIP, k * (1 - r)], [LEG[1] + HIP, k * r]]; }, c: (i, j, P) => cloth(C.pan, .94, .1, P), cap0: .01 });
 	}
 	const LG = table([[.165, .052, .058, .064, .008, 2], [.18, .063, .069, .075, .008, 2], [.215, .07, .076, .08, .008, 2], [.29, .068, .073, .079, .008, 2], [.36, .069, .073, .083, .008, 2], [.43, .067, .072, .081, .007, 2], [.51, .068, .073, .073, .004, 2.1], [.6, .077, .083, .082, .003, 2.1], [.7, .087, .095, .094, .003, 2.1], [.8, .096, .107, .112, .004, 2.1], [.86, .088, .104, .118, .004, 2.1], [.93, .06, .08, .09, .004, 2.1]]);
 	for (const k of [0, 1]) {
 		const s = k ? 1 : -1, l = LEG[k], cx = s * .098, CL = 14, wL = y => along(y, [[.44, l + SHI], [.51, l + KNE], [.58, l + THI], [.8, l + THI], [.9, l + HIP]]);
 		const fold = (y, th) => { const kn = exp(-(((y - .5) / .07) ** 2)), an = exp(-(((y - .25) / .07) ** 2)), hp = exp(-(((y - .84) / .07) ** 2)); return (kn * (.0055 + .004 * max(0, -sin(th))) + an * .0075 + hp * .005 + .0022) * ridge(y * 50 + sin(th * 1 + s) * 1.5 + noi(y * 12, cos(th) + s, sin(th) + seed) * 2.6); };
-		const lx = (P, off = 0) => [P[0] + cx, P[1], P[2]], ys = [.165, .172, .188, .206, .224, .244, .264, .288, .315, .345, .38, .415, .446, .468, .49, .512, .536, .564, .6, .645, .69, .735, .775, .81, .845, .885, .92];
+		const lx = (P, off = 0) => [P[0] + cx, P[1], P[2]], ys = [.165, .172, .192, .213, .235, .258, .284, .312, .345, .38, .415, .446, .468, .49, .512, .536, .564, .605, .655, .71, .76, .8, .84, .885, .92];
 		K.grid(ys.map(y => ringY(LG, y, CL, 0, t => fold(y, t)).map(P => { if (P[0] * s < -.088 && y > .78) P[0] = -s * .088; return lx(P); })), { w: (i, j, P) => wL(P[1]), c: (i, j, P) => cloth(C.pan, .94, cl(-fold(ys[i], j / CL * PI * 2) * 40, -.06, .32), P) });
 		// наколенник: чаша с кантом и ремнями
 		const kp = []; for (let i = 0; i < 7; i++) { const v = i / 6, y = mix(.432, .588, v); kp.push(Array.from({ length: 9 }, (_, j) => { const u = j / 8 * 2 - 1, wd = 1.02 * (1 - .35 * abs(v * 2 - 1) ** 3), e = min(1, 5 * (1 - abs(u))) * min(1, 6 * min(v, 1 - v)), t = PI / 2 - u * wd, b = 1 - (v * 2 - 1) ** 2; return lx(surf(LG, t, y, -.004 + e * (.014 + .01 * b * (1 - u * u)))); })); }
 		K.grid(kp, { wrap: false, out: P => [P[0] - cx, 0, P[2]], w: [[l + KNE, .55], [l + SHI, .3], [l + THI, .15]], c: (i, j, P) => { const e = i < 1 || i > 5 || j < 1 || j > 7; return M(e ? C.web : C.ves, e ? .9 : .62)(i, j, P); } });
-		for (const y of [.462, .56]) K.grid([[-.012, .003], [0, .009], [.012, .003]].map(([d, o]) => ringY(LG, y + d, 12, o).map(P => lx(P))), { w: wL(y), c: M(C.web) });
+		for (const y of [.462, .56]) K.grid([[-.012, .003], [0, .009], [.012, .003]].map(([d, o]) => ringY(LG, y + d, 10, o + .002).map(P => lx(P))), { w: wL(y), c: M(C.web) });
 		// карман на бедре
 		{ const y = .7, P = lx(surf(LG, s > 0 ? -.12 : PI + .12, y)), N = [s, 0, .12]; if (!(k && va !== 2)) K.pouch(P, N, [0, 1, 0], .12, .15, .02, (i, j, Q) => cloth(C.pan, .94, i ? 0 : .3, Q), wL(y), { taper: .06 }).pouch([P[0] + s * .012, y + .058, P[2]], N, [0, 1, 0], .126, .044, .013, (i, j, Q) => cloth(C.pan, .94, .06, Q), wL(y)); }
 		// ботинок: сечения наклоняются от голени к носку. [верх y,z, низ y,z, полуширина]
 		const bt = [[.24, -.05, .24, .062, .05], [.205, -.054, .205, .068, .052], [.17, -.056, .165, .07, .05], [.135, -.062, .11, .078, .047], [.118, -.073, .06, .086, .046], [.106, -.088, .018, .076, .044], [.096, -.106, .014, -.0, .044], [.084, -.13, .014, -.07, .049], [.074, -.155, .014, -.125, .053], [.066, -.182, .014, -.172, .05], [.052, -.203, .016, -.2, .038]].map(r => r.map((v, i) => i === 1 || i === 3 ? v + .005 : v)), CB = 12;
 		const fw = P => along(P[2], [[-.15, l + TOE], [-.1, l + FOO]]), bw = i => i < 4 ? along(bt[i][0], [[.13, l + FOO], [.24, l + SHI]]) : null;
 		K.grid(bt.map(([y1, z1, y0, z0, w], i) => Array.from({ length: CB }, (_, j) => { const t = j / CB * PI * 2, c = cos(t), q = sin(t), n = i > 4 ? 2.6 : 2.1, sg = spw(q, n), y = (y1 + y0) / 2 + (y1 - y0) / 2 * sg, z = (z1 + z0) / 2 + (z1 - z0) / 2 * sg, lace = q > .8 && i > 0 && i < 8 ? .004 * (i % 2 ? 1 : -.2) : 0; return [cx + w * spw(c, n), y + lace * (i > 4 ? 1 : 0), z - (i > 4 ? 0 : lace)]; })), { w: (i, j, P) => bw(i) || fw(P), c: (i, j, P) => { const t = sin(j / CB * PI * 2); return t > .75 && i > 0 && i < 8 ? M(C.web, .85)(i, j, P) : M(C.boo.map(v => v * (i === 8 || i === 4 ? 1.35 : 1)), i > 7 ? .5 : .62)(i, j, P); }, cap1: .006 });
+		for (let i = 0; i < 6; i++) { const u = i / 5 * 4.4 + 2.2, a = floor(u), f = u - a, A = bt[a], B = bt[a + 1], y = mix(A[0], B[0], f), z = mix(A[1], B[1], f), w = .021 + .002 * (i % 2); K.grid([-.0035, .0035].map(d => [-1, -.45, .45, 1].map(q => [cx + q * w, y + d * (a > 4 ? .5 : 1) + .003 * (a > 4 ? 1 : 0) - (1 - abs(q) ** .5 > 0 ? 0 : .004) * 1, z - (abs(q) < .9 ? .005 : -.004) + d * (a > 4 ? 1 : 0)])), { wrap: false, out: () => [0, .5, -1], w: a < 3 ? bw(a) : [[l + FOO, 1]], c: M(C.web.map(v => v * 1.5), .9) }); }
 		const ol = t => { const c = cos(t), q = sin(t), z = q > 0 ? -.045 - .168 * spw(q, 2.3) : -.045 + .135 * spw(-q, 2.5), w = .046 + .012 * sm(.0, -.13, z) - .003 * sm(.02, .08, z); return [w * spw(c, 2.5), z]; };
 		K.grid([[.031, -.004], [.029, .005], [.016, .005], [.0, .002]].map(([y, o]) => Array.from({ length: 14 }, (_, j) => { const [x, z] = ol(j / 14 * PI * 2), q = 1 + o / .06; return [cx + x * q, y + (z > .03 ? 0 : z < -.17 ? .008 : 0), -.045 + (z + .045) * (1 + o / .15) + .005]; })), { w: (i, j, P) => fw(P), c: M(C.boo.map(v => v * .55), .9), cap1: true, out: P => [P[0] - cx, 0, P[2] + .045] });
 	}
 	// ---- ремень с подсумками
 	const onT = (t, y, off = 0) => surf(TOR, t, y, off), nT = (t, y) => surfN(TOR, t, y), up = [0, 1, 0], wv = P => torW(P);
-	K.grid([[-.024, .004], [-.021, .015], [.021, .015], [.024, .004]].map(([d, o]) => ringY(TOR, .985 + d, 24, o)), { w: [[PEL, .85], [SPI, .15]], c: M(C.web, .8) });
+	K.grid([[-.024, .004], [-.021, .015], [.021, .015], [.024, .004]].map(([d, o]) => ringY(TOR, .985 + d, 20, o)), { w: [[PEL, .85], [SPI, .15]], c: M(C.web, .8) });
 	K.pouch(onT(PI / 2, .985, .012), nT(PI / 2, .985), up, .062, .05, .01, M([.05, .052, .055], .45, .5), [[PEL, .85], [SPI, .15]]);
 	const belt = (t, w, h, d, y = .955, c = C.pou) => { const P = onT(t, y, .008), N = nT(t, y), W = [[PEL, 1]]; N[1] = 0; K.pouch(P, N, up, w, h, d, M(c), W).pouch([P[0] + N[0] * d * .3, y + h * .3, P[2] + N[2] * d * .3], N, up, w * 1.05, h * .42, d * .76, M(c.map(v => v * .86)), W); };
 	belt(PI * .82, .07, .11, .045); belt(PI * 1.22, .12, .13, .06, .945); belt(PI * 1.72, .085, .1, .05); if (va === 1) belt(PI * 1.47, .15, .11, .055, .96);
@@ -185,13 +186,13 @@ export function soldierGeo(team, va) {
 	if (va !== 2) { const l = LEG[1], W = [[l + THI, .8], [l + HIP, .2]], x = .098 + .1, y = .78; K.pouch([x, y, -.002], [1, .05, .02], [0, 1, .1], .075, .16, .036, M(C.web, .75), W, { taper: .08 }).pouch([x + .012, y + .085, .012], [1, .05, 0], [0, 1, .25], .036, .07, .024, M([.035, .037, .04], .5, .3), W); for (const d of [-.03, .045]) K.grid([[-.013, .003], [0, .008], [.013, .003]].map(([e, o]) => ringY(LG, .77 + d + e, 12, o).map(P => { P[0] = max(-.09, P[0]) + .098; return P; })), { w: [[l + THI, 1]], c: M(C.web) }); }
 	// ---- бронежилет: пояс, пластины, лямки
 	{
-		const vy = [1.075, 1.082, 1.12, 1.175, 1.23, 1.262, 1.27]; K.grid(vy.map((y, i) => ringY(TOR, y, 24, [.0, .016, .021, .022, .021, .016, 0][i])), { w: (i, j, P) => wv(P), c: (i, j, P) => M(C.ves.map(v => v * (i % 2 ? 1 : .9)))(i, j, P) });
-		const plate = (c0, y0, y1, w0, w1, th, c) => { const G = []; const R = 9, CO = 11; for (let i = 0; i < R; i++) { const v = i / (R - 1), y = mix(y0, y1, v), w = mix(w0, w1, sm(.55, 1, v)); G.push(Array.from({ length: CO }, (_, j) => { const u = j / (CO - 1) * 2 - 1, e = (min(1, (1 - abs(u)) * 6) * min(1, min(v, 1 - v) * 9)) ** .7, x = u * w, f = TOR(y), a = f[1], dep = (c0 > 0 ? f[2] : f[3]), z = dep * (1 - (min(.93, abs(x) / a)) ** 2.5) ** (1 / 2.5); return [x, y, f[4] - c0 * (z + -.004 + e * th - .006 * u * u)]; })); } K.grid(G, { wrap: false, out: P => [0, 0, -c0], w: (i, j, P) => wv(P), c: (i, j, P) => { const e = i < 1 || i > 7 || j < 1 || j > 9; return M(c.map(v => v * (e ? .7 : i % 2 ? 1.06 : .94)))(i, j, P); } }); };
+		const vy = [1.075, 1.082, 1.12, 1.175, 1.23, 1.262, 1.27]; K.grid(vy.map((y, i) => ringY(TOR, y, 20, [.0, .016, .021, .022, .021, .016, 0][i])), { w: (i, j, P) => wv(P), c: (i, j, P) => M(C.ves.map(v => v * (i % 2 ? 1 : .9)))(i, j, P) });
+		const plate = (c0, y0, y1, w0, w1, th, c) => { const G = []; const R = 8, CO = 9; for (let i = 0; i < R; i++) { const v = i / (R - 1), y = mix(y0, y1, v), w = mix(w0, w1, sm(.55, 1, v)); G.push(Array.from({ length: CO }, (_, j) => { const u = j / (CO - 1) * 2 - 1, e = (min(1, (1 - abs(u)) * 6) * min(1, min(v, 1 - v) * 9)) ** .7, x = u * w, f = TOR(y), a = f[1], dep = (c0 > 0 ? f[2] : f[3]), z = dep * (1 - (min(.93, abs(x) / a)) ** 2.5) ** (1 / 2.5); return [x, y, f[4] - c0 * (z + -.004 + e * th - .006 * u * u)]; })); } K.grid(G, { wrap: false, out: P => [0, 0, -c0], w: (i, j, P) => wv(P), c: (i, j, P) => { const e = i < 1 || i > 6 || j < 1 || j > 7; return M(c.map(v => v * (e ? .7 : i % 2 ? 1.16 : .86)))(i, j, P); } }); };
 		plate(1, 1.09, 1.435, .148, .1, .04, C.ves); plate(-1, 1.08, 1.45, .15, .11, .036, C.ves);
 		for (const s of [-1, 1]) { const LP = [[1.36, -.158, .088], [1.405, -.142, .092], [1.452, -.108, .098], [1.482, -.055, .1], [1.49, .01, .1], [1.476, .07, .099], [1.44, .122, .096], [1.38, .15, .09]], G = LP.map(([y, z, x], i) => { const A = LP[max(0, i - 1)], B = LP[min(7, i + 1)], l = hypot(B[0] - A[0], B[1] - A[1]), ny = (B[1] - A[1]) / l, nz = -(B[0] - A[0]) / l; return [[-.032, -.012], [-.027, .009], [.027, .009], [.032, -.012]].map(([q, h]) => [s * x + q, y + ny * h - q * s * .38 * max(0, ny), z + nz * h]); }); K.grid(G, { wrap: false, out: P => [0, P[1] - 1.3, P[2]], w: [[CHE, .9], [ARM[s > 0 ? 1 : 0] + CLA, .1]], c: M(C.ves.map(v => v * 1.12)) }); }
 		// подсумки магазинов
 		const fz = (x, y) => { const f = TOR(y); return f[4] - f[2] * (1 - (min(.93, abs(x) / f[1])) ** 2.5) ** (1 / 2.5) - .034; }, fr = (x, y, w, h, d, c = C.pou, o) => K.pouch([x, y, fz(x, y)], [x * 1.1, 0, -1], up, w, h, d, M(c), P => wv([0, y, 0]), o);
-		if (va === 0) for (let i = -1; i < 2; i++) { fr(i * .084, 1.165, .076, .135, .034); fr(i * .084, 1.215, .08, .05, .042, C.pou.map(v => v * .85)); fr(i * .084, 1.196, .022, .052, .046, C.web, { r: .003 }); }
+		if (va === 0) for (let i = -1; i < 2; i++) { fr(i * .084, 1.165, .076, .135, .034); fr(i * .084, 1.215, .08, .05, .042, C.pou.map(v => v * .85)); fr(i * .084, 1.206, .02, .05, .045, C.ves, { r: .003 }); }
 		if (va === 1) { for (let i = -1; i < 2; i += 2) { fr(i * .062, 1.16, .11, .125, .045); fr(i * .062, 1.205, .115, .055, .052, C.pou.map(v => v * .85)); } }
 		if (va === 2) { for (let i = 0; i < 4; i++) { fr((i - 1.5) * .062, 1.16, .055, .12, .036, i % 2 ? C.pou : C.pou.map(v => v * .9)); fr((i - 1.5) * .062, 1.215, .058, .035, .042, C.web); } }
 		fr(-.045, 1.325, .11, .075, .02, C.pou.map(v => v * 1.08)); fr(.075, 1.32, .04, .1, .03, C.web); fr(-.045, 1.392, .085, .022, .012, C.band);
@@ -205,6 +206,7 @@ export function soldierGeo(team, va) {
 		const z = .155; if (va === 0) { bx(1.07, 1.45, .3, z, z + .15, C.pack); bx(1.1, 1.27, .22, z + .13, z + .195, C.pou); bx(1.4, 1.475, .31, z - .005, z + .165, C.pack.map(v => v * .9)); }
 		if (va === 1) { bx(1.12, 1.42, .24, z, z + .1, C.pack); bx(1.14, 1.34, .1, z + .09, z + .13, C.pou); const kk = new Kit(); kk.cyl(['#15171a', .6], .006, .5, -.09, 1.62, z + .06, .12, 0, .1, .0025, 6).cyl(['#1c1f23', .6], .012, .05, -.075, 1.42, z + .035, .12, 0, .1, .009, 8); K.kit(kk.geo(), [[CHE, 1]]); }
 		if (va === 2) { bx(1.05, 1.44, .31, z, z + .17, C.pack); bx(1.09, 1.24, .1, z + .15, z + .2, C.pou, { x: .075 }); bx(1.09, 1.24, .1, z + .15, z + .2, C.pou, { x: -.075 }); const G = []; for (let i = 0; i < 9; i++) { const x = (i / 8 - .5) * .42, r = .056 * (i % 8 ? 1 : .9) * (i === 2 || i === 6 ? .93 : 1); G.push(Array.from({ length: 12 }, (_, j) => { const t = j / 12 * PI * 2; return [x, 1.49 + cos(t) * r, z + .085 + sin(t) * r]; })); } K.grid(G, { w: [[CHE, 1]], c: (i, j, P) => cloth(i === 2 || i === 6 ? C.web : C.pan.map(v => v * 1.15), .95, 0, P), cap0: true, cap1: true }); }
+		for (const s of [-1, 1]) if (va !== 1) K.grid([[1.1, .002], [1.2, .006], [1.32, .006], [1.42, .0]].map(([y, h]) => [-.011, 0, .011].map(a => [s * .1 + a, y, z + (va ? .17 : .15) + h])), { wrap: false, out: () => [0, 0, 1], w: [[CHE, 1]], c: M(C.web) });
 		K.pouch([0, 1.33, z + (va === 1 ? .1 : va ? .17 : .15)], [0, 0, 1], up, .16, .035, .008, M(C.band, .75), [[CHE, 1]], { sink: -.02 });
 	}
 	// ---- голова: балаклава, маска, наушники, каска
@@ -260,7 +262,8 @@ export const floorAt = (x, z, top) => { let y = 0; for (const b of cell(x, z)) i
 
 const ganch = new Map(), anch = id => { if (!ganch.has(id)) ganch.set(id, ORU.gunParts(id)); return ganch.get(id); }, ggeo = new Map();
 /** лёгкие модели: full целиком, bare без магазина, mag магазин */
-const ggeoOf = id => { let g = ggeo.get(id); if (g) return g; g = { full: ORU.gunGeo(id) }; g.bare = g.full; if (ORU._build) { const { P } = ORU._build(id, true), mk = f => { const k = new Kit(); for (const n in P) if (f(n)) for (const a of ['p', 'n', 'u', 'c', 'm']) for (const v of P[n][a]) k[a].push(v); return k.geo(); }; if (P.mag && P.mag.p.length) { g.bare = mk(n => n !== 'mag'); g.mag = mk(n => n === 'mag'); } } else g.mag = anch(id).geo.mag; ggeo.set(id, g); return g; };
+const ggeoOf = id => { let g = ggeo.get(id); if (g) return g; g = { full: ORU.gunGeo(id) }; g.bare = g.full; { const P = anch(id), f = P.A && P.A.f && P.A.f[0]; g.fy = f ? (f.c[1] - f.h[1]) / 1000 + .0345 : P.anchor.fore[1]; } if (ORU._build) { const { P } = ORU._build(id, true), mk = f => { const k = new Kit(); for (const n in P) if (f(n)) for (const a of ['p', 'n', 'u', 'c', 'm']) for (const v of P[n][a]) k[a].push(v); return k.geo(); }; if (P.mag && P.mag.p.length) { g.bare = mk(n => n !== 'mag'); g.mag = mk(n => n === 'mag'); } } else g.mag = anch(id).geo.mag; ggeo.set(id, g); return g; };
+const QPI = Q4().setFromRotationMatrix(new T.Matrix4().makeBasis(V3(0, 0, -1), V3(1, 0, 0), V3(0, -1, 0))); // левая ладонь поверх правой на пистолете
 const HM2 = [1.35, 0, .15]; // поворот левой кисти на магазине
 export const JN = { hipL: 0, hipR: 1, shL: 2, shR: 3, neck: 4, head: 5, elL: 6, elR: 7, haL: 8, haR: 9, knL: 10, knR: 11, anL: 12, anR: 13, toL: 14, toR: 15, front: 16, back: 17 };
 const JB = [[LEG[0] + HIP], [LEG[1] + HIP], [ARM[0] + SHO], [ARM[1] + SHO], [NEC], [HEA, 0, 1.65, -.012], [ARM[0] + FAR], [ARM[1] + FAR], [ARM[0] + HAN], [ARM[1] + HAN], [LEG[0] + SHI], [LEG[1] + SHI], [LEG[0] + FOO], [LEG[1] + FOO], [LEG[0] + TOE, -.098, .03, -.17], [LEG[1] + TOE, .098, .03, -.17], [CHE, 0, 1.25, -.15], [CHE, 0, 1.27, .17]].map(([b, x, y, z]) => ({ b, p: x === undefined ? BP[b].clone() : V3(x, y, z) }));
@@ -279,7 +282,7 @@ export class Body {
 		this.S = {}; for (const n of ['vf', 'vs', 'ax', 'az', 'leg', 'cr', 'car', 'rdy', 'drop', 'land', 'kick', 'hp', 'hy', 'hr', 'eyeX', 'eyeZ', 'lean', 'mv', 'air', 'bl', 'climb', 'rel', 'psway', 'dr', 'sig', 'back']) this.S[n] = [0, 0];
 		this.reset();
 	}
-	reset() { this.rag = null; this.first = true; this.ph = this.i * .37 % 1; this.moving = false; this.back = false; this.cool = 0; this.hp = 100; this.dead = 0; for (const n in this.S) { this.S[n][0] = this.S[n][1] = 0; } this.gun.visible = true; this.mag.visible = false; if (this.gunRb) { this.gunRb.dead = true; this.gunRb = null; } this.root.visible = true; }
+	reset() { this.hx = [[0, 0], [0, 0], [0, 0]]; this.magOut = false; this.hot = 0; this.wasAir = false; this.rag = null; this.first = true; this.ph = this.i * .37 % 1; this.moving = false; this.back = false; this.cool = 0; this.hp = 100; this.dead = 0; for (const n in this.S) { this.S[n][0] = this.S[n][1] = 0; } this.gun.visible = true; this.mag.visible = false; if (this.gunRb) { this.gunRb.dead = true; this.gunRb = null; } this.root.visible = true; }
 	/** толчок попадания: направление полёта пули в мире, часть тела */
 	hit(part, ix, iy, iz) { this.hitDone = true; const c = cos(this.yaw || 0), s = sin(this.yaw || 0), l = hypot(ix, iy, iz) || 1, f = -(ix * s + iz * c) / l, r = (ix * c - iz * s) / l, k = part === 'leg' ? .5 : part === 'head' ? 1.2 : 1; this.S.hp[1] += -f * 2.6 * k; this.S.hr[1] += -r * 2.2 * k; this.S.hy[1] += (r * .8 + (this.i % 2 ? 1 : -1) * .9) * k; if (part === 'leg') this.S.land[1] -= .9; }
 	shot() { this.S.kick[1] += this.gunId === 'kuvalda' || this.gunId === 'iceberg' ? 34 : this.gunId === 'granit' ? 17 : 11; }
@@ -325,7 +328,7 @@ export class Body {
 			const lift = (own, dur) => { f.st = 1; f.own = own; f.t = 0; f.dur = dur; f.fx = f.x; f.fy = f.y; f.fz = f.z; f.fw = f.yaw; f.fp = f.pit; f.u0 = own ? 0 : cl((ph - D) / (1 - D)); };
 			if (f.st === 0) {
 				const far = hypot(f.x - e.x, f.z - e.z);
-				if (mv && ph >= D && ph < D + (1 - D) * .75) lift(0, 0); else if (mv && far > mix(.78, .86, run)) lift(1, .16);
+				if (mv && ph >= D && ph < D + (1 - D) * .75) lift(0, 0); else if (mv && (far > mix(.78, .86, run) || f.over > .035)) lift(1, .15);
 				else if (!mv) { const g = this.ft[1 - f.k], er = hypot(f.x - tx, f.z - tz) + abs(angd(f.yaw, tw)) * .28; f.er = er; if (er > (v > .3 ? .1 : .15) && g.st === 0 && er >= (g.er || 0) - .02) lift(1, .27 + min(.1, er * .15)); }
 			}
 			const pl = mix(.5, .98, run) * (this.back ? .4 : 1) * (1 - .35 * cr) * sm(.4, 1.4, sp), pe = this.back ? .3 * sm(.4, 1.5, sp) : mix(-.24, -.08, run) * sm(.4, 1.4, sp);
@@ -375,7 +378,7 @@ export class Body {
 		// достаёт ли опорная нога: сначала поднимаем пятку, потом опускаем таз
 		let need = 0; const HIPp = [0, 1].map(() => null); void HIPp;
 		for (const f of this.ft) { const l = LEG[f.k], H = p[l + HIP]; H.subVectors(BP[l + HIP], BP[PEL]).applyQuaternion(q[PEL]).add(p[PEL]); let pt = f.pit; const mx = (L1 + L2) * .992; if (f.st === 0) { for (let i = 0; i < 6; i++) { const d = this.ankle(f, pt, t1).distanceTo(H); if (d <= mx || pt > 1.15) break; pt = max(pt, 0) + max(.02, (d - mx) * 5); } f.vp = pt; const d = this.ankle(f, pt, t1).distanceTo(H); if (d > mx) { const dy = H.y - t1.y, hr2 = d * d - dy * dy; need = max(need, dy - sqrt(max(.04, mx * mx - hr2))); } } else f.vp = pt; }
-		const drop = max(need * .7, spr(S.drop, need, 20, dt)); if (drop > 0) p[PEL].y -= min(drop, .3); chain();
+		need = min(need, .13); const drop = spr(S.drop, need, need > S.drop[0] ? 38 : 14, dt); if (drop > 0) p[PEL].y -= min(drop, .3); chain();
 		for (const f of this.ft) {
 			const k = f.k, l = LEG[k], s = k ? 1 : -1, H = p[l + HIP]; H.subVectors(BP[l + HIP], BP[PEL]).applyQuaternion(q[PEL]).add(p[PEL]); const AN = this.ankle(f, f.vp, p[l + FOO], q[l + FOO]); eul(q[l + TOE], f.yaw, f.st === 0 ? min(0, -f.vp * .12) : -f.vp * .55, 0); if (f.vp < 0) q[l + TOE].copy(q[l + FOO]);
 			t2.subVectors(AN, H); const d = t2.length(), mx = (L1 + L2) * .997; if (d > mx) { AN.copy(H).addScaledVector(t2, mx / d); f.over = d - mx; } else f.over = 0;
@@ -390,7 +393,7 @@ export class Body {
 		if (pis) { t2.set(.012, -.06 - A.sight[1] - .05 * (1 - aim) - .16 * car - .08 * rl - .2 * dr, -.44 + .12 * rl + .14 * car + kick * .05); t2.applyQuaternion(Qa); t1.set(0, 1.645, -.1).sub(BP[HEA]).applyQuaternion(q[HEA]).add(p[HEA]); G.copy(t1).add(t2); }
 		else { t2.set(.108 - .03 * car - .02 * rl, 1.418 - .028 * (1 - aim) - .05 * car - .045 * rl - .1 * dr - .1 * clm, -.128 - .03 * rl).sub(BP[CHE]).applyQuaternion(q[CHE]).add(p[CHE]); t2.addScaledVector(t1.set(0, 0, 1).applyQuaternion(Qg), kick * .022); G.copy(t2).sub(t1.set(...A.stock).applyQuaternion(Qg)); }
 		// голова тянется к прицелу
-		{ const E = t1.set(0, 1.645, -.1).sub(BP[HEA]).applyQuaternion(q[HEA]).add(p[HEA]), L = t2.set(...A.sight).applyQuaternion(Qg).add(G), d = t3.set(0, 0, 1).applyQuaternion(Qg), k = t4.subVectors(E, L).dot(d); L.addScaledVector(d, k).sub(E); const n = L.length(), m = (1 - car) * (1 - relK) * (1 - dr) * mix(.72, 1, aim) * (pis ? .6 : 1); if (n > .1) L.multiplyScalar(.1 / n); L.multiplyScalar(m); S.hx = S.hx || [[0, 0], [0, 0], [0, 0]]; for (let i = 0; i < 3; i++) L.setComponent(i, spr(S.hx[i], L.getComponent(i), 18, dt)); const N = p[NEC], H = p[HEA]; t3.subVectors(H, N); const ln = t3.length(); t4.copy(t3).normalize(); t3.add(L).normalize(); q2.setFromUnitVectors(t4, t3); q[NEC].premultiply(q2); H.copy(N).addScaledVector(t3, ln * 1.04); }
+		{ const E = t1.set(0, 1.645, -.1).sub(BP[HEA]).applyQuaternion(q[HEA]).add(p[HEA]), L = t2.set(...A.sight).applyQuaternion(Qg).add(G), d = t3.set(0, 0, 1).applyQuaternion(Qg), k = t4.subVectors(E, L).dot(d); L.addScaledVector(d, k).sub(E); const n = L.length(), m = (1 - car) * (1 - relK) * (1 - dr) * mix(.72, 1, aim) * (pis ? .6 : 1); if (n > .1) L.multiplyScalar(.1 / n); L.multiplyScalar(m); for (let i = 0; i < 3; i++) L.setComponent(i, spr(this.hx[i], L.getComponent(i), 18, dt)); const N = p[NEC], H = p[HEA]; t3.subVectors(H, N); const ln = t3.length(); t4.copy(t3).normalize(); t3.add(L).normalize(); q2.setFromUnitVectors(t4, t3); q[NEC].premultiply(q2); H.copy(N).addScaledVector(t3, ln * 1.04); }
 		this.muzzle.set(...A.muzzle).applyQuaternion(Qg).add(G); this.eject.set(...(A.eject || [0, 0, 0])).applyQuaternion(Qg).add(G);
 		// ---------- руки ----------
 		this.magK = 0; for (const k of [1, 0]) this.arm(k, e, id, rel, relK, clm, dt, time);
@@ -399,8 +402,8 @@ export class Body {
 	/** рука k: кисть на точке оружия, локоть вниз-наружу, скручивание предплечья */
 	arm(k, e, id, rel, relK, clm, dt, time) {
 		const a = ARM[k], p = this.p, q = this.q, s = k ? 1 : -1, A = this.A, G = this.gun.position, Qg = this.gun.quaternion, H = q[a + HAN], W = p[a + HAN], S = this.S, grip = t1;
-		const hq = q3.copy(Qg); grip.set(...(k ? A.grip : A.fore)); if (!k && this.pistol) grip.set(A.grip[0] - .012, A.grip[1] - .012, A.grip[2] - .012); grip.applyQuaternion(Qg).add(G);
-		if (!k && this.pistol) hq.multiply(eul(q2, .25, 1.05, -.1));
+		const hq = q3.copy(Qg); grip.set(...(k ? A.grip : A.fore)); if (!k && !this.pistol) grip.y = this.GG.fy; if (!k && this.pistol) grip.set(A.grip[0] - .009, A.grip[1] - .012, A.grip[2] - .018); grip.applyQuaternion(Qg).add(G);
+		if (!k && this.pistol) hq.multiply(QPI);
 		// прокладка левой руки: перезарядка
 		if (!k) {
 			const go = this.lh || (this.lh = { p: V3(), q: Q4(), k: 0 }), u = rel; let w = 0; if (id === 'kuvalda') w = relK; else if (e.reload > 0) w = min(sm(0, .12, u), 1 - sm(.84, .97, u));
@@ -435,11 +438,12 @@ const V3a = V3(), V3b = V3(), V3c = V3(), V3d = V3();
 const J = JN, B0 = (a, b) => JB[a].p.distanceTo(JB[b].p);
 const RR = [.105, .105, .1, .1, .07, .125, .052, .052, .042, .042, .066, .066, .052, .052, .035, .035, .085, .11]; // радиусы частиц
 const RW = [.45, .45, .5, .5, .6, .9, 1.3, 1.3, 1.7, 1.7, .9, .9, 1.4, 1.4, 1.8, 1.8, .45, .45]; // обратные массы
-const STK = [[J.hipL, J.hipR], [J.shL, J.shR], [J.shL, J.neck], [J.shR, J.neck], [J.shL, J.front], [J.shR, J.front], [J.shL, J.back], [J.shR, J.back], [J.front, J.back], [J.neck, J.front], [J.neck, J.back], [J.neck, J.head], [J.shL, J.elL], [J.shR, J.elR], [J.elL, J.haL], [J.elR, J.haR], [J.hipL, J.knL], [J.hipR, J.knR], [J.knL, J.anL], [J.knR, J.anR], [J.anL, J.toL], [J.anR, J.toR]].map(([a, b]) => [a, b, B0(a, b)]);
+const STKo = [[J.hipL, J.hipR], [J.shL, J.shR], [J.shL, J.neck], [J.shR, J.neck], [J.shL, J.front], [J.shR, J.front], [J.shL, J.back], [J.shR, J.back], [J.front, J.back], [J.neck, J.front], [J.neck, J.back], [J.neck, J.head], [J.shL, J.elL], [J.shR, J.elR], [J.elL, J.haL], [J.elR, J.haR], [J.hipL, J.knL], [J.hipR, J.knR], [J.knL, J.anL], [J.knR, J.anR], [J.anL, J.toL], [J.anR, J.toR]].map(([a, b]) => [a, b, B0(a, b)]);
 /** пределы: [a, b, мин, макс] в долях или метрах */
-const LIM = [[J.hipL, J.shL, .9, 1.04], [J.hipR, J.shR, .9, 1.04], [J.hipL, J.shR, .9, 1.05], [J.hipR, J.shL, .9, 1.05], [J.hipL, J.front, .84, 1.07], [J.hipR, J.front, .84, 1.07], [J.hipL, J.back, .9, 1.07], [J.hipR, J.back, .9, 1.07], [J.head, J.front, .8, 1.12], [J.head, J.back, .84, 1.12], [J.head, J.shL, .82, 1.14], [J.head, J.shR, .82, 1.14], [J.knL, J.toL, .82, 1.06], [J.knR, J.toR, .82, 1.06]].map(([a, b, l, h]) => [a, b, B0(a, b) * l, B0(a, b) * h]).concat([
-	[J.hipL, J.anL, .34, 9], [J.hipR, J.anR, .34, 9], [J.knL, J.shL, .5, 9], [J.knR, J.shR, .5, 9], [J.knL, J.knR, .145, 9], [J.anL, J.anR, .12, 9], [J.anL, J.knR, .125, 9], [J.anR, J.knL, .125, 9], [J.toL, J.anR, .1, 9], [J.toR, J.anL, .1, 9], [J.knL, J.hipR, .22, .56], [J.knR, J.hipL, .22, .56], [J.shL, J.haL, .2, .533], [J.shR, J.haR, .2, .533],
+const LIMo = [[J.hipL, J.shL, .9, 1.04], [J.hipR, J.shR, .9, 1.04], [J.hipL, J.shR, .9, 1.05], [J.hipR, J.shL, .9, 1.05], [J.hipL, J.front, .84, 1.07], [J.hipR, J.front, .84, 1.07], [J.hipL, J.back, .9, 1.07], [J.hipR, J.back, .9, 1.07], [J.head, J.front, .8, 1.12], [J.head, J.back, .84, 1.12], [J.head, J.shL, .82, 1.14], [J.head, J.shR, .82, 1.14], [J.knL, J.toL, .82, 1.06], [J.knR, J.toR, .82, 1.06]].map(([a, b, l, h]) => [a, b, B0(a, b) * l, B0(a, b) * h]).concat([
+	[J.hipL, J.anL, .34, 9], [J.hipR, J.anR, .34, 9], [J.knL, J.shL, .5, 9], [J.knR, J.shR, .5, 9], [J.knL, J.knR, .145, .6], [J.anL, J.anR, .12, 9], [J.anL, J.knR, .125, 9], [J.anR, J.knL, .125, 9], [J.toL, J.anR, .1, 9], [J.toR, J.anL, .1, 9], [J.knL, J.hipR, .22, .56], [J.knR, J.hipL, .22, .56], [J.shL, J.haL, .2, .533], [J.shR, J.haR, .2, .533],
 	[J.haL, J.front, .15, 9], [J.haR, J.front, .15, 9], [J.haL, J.back, .22, 9], [J.haR, J.back, .22, 9], [J.elL, J.front, .19, 9], [J.elR, J.front, .19, 9], [J.elL, J.back, .19, 9], [J.elR, J.back, .19, 9], [J.haL, J.hipL, .13, 9], [J.haR, J.hipR, .13, 9], [J.haL, J.hipR, .14, 9], [J.haR, J.hipL, .14, 9], [J.elL, J.hipL, .2, 9], [J.elR, J.hipR, .2, 9], [J.haL, J.haR, .09, 9], [J.head, J.haL, .16, 9], [J.head, J.haR, .16, 9]]);
+const flat = (a, n) => { const o = new Float64Array(a.length * n); a.forEach((q, i) => q.forEach((v, k) => { o[i * n + k] = v; })); return o; }, STK = flat(STKo, 3), LIM = flat(LIMo, 4);
 /** вытолкнуть шар из коробок и земли; px,py,pz прошлое место. Результат в HIT */
 const HIT = { x: 0, y: 0, z: 0, n: 0, nx: 0, ny: 0, nz: 0, d: 0 };
 const pushOut = (x, y, z, r, px, py, pz) => {
@@ -459,9 +463,9 @@ const pushOut = (x, y, z, r, px, py, pz) => {
 class Rag {
 	constructor(P, V, seed) {
 		this.p = Float64Array.from(P); this.o = new Float64Array(54); this.t = 0; this.still = 0; this.sleep = false; for (let i = 0; i < 54; i++) this.o[i] = P[i] - V[i] / 120;
-		this.L0 = STK.map(([a, b]) => this.dist(a, b)); this.leg0 = [this.dist(J.hipL, J.anL), this.dist(J.hipR, J.anR)]; const r = i => hsh(seed, i, 3); this.tone = [.12 + r(1) * .4, .12 + r(2) * .4]; if (abs(this.tone[0] - this.tone[1]) < .12) this.tone[0] += .18; this.floor = 0;
+		this.L0 = STKo.map(([a, b]) => this.dist(a, b)); this.leg0 = [this.dist(J.hipL, J.anL), this.dist(J.hipR, J.anR)]; const r = i => hsh(seed, i, 3); this.tone = [.12 + r(1) * .4, .12 + r(2) * .4]; if (abs(this.tone[0] - this.tone[1]) < .12) this.tone[0] += .18; this.floor = 0;
 	}
-	dist(a, b) { const p = this.p; a *= 3; b *= 3; return hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]); }
+	dist(a, b) { const p = this.p; a *= 3; b *= 3; const x = p[a] - p[b], y = p[a + 1] - p[b + 1], z = p[a + 2] - p[b + 2]; return sqrt(x * x + y * y + z * z); }
 	/** прибавить скорость частице */
 	kick(i, x, y, z) { this.o[i * 3] -= x / 120; this.o[i * 3 + 1] -= y / 120; this.o[i * 3 + 2] -= z / 120; this.sleep = false; this.still = 0; }
 	stick(a, b, len, k = 1) { const p = this.p, i = a * 3, j = b * 3, dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], dz = p[j + 2] - p[i + 2], l = sqrt(dx * dx + dy * dy + dz * dz) || 1e-5, wa = RW[a], wb = RW[b], f = (l - len) / l / (wa + wb) * k; p[i] += dx * f * wa; p[i + 1] += dy * f * wa; p[i + 2] += dz * f * wa; p[j] -= dx * f * wb; p[j + 1] -= dy * f * wb; p[j + 2] -= dz * f * wb; }
@@ -473,11 +477,13 @@ class Rag {
 	down() { const p = this.p, G = i => p[i] + p[3 + i] - p[6 + i] - p[9 + i], x = G(0), y = G(1), z = G(2), n = sqrt(x * x + y * y + z * z) || 1; DN[0] = x / n; DN[1] = y / n; DN[2] = z / n; return DN; }
 	step(h) {
 		if (this.sleep) return; const p = this.p, o = this.o, t = this.t += h, da = t < .8 ? .9992 : t < 1.4 ? .985 : t < 2.4 ? .96 : .92; let mv = 0;
-		for (let i = 0; i < 54; i += 3) { for (let a = 0; a < 3; a++) { let v = (p[i + a] - o[i + a]) * da; if (v > .12) v = .12; if (v < -.12) v = -.12; o[i + a] = p[i + a]; p[i + a] += v; } p[i + 1] -= 9.81 * h * h; }
+		// остаточный тонус мышц: руки и ноги не разлетаются шпагатом, а тянутся за корпусом
+		for (let a = 0; a < 3; a++) TV[a] = (p[a] - o[a] + p[3 + a] - o[3 + a] + p[6 + a] - o[6 + a] + p[9 + a] - o[9 + a]) / 4; const tn = t < 1.2 ? .035 : 0;
+		for (let i = 0; i < 54; i += 3) { const ti = i > 17 && i < 48 ? tn : 0; for (let a = 0; a < 3; a++) { let v = p[i + a] - o[i + a]; v = (v + (TV[a] - v) * ti) * da; if (v > .12) v = .12; if (v < -.12) v = -.12; o[i + a] = p[i + a]; p[i + a] += v; } p[i + 1] -= 9.81 * h * h; }
 		const ease = min(1, t / .3), vm = t > 1.3 ? .012 : .12;
 		for (let it = 0; it < 7; it++) {
-			for (let i = 0; i < STK.length; i++) this.stick(STK[i][0], STK[i][1], mix(this.L0[i], STK[i][2], ease));
-			for (const [a, b, lo, hi] of LIM) { const l = this.dist(a, b); if (l < lo) this.stick(a, b, lo, .35 + .3 * ease); else if (l > hi) this.stick(a, b, hi, .35 + .3 * ease); }
+			for (let i = 0, k = 0; k < STK.length; i++, k += 3) this.stick(STK[k], STK[k + 1], this.L0[i] + (STK[k + 2] - this.L0[i]) * ease);
+			for (let i = 0; i < LIM.length; i += 4) { const a = LIM[i], b = LIM[i + 1], lo = LIM[i + 2], hi = LIM[i + 3], x = p[a * 3] - p[b * 3], y = p[a * 3 + 1] - p[b * 3 + 1], z = p[a * 3 + 2] - p[b * 3 + 2], l = sqrt(x * x + y * y + z * z); if (l < lo) this.stick(a, b, lo, .35 + .3 * ease); else if (l > hi) this.stick(a, b, hi, .35 + .3 * ease); }
 			// ноги ещё держат первые доли секунды, подкашиваются по очереди
 			for (let k = 0; k < 2; k++) if (t < this.tone[k]) { const m = this.leg0[k] * (1 - .45 * (t / this.tone[k]) ** 2), a = J.hipL + k, b = J.anL + k; if (this.dist(a, b) < m) this.stick(a, b, m, .5); }
 			if (it % 2 === 0) {
@@ -501,7 +507,7 @@ class Rag {
 	fric(k, nx, ny, nz, d, fr) { const p = this.p, o = this.o; let x = p[k] - o[k], y = p[k + 1] - o[k + 1], z = p[k + 2] - o[k + 2]; const n = x * nx + y * ny + z * nz; x -= n * nx; y -= n * ny; z -= n * nz; const l = sqrt(x * x + y * y + z * z), c = fr ? .55 * (d + .0005) : .3 * d, f = l < .0002 ? 1 : min(1, c / (l || 1)); o[k] += x * f; o[k + 1] += y * f; o[k + 2] += z * f; if (fr && n > 0) { o[k] += n * nx * .8; o[k + 1] += n * ny * .8; o[k + 2] += n * nz * .8; } }
 	collMid(a, b, r) { const p = this.p, o = this.o, i = a * 3, j = b * 3; if (!pushOut((p[i] + p[j]) / 2, (p[i + 1] + p[j + 1]) / 2, (p[i + 2] + p[j + 2]) / 2, r, (o[i] + o[j]) / 2, (o[i + 1] + o[j + 1]) / 2, (o[i + 2] + o[j + 2]) / 2)) return; const H = HIT, dx = H.x - (p[i] + p[j]) / 2, dy = H.y - (p[i + 1] + p[j + 1]) / 2, dz = H.z - (p[i + 2] + p[j + 2]) / 2; for (const k of [i, j]) { p[k] += dx; p[k + 1] += dy; p[k + 2] += dz; this.fric(k, H.nx, H.ny, H.nz, H.d * .5, true); } }
 }
-const FW = [0, 0, 0], DN = [0, 0, 0], MID = [[J.hipL, J.knL, .08], [J.hipR, J.knR, .08], [J.knL, J.anL, .06], [J.knR, J.anR, .06], [J.shL, J.elL, .06], [J.shR, J.elR, .06], [J.elL, J.haL, .05], [J.elR, J.haR, .05], [J.hipL, J.shL, .11], [J.hipR, J.shR, .11]];
+const TV = [0, 0, 0], FW = [0, 0, 0], DN = [0, 0, 0], MID = [[J.hipL, J.knL, .08], [J.hipR, J.knR, .08], [J.knL, J.anL, .06], [J.knR, J.anR, .06], [J.shL, J.elL, .06], [J.shR, J.elR, .06], [J.elL, J.haL, .05], [J.elR, J.haR, .05], [J.hipL, J.shL, .11], [J.hipR, J.shR, .11]];
 const jv = (P, i, o) => o.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), a1 = V3(), a2 = V3(), a3 = V3(), a4 = V3(), a5 = V3(), q4 = Q4(), q5 = Q4();
 /** рамка корпуса: вправо и вверх */
 const body2 = (q, r, u) => { a5.crossVectors(r, u).normalize(); a4.crossVectors(u, a5).normalize(); t5.crossVectors(a5, a4); return q.setFromRotationMatrix(m1.makeBasis(a4, t5, a5)); };

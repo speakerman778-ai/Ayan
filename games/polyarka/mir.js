@@ -194,11 +194,11 @@ const GRAV = 12.5, JUMP = 4.45, RUN = 5.3, HS = 1.75, HC = 1.2, CLIMB = 1.36;
 const NAMES = [['Ты', 'Буран', 'Плюш', 'Кекс'], ['Гвоздь', 'Хрип', 'Сова', 'Торос']];
 // react: реакция, с; err: ошибка наведения, рад; turn: скорость поворота, рад/с; lag: отставание от бегущей цели, с; rec: сколько отдачи гасит; head: доля выстрелов в голову; nade: охота бросать
 export const LEVELS = {
-	easy: { react: [.62, 1.05], err: .08, turn: 4, burst: .8, lag: .16, rec: .5, head: .05, nade: .35 },
-	norm: { react: [.42, .75], err: .06, turn: 5.5, burst: 1, lag: .12, rec: .62, head: .14, nade: .7 },
-	hard: { react: [.27, .48], err: .042, turn: 8, burst: 1.25, lag: .07, rec: .8, head: .25, nade: 1 }
+	easy: { react: [.56, .95], err: .072, turn: 4.2, burst: .85, lag: .16, rec: .5, head: .05, nade: .35 },
+	norm: { react: [.31, .56], err: .047, turn: 6, burst: 1.05, lag: .1, rec: .66, head: .15, nade: .7 },
+	hard: { react: [.25, .44], err: .038, turn: 8, burst: 1.25, lag: .07, rec: .8, head: .25, nade: 1 }
 };
-const ALLY = { easy: LEVELS.easy, norm: LEVELS.norm, hard: LEVELS.norm };
+const ALLY = { easy: LEVELS.easy, norm: { ...LEVELS.norm, react: [.38, .7], err: .056 }, hard: LEVELS.norm };
 const VOX = .75, VN = 13, VH = 6;
 
 export class Match {
@@ -426,7 +426,9 @@ export class Match {
 	hurt(q, dm, by, head, id, part = 'chest', x = q.x, y = q.y + 1.2, z = q.z, ix = 0, iy = 0, iz = 0) {
 		if (!q.alive || this.phase === 'buy') return; dm = Math.max(1, Math.round(dm)); q.hp -= dm; q.hurtT = .35; if (id !== 'fall') q.slow = Math.max(q.slow, clamp(dm / 60, .15, .6)); this.emit('hurt', { q, by, dm, part, head, id, x, y, z, ix, iy, iz });
 		const a = q.ai; if (q.bot && by !== q) { a.sup = Math.min(3, (a.sup || 0) + dm * .02); a.under = this.time; if (!a.tgt) this.hear(q, by.x, by.z, 1.5, true); }
-		if (q.hp <= 0) { q.hp = 0; q.alive = false; q.d++; q.cl = null; q.climb = 0; q.aim = 0; if (by !== q && by.team !== q.team) { by.k++; by.money = Math.min(RULES.max, by.money + RULES.kill); } this.emit('kill', { q, by, head, id, part, ix, iy, iz }); }
+		if (q.hp <= 0) { q.hp = 0; q.alive = false; q.d++; q.cl = null; q.climb = 0; q.aim = 0; if (by !== q && by.team !== q.team) { by.k++; by.money = Math.min(RULES.max, by.money + RULES.kill); } this.emit('kill', { q, by, head, id, part, ix, iy, iz });
+			// товарищи рядом настораживаются: пережидают в укрытии и держат угол, откуда стреляли
+			if (by !== q) for (const o of this.ents) if (o.bot && o.alive && o.team === q.team && !o.ai.tgt && o.ai.mode !== 'hide' && hyp(o.x - q.x, o.z - q.z) < 22 && R() < .65) { o.ai.last = { q: by, x: by.x + rnd(-1.5, 1.5), y: by.y, z: by.z + rnd(-1.5, 1.5), t: this.time }; o.ai.scare = rnd(.1, .4); } }
 	}
 
 	// ---------- гранаты, дым, взрывы ----------
@@ -475,7 +477,7 @@ export class Match {
 	plan(e, role) {
 		const S = this.site, via = [], a0 = nodeAt(e.x, e.y, e.z);
 		if (role === 'flank') { const c = (MAP.vias || []).map(v => nodeAt(v[0], 0, v[1])).filter(n => n >= 0 && FS[S][n] * CS > 5 && FT[e.team][n] * CS > 7 && FT[e.team][n] + FS[S][n] < FS[S][a0] * 1.55 + 6); if (c.length) via.push(pick(c)); }
-		return { role, via, path: [], pi: 0, goal: -1, wait: role === 'cover' ? rnd(1.2, 3.5) : role === 'hold' ? rnd(1, 4) : rnd(0, .8), scan: R() * .1, tgt: null, react: 0, err: [0, 0], sup: 0, st: 0, ph: 0, burst: 0, strafe: R() < .5 ? 1 : -1, bias: Float32Array.from({ length: 97 }, () => R() * (role === 'flank' ? 1.1 : .55)), stuckT: 0, stuckN: 0, sx: e.x, sz: e.z, watch: [], wi: 0, wt: 0, nade: rnd(2, 7), click: 0, hideAt: -9, mode: '', under: -9 };
+		return { role, via, path: [], pi: 0, goal: -1, wait: role === 'cover' ? rnd(1.5, 4.5) : role === 'hold' ? rnd(2, 6) : rnd(0, 1.5), scan: R() * .1, tgt: null, react: 0, err: [0, 0], sup: 0, st: 0, ph: 0, burst: 0, strafe: R() < .5 ? 1 : -1, bias: Float32Array.from({ length: 97 }, () => R() * (role === 'flank' ? 1.1 : .55)), stuckT: 0, stuckN: 0, sx: e.x, sz: e.z, watch: [], wi: 0, wt: 0, nade: rnd(2, 7), click: 0, hideAt: -9, mode: '', under: -9 };
 	}
 	lev(e) { return e.team === 0 ? ALLY[this.level] : LEVELS[this.level]; }
 	hear(e, x, z, err, now) { const a = e.ai; if (a.alarm && this.time - a.alarm.t < .5 && !now) return; a.alarm = { x: x + rnd(-err, err), z: z + rnd(-err, err), t: this.time + (now ? .12 : rnd(.2, .5)) }; }
@@ -495,7 +497,7 @@ export class Match {
 	next(e) {
 		const a = e.ai, S = this.site, s = SITES[S], T = e.team, foe = this.hold[1 - T], own = this.hold[T]; if (a.via.length) { a.wait = R() < .4 ? rnd(.3, 1.6) : 0; return a.via.shift(); }
 		let inz = 0; for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - s.x, o.z - s.z) < RULES.zone || o.bot && o.ai.zone)) inz++;
-		const press = this.owner === 1 - T || foe > own + 2 || this.t < 24 && own <= foe, need = press ? 3 : a.role === 'hold' ? 1 : 2; a.zone = inz < need; a.wait = press ? rnd(.6, 1.8) : a.zone ? rnd(3, 7) : rnd(2.5, 6);
+		const press = this.owner === 1 - T || foe > own + 2 || this.t < 24 && own <= foe, need = press ? 3 : a.role === 'hold' || this.t > 62 ? 1 : 2; a.zone = inz < need; a.wait = press ? rnd(.6, 1.8) : a.zone ? rnd(4, 9) : rnd(4, 10);
 		if (!press && a.last && this.time - a.last.t < 5 && R() < (a.role === 'entry' ? .4 : .15)) { a.zone = false; a.wait = rnd(.5, 1.5); return nodeAt(a.last.x, a.last.y, a.last.z); }
 		const L = a.zone ? ZONE[S] : HOLD[S]; let b = -1, bs = -1e9; for (let k = 0; k < 26 && L.length; k++) { const n = pick(L), c = popc(COV[n]); let v = Math.min(c, 5) * .5 + R() * 1.6 - hyp(nX[n] - e.x, nZ[n] - e.z) * .05 + (c > 6 ? -2 : 0); for (const o of this.ents) if (o !== e && o.alive && o.team === T && (hyp(o.x - nX[n], o.z - nZ[n]) < 2.4 || o.bot && o.ai.goal >= 0 && hyp(nX[o.ai.goal] - nX[n], nZ[o.ai.goal] - nZ[n]) < 2.4)) v -= 3; if (v > bs) { bs = v; b = n; } } return b >= 0 ? b : nodeAt(s.x + 2.4, 0, s.z);
 	}
@@ -506,7 +508,7 @@ export class Match {
 	near1(e) { const a = e.ai, n = a.path[a.pi]; return straight(e.x, e.y, e.z, nX[n], nY[n], nZ[n]); }
 	/** шаг по пути; true — ещё идём */
 	follow(e, dt) {
-		const a = e.ai; if (a.lost && a.goal >= 0) { a.lost = false; if (a.pi < a.path.length && !this.near1(e)) this.go(e, a.goal); } if (a.want >= 0) { if (this.paths > 0) this.go(e, a.want); else return true; } if (a.pi >= a.path.length) return false;
+		const a = e.ai; if (this.time - (a.ft || 0) > .15) { a.stuckT = 0; a.sx = e.x; a.sz = e.z; } a.ft = this.time; if (a.lost && a.goal >= 0) { a.lost = false; if (a.pi < a.path.length && !this.near1(e)) this.go(e, a.goal); } if (a.want >= 0) { if (this.paths > 0) this.go(e, a.want); else return true; } if (a.pi >= a.path.length) return false;
 		if ((a.sm = (a.sm || 0) - dt) <= 0) { a.sm = .12; let k = -1; for (const j of [12, 7, 4, 2, 1, 0, -1, -2, -4]) { const i = clamp(a.pi + j, 0, a.path.length - 1); if (straight(e.x, e.y, e.z, nX[a.path[i]], nY[a.path[i]], nZ[a.path[i]])) { k = i; break; } } if (k >= 0) { a.pi = k; a.blind = 0; } else if ((a.blind = (a.blind || 0) + 1) > 3 && a.goal >= 0) { a.blind = 0; this.go(e, a.goal); if (a.pi >= a.path.length) return a.want >= 0; } }
 		const n = a.path[a.pi]; let dx = nX[n] - e.x, dz = nZ[n] - e.z; const d = hyp(dx, dz), end = a.pi === a.path.length - 1; if (d < (end ? .34 : .16)) { a.pi++; if (end) return false; } dx /= d || 1; dz /= d || 1;
 		if (!end || d > 1.2) for (const o of this.ents) if (o !== e && o.alive && o.team === e.team) { const X = e.x - o.x, Z = e.z - o.z, r = hyp(X, Z); if (r < 1.5 && r > .01 && X * dx + Z * dz < .2) { const c = X * dz - Z * dx > 0 ? 1 : -1, w = (1.5 - r) * .7; dx += dz * c * w; dz -= dx * c * w; } }
@@ -540,11 +542,14 @@ export class Match {
 		const a = e.ai, L = this.lev(e), c = e.cmd, id = this.gun(e), g = GUNS[id], s = SITES[this.site], now = this.time; c.jump = c.reload = c.fire = c.crouch = c.aim = c.walk = false; c.f = c.s = 0; a.sup = Math.max(0, a.sup - dt * 1.1); a.click -= dt;
 		if (this.phase === 'buy') { const w = Math.atan2(e.x - s.x, e.z - s.z) + Math.sin(now * .8 + e.id * 2) * .4; e.yaw += clamp(angd(e.yaw, w) * dt * 2, -.05, .05); return; }
 		if ((a.scan -= dt) <= 0) this.look(e, dt);
-		const am = e.ammo[id], q = a.tgt && a.tgt.alive ? a.tgt : null; let ty = e.yaw, tp = 0, rate = 9;
+		let q = a.tgt && a.tgt.alive ? a.tgt : null; const am = e.ammo[id];
+		// слишком далеко для этого оружия: не вставать столбом, а идти дальше, глядя на врага
+		if (q && a.mode !== 'hide' && hyp(q.x - e.x, q.z - e.z) > (FAR[id] || 30) * (a.role === 'entry' ? .8 : 1) && (a.pi < a.path.length || a.want >= 0 || a.goal < 0)) q = null; let ty = e.yaw, tp = 0, rate = 9;
 		// патроны
 		if (!am[0] && !e.reload && e.draw <= 0) { const p = e.ammo[e.inv.pist], d = q ? hyp(q.x - e.x, q.z - e.z) : 99; if (q && am[1] && d > 5 && a.mode !== 'hide' && this.hide(e, .3)) c.reload = true; else if (e.cur === 0 && q && p[0]) this.swap(e, 1); else if (am[1]) c.reload = true; else if (e.cur === 0) this.swap(e, 1); }
 		else if (!q && !e.reload && am[0] < g.mag * .5 && am[1] && (!a.last || now - a.last.t > 1.6 || a.mode === 'hide')) c.reload = true;
 		if (!q && e.cur === 1 && e.inv.prim && !e.reload && (e.ammo[e.inv.prim][0] || e.ammo[e.inv.prim][1])) this.swap(e, 0);
+		if (a.scare > 0 && (a.scare -= dt) <= 0 && !q && this.owner !== 1 - e.team) this.hide(e, rnd(1.5, 4.5));
 		// испугался: в укрытие
 		if (a.mode !== 'hide' && a.last && now - a.last.t < 1.5 && this.phase === 'live' && (e.hp < 60 && now - a.under < .8 && R() < dt * 4 || a.sup > 1.5 && R() < dt * 2.2)) this.hide(e, rnd(.8, 2.4));
 		if (a.thr && (!q || a.thr.t > .25)) {
@@ -563,7 +568,7 @@ export class Match {
 			} else if (a.path.length) {
 				// смотрим вперёд по пути: на дальнюю видимую точку, а не под ноги
 				if ((a.lt = (a.lt || 0) - dt) <= 0) { a.lt = .18; a.lk = a.path[Math.min(a.pi, a.path.length - 1)]; for (const j of [26, 18, 11, 6]) { const i = Math.min(a.path.length - 1, a.pi + j), n = a.path[i]; if (see(e.x, e.y + 1.6, e.z, nX[n], nY[n] + 1.3, nZ[n])) { a.lk = n; break; } } }
-				const n = a.lk; if (n >= 0) { const d = hyp(nX[n] - e.x, nZ[n] - e.z); if (d > .7) { ty = Math.atan2(-(nX[n] - e.x), -(nZ[n] - e.z)); tp = clamp(Math.atan2(nY[n] + 1.35 - e.y - e.h + .15, Math.max(d, 3)), -.5, .5); } } rate = 7; const ds = hyp(e.x - s.x, e.z - s.z); c.walk = a.role !== 'entry' && ds < 13 && ds > 5 && this.t > 45 && this.owner !== 1 - e.team && (e.id * 7 + this.round) % 3 === 0;
+				const n = a.lk; if (n >= 0) { const d = hyp(nX[n] - e.x, nZ[n] - e.z); if (d > .7) { ty = Math.atan2(-(nX[n] - e.x), -(nZ[n] - e.z)); tp = clamp(Math.atan2(nY[n] + 1.35 - e.y - e.h + .15, Math.max(d, 3)), -.5, .5); } } rate = 7; const ds = hyp(e.x - s.x, e.z - s.z); c.walk = a.role !== 'entry' && ds < 19 && ds > 5 && this.t > 45 && this.owner !== 1 - e.team && (e.id * 7 + this.round) % 3 !== 0;
 			}
 			const w = a.last && now - a.last.t < 2.6 && a.last.q.alive ? a.last : a.alarm && now > a.alarm.t && now - a.alarm.t < 1.8 ? a.alarm : null; if (w) { ty = Math.atan2(-(w.x - e.x), -(w.z - e.z)); rate = 8; c.aim = !go && (id === 'iceberg' || hyp(w.x - e.x, w.z - e.z) > 14); } else if (!go && g.scoped !== undefined && a.watch.length) c.aim = true;
 		}
@@ -578,8 +583,8 @@ export class Match {
 		const ty = Math.atan2(-(lx - e.x), -(lz - e.z)) + a.err[0] - e.ry * L.rec, tp = Math.atan2(ay - oy, d) + a.err[1] - e.rp * L.rec, far = d > 11, still = hyp(e.vx, e.vz) < RUN * g.speed * .33; c.aim = d > 13 || g.scoped !== undefined;
 		if (!back) {
 			a.lost = true;
-			a.st -= dt; if (a.ph === 1 && a.st <= 0 && a.react < .15) { a.ph = 0; a.burst = g.auto ? Math.round((d > 24 ? rnd(2, 3.6) : d > 13 ? rnd(3, 5.5) : rnd(5, 11)) * (.7 + .3 * L.burst)) : id === 'iskra' ? Math.round(rnd(2, 4.5)) : 1; a.cr = far && R() < .3; a.pt = 0; }
-			else if (a.ph === 0 && (a.burst <= 0 || (a.pt += dt) > 2.4)) { a.ph = 1; a.st = rnd(.25, .65) / L.burst; if (R() < .65) a.strafe = -a.strafe; a.hd = R() < L.head; }
+			a.st -= dt; if (a.ph === 1 && a.st <= 0 && a.react < .15) { a.ph = 0; a.burst = g.auto ? Math.round((d > 24 ? rnd(2, 3.6) : d > 13 ? rnd(2.5, 4.6) : rnd(5, 11)) * (.7 + .3 * L.burst)) : id === 'iskra' ? Math.round(rnd(2, 4.5)) : 1; a.cr = far && R() < .3; a.pt = 0; }
+			else if (a.ph === 0 && (a.burst <= 0 || (a.pt += dt) > 2.4)) { a.ph = 1; a.st = (far ? rnd(.4, 1.05) : rnd(.2, .5)) / L.burst; if (R() < .65) a.strafe = -a.strafe; a.hd = R() < L.head; }
 			const ux = dx0 / d, uz = dz0 / d; let mx = 0, mz = 0; if (a.ph === 1 || !far && (id === 'osa' || id === 'kuvalda' || id === 'iskra' && d < 5)) { mx = -uz * a.strafe; mz = ux * a.strafe; if (d < 2.2) { mx -= ux; mz -= uz; } else if (id === 'kuvalda' && d > 5 || id === 'osa' && d > 11 || a.role === 'entry' && d > 9 && R() < .5 || (this.owner === 1 - e.team && d > 7)) { mx += ux * .8; mz += uz * .8; } }
 			if (mx || mz) { const l = hyp(mx, mz); gather(e.x, e.z, 1.2); if (hitAt(e.x + mx / l * .5, e.y, e.z + mz / l * .5, 1.7)) { a.strafe = -a.strafe; } this.steer(e, mx, mz, a.react > 0 ? .8 : 1); } else { this.stop(e); c.crouch = !!a.cr; }
 		} else { a.ph = 0; if (a.burst <= 0) a.burst = 5; }
@@ -588,7 +593,7 @@ export class Match {
 		if (a.react <= 0 && a.ph === 0 && a.burst > 0 && on && am[0] && e.cool <= 0 && a.click <= 0 && (still || d < 7 || back) && (g.scoped === undefined || e.aim > .9) && !(id === 'kuvalda' && d > 17) && !this.mateInLine(e, d)) { e.latch = false; c.fire = true; a.burst--; if (!g.auto) a.click = rnd(.2, .34) / L.burst; }
 	}
 }
-const TV = 14.5, LOB = .17; let PART = '', exA = 0, exS = 0;
+const FAR = { iskra: 25, osa: 23, kuvalda: 12, granit: 40, iceberg: 95 }, TV = 14.5, LOB = .17; let PART = '', exA = 0, exS = 0;
 /** в какой коробке точка */
 function inBox(x, y, z) { const c = clamp((x - gox) / GS | 0, 0, gw - 1) + clamp((z - goz) / GS | 0, 0, gh - 1) * gw; for (let k = cStart[c]; k < cStart[c + 1]; k++) { const i = cList[k], o = i * 6; if (x > BB[o] && x < BB[o + 1] && y > BB[o + 2] && y < BB[o + 3] && z > BB[o + 4] && z < BB[o + 5]) return i; } return -1; }
 /** расстояние до выхода из коробки и грань выхода */
