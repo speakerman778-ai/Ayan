@@ -61,4 +61,6 @@ description: Ведение TikTok-канала автора — план рол
 `tiktok/zhurnal.md`: после каждой сдачи и каждого скриншота дописывать строку, коммит, пуш. Имя аккаунта, почту и лица зрителей не записывать.
 
 ## Подробнее
+Начало: `hook-writer`. Шутки: `comedy-writing`. Почему чужой ролик выстрелил: `viral-reverse-engineering`. Звук: `sound-design`. Игра героя: `performance-direction`.
+
 `chuzhoe/` — общие заметки о росте в TikTok (MIT, Frank Heijdenrijk, на английском). Цифры там не проверены, это ориентиры. Правила автора из `CLAUDE.md` важнее. Удержание и сценарий: скиллы `short-form-video`, `nexoru4444-skill3d`.
