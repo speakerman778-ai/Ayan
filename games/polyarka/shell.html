@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Полярка</title>
+<meta name="claude:search" content="Тактический 3D-шутер от первого лица про полярную станцию. Бой 4 на 4 с ботами: раунды, одна жизнь, закупка оружия, отдача, выстрелы в голову, дым и гранаты. Побеждает команда, которая выбила соперника или удержала генератор 12 секунд. Работает на телефоне и на компьютере.">
+<meta name="theme-color" content="#141c2c">
+<style>
+:root{color-scheme:dark;--ink:#0f1626;--pan:#141d30e8;--ln:#8fa9d833;--tx:#eef4ff;--mut:#a9b8d6;--ice:#5fc0f2;--org:#ff8a42;--gold:#ffd257;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink)}
+body{font:500 16px/1.35 "Roboto Condensed","Avenir Next Condensed","sans-serif-condensed","Arial Narrow",Arial,sans-serif;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+.on#hud{display:block}
+#top{position:absolute;top:calc(8px + var(--st));left:50%;transform:translateX(-50%);text-align:center;width:180px}
+#sc{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;background:var(--pan);border-radius:6px;height:42px;font-weight:700;font-variant-numeric:tabular-nums}
+#sc b{font-size:26px;line-height:1}#s0{color:var(--ice)}#s1{color:var(--org)}#tm{font-size:22px}
+.low{color:#ff6a5a}
+#pips{display:flex;justify-content:space-between;margin:5px 4px 0}#pips div{display:flex;gap:4px}#pips i{width:15px;height:6px;border-radius:2px;background:var(--ice)}#pips div+div i{background:var(--org)}#pips i.x{opacity:.2}
+#hold{margin-top:7px;opacity:0;transition:opacity .25s}#hold.on{opacity:1}#hold p{font-size:14px;text-shadow:0 1px 3px #000a}
+.bar{height:7px;border-radius:3px;background:#0b1120b0;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--ice)}.bar.r i{background:var(--org)}
+#rad{position:absolute;left:calc(10px + var(--sl));top:calc(8px + var(--st));width:80px;height:80px;border-radius:50%;background:#0f1828b8;border:1px solid var(--ln)}
+#feed{position:absolute;right:calc(8px + var(--sr));top:calc(100px + var(--st));display:grid;gap:3px;justify-items:end;font-size:13px}
+#feed div{background:#0f1828d0;padding:3px 7px;border-radius:4px;display:flex;gap:6px;align-items:center;white-space:nowrap}#feed .me{box-shadow:inset 0 0 0 1px var(--gold)}#feed svg{width:28px;height:12px;fill:#dfe9fb}#feed .h{color:var(--gold)}
+.c0{color:var(--ice)}.c1{color:var(--org)}
+#x{position:absolute;left:50%;top:50%;width:0;height:0;--g:8px}#x i{position:absolute;background:#f6fbff;box-shadow:0 0 2px #000c}#x i:nth-child(1){width:2px;height:8px;left:-1px;top:calc(-8px - var(--g))}#x i:nth-child(2){width:2px;height:8px;left:-1px;top:var(--g)}#x i:nth-child(3){height:2px;width:8px;top:-1px;left:calc(-8px - var(--g))}#x i:nth-child(4){height:2px;width:8px;top:-1px;left:var(--g)}#x i:nth-child(5){width:3px;height:3px;left:-1.5px;top:-1.5px;border-radius:50%}
+#x.t i{background:#ff6a4a}#x.a i:not(:nth-child(5)){opacity:0}#x.n{display:none}
+#hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0}#hm svg{width:100%;stroke:#fff;stroke-width:3;stroke-linecap:round}#hm.h svg{stroke:var(--gold)}
+#scope{position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 min(41vw,38vh),#05080f min(41.6vw,38.6vh))}#scope::before,#scope::after{content:"";position:absolute;background:#0a0f18cc}#scope::before{left:50%;top:0;bottom:0;width:1px}#scope::after{top:50%;left:0;right:0;height:1px}
+#dmg{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;opacity:0}#dmg::after{content:"";position:absolute;left:50%;top:0;margin-left:-34px;width:68px;height:12px;background:#ff5240;clip-path:polygon(0 100%,50% 0,100% 100%,50% 45%)}
+#red{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#c4281a99)}
+#fog{position:absolute;inset:0;background:#a5b1c6;opacity:0}
+#mk{position:absolute;left:0;top:0;display:grid;justify-items:center;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000c;will-change:transform}#mk svg{width:24px;height:24px}
+.nm{position:absolute;left:0;top:0;font-size:12px;color:#c9ecff;text-shadow:0 1px 3px #000d;will-change:transform}
+#hp{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));display:flex;gap:8px;align-items:baseline;background:var(--pan);border-radius:6px;padding:5px 11px;font-variant-numeric:tabular-nums}#hp b{font-size:27px;line-height:1.05}#hp span{color:var(--mut);font-size:13px}#hp .ar{font-size:19px;color:#b9d6ff}
+#am{position:absolute;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));background:var(--pan);border-radius:6px;padding:5px 11px;text-align:right;pointer-events:auto;font-variant-numeric:tabular-nums;display:flex;gap:9px;align-items:baseline}#am b{font-size:27px;line-height:1.05}#am span{color:var(--mut);font-size:14px}
+#msg{position:absolute;left:0;right:0;top:23%;text-align:center;opacity:0;transition:opacity .25s;text-shadow:0 2px 10px #0009;padding:0 16px}#msg.on{opacity:1}#msg b{display:block;font-size:34px;line-height:1.05}#msg span{font-size:17px;color:#e3ecff}
+#tip{position:absolute;left:50%;transform:translateX(-50%);top:calc(130px + var(--st));width:min(92vw,400px);z-index:2;text-align:center;font-size:17px;background:var(--pan);border-radius:6px;padding:9px 14px;opacity:0;transition:opacity .3s}#tip.on{opacity:1}
+#pad{display:none}.touch #pad{display:block}.dead #pad,.dead #hp,.dead #am{display:none!important}
+#pad button{position:absolute;pointer-events:auto;border-radius:50%;background:#111a2c8c;border:1.5px solid #d9e6ff4d;display:grid;place-items:center;touch-action:none}#pad button.dn{background:#5fc0f277}#pad svg,#ps svg{width:52%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#pad button[hidden]{display:none}
+#bF{width:88px;height:88px;right:calc(16px + var(--sr));bottom:calc(96px + var(--sb));background:#d64d2499!important;border-color:#ffc9a888!important}#bF.dn{background:#ff7a3acc!important}
+#bA{width:60px;height:60px;right:calc(114px + var(--sr));bottom:calc(84px + var(--sb))}#bJ{width:58px;height:58px;right:calc(16px + var(--sr));bottom:calc(196px + var(--sb))}#bR{width:54px;height:54px;right:calc(96px + var(--sr));bottom:calc(156px + var(--sb))}#bC{width:54px;height:54px;right:calc(84px + var(--sr));bottom:calc(222px + var(--sb))}#bS{width:52px;height:52px;left:calc(16px + var(--sl));bottom:calc(286px + var(--sb))}#bG{width:52px;height:52px;left:calc(78px + var(--sl));bottom:calc(286px + var(--sb))}
+#joy{position:absolute;width:112px;height:112px;margin:-56px;left:calc(84px + var(--sl));bottom:calc(74px + var(--sb));border-radius:50%;border:2px solid #d9e6ff40;background:#111a2c4d;bottom:auto;top:calc(100% - 168px - var(--sb))}#joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#e6f0ffa0}
+#ps{position:absolute;right:calc(8px + var(--sr));top:calc(8px + var(--st));width:44px;height:44px;border-radius:6px;background:var(--pan);pointer-events:auto;display:grid;place-items:center}
+.scr{position:fixed;inset:0;display:none;overflow:auto;touch-action:pan-y;padding:calc(20px + var(--st)) calc(18px + var(--sr)) calc(20px + var(--sb)) calc(18px + var(--sl))}.scr.on{display:flex}
+#menu{flex-direction:column;justify-content:flex-end;background:linear-gradient(#0f162600 20%,#0f1626d9 58%,#0f1626)}
+.in{width:100%;max-width:460px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:clamp(56px,19vw,92px);line-height:.88;font-weight:800;letter-spacing:-.02em}
+.scr p{color:#d3def4;font-size:17px;max-width:44ch}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#0b1120a8;border-radius:8px;padding:4px}.seg button{min-height:46px;border-radius:6px;color:var(--mut)}.seg button[aria-pressed=true]{background:#dfeaff;color:#101828;font-weight:700}
+.go{min-height:58px;border-radius:8px;background:var(--org);color:#1c0d04;font-weight:800;font-size:21px}.go:active{transform:scale(.98)}.sec{min-height:50px;border-radius:8px;background:#dbe7ff1f;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px}.row input[type=range]{width:52%;accent-color:var(--org);height:32px}.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--org)}
+#keys{font-size:14px!important;color:var(--mut)!important}.touch #keys{display:none}
+#pause,#over{background:#0f1626ee;align-items:center}#over h2,#pause h2{font-size:40px;line-height:1}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;text-align:right;border-bottom:1px solid var(--ln)}td:first-child,th:first-child{text-align:left}th{color:var(--mut);font-weight:500;font-size:14px}
+#buy{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);background:#111a2df5;border-radius:12px 12px 0 0;padding:12px calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));display:none;gap:9px;max-height:78vh;overflow:auto;touch-action:pan-y}#buy.on{display:grid}
+#buy header{display:flex;justify-content:space-between;align-items:baseline}#buy h2{font-size:21px}#mon{color:var(--gold);font-weight:800;font-size:21px;font-variant-numeric:tabular-nums}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:7px}.gr.s{grid-template-columns:repeat(3,1fr)}
+.it{background:#dbe7ff14;border-radius:8px;padding:8px 10px;text-align:left;min-height:62px;display:grid;gap:1px;align-content:center}.it b{display:flex;justify-content:space-between;font-size:17px}.it b i{font-style:normal;color:var(--gold)}.it span{color:var(--mut);font-size:13px;line-height:1.2}.it.no{opacity:.42}.it.own{box-shadow:inset 0 0 0 2px var(--ice)}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:7px}
+@media (orientation:landscape) and (max-height:560px){#menu .in{max-width:860px;grid-template-columns:1fr 1fr;align-items:end}#menu .in>div:first-child{align-self:center}h1{font-size:64px}#bS,#bG{bottom:calc(196px + var(--sb))}#msg{top:20%}#tip{top:calc(104px + var(--st))}.gr{grid-template-columns:repeat(4,1fr)}#buy{width:min(100%,780px);max-height:88vh}#menu{background:linear-gradient(90deg,#0f1626e0,#0f1626b0)}#rad{width:80px;height:80px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Бой на полярной станции"></canvas>
+<div id="hud">
+	<div id="fog"></div><div id="red"></div><div id="scope"></div>
+	<div id="mk"><svg viewBox="0 0 24 24"><path id="mkp" d="M13 1 4 14h6l-1 9 10-14h-7z" fill="#fff" stroke="#0008"/></svg><span id="mkd"></span></div>
+	<div id="names"></div>
+	<div id="x"><i></i><i></i><i></i><i></i><i></i></div><div id="hm"><svg viewBox="0 0 30 30"><path d="M4 4l7 7M26 4l-7 7M4 26l7-7M26 26l-7-7"/></svg></div><div id="dmg"></div>
+	<canvas id="rad" width="184" height="184"></canvas>
+	<div id="top"><div id="sc"><b id="s0">0</b><span id="tm">0:00</span><b id="s1">0</b></div><div id="pips"><div></div><div></div></div><div id="hold"><p id="ht"></p><div class="bar"><i id="h0"></i></div><div class="bar r"><i id="h1"></i></div></div></div>
+	<div id="feed"></div><div id="msg" role="status"><b></b><span></span></div><div id="tip" role="status"></div>
+	<div id="hp"><b id="hv">100</b><span>здоровье</span><b class="ar" id="av"></b><span id="al">броня</span></div>
+	<button id="am" aria-label="Сменить оружие"><span id="gn"></span><b id="mg"></b><span id="rs"></span></button>
+	<div id="pad"><div id="joy"><i></i></div>
+		<button id="bF" aria-label="Огонь"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg></button><button id="bA" aria-label="Прицел"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 22 22M10 7v6M7 10h6"/></svg></button><button id="bJ" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M5 13l7-8 7 8M5 20l7-8 7 8"/></svg></button><button id="bR" aria-label="Перезарядить"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.800M20 2v5h-5"/></svg></button><button id="bC" aria-label="Присесть"><svg viewBox="0 0 24 24"><path d="M5 7l7 8 7-8M4 20h16"/></svg></button><button id="bS" aria-label="Бросить дым"><svg viewBox="0 0 24 24"><path d="M6 17a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 0 1 1 9zM8 21h9"/></svg></button><button id="bG" aria-label="Бросить гранату"><svg viewBox="0 0 24 24"><circle cx="11" cy="15" r="7"/><path d="M9 8V4h5v4M14 4l5 2v5"/></svg></button></div>
+	<button id="ps" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<section id="buy" aria-label="Закупка"><header><h2>Закупка <span id="bt"></span></h2><span id="mon"></span></header><div class="gr" id="g1"></div><div class="gr s" id="g2"></div><div class="two"><button class="sec" id="auto">Подобрать</button><button class="go" id="rdy">В бой</button></div></section>
+<section class="scr on" id="menu"><div class="in"><div><h1>Полярка</h1></div><p>Бой 4 на 4 на полярной станции. Выбей всех соперников или удержи генератор 12 секунд. Кто первым возьмёт 6 раундов, тот победил.</p><div class="seg" role="group" aria-label="Сложность"><button data-l="easy" aria-pressed="true">Лёгкий</button><button data-l="norm" aria-pressed="false">Обычный</button><button data-l="hard" aria-pressed="false">Сложный</button></div><button class="go" id="play">Играть</button><p id="keys">WASD ходить, мышь целиться и стрелять, правая кнопка прицел, R перезарядка, Ctrl присесть, Shift тихо, 4 дым, 5 граната, Q сменить оружие.</p></div></section>
+<section class="scr" id="pause"><div class="in"><h2>Пауза</h2><label class="row">Скорость прицела<input type="range" id="sens" min=".4" max="2.4" step=".1"></label><label class="row">Громкость<input type="range" id="vol" min="0" max="1" step=".05"></label><label class="row">Стрелять самому, когда враг в прицеле<input type="checkbox" id="af"></label><button class="go" id="res">Продолжить</button><button class="sec" id="quit">Выйти в меню</button></div></section>
+<section class="scr" id="over"><div class="in"><h2 id="ot"></h2><table><thead><tr><th>Боец</th><th>Выбил</th><th>Выбыл</th></tr></thead><tbody id="tb"></tbody></table><button class="go" id="again">Ещё матч</button><button class="sec" id="tom">В меню</button></div></section>
+<script type="module">/*GAME*/</script>
+</body>
+</html>
