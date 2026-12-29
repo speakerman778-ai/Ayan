@@ -2,7 +2,7 @@
 import {createRequire} from 'module'; import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
 const req = createRequire(process.env.DEP + '/x.js'), H = path.dirname(fileURLToPath(import.meta.url)), [out, fr, np = 3] = process.argv.slice(2);
 const {chromium} = createRequire('/')('playwright'); fs.mkdirSync(out, {recursive: true});
-const js = (await req('esbuild').build({entryPoints: [H + '/film.js'], bundle: true, write: false, nodePaths: [process.env.DEP]})).outputFiles[0].text;
+const js = (await req('esbuild').build({entryPoints: [H + '/' + (process.env.ENTRY || 'film.js')], bundle: true, write: false, nodePaths: [process.env.DEP]})).outputFiles[0].text;
 const still = fr[0] === '[', [a, b] = fr.split('-').map(Number), Q = still ? JSON.parse(fr) : Array.from({length: b - a}, (_, i) => a + i);
 const nm = (f) => `${out}/${still ? 't' + f.toFixed(2).padStart(6, '0') : String(f).padStart(5, '0')}.jpg`;
 const todo = Q.filter((f) => still || !fs.existsSync(nm(f))); let n = 0, fails = 0; const t0 = Date.now();

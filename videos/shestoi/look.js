@@ -5,6 +5,13 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c)
 
 // свет: цвет, сила, смещение от точки фокуса (голова героя). post: всё в дисплейном пространстве после тонмапа
 export const PRESETS = {
+  // яркий солнечный день: чистые цвета, фон почти резкий
+  day: {
+    hemi: ['#dcecff', '#c08a68', 1.15], key: ['#ffedc8', 2.7, [5, 8, 7]], fill: ['#ffc8d8', .55, [-8, 3, 5]], back: ['#ffe0a8', 1.7, [-6, 7, -7]],
+    bounce: ['#ffe8d0', 5, [.2, -1.5, 2.4]], rim: ['#fff0c8', .9], env: {top: '#8ac0f4', mid: '#ffe8cc', bot: '#a87858', int: .5}, fog: ['#c8def0', 60, 170],
+    post: {exposure: 1.04, lift: [0, 0, .004], gamma: [1.02, 1.01, 1], gain: [1.03, 1, .97], sat: 1.12, contrast: 1.08, shadow: '#5a4a78', high: '#fff0d0', split: .1,
+      vig: .18, top: .04, bloom: .28, thresh: .92, knee: .2, ao: .7, aperture: 7, maxCoc: 3},
+  },
   sunset: {
     hemi: ['#e8b0d8', '#50203a', .9], key: ['#ffd4d8', 1.6, [4, 5, 9]], fill: ['#c878e0', 1.05, [-8, 1, 5]], back: ['#ff8a4a', 2.0, [7, 5, -7]],
     bounce: ['#ffd8ec', 11, [.2, -1.5, 1.9]], rim: ['#ff9a80', 1.0], env: {top: '#8a5a90', mid: '#ff9a78', bot: '#4a1c28', int: .45}, fog: ['#8a3a48', 26, 90],
