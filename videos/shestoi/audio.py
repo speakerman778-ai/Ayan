@@ -54,9 +54,11 @@ put(fx,at('vera_hand',.05),shimmer(2.4),.22); put(fx,at('art_rise'),whoosh(2.0,1
 put(fx,at('black'),boom(1.0),.7)
 # тишина перед ударами
 for t in (at('fall',.5),at('art_quit',.05),at('black')): i=int((t-.07)*SR); mus[i:int(t*SR)]*=0; fx[i:int(t*SR)]*=0
-v=np.fromfile('voice.f32',np.float32)[:n]; v=v*(.9/np.abs(v).max())
+# голос: компрессор и выравнивание тихих реплик, чтобы шёпот был слышен с телефона
+import subprocess
+v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','voice.f32','-af','highpass=f=90,equalizer=f=3000:t=q:w=1:g=3,acompressor=threshold=-24dB:ratio=4:attack=5:release=150,speechnorm=e=8:c=2:r=0.0005:f=0.0005:p=0.95','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)[:n]; v=v*(.95/np.abs(v).max())
 # музыка приседает под голос
 k=SR//100; rms=np.array([np.abs(v[i:i+k]).mean() for i in range(0,n,k)]); duck=np.repeat(np.convolve((rms>.01).astype(float),np.ones(25)/25,'same'),k)[:n]
-y=v+mus[:n]*(1-.5*duck)+fx[:n]*(1-.25*duck); y=np.tanh(y*1.05)*.95
+y=v*1.15+mus[:n]*.6*(1-.65*duck)+fx[:n]*.7*(1-.5*duck); y=np.tanh(y*1.3)*.93
 with wave.open('mix.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y*32767).astype(np.int16).tobytes())
 print(len(y)/SR, np.abs(y).max())
