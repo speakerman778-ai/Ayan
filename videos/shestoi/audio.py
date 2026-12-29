@@ -54,11 +54,17 @@ put(fx,at('vera_hand',.05),shimmer(2.4),.22); put(fx,at('art_rise'),whoosh(2.0,1
 put(fx,at('black'),boom(1.0),.7)
 # тишина перед ударами
 for t in (at('fall',.5),at('art_quit',.05),at('black')): i=int((t-.07)*SR); mus[i:int(t*SR)]*=0; fx[i:int(t*SR)]*=0
-# голос: компрессор и выравнивание тихих реплик, чтобы шёпот был слышен с телефона
-import subprocess
-v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','voice.f32','-af','highpass=f=90,equalizer=f=3000:t=q:w=1:g=3,acompressor=threshold=-24dB:ratio=4:attack=5:release=150,speechnorm=e=8:c=2:r=0.0005:f=0.0005:p=0.95','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)[:n]; v=v*(.95/np.abs(v).max())
+# голос: без компрессии и перегруза, только каждая фраза к одной громкости
+v=np.fromfile('voice.f32',np.float32)[:n].copy()
+ph=[]
+for w in T['words']:
+    if ph and w['s']-ph[-1][1]<.35: ph[-1][1]=w['e']
+    else: ph.append([w['s'],w['e']])
+for a,b in ph:
+    i,j=max(0,int((a-.08)*SR)),min(n,int((b+.2)*SR)); x=v[i:j]; r=np.sqrt(np.mean(x[np.abs(x)>.01]**2))
+    v[i:j]=x*min(.16/r,.97/np.abs(x).max())
 # музыка приседает под голос
 k=SR//100; rms=np.array([np.abs(v[i:i+k]).mean() for i in range(0,n,k)]); duck=np.repeat(np.convolve((rms>.01).astype(float),np.ones(25)/25,'same'),k)[:n]
-y=v*1.15+mus[:n]*.6*(1-.65*duck)+fx[:n]*.7*(1-.5*duck); y=np.tanh(y*1.3)*.93
+y=v+mus[:n]*.3*(1-.6*duck)+fx[:n]*.5*(1-.5*duck); y=y*min(1,.97/np.abs(y).max())
 with wave.open('mix.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y*32767).astype(np.int16).tobytes())
 print(len(y)/SR, np.abs(y).max())
