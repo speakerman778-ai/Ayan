@@ -1,6 +1,6 @@
 // Реквизит и готовые планы поверх stage.mjs
 import * as S from './stage.mjs'; import fs from 'fs'; const {A, W, HH, L, lin, rad, glow, rnd, fbm, clamp, mix, ss, TAU, INK, lay, once, PAL} = S;
-export const J = JSON.parse(fs.readFileSync(new URL('./words.json', import.meta.url)));
+export const J = JSON.parse(fs.readFileSync(process.env.FILM ? process.env.FILM + '/words.json' : new URL('./words.json', import.meta.url)));
 export const HERO = {kit: 'hero', scarf: 1}, DIS = {kit: 'foe', scarf: 1};
 export const at = (C, i, w = 0) => J.S[i].w[w][1] - C.s0; // время слова внутри плана
 export const talk = (C, a, b = a) => { for (let i = a; i <= b; i++) for (const [, x, y] of J.S[i].w) if (C.T > x && C.T < y) return .35 + .65 * Math.abs(Math.sin(C.T * 14)); return 0; };

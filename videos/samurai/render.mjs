@@ -1,7 +1,8 @@
 // node render.mjs sheet ПАПКА [от до] — по кадру с плана; node render.mjs part a b — кадры a..b в stdout (rgba)
 import * as S from './stage.mjs'; import {J} from './props.mjs'; import fs from 'fs'; import path from 'path';
-const D = path.dirname(new URL(import.meta.url).pathname); S.A.GlobalFonts.registerFromPath('/usr/share/fonts/truetype/fonts-japanese-gothic.ttf', 'IPAGothic');
-const F = []; for (const n of [1, 2, 3]) if (fs.existsSync(`${D}/film${n}.mjs`)) F.push(...(await import(`./film${n}.mjs`)).default);
+const D = process.env.FILM || path.dirname(new URL(import.meta.url).pathname); // FILM=/полный/путь — другой ролик на том же движке
+ S.A.GlobalFonts.registerFromPath('/usr/share/fonts/truetype/fonts-japanese-gothic.ttf', 'IPAGothic');
+const F = []; for (const n of [1, 2, 3]) if (fs.existsSync(`${D}/film${n}.mjs`)) F.push(...(await import(`${D}/film${n}.mjs`)).default);
 export const FPS = 30, T0 = F.map(([i], k) => k ? J.S[i].w[0][1] - .14 : 0); const {W, HH, lay, ss, clamp} = S;
 const CH = []; for (const s of J.S) { let q = [], n = 0; const cut = () => { if (q.length) CH.push(q); q = []; n = 0; }; s.w.forEach((w, i) => { if (n + w[0].length > 44 || (n > 26 && /[,:;…]$/.test(s.w[i - 1]?.[0] || ''))) cut(); q.push(w); n += w[0].length + 1; }); cut(); }
 const sub = (g, T) => { const k = CH.findIndex((q, i) => T >= q[0][1] - .06 && T < Math.min(q.at(-1)[2] + .45, (CH[i + 1]?.[0][1] ?? 1e9) - .06)); if (k < 0) return; const q = CH[k]; g.save(); g.font = '900 56px Nunito'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const sp = 15, ws = q.map(([w]) => g.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (q.length - 1); let x = (W - tot) / 2; const y = 1006; q.forEach(([w, a], i) => { const on = T >= a - .04, nx = q[i + 1]?.[1] ?? 1e9; g.globalAlpha = 1; g.strokeStyle = 'rgba(10,7,7,.92)'; g.lineWidth = 13; g.strokeText(w, x, y); g.fillStyle = on ? (T < nx - .04 ? '#ffffff' : '#f3ead8') : '#a59c90'; g.fillText(w, x, y); x += ws[i] + sp; }); g.restore(); };
