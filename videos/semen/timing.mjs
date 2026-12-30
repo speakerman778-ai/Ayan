@@ -1,0 +1,2 @@
+// события из plan.js -> timing.json для звука: node timing.mjs СОБРАННЫЙ_plan.mjs
+import fs from 'fs'; import {pathToFileURL} from 'url'; const m = await import(pathToFileURL(process.argv[2])); const L = []; for (let t = 0; t < m.DUR; t += .05) L.push([m.bucketY(t), m.kabY(t), m.kab2Y(t)]); fs.writeFileSync('timing.json', JSON.stringify({DUR: m.DUR, C: m.C, T: m.T, Y: L, K: m.keys.map((k) => [k.t, k.hold])}));
