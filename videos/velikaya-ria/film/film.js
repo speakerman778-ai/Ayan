@@ -186,4 +186,4 @@ window.frame=(t,raw)=>{const q=S.find(z=>t>=z.a&&t<z.b)||S[S.length-1];x.globalA
  mA.uniforms.z.value=A.depthTexture;mA.uniforms.th.value=Math.tan(cm.fov*PI/360);pass(mA,ao);const U=mF.uniforms;U.o.value=ao.texture;U.px.value.set(2/W,2/H);U.a.value=A.texture;U.z.value=A.depthTexture;U.q.value=q2.texture;U.b.value=b2.texture;U.focus.value=Math.hypot(...c.p.map((v,i)=>v-c.l[i]));U.ex.value=mo.ex;U.c1.value.set(mo.t[0]).convertLinearToSRGB();U.c2.value.set(mo.t[1]).convertLinearToSRGB();U.ck.value=mo.t[2];U.vh.value=q.vhs?1:0;U.time.value=t%7;U.fl.value=q.vhs?Math.max(0,1-(t-q.a)*9)*.7:0;pass(mF,null);x.drawImage(rn.domElement,0,0);
  if(q.vhs&&Math.sin(t*9)>-.6)text('◀◀ 5 СЕКУНД НАЗАД',W/2,H*.13,62,'#fff',{w:16});if(q.day){const a=back1((t-q.a)/.2);text(q.day(t),W/2,H*.15,120,'#ffd257',{s:a,r:-.04})}
  if(q.big)q.big.forEach(([s,a,c],i)=>{if(t>=a-.04)text(s,W/2,H*(.66+i*.1),i?190:150,c,{s:back1((t-a+.04)/.18),i:1,r:-.05,w:34})});if(!q.nocap)caption(t);return raw?1:out.toDataURL('image/jpeg',.93)};
-window.SH=S.map(q=>[q.a,q.b]);window.ok=1;
+window.out=out;window.glc=rn.domElement;window.SH=S.map(q=>[q.a,q.b]);window.ok=1;
