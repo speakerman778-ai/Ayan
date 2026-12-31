@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');const k=+process.argv[2]||1;(async()=>{const b=await chromium.launch(),g=await b.newPage();g.on('pageerror',e=>console.log(String(e)));g.setDefaultTimeout(100000);
+await g.setContent(`<canvas width=${1080*k} height=${1920*k}></canvas>`);await g.addScriptTag({path:'art.js'});const d=await g.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'));fs.writeFileSync('para.png',Buffer.from(d.split(',')[1],'base64'));await b.close()})();
