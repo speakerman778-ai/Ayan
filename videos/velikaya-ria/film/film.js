@@ -141,6 +141,8 @@ shot(128.02,130.02,'street','night',cam([.1,4.0,10.4],[0,3.6,0],38,[.05,3.9,9.2]
 shot(130.02,w('zavtra',4),'street','night',cam([0,3.9,10.6],[-.2,3.5,-1],40,[.1,3.9,10],[-.2,3.6,-1],40),{R:t=>({x:1.45,z:-1-(t-130)*1.5,ry:PI,w:.7,wp:t*7.5,rs:2.7,ro:.2,horn:.3}),K:[[0,{x:-1.25,z:.8,ry:PI-.4,rs:.1}],[131.0,{ry:.25,hx:.1,bl:1.6,o:.9,rs:1.4,re:1.7,ro:-.25,m:'smile'},.6,1]],rain:1});
 shot(w('zavtra',4),133.62,'street','night',cu(-1.25,.8,.2,5.8,{h:4.5,ly:4.1,f:35,push:.2}),{K:[[0,{x:-1.25,z:.8,ry:.2,bl:1.8,o:.9,m:'smile',rs:1.4,re:1.7,ro:-.25,hx:.08}],[w('zavtra',7)-.05,{e:'happy',bl:2,m:'grin',hz:.1,hx:-.03},.3]],R:t=>({x:1.7,z:-5.5-(t-131.5)*1.0,ry:PI,w:.7,wp:t*7.5,rs:2.7,horn:.4}),rain:1});
 shot(133.62,140,'street','night',cu(0,0,0,6),{end:1});
+// проверочные планы: время 900+, оба героя по кругу
+[0,.75,1.57,2.6,PI].forEach((a,i)=>shot(900+i,901+i,'street','day',cam([0,4.2,11.5],[0,2.7,0],34),{K:[[0,{x:-1.45,ry:a}]],R:[[0,{x:1.45,ry:a}]]}));
 /* ---- рендер ---- */
 const rn=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});rn.setSize(W,H,false);rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;rn.toneMapping=T.NoToneMapping;rn.outputColorSpace=T.LinearSRGBColorSpace;
 const RT=(a,b,o={})=>new T.WebGLRenderTarget(a,b,{type:T.HalfFloatType,...o}),A=RT(W,H,{samples:4});A.depthTexture=new T.DepthTexture(W,H);const q1=RT(W/4|0,H/4|0),q2=RT(W/4|0,H/4|0),b1_=RT(W/4|0,H/4|0),b2=RT(W/4|0,H/4|0),fs=new T.Scene(),fc=new T.OrthographicCamera(-1,1,1,-1,0,1),fq=new T.Mesh(new T.PlaneGeometry(2,2));fs.add(fq);
