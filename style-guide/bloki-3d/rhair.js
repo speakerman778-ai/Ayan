@@ -7,7 +7,13 @@ function lock({az,tw=0,ph,off=.03,p0=.1,root=0,free=[]}){const p=[],k=5;for(let 
 function tex(){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#ececf0';x.fillRect(0,0,1024,256);for(let i=0;i<520;i++){const X=rnd()*1024,w=rr(1,9),v=rnd();x.fillStyle=v<.6?`rgba(96,80,136,${rr(.05,.2)})`:`rgba(255,255,255,${rr(.15,.6)})`;x.beginPath();x.moveTo(X,0);x.lineTo(X+w,0);x.lineTo(X+w*.6+rr(-6,6),256);x.lineTo(X+w*.3,256);x.fill()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 const C3=(a,b,c)=>[col(a),col(b),col(c)];
 function kit(em=.1){const G=[];const add=(o,w,c,x={})=>G.push(lockGeo(Array.isArray(o)?o:lock(o),w,{c0:c[0],c1:c[1],c2:c[2],thick:.24,seg:30,...x}));const mesh=under=>{const mt=new T.MeshStandardMaterial({vertexColors:true,map:tex(),roughness:.52,side:T.DoubleSide});mt.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*'+em.toFixed(3)+';')};const m=new T.Mesh(mergeGeometries(G),mt);m.castShadow=true;m.receiveShadow=true;const g=new T.Group();g.add(m);return g};return{add,mesh}}
-export function riaHair(){seed(77);const{add,mesh}=kit(),A=C3('#a797cc','#dccdf0','#bfaee0'),B=C3('#c6b8e4','#f6effc','#dccff0'),U=C3('#5d4f86','#8f80b8','#75689f'),R=C3('#8c1734','#d8304f','#a81f3e'),R2=C3('#a8203f','#f0566c','#c42f4c');const pk=()=>{const q=rnd();return q<.5?A:q<.88?B:R};
+// цвет Рии: [пряди, светлые пряди, внутренний слой, цветные, цветные яркие]
+const RIA_CVET=[[['#a797cc','#dccdf0','#bfaee0'],['#c6b8e4','#f6effc','#dccff0'],['#5d4f86','#8f80b8','#75689f'],['#8c1734','#d8304f','#a81f3e'],['#a8203f','#f0566c','#c42f4c']],
+[['#c98a3c','#f3cd7c','#e0a850'],['#dba455','#fbe3a4','#efc26c'],['#8a5426','#b67c3c','#9c6630'],['#c25a3c','#f08a64','#d86e4c'],['#cc6644','#f8a07a','#e07c58']],
+[['#1a1622','#34293c','#4a2f42'],['#241c2c','#443448','#5c384c'],['#120e18','#221a28','#2e2030'],['#8c1230','#e0284c','#ff4a68'],['#a81838','#f04464','#ff6c84']],
+[['#d8608c','#f8a6c4','#ee82aa'],['#e67ca2','#ffc8dc','#f79cbe'],['#8c3460','#c05a88','#a44674'],['#f0dce8','#ffffff','#ffe8f2'],['#f4e4ee','#ffffff','#ffeef6']],
+[['#4c94c4','#a0d8f0','#70b8dc'],['#6cb0d8','#ccf0fc','#94d0ec'],['#285880','#4884b0','#386c98'],['#e4f0fa','#ffffff','#f0f8ff'],['#e8f4fc','#ffffff','#f4faff']]];
+export function riaHair(){seed(77);const{add,mesh}=kit(),[A,B,U,R,R2]=(RIA_CVET[globalThis.RIA|0]).map(q=>C3(...q));const pk=()=>{const q=rnd();return q<.5?A:q<.88?B:R};
  // тёмный внутренний слой, чтобы не было дыр
  for(let i=0;i<44;i++){const az=48+264*i/43;add({az,ph:1.75,off:.0,free:[[0,.3,.0],[rr(-.05,.05),.62,-.04]]},.13,U)}for(let i=0;i<13;i++)add({az:-48+96*i/12,ph:.98,off:-.005,free:[[0,.06,.02]]},.12,U);
  // длинная спина

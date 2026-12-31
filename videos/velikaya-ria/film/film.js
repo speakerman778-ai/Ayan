@@ -149,6 +149,7 @@ shot(906,907,'street','day',cam([5.5,5.2,17],[0,3.3,0],36),{on:t=>BD(t,0,0,.25,{
 shot(907,908,'fant','fan',cam([-6,4,9],[-3.6,1.8,-4],44),{on:t=>{SETS.fant.userData.dragon.visible=true}});
 shot(908,909,'fant','fan',cam([1.5,3.6,3.4],[0,1.6,-4],40),{on:t=>{const u=SETS.fant.userData;u.dragon.visible=false;u.kn.visible=true;u.knights(9999,t)}});
 shot(909,910,'fant','fan',cam([-.8,4.2,3.6],[0,3.1,-4],36),{on:t=>{const u=SETS.fant.userData;u.dragon.visible=false;u.tax.visible=true;u.tax.userData.man.position.y=1.4}});
+shot(910,911,'street','day',cu(0,0,0,6.2,{h:4.5,ly:4.1,f:36}),{R:[[0,{x:0,ry:-.2,m:'smirk',ro:.15,lo:.15}]]});
 /* ---- рендер ---- */
 const rn=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});rn.setSize(W,H,false);rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;rn.toneMapping=T.NoToneMapping;rn.outputColorSpace=T.LinearSRGBColorSpace;{const pm=new T.PMREMGenerator(rn);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.16}
 const RT=(a,b,o={})=>new T.WebGLRenderTarget(a,b,{type:T.HalfFloatType,...o}),A=RT(W,H,{samples:4});A.depthTexture=new T.DepthTexture(W,H);const q1=RT(W/4|0,H/4|0),q2=RT(W/4|0,H/4|0),b1_=RT(W/4|0,H/4|0),b2=RT(W/4|0,H/4|0),fs=new T.Scene(),fc=new T.OrthographicCamera(-1,1,1,-1,0,1),fq=new T.Mesh(new T.PlaneGeometry(2,2));fs.add(fq);const ao=RT(W/2|0,H/2|0);
