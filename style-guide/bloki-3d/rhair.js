@@ -13,7 +13,7 @@ const RIA_CVET=[[['#a797cc','#dccdf0','#bfaee0'],['#c6b8e4','#f6effc','#dccff0']
 [['#1a1622','#34293c','#4a2f42'],['#241c2c','#443448','#5c384c'],['#120e18','#221a28','#2e2030'],['#8c1230','#e0284c','#ff4a68'],['#a81838','#f04464','#ff6c84']],
 [['#d8608c','#f8a6c4','#ee82aa'],['#e67ca2','#ffc8dc','#f79cbe'],['#8c3460','#c05a88','#a44674'],['#f0dce8','#ffffff','#ffe8f2'],['#f4e4ee','#ffffff','#ffeef6']],
 [['#4c94c4','#a0d8f0','#70b8dc'],['#6cb0d8','#ccf0fc','#94d0ec'],['#285880','#4884b0','#386c98'],['#e4f0fa','#ffffff','#f0f8ff'],['#e8f4fc','#ffffff','#f4faff']]];
-export function riaHair(){seed(77);const{add,mesh}=kit(),[A,B,U,R,R2]=(RIA_CVET[globalThis.RIA|0]).map(q=>C3(...q));const pk=()=>{const q=rnd();return q<.5?A:q<.88?B:R};
+export function riaHair(){seed(77);const{add,mesh}=kit(),[A,B,U,R,R2]=(RIA_CVET[globalThis.RIA??2]).map(q=>C3(...q));const pk=()=>{const q=rnd();return q<.5?A:q<.88?B:R};
  // тёмный внутренний слой, чтобы не было дыр
  for(let i=0;i<44;i++){const az=48+264*i/43;add({az,ph:1.75,off:.0,free:[[0,.3,.0],[rr(-.05,.05),.62,-.04]]},.13,U)}for(let i=0;i<13;i++)add({az:-48+96*i/12,ph:.98,off:-.005,free:[[0,.06,.02]]},.12,U);
  // длинная спина
