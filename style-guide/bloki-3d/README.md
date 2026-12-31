@@ -9,5 +9,5 @@
 
 Сборка: `rbext.js` + `rbext_run.js` вынимают модели в `rbx.json` (плюс hairalb.jpg: TXT_Hair_ALB.png в 1024),
 `ext.js` + `ext_run.js` вынимают волосы Рии. Потом `esbuild main.js --bundle --format=esm --outfile=b.js`
-и `node run.js 2 para` (или `ria`, `kai`). Нужны three 0.169 и playwright.
+и `node run.js 2 para` (или `ria`, `kai`; полный рост на сером: `rost`, `ria-krug`, `kai-krug`). Нужны three 0.169 и playwright.
 Чужие предметы из магазина Roblox (UGC) принадлежат их авторам, без разрешения не брать.
