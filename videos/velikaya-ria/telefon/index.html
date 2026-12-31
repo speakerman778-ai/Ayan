@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Рендер на телефоне</title>
+<meta name="claude:search" content="Страница рисует мультфильм «Великая Рия» прямо в браузере телефона и собирает из кадров видео MP4 со звуком. Кнопки: проба на 5 секунд с замером скорости, весь ролик, остановка, сохранение. Тёмный сливовый фон, розовые кнопки, большой кадр мультфильма сверху.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;font-weight:900;src:url(Black.woff2)}
+@font-face{font-family:Inter;font-weight:900;font-style:italic;src:url(BlackItalic.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(Bold.woff2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d1424;color:#fff;color-scheme:dark;font:16px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px;display:grid;gap:14px}
+h1{font:900 32px/1.05 Inter,sans-serif;margin:0}p{margin:0}
+#ekran{width:min(100%,46vh);aspect-ratio:9/16;margin:auto;background:#34213f;border-radius:14px;overflow:hidden;display:grid;place-items:center;text-align:center}
+#ekran>*{width:100%;height:100%;object-fit:contain;display:block}#ekran>span{height:auto;padding:20px}
+progress{width:100%;height:12px;accent-color:#ff5a86}
+button{font:700 17px Inter,sans-serif;min-height:52px;border:0;border-radius:12px;background:#ff5a86;color:#1d1424;padding:10px 16px;width:100%}
+button.b{background:#4a3158;color:#fff}button:disabled{opacity:.45}button:focus-visible{outline:3px solid #ffd257}
+#itog{white-space:pre-line;background:#34213f;border-radius:12px;padding:12px;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Рендер на телефоне</h1>
+<div id="ekran"><span>Здесь появится мультик</span></div>
+<p id="sost" role="status">Нажми «Проба». Экран не гаси и вкладку не сворачивай.</p>
+<progress id="hod" max="1" value="0" hidden></progress>
+<button id="save" hidden>Сохранить видео</button>
+<button id="proba">Проба: 5 секунд</button>
+<button id="ves" class="b">Весь ролик, 2:07</button>
+<button id="stop" class="b" hidden>Остановить</button>
+<div id="itog" hidden></div>
+</main>
+<script src="mp4-muxer.js"></script>
+<script>{
+const $=i=>document.getElementById(i),FPS=30,SP=1.06,VSEGO=Math.ceil(134.91/SP*FPS),AF=1024/44100;
+let stop=false,fail=null,busy=false,url=null,file=null,sound=null,gotovo=null;
+const say=s=>$('sost').textContent=s,mmss=s=>{s=Math.round(s);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+const oops=e=>{fail=fail||e;$('itog').hidden=false;$('itog').textContent='Ошибка, пришли скриншот:\n'+(e&&(e.message||e))+'\n'+navigator.userAgent};
+addEventListener('error',e=>oops(e.error||e.message));addEventListener('unhandledrejection',e=>oops(e.reason));
+const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)throw Error('не загрузился '+u);return r[k]()};
+// сцена: один раз за открытие страницы
+const load=()=>gotovo??=(async()=>{
+ say('Загружаю героев и город…');window.FW=1080;window.FH=1920;
+ [window.RB,window.TL]=await Promise.all([get('rbx.json','json'),get('timeline.json','json')]);
+ await Promise.all(['900 40px Inter','italic 900 40px Inter','700 40px Inter'].map(f=>document.fonts.load(f,'Рия')));
+ const b=Uint8Array.from(atob((await get('zvuk.txt','text')).trim()),c=>c.charCodeAt(0));sound=[];
+ for(let i=0;i+7<b.length;){const n=(b[i+3]&3)<<11|b[i+4]<<3|b[i+5]>>5,h=b[i+1]&1?7:9;if(n<h)break;sound.push(b.subarray(i+h,i+n));i+=n}
+ say('Строю сцену…');await new Promise(r=>setTimeout(r,60));await import('./scena.js');if(!window.ok)throw Error('сцена не собралась');
+ window.glc.addEventListener('webglcontextlost',()=>oops('видеокарте телефона не хватило памяти'));
+})();
+const codec=async()=>{if(!window.VideoEncoder)throw Error('этот браузер не умеет собирать видео, обнови его или открой в Chrome');
+ for(const[c,m]of[['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.42e028','avc'],['avc1.640033','avc'],['vp09.00.40.08','vp9']]){
+  const o={codec:c,width:1080,height:1920,bitrate:6e6,framerate:FPS,...(m=='avc'?{avc:{format:'avc'}}:{})};
+  try{if((await VideoEncoder.isConfigSupported(o)).supported)return[o,m]}catch{}}
+ throw Error('телефон не умеет кодировать 1080×1920')};
+const go=async(from,n,name)=>{
+ if(busy)return;busy=true;stop=false;fail=null;let lock=null,enc=null;
+ for(const i of['proba','ves'])$(i).disabled=true;for(const i of['save','itog'])$(i).hidden=true;
+ try{
+  const[cfg,m]=await codec();await load();try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  $('ekran').replaceChildren(window.out);$('stop').hidden=$('hod').hidden=false;$('hod').value=0;
+  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),fastStart:'in-memory',video:{codec:m,width:1080,height:1920,frameRate:FPS},audio:{codec:'aac',numberOfChannels:2,sampleRate:44100}});
+  enc=new VideoEncoder({output:(c,x)=>mux.addVideoChunk(c,x),error:oops});enc.configure(cfg);
+  const t0=performance.now();let t1=t0,k=0;const warm=Math.min(30,n>>1);
+  for(;k<n&&!stop&&!fail;k++){
+   window.frame((from+k)/FPS*SP,true);
+   const f=new VideoFrame(window.out,{timestamp:Math.round(k*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:k%60==0});f.close();
+   while(enc.encodeQueueSize>3&&!fail)await new Promise(r=>setTimeout(r,2));
+   if(k+1==warm)t1=performance.now();
+   const s=(performance.now()-(k>=warm?t1:t0))/1e3/(k>=warm?k+1-warm:k+1);
+   if(k%5==0){$('hod').value=(k+1)/n;say(`Кадр ${k+1} из ${n}, осталось примерно ${mmss(s*(n-k-1))}`)}
+   await new Promise(r=>setTimeout(r));
+  }
+  if(fail)throw fail;await enc.flush();if(fail)throw fail;if(!k)return;
+  const sek=(performance.now()-t0)/1e3,na=(performance.now()-t1)/1e3/Math.max(1,k-warm),a0=Math.round(from/FPS/AF);
+  for(let i=0;i*AF<k/FPS&&a0+i<sound.length;i++)mux.addAudioChunkRaw(sound[a0+i],'key',Math.round(i*AF*1e6),Math.round(AF*1e6),i?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:44100,description:new Uint8Array([0x12,0x10])}});
+  mux.finalize();file={filename:name,data:new Blob([mux.target.buffer],{type:'video/mp4'})};
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file.data);const v=document.createElement('video');v.src=url;v.controls=v.playsInline=true;$('ekran').replaceChildren(v);
+  $('hod').value=1;say(stop?'Остановлено. Готовый кусок можно посмотреть.':'Готово! Посмотри и сохрани.');$('save').hidden=false;
+  let gpu='';try{const g=window.glc.getContext('webgl2'),d=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch{}
+  $('itog').hidden=false;$('itog').textContent=`Сделано кадров: ${k} за ${mmss(sek)}\nСкорость: ${na.toFixed(2)} с на кадр\nВесь ролик займёт около ${mmss(na*VSEGO)}\nРазмер: ${(file.data.size/1e6).toFixed(1)} МБ\nВидеокарта: ${gpu}`+(m=='avc'?'':'\nФормат VP9: TikTok может его не принять');
+ }catch(e){oops(e);say('Не получилось.')}
+ finally{try{enc&&enc.state!='closed'&&enc.close()}catch{}try{lock&&await lock.release()}catch{}busy=false;$('stop').hidden=true;$('hod').hidden=true;for(const i of['proba','ves'])$(i).disabled=false}
+};
+$('proba').onclick=()=>go(0,150,'ria-proba.mp4');$('ves').onclick=()=>go(0,VSEGO,'velikaya-ria-1.mp4');$('stop').onclick=()=>{stop=true};
+$('save').onclick=async()=>{const d=await window.claude?.use?.('downloads');if(!d){say('Сохранение тут недоступно. Попробуй удержать палец на видео.');return}
+ try{await d.save(file);say('Отправил на сохранение, смотри загрузки.')}catch(e){say('Не сохранилось: '+(e&&(e.message||e.code)||e))}};
+}</script></body></html>

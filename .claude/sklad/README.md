@@ -36,3 +36,9 @@
 - https://github.com/tt-a1i/archify (6): archify, archify-pr, archify-review, archify-tuning, simplify-codebase, test-value
 - https://github.com/Graphify-Labs/graphify: программа, готового скилла в файлах нет
 - https://github.com/gsd-build/get-shit-done: набор команд, готового скилла в файлах нет
+
+## Для «Рб стиля» (2026-12-31)
+
+- Включены: `rb-stil` (свой), `anime-characters` (https://github.com/aimrdy/anime-characters, MIT).
+- Не ставили: https://github.com/dillydog580/animate-roblox-characters, работает только через открытый Blender.
+- Не скачаны, доступ заблокирован: https://github.com/laSenu/roblox-in-this-town, https://github.com/artemnovitckii/claude-animation-skills.
