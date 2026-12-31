@@ -1,6 +1,6 @@
 import * as T from 'three';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-const cl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep;const B=[.63,.57,.58],R=.3;
-const sd=(x,y,z)=>{const q=[Math.abs(x)-B[0]+R,Math.abs(y)-B[1]+R,Math.abs(z)-B[2]+R],o=q.map(v=>Math.max(v,0));return Math.hypot(...o)+Math.min(Math.max(...q),0)-R};
+const cl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep;const B=[.6,.6,.6],R=.3;
+export const sd=(x,y,z)=>{const q=[Math.abs(x)-B[0]+R,Math.abs(y)-B[1]+R,Math.abs(z)-B[2]+R],o=q.map(v=>Math.max(v,0));return Math.hypot(...o)+Math.min(Math.max(...q),0)-R};
 // готовая причёска VRoid (CC0) -> на блочную голову
 export async function vhair(d,{bangs,kBang,col,capC,drop=[],copies=[],lift=0,top=.78}){const G=[];
  const list=d.S.map((s,k)=>({s,k,mx:1,wx:1,ly:1,dz:0,dx:0}));for(const c of copies)list.push({s:d.S[c.k],...c});
@@ -13,5 +13,5 @@ export async function vhair(d,{bangs,kBang,col,capC,drop=[],copies=[],lift=0,top
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(s.t),2));g.setIndex(mx<0?s.i.map((v,i)=>s.i[i-i%3+[0,2,1][i%3]]):s.i);g.computeVertexNormals();G.push(g)});
  const im=new Image();im.src=d.tex;await im.decode();const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');x.drawImage(im,0,0);if(lift){x.fillStyle=`rgba(255,250,255,${lift})`;x.fillRect(0,0,512,512)}const t=new T.CanvasTexture(cv);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
  const m=new T.Mesh(mergeGeometries(G),new T.MeshStandardMaterial({vertexColors:true,map:t,roughness:.55,side:T.DoubleSide}));m.castShadow=m.receiveShadow=true;const g=new T.Group();g.add(m);
- const f=new RoundedBoxGeometry(1.274,1.154,1.174,14,.307).toNonIndexed(),q=f.attributes.position,a=[],b=[];for(let i=0;i<q.count;i+=3){let ok=true;for(let j=0;j<3;j++){const y=q.getY(i+j),z=q.getZ(i+j);if(z>.12&&y<.27||z>-.1&&y<-.05)ok=false}if(ok)for(let j=0;j<3;j++){a.push(q.getX(i+j),q.getY(i+j),q.getZ(i+j));b.push(f.attributes.normal.getX(i+j),f.attributes.normal.getY(i+j),f.attributes.normal.getZ(i+j))}}
+ const f=new RoundedBoxGeometry(1.226,1.226,1.226,14,.31).toNonIndexed(),q=f.attributes.position,a=[],b=[];for(let i=0;i<q.count;i+=3){let ok=true;for(let j=0;j<3;j++){const y=q.getY(i+j),z=q.getZ(i+j);if(z>.12&&y<.27||z>-.1&&y<-.05)ok=false}if(ok)for(let j=0;j<3;j++){a.push(q.getX(i+j),q.getY(i+j),q.getZ(i+j));b.push(f.attributes.normal.getX(i+j),f.attributes.normal.getY(i+j),f.attributes.normal.getZ(i+j))}}
  const cg=new T.BufferGeometry();cg.setAttribute('position',new T.Float32BufferAttribute(a,3));cg.setAttribute('normal',new T.Float32BufferAttribute(b,3));g.add(new T.Mesh(cg,new T.MeshStandardMaterial({color:capC,roughness:.8})));return g}
