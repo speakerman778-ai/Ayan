@@ -1,0 +1,107 @@
+import type { Franchise, Genre, LatestRelease, Page, Picture, Ref, Release, ReleaseFull, ScheduleItem } from './types';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, { signal });
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    throw new ApiError('Нет связи с сервером. Проверьте интернет.', 0);
+  }
+  if (!res.ok) {
+    throw new ApiError(
+      res.status === 404
+        ? 'Такой страницы в базе AniLiberty нет.'
+        : res.status === 429
+          ? 'Слишком много запросов подряд. Подождите минуту.'
+          : `Серверы AniLiberty сейчас не отвечают (код ${res.status}).`,
+      res.status,
+    );
+  }
+  return (await res.json()) as T;
+}
+
+const V1 = '/api/v1';
+export const PAGE_SIZE = 50; // максимум, который разрешает API
+
+export interface Filters {
+  q: string;
+  genres: string[];
+  types: string[];
+  seasons: string[];
+  from: string;
+  to: string;
+  status: string;
+  sort: string;
+}
+
+export const DEFAULT_SORT = 'FRESH_AT_DESC';
+export const SORTS: [value: string, label: string][] = [
+  ['FRESH_AT_DESC', 'Новинки'],
+  ['POPULAR_DESC', 'Популярное'],
+  ['RATING_DESC', 'По рейтингу'],
+  ['YEAR_DESC', 'Год: сначала новые'],
+  ['YEAR_ASC', 'Год: сначала старые'],
+  ['NAME_ASC', 'По названию: А–Я'],
+  ['NAME_DESC', 'По названию: Я–А'],
+];
+// Таких сортировок в API нет: их считает наш сервер по всей базе.
+const LOCAL_SORTS = new Set(['POPULAR_DESC', 'NAME_ASC', 'NAME_DESC']);
+
+export function catalog(f: Filters, page: number, signal?: AbortSignal) {
+  const p = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+  if (f.q) p.set('f[search]', f.q);
+  if (f.genres.length) p.set('f[genres]', f.genres.join());
+  f.types.forEach((t) => p.append('f[types][]', t));
+  f.seasons.forEach((s) => p.append('f[seasons][]', s));
+  if (f.from) p.set('f[years][from_year]', f.from);
+  if (f.to) p.set('f[years][to_year]', f.to);
+  if (f.status) p.append('f[publish_statuses][]', f.status);
+  const local = LOCAL_SORTS.has(f.sort);
+  p.set(local ? 'sort' : 'f[sorting]', f.sort);
+  return get<Page<Release>>(`${local ? '/api/catalog/sorted' : `${V1}/anime/catalog/releases`}?${p}`, signal);
+}
+
+export interface References {
+  genres: Genre[];
+  types: Ref[];
+  seasons: Ref[];
+  years: number[];
+}
+
+export async function references(signal?: AbortSignal): Promise<References> {
+  const ref = <T,>(name: string) => get<T>(`${V1}/anime/catalog/references/${name}`, signal);
+  const [genres, types, seasons, years] = await Promise.all([
+    ref<Genre[]>('genres'),
+    ref<Ref[]>('types'),
+    ref<Ref[]>('seasons'),
+    ref<number[]>('years'),
+  ]);
+  return { genres, types, seasons, years: years.toSorted((a, b) => b - a) };
+}
+
+export const quickSearch = (q: string, signal?: AbortSignal) =>
+  get<Release[]>(`${V1}/app/search/releases?${new URLSearchParams({ query: q })}`, signal);
+export const release = (idOrAlias: string, signal?: AbortSignal) =>
+  get<ReleaseFull>(`${V1}/anime/releases/${encodeURIComponent(idOrAlias)}`, signal);
+export const franchises = (id: number, signal?: AbortSignal) =>
+  get<Franchise[]>(`${V1}/anime/franchises/release/${id}`, signal);
+export const latest = (page: number, signal?: AbortSignal) =>
+  get<Page<LatestRelease>>(`${V1}/anime/releases/latest?page=${page}&limit=${PAGE_SIZE}`, signal);
+export const scheduleWeek = (signal?: AbortSignal) => get<ScheduleItem[]>(`${V1}/anime/schedule/week`, signal);
+
+export function picture(p: Picture | null | undefined, size: 'preview' | 'thumbnail'): string | null {
+  return p?.optimized?.[size] || p?.[size] || p?.optimized?.src || p?.src || null;
+}
+
+export const titleOf = (r: Pick<Release, 'name' | 'id'>) =>
+  r.name?.main || r.name?.english || r.name?.alternative || `Релиз № ${r.id}`;

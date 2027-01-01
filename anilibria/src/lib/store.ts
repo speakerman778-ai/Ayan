@@ -1,0 +1,127 @@
+import { useSyncExternalStore } from 'react';
+import type { Episode, Release } from './types';
+
+/** Значение в localStorage с подпиской; переживает битые данные и запрет на запись. */
+function createStore<T extends object>(key: string, empty: T) {
+  const parse = (raw: string | null): T => {
+    try {
+      const v: unknown = raw ? JSON.parse(raw) : null;
+      return v && typeof v === 'object' && Array.isArray(v) === Array.isArray(empty) ? (v as T) : empty;
+    } catch {
+      return empty;
+    }
+  };
+  let value = empty;
+  try {
+    value = parse(localStorage.getItem(key));
+  } catch {
+    /* хранилище закрыто: работаем в памяти до перезагрузки */
+  }
+  const subs = new Set<() => void>();
+  const emit = () => subs.forEach((f) => f());
+  window.addEventListener('storage', (e) => {
+    if (e.key !== key && e.key !== null) return;
+    value = parse(e.key === null ? null : e.newValue);
+    emit();
+  });
+  return {
+    get: () => value,
+    set(next: T) {
+      value = next;
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        /* нет места или режим инкогнито */
+      }
+      emit();
+    },
+    subscribe(f: () => void) {
+      subs.add(f);
+      return () => void subs.delete(f);
+    },
+  };
+}
+
+/** Из релиза храним только то, что нужно карточке. */
+export type Card = Pick<
+  Release,
+  'id' | 'alias' | 'name' | 'type' | 'year' | 'poster' | 'is_ongoing' | 'age_rating' | 'episodes_total'
+>;
+const toCard = (r: Release): Card => ({
+  id: r.id,
+  alias: r.alias,
+  name: r.name,
+  type: r.type,
+  year: r.year,
+  poster: r.poster,
+  is_ongoing: r.is_ongoing,
+  age_rating: r.age_rating,
+  episodes_total: r.episodes_total,
+});
+
+export interface LibraryEntry {
+  card: Card;
+  favorite: boolean;
+  status: 'watching' | 'planned' | null;
+  at: number;
+}
+export interface HistoryEntry {
+  card: Card;
+  episodeId: string;
+  ordinal: number;
+  time: number;
+  duration: number;
+  at: number;
+}
+export interface Progress {
+  t: number;
+  d: number;
+  done: boolean;
+}
+
+const library = createStore<Record<string, LibraryEntry>>('anipolka:library', {});
+const history = createStore<HistoryEntry[]>('anipolka:history', []);
+const progress = createStore<Record<string, Progress>>('anipolka:progress', {});
+const settings = createStore<Settings>('anipolka:player', {});
+
+export interface Settings {
+  quality?: number;
+  volume?: number;
+  muted?: boolean;
+  rate?: number;
+}
+
+export const useLibrary = () => useSyncExternalStore(library.subscribe, library.get);
+export const useHistory = () => useSyncExternalStore(history.subscribe, history.get);
+export const useProgress = () => useSyncExternalStore(progress.subscribe, progress.get);
+export const getSettings = settings.get;
+export const saveSettings = (patch: Settings) => settings.set({ ...settings.get(), ...patch });
+export const getProgress = (episodeId: string): Progress | undefined => progress.get()[episodeId];
+
+function updateLibrary(r: Release, patch: Partial<LibraryEntry>) {
+  const all = { ...library.get() };
+  const next = { favorite: false, status: null, ...all[r.id], ...patch, card: toCard(r), at: Date.now() };
+  if (next.favorite || next.status) all[r.id] = next;
+  else delete all[r.id];
+  library.set(all);
+}
+export const toggleFavorite = (r: Release) => updateLibrary(r, { favorite: !library.get()[r.id]?.favorite });
+export const toggleStatus = (r: Release, s: 'watching' | 'planned') =>
+  updateLibrary(r, { status: library.get()[r.id]?.status === s ? null : s });
+
+const HISTORY_LIMIT = 300;
+
+export function saveProgress(r: Release, e: Episode, t: number, d: number, done: boolean) {
+  progress.set({ ...progress.get(), [e.id]: { t: Math.floor(t), d: Math.floor(d), done } });
+  const entry = { card: toCard(r), episodeId: e.id, ordinal: e.ordinal, time: t, duration: d, at: Date.now() };
+  history.set([entry, ...history.get().filter((h) => h.card.id !== r.id)].slice(0, HISTORY_LIMIT));
+}
+
+export function setWatched(e: Episode, done: boolean) {
+  const all = { ...progress.get() };
+  if (done) all[e.id] = { t: 0, d: e.duration || 0, done: true };
+  else delete all[e.id];
+  progress.set(all);
+}
+export const removeFromHistory = (id: number) => history.set(history.get().filter((h) => h.card.id !== id));
+export const clearHistory = () => history.set([]);
