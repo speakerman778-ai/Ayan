@@ -179,7 +179,7 @@ export function oneAnime(id) {
       dubs: [...new Set(a.fandubbers)],
       subs: [...new Set(a.fansubbers)],
       watch: a.externalLinks.filter((l) => WATCH[l.kind] && https(l.url)).map((l) => ({ name: WATCH[l.kind], url: https(l.url) })),
-      trailer: trailer ? https(trailer.playerUrl.replace(/^\/\//, 'https://')) : null,
+      trailer: trailer ? `https://www.youtube.com/embed/${trailer.playerUrl.split('/embed/')[1]}` : null,
       related: a.related.filter((r) => r.anime).map((r) => ({ relation: r.relationText, anime: toCard(r.anime, index) })),
     };
   });
