@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { STATIC } from './api';
 import type { Page } from './types';
 
 export function useDebounced<T>(value: T, ms: number): T {
@@ -10,6 +11,9 @@ export function useDebounced<T>(value: T, ms: number): T {
   }, [value, ms]);
   return v;
 }
+
+/** Параметры адреса прямо сейчас, а не на момент последней отрисовки. */
+export const liveQuery = () => new URLSearchParams(STATIC ? (location.hash.split('?')[1] ?? '') : location.search);
 
 export function useTitle(title?: string) {
   useEffect(() => {

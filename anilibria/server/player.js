@@ -29,7 +29,7 @@ export function cleanSources(json) {
     }));
 }
 
-export async function playerSources({ id, shikimori, episode }, env = process.env) {
+export async function playerSources({ id, shikimori, episode }, env = globalThis.process?.env ?? {}) {
   if (env.PLAYER_BACKEND_URL) {
     const url = new URL(env.PLAYER_BACKEND_URL);
     url.searchParams.set('id', id);

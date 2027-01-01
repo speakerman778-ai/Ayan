@@ -1,16 +1,17 @@
 // AnimeVost: второй источник видео. Серии лежат обычными MP4 (720p и 480p).
+import { UA, env, inBrowser, snapshot } from './env.js';
 import { bestMatch, key } from './match.js';
 import { findShiki, shikiFacts } from './shikimori.js';
 import { cached } from './upstream.js';
 
-const BASE = (process.env.ANIMEVOST_URL || 'https://api.animevost.org/v1').replace(/\/+$/, '');
+const BASE = (env.ANIMEVOST_URL || 'https://api.animevost.org/v1').replace(/\/+$/, '');
 export const PAGE = 40; // больше API не отдаёт
 const HOUR = 60 * 60_000;
 
 async function call(path, form) {
   const res = await fetch(`${BASE}/${path}`, {
     ...(form ? { method: 'POST', body: new URLSearchParams(form) } : {}),
-    headers: { Accept: 'application/json', 'User-Agent': 'AniPolka' },
+    headers: { Accept: 'application/json', ...UA },
     signal: AbortSignal.timeout(10_000),
   });
   let json;
@@ -118,6 +119,12 @@ const search = (name) =>
 async function lookup(shiki) {
   const a = await shikiFacts(shiki);
   if (!a) return null;
+  const known = () => bestMatch(a, a.names.flatMap((n) => index.get(key(n)) ?? []));
+  // В браузере указатель уже готов, а на «ничего не найдено» AnimeVost отвечает ошибкой CORS.
+  if (inBrowser) {
+    await warmVost();
+    return known();
+  }
   const short = a.names[0].split(/[:(]/)[0].trim();
   const queries = [...new Set([a.names[0], short, a.russian].filter((q) => q && q.length > 1))];
   for (const q of queries) {
@@ -125,7 +132,7 @@ async function lookup(shiki) {
     if (hit) return hit;
   }
   // Поиск AnimeVost спотыкается о знаки препинания («Re:Zero»): проверяем свой указатель.
-  const spare = bestMatch(a, a.names.flatMap((n) => index.get(key(n)) ?? []));
+  const spare = known();
   if (spare) return spare;
   if (!indexAt) void warmVost();
   return null;
@@ -158,13 +165,21 @@ async function build() {
   const first = await lastPage(1);
   const pages = Math.ceil(first.state.count / PAGE);
   const next = new Map();
-  const add = (json) => {
-    for (const c of (json?.data ?? []).map((r) => ({ ...toCandidate(r), title: r.title }))) {
-      const k = key(c.names[0]);
-      if (k) next.set(k, [...(next.get(k) ?? []), c]);
-    }
+  const seen = new Set();
+  const put = (c) => {
+    const k = key(c.names[0]);
+    if (k && !seen.has(c.id)) next.set(k, [...(next.get(k) ?? []), c]);
+    seen.add(c.id);
   };
+  const add = (json) => (json?.data ?? []).forEach((r) => put({ ...toCandidate(r), title: r.title }));
   add(first);
+  const saved = await snapshot();
+  if (saved) {
+    saved.vost.forEach(put);
+    index = next;
+    indexAt = Date.now();
+    return;
+  }
   let n = 2;
   await Promise.all(
     Array.from({ length: 4 }, async () => {
@@ -184,6 +199,8 @@ export function warmVost() {
     .finally(() => (building = null));
   return building;
 }
+/** Всё содержимое указателя: для сборки без сервера. */
+export const vostIndex = () => [...index.values()].flat();
 export const inVost = (card) => {
   const names = [card.name.english, card.name.alternative].filter(Boolean);
   const target = { names, year: card.year, episodes: card.episodes_total, movie: card.type?.value === 'movie' };

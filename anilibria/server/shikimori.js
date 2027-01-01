@@ -1,9 +1,10 @@
 // Общая база аниме (Shikimori): русские названия, озвучки, трейлеры, легальные площадки.
+import { UA, env, snapshot } from './env.js';
 import { spareList, spareOne } from './fallback.js';
 import { bestMatch, key } from './match.js';
-import { cached, collectAll } from './upstream.js';
+import { cached, collectAll, getJson } from './upstream.js';
 
-const BASE = (process.env.SHIKIMORI_URL || 'https://shikimori.io').replace(/\/+$/, '');
+const BASE = (env.SHIKIMORI_URL || 'https://shikimori.io').replace(/\/+$/, '');
 const PATHS = ['/api/v3/titles/graphql', '/api/graphql']; // второй адрес — прежний, на случай переезда
 const LIMIT = 50;
 const GAP_MS = 230; // у Shikimori лимит 5 запросов в секунду
@@ -33,7 +34,7 @@ async function ask(query, retry = true) {
   await slot();
   const res = await fetch(BASE + PATHS[path], {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'user-agent': 'AniPolka' },
+    headers: { 'content-type': 'application/json', ...UA },
     body: JSON.stringify({ query }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -64,18 +65,36 @@ const WATCH = {
 
 const CARD = 'id russian name english kind score status episodes episodesAired airedOn{year} rating poster{mainUrl main2xUrl}';
 
+/** Из релиза AniLiberty — только приметы для поиска. */
+export const toItem = (r) => ({
+  id: r.id,
+  alias: r.alias,
+  names: [r.name?.english, r.name?.alternative].filter(Boolean),
+  year: r.year,
+  episodes: r.episodes_total,
+  movie: r.type?.value === 'MOVIE',
+  shiki: r.shikimori?.id ?? r.mal?.id ?? null,
+});
+/** Готовый указатель плюс свежая страница каталога: новинки могли выйти уже после сборки. */
+async function ready() {
+  const saved = await snapshot();
+  if (!saved) return null;
+  const fresh = await getJson('/api/v1/anime/catalog/releases?limit=50&page=1&f%5Bsorting%5D=FRESH_AT_DESC')
+    .then((r) => JSON.parse(r.body).data.map(toItem))
+    .catch(() => []);
+  return [...new Map([...saved.liberty, ...fresh].map((x) => [x.id, x])).values()];
+}
+
 /** Релизы AniLiberty: по номеру Shikimori и по названию (у части релизов номера нет). */
 const libertyIndex = () =>
   cached('liberty-index', 15 * 60_000, async () => {
+    const list = (await ready()) ?? (await collectAll('')).map(toItem);
     const byId = new Map();
     const byName = new Map();
     const push = (map, k, v) => map.set(k, [...(map.get(k) ?? []), v]);
-    for (const r of await collectAll('')) {
-      const names = [r.name?.english, r.name?.alternative].filter(Boolean);
-      const item = { id: r.id, alias: r.alias, names, year: r.year, episodes: r.episodes_total, movie: r.type?.value === 'MOVIE' };
-      const id = r.shikimori?.id ?? r.mal?.id;
-      if (id) push(byId, String(id), item);
-      for (const k of new Set(names.map(key))) if (k) push(byName, k, item);
+    for (const item of list) {
+      if (item.shiki) push(byId, String(item.shiki), item);
+      for (const k of new Set(item.names.map(key))) if (k) push(byName, k, item);
     }
     return { byId, byName };
   });
@@ -157,6 +176,8 @@ export function allAnime(q) {
 /** Сколько всего аниме: двоичный поиск последней непустой страницы. */
 export const totalAnime = () =>
   cached('shiki-total', 24 * 60 * 60_000, async () => {
+    const saved = await snapshot();
+    if (saved) return { total: saved.total };
     const size = async (p) => (await gql(`{animes(limit:${LIMIT},page:${p},censored:true,order:id){id}}`)).animes.length;
     let lo = 1;
     let hi = 1000;

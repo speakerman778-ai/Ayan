@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { picture, STATIC } from './api';
 import type { Card } from './store';
 import { fileOptions, parseMaster, parseMedia, type Option, type Segment } from './stream';
 import type { Episode } from './types';
@@ -180,31 +181,29 @@ const save = (d: Download, n: number, blob: Blob) =>
 
 async function runMp4(id: string, signal: AbortSignal) {
   let proxy = false;
+  let whole = false; // докачка невозможна: качаем сначала, но уже сохранённое пропускаем
   await retrying(signal, async (ok) => {
-    let d = find(id)!;
+    const d = find(id)!;
     const from = d.bytes;
-    const headers: Record<string, string> = from ? { Range: `bytes=${from}-` } : {};
+    const headers: Record<string, string> = from && !whole ? { Range: `bytes=${from}-` } : {};
     const u = new URL(d.url);
-    const spare = u.hostname === 'video.animetop.info' ? `/api/media/vost${u.pathname}` : null;
+    const spare = !STATIC && u.hostname === 'video.animetop.info' ? `/api/media/vost${u.pathname}` : null;
     let r: Response;
     try {
       r = await fetch(proxy ? spare! : d.url, { signal, headers });
     } catch (e) {
-      // Браузер не пустил докачку напрямую: берём остаток через свой сервер.
-      if (from && spare && !signal.aborted) proxy = !proxy;
+      // Браузер не пустил докачку напрямую: берём остаток через свой сервер или файл заново.
+      if (from && !signal.aborted && navigator.onLine) {
+        if (spare) proxy = !proxy;
+        else whole = true;
+      }
       throw e;
     }
     check(r);
-    if (from && r.status !== 206) {
-      // Сервер отдал файл с начала: прежние куски не подходят.
-      await write((items, parts) => {
-        parts.delete(partsOf(id));
-        items.put({ ...d, bytes: 0, have: 0 });
-      });
-      d = patch(id, { bytes: 0, have: 0 })!;
-    }
+    const partial = r.status === 206;
+    let skip = partial ? 0 : from;
     const length = Number(r.headers.get('content-length')) || 0;
-    const total = length ? d.bytes + length : d.total;
+    const total = length ? (partial ? from : 0) + length : d.total;
     const reader = r.body!.getReader();
     let chunks: Uint8Array<ArrayBuffer>[] = [];
     let size = 0;
@@ -222,8 +221,11 @@ async function runMp4(id: string, signal: AbortSignal) {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        chunks.push(value);
-        size += value.length;
+        const part = skip ? value.subarray(Math.min(skip, value.length)) : value;
+        skip -= value.length - part.length;
+        if (!part.length) continue;
+        chunks.push(part);
+        size += part.length;
         if (size >= PART) await flush();
       }
     } catch (e) {
@@ -314,7 +316,7 @@ function next() {
 
 async function posterBlob(card: Card): Promise<Blob | undefined> {
   const p = card.poster;
-  const url = p?.optimized?.preview || p?.preview || p?.src;
+  const url = picture(p, 'preview');
   if (!url) return;
   try {
     const r = await fetch(url);

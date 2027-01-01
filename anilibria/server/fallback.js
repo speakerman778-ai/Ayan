@@ -1,7 +1,8 @@
 // Запасные метаданные на случай, когда Shikimori не отвечает: AniList, затем Kitsu.
 // Номера Shikimori совпадают с MyAnimeList, поэтому страницы и ссылки остаются прежними.
+import { UA } from './env.js';
+
 const LIMIT = 50;
-const UA = { 'user-agent': 'AniPolka' };
 
 async function json(url, init) {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000) });

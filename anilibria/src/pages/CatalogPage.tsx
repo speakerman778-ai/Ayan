@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon';
 import { ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState } from '../components/States';
 import { DEFAULT_SORT, SORTS, allAnime, catalog, references, type Filters } from '../lib/api';
-import { useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
+import { liveQuery, useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
 import { useHistory } from '../lib/store';
 
 const list = (v: string | null) => (v ? v.split(',').filter(Boolean) : []);
@@ -49,7 +49,7 @@ export function CatalogPage() {
 
   // Отталкиваемся от адреса, а не от последнего рендера: иначе из двух быстрых кликов останется один.
   const apply = (patch: Partial<Filters> | ((now: Filters) => Partial<Filters>)) => {
-    const now = readFilters(new URLSearchParams(window.location.search));
+    const now = readFilters(liveQuery());
     setParams(writeFilters({ ...now, ...(typeof patch === 'function' ? patch(now) : patch) }), {
       replace: true,
       preventScrollReset: true,

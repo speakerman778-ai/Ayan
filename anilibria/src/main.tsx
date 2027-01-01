@@ -2,10 +2,11 @@ import '@fontsource-variable/onest';
 import './styles.css';
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
 import { Icon } from './components/Icon';
 import { SearchBox } from './components/SearchBox';
 import { EmptyState } from './components/States';
+import { STATIC } from './lib/api';
 import { useScrollMemory } from './lib/hooks';
 import { AllPage } from './pages/AllPage';
 import { CatalogPage } from './pages/CatalogPage';
@@ -24,7 +25,7 @@ function App() {
       <header className="top">
         <div className="top__in">
           <Link to="/" className="logo">
-            <img src="/icon.svg" alt="" width="28" height="28" />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="28" height="28" />
             <span>АниПолка</span>
           </Link>
           <nav className="nav" aria-label="Разделы">
@@ -72,15 +73,18 @@ function App() {
   );
 }
 
+// Без сервера некому отдать страницу по глубокой ссылке, поэтому адрес живёт после #.
+const Router = STATIC ? HashRouter : BrowserRouter;
+
 // Сайт открывается без интернета. Работает только по https или на localhost.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  window.addEventListener('load', () => void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
 }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <App />
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 );

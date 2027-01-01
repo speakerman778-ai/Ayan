@@ -6,7 +6,7 @@ import { Feed } from '../components/Feed';
 import { Icon } from '../components/Icon';
 import { EmptyState } from '../components/States';
 import { allAnime, allFilters, allTotal } from '../lib/api';
-import { useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
+import { liveQuery, useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
 
 const KEYS = ['q', 'sort', 'status', 'types', 'genres', 'from', 'to'] as const;
 type Key = (typeof KEYS)[number];
@@ -37,7 +37,7 @@ export function AllPage() {
   useTitle('Все аниме');
 
   const apply = (k: Key, change: (now: string) => string) => {
-    const p = clean(new URLSearchParams(window.location.search));
+    const p = clean(liveQuery());
     p.set(k, change(p.get(k) ?? ''));
     setParams(clean(p), { replace: true, preventScrollReset: true });
   };

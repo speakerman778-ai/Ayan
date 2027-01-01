@@ -10,10 +10,18 @@ export class ApiError extends Error {
   }
 }
 
+/** Сайт собран без сервера (npm run build:static). */
+export const STATIC = import.meta.env.MODE === 'static';
+
 async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
-  let res: Response;
+  let res: Pick<Response, 'ok' | 'status' | 'json'>;
   try {
-    res = await fetch(url, { signal });
+    if (STATIC) {
+      const { status, data } = await (await import('./browserApi')).browserApi(url);
+      signal?.throwIfAborted();
+      if (status === 502 && !navigator.onLine) throw new Error('offline');
+      res = { status, ok: status === 200, json: async () => data };
+    } else res = await fetch(url, { signal });
   } catch (e) {
     if (signal?.aborted) throw e;
     throw new ApiError('Нет связи с сервером. Проверьте интернет.', 0);
@@ -119,7 +127,8 @@ export function playerSources(q: PlayerQuery, signal?: AbortSignal) {
 }
 
 export function picture(p: Picture | null | undefined, size: 'preview' | 'thumbnail'): string | null {
-  return p?.optimized?.[size] || p?.[size] || p?.optimized?.src || p?.src || null;
+  const url = p?.optimized?.[size] || p?.[size] || p?.optimized?.src || p?.src || null;
+  return STATIC && url?.startsWith('/') ? `https://anilibria.top${url}` : url;
 }
 
 export const titleOf = (r: Pick<Release, 'name' | 'id'>) =>

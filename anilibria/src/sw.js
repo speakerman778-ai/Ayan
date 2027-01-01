@@ -2,10 +2,12 @@
 // Видео, картинки и API сюда не попадают: скачанные серии лежат в IndexedDB, а не в этом кэше.
 const VERSION = '__VERSION__';
 const FILES = __FILES__;
+const HOME = new URL('./', location).href;
+const URLS = new Set(FILES.map((f) => new URL(f, HOME).href));
 const CACHE = `anipolka-${VERSION}`;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...URLS].map((f) => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {
@@ -19,7 +21,7 @@ self.addEventListener('activate', (e) => {
 
 /** Страница: свежая из сети, а без сети (или если сервер завис) — сохранённая. */
 async function page(request) {
-  const cached = async () => (await caches.match('/', { cacheName: CACHE })) ?? Response.error();
+  const cached = async () => (await caches.match(HOME, { cacheName: CACHE })) ?? Response.error();
   try {
     const r = await Promise.race([
       fetch(request),
@@ -36,7 +38,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (request.mode === 'navigate') return e.respondWith(page(request));
-  if (FILES.includes(url.pathname)) {
+  if (URLS.has(url.href)) {
     e.respondWith(caches.match(request, { cacheName: CACHE, ignoreVary: true }).then((r) => r ?? fetch(request)));
   }
 });

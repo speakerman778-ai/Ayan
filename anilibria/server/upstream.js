@@ -1,7 +1,9 @@
 // Доступ к API AniLiberty: зеркала, таймауты, кэш и сбор полных выборок.
 
+import { env } from './env.js';
+
 export const MIRRORS = (
-  process.env.ANILIBERTY_MIRRORS ||
+  env.ANILIBERTY_MIRRORS ||
   'https://anilibria.top,https://aniliberty.top,https://api.anilibria.app'
 )
   .split(',')
@@ -11,6 +13,8 @@ export const MIRRORS = (
 const TIMEOUT_MS = 10_000;
 const PAGE_LIMIT = 50; // больше API не отдаёт
 const CONCURRENCY = 5;
+
+const toBody = (x) => (globalThis.Buffer ? Buffer.from(x) : typeof x === 'string' ? x : new TextDecoder().decode(x));
 
 let preferred = 0; // последнее ответившее зеркало, с него и начинаем
 
@@ -35,7 +39,7 @@ export async function fetchMirrored(path, accept) {
         await res.body?.cancel();
         throw new Error(`${MIRRORS[index]} ответил ${res.status}`);
       }
-      const body = Buffer.from(await res.arrayBuffer());
+      const body = toBody(await res.arrayBuffer());
       preferred = index;
       return { status: res.status, type: res.headers.get('content-type') || '', body };
     } catch (e) {
@@ -73,7 +77,7 @@ export function getJson(path) {
     const res = await fetchMirrored(path, (r) => (r.headers.get('content-type') || '').includes('json'));
     // 404 приходит HTML-страницей, поэтому ошибкам даём единый вид.
     const json = res.type.includes('json');
-    if (!json) return { status: res.status, body: Buffer.from(JSON.stringify({ message: 'Не найдено' })) };
+    if (!json) return { status: res.status, body: toBody(JSON.stringify({ message: 'Не найдено' })) };
     return { status: res.status, body: res.body };
   });
 }
