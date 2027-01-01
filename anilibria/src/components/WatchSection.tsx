@@ -5,7 +5,7 @@ import { useLoad } from '../lib/hooks';
 import { setWatched, useHistory, useProgress, useSettings, type Card } from '../lib/store';
 import type { Episode } from '../lib/types';
 import type { PlayerResponse } from '../lib/videoSource';
-import { DownloadButton } from './DownloadButton';
+import { DownloadButton, SeasonButton } from './DownloadButton';
 import { Icon } from './Icon';
 import { IframePlayer } from './IframePlayer';
 import { Player, clock, handOver } from './Player';
@@ -207,7 +207,12 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
             {episode.name && ` · ${episode.name}`}
           </p>
         )}
-        {isFile && episode && !loadingUrl && <DownloadButton key={episode.id} release={release} episode={episode} />}
+        {isFile && episode && !loadingUrl && (
+          <div className="dl__row">
+            <DownloadButton key={episode.id} release={release} episode={episode} />
+            {list.length > 1 && !source!.single && <SeasonButton key={source!.id} release={release} episodes={list} />}
+          </div>
+        )}
         {source?.iframe && source.id !== 'trailer' && (
           <p className="muted">
             <button className="btn" disabled title="Видео идёт через чужой плеер, сайт не видит сам файл">

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { picture, STATIC } from './api';
 import type { Card } from './store';
-import { fileOptions, parseMaster, parseMedia, type Option, type Segment } from './stream';
+import { fileOptions, parseMaster, parseMedia, pick, type Option, type Segment } from './stream';
 import type { Episode } from './types';
 
 /**
@@ -301,6 +301,8 @@ async function run(id: string) {
       const err = e as Error;
       const error = err.name === 'QuotaExceededError' ? 'На устройстве не хватает места.' : err instanceof TypeError ? 'Нет связи с сервером видео.' : err.message;
       await settle({ status: 'error', error });
+      // Места нет — остальные серии тоже не влезут.
+      if (err.name === 'QuotaExceededError') pauseAll(list.map((x) => x.id));
     }
   } finally {
     running.delete(id);
@@ -311,8 +313,30 @@ async function run(id: string) {
 function next() {
   if (running.size) return;
   const d = list.filter((x) => x.status === 'queued').sort((a, b) => a.at - b.at)[0];
+  void keepAwake(!!d);
   if (d) void run(d.id);
 }
+
+// Пока идёт загрузка, экран не гаснет: заблокированный телефон останавливает сайт.
+let awake: WakeLockSentinel | null = null;
+let wantAwake = false;
+async function keepAwake(on: boolean) {
+  wantAwake = on;
+  try {
+    if (!on) {
+      await awake?.release();
+      awake = null;
+    } else if (!awake || awake.released) {
+      awake = (await navigator.wakeLock?.request('screen')) ?? null;
+      if (!wantAwake) await awake?.release();
+    }
+  } catch {
+    /* браузер не умеет или экономит заряд */
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && wantAwake) void keepAwake(true);
+});
 
 async function posterBlob(card: Card): Promise<Blob | undefined> {
   const p = card.poster;
@@ -369,6 +393,30 @@ export function resumeDownload(id: string) {
   patch(id, { status: 'queued', error: undefined });
   next();
 }
+export const isWaiting = (d: Download) => d.status === 'active' || d.status === 'queued';
+export const isStopped = (d: Download) => d.status === 'paused' || d.status === 'error';
+/** Сначала снимаем с очереди всех, потом обрываем текущую: иначе вместо неё начнётся следующая. */
+export function pauseAll(ids: string[]) {
+  const mine = list.filter((d) => ids.includes(d.id) && isWaiting(d)).sort((a, b) => Number(a.status === 'active') - Number(b.status === 'active'));
+  for (const d of mine) pauseDownload(d.id);
+}
+export function resumeAll(ids: string[]) {
+  for (const d of list.filter((x) => ids.includes(x.id) && isStopped(x)).sort((a, b) => a.at - b.at)) resumeDownload(d.id);
+}
+
+/** Ставит серии в очередь по порядку. Уже скачанные пропускает, остановленные продолжает. Возвращает номера, которые не удалось добавить. */
+export async function startSeason(card: Card, episodes: Episode[], height: number, hfr: boolean): Promise<number[]> {
+  resumeAll(episodes.map((e) => e.id));
+  const failed: number[] = [];
+  for (const e of episodes) {
+    if (find(e.id)) continue;
+    const o = await downloadOptions(e).then((l) => pick(l, height || 9999, hfr), () => undefined);
+    if (o) await startDownload(card, e, o, null);
+    else failed.push(e.ordinal);
+  }
+  return failed;
+}
+
 export async function removeDownload(id: string) {
   running.get(id)?.abort();
   list = list.filter((d) => d.id !== id);

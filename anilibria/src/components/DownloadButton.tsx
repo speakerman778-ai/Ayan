@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  downloadOptions, estimate, freeSpace, megabytes, mp4Blob, pauseDownload, removeDownload, resumeDownload, startDownload, useDownload, type Download,
+  downloadOptions, estimate, freeSpace, isStopped, isWaiting, megabytes, mp4Blob, pauseAll, pauseDownload, removeDownload, resumeAll, resumeDownload,
+  startDownload, startSeason, useDownload, useDownloads, type Download,
 } from '../lib/downloads';
 import { titleOf } from '../lib/api';
 import { getSettings, type Card } from '../lib/store';
@@ -114,6 +115,165 @@ function DownloadDialog({ release, episode, onClose }: { release: Card; episode:
             <p className="muted">Серия сохранится в этом браузере. Пока идёт загрузка, сайт должен быть открыт.</p>
           </>
         )}
+      </div>
+    </dialog>
+  );
+}
+
+/** «Скачать весь сезон»: серии встают в очередь и качаются по одной. */
+export function SeasonButton({ release, episodes }: { release: Card; episodes: Episode[] }) {
+  const [open, setOpen] = useState(false);
+  const mine = useSeason(episodes);
+  const done = mine.filter((d) => d.status === 'done').length;
+  const all = done === episodes.length;
+  return (
+    <>
+      <button className="btn" onClick={() => setOpen(true)}>
+        <Icon name={all ? 'check' : 'download'} size={18} /> {all ? 'Сезон скачан' : mine.length > 1 ? `Сезон: ${done} из ${episodes.length}` : 'Скачать весь сезон'}
+      </button>
+      {open && <SeasonDialog release={release} episodes={episodes} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function useSeason(episodes: Episode[]) {
+  const ids = new Set(episodes.map((e) => e.id));
+  return useDownloads().filter((d) => ids.has(d.id));
+}
+
+/** Общие «Пауза» и «Продолжить» для нескольких серий. */
+export function GroupButtons({ list }: { list: Download[] }) {
+  const ids = list.map((d) => d.id);
+  return (
+    <>
+      {list.some(isWaiting) && (
+        <button className="btn" onClick={() => pauseAll(ids)}>
+          <Icon name="pause" size={16} /> Остановить все
+        </button>
+      )}
+      {list.some(isStopped) && (
+        <button className="btn" onClick={() => resumeAll(ids)}>
+          <Icon name="play" size={16} /> Продолжить все
+        </button>
+      )}
+    </>
+  );
+}
+
+function SeasonDialog({ release, episodes, onClose }: { release: Card; episodes: Episode[]; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const mine = useSeason(episodes);
+  const [from, setFrom] = useState(0);
+  const [to, setTo] = useState(episodes.length - 1);
+  const [options, setOptions] = useState<Option[]>();
+  const [sizes, setSizes] = useState<Record<string, number | null>>({});
+  const [chosen, setChosen] = useState<string>();
+  const [space, setSpace] = useState<{ free: number } | null>(null);
+  const [error, setError] = useState<string>();
+  const [adding, setAdding] = useState(false);
+
+  // Качества и размер берём у одной серии из середины: у первой и последней длина бывает особенной.
+  const sample = episodes[Math.floor(episodes.length / 2)]!;
+  useEffect(() => {
+    ref.current?.showModal();
+    const ctrl = new AbortController();
+    void freeSpace().then(setSpace);
+    downloadOptions(sample, ctrl.signal).then(
+      (list) => {
+        if (ctrl.signal.aborted) return;
+        const s = getSettings();
+        const first = pick(list, typeof s.quality === 'number' ? s.quality : 720, s.hfr ?? false);
+        setOptions(list);
+        setChosen(first && optionId(first));
+        for (const o of list) {
+          const put = (b: number | null) => setSizes((x) => ({ ...x, [optionId(o)]: b }));
+          estimate(o, sample.direct, ctrl.signal).then(put, () => !ctrl.signal.aborted && put(null));
+        }
+      },
+      (e: Error) => !ctrl.signal.aborted && setError(e.message),
+    );
+    return () => ctrl.abort();
+    // Окно создаётся заново на каждое открытие.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const range = episodes.slice(from, to + 1);
+  const have = new Set(mine.map((d) => d.id));
+  const left = range.filter((e) => !have.has(e.id));
+  const o = options?.find((x) => optionId(x) === chosen);
+  const one = chosen ? sizes[chosen] : undefined;
+  const tight = !!one && !!space && one * left.length * 1.05 > space.free;
+  const done = mine.filter((d) => d.status === 'done').length;
+  const start = async () => {
+    if (!o) return;
+    setAdding(true);
+    setError(undefined);
+    const failed = await startSeason(release, range, o.height, o.hfr);
+    setAdding(false);
+    if (failed.length) setError(`Не удалось добавить серии: ${failed.join(', ')}. Нажмите «Скачать» ещё раз.`);
+  };
+  const ends = (value: number, set: (n: number) => void, label: string, off: (i: number) => boolean) => (
+    <select className="field" aria-label={label} value={value} onChange={(e) => set(Number(e.target.value))}>
+      {episodes.map((e, i) => (
+        <option key={e.id} value={i} disabled={off(i)}>
+          {e.ordinal}
+        </option>
+      ))}
+    </select>
+  );
+
+  return (
+    <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current?.close()}>
+      <div className="dialog__in">
+        <header>
+          <h2>Скачать сезон</h2>
+          <button className="sheet__close" aria-label="Закрыть" onClick={() => ref.current?.close()}>
+            <Icon name="close" />
+          </button>
+        </header>
+        {mine.length > 0 && (
+          <div className="dl">
+            <p>
+              <b>Скачано {done}</b> <span>из {episodes.length}</span>
+            </p>
+            <progress max={episodes.length} value={mine.reduce((a, d) => a + share(d), 0)} aria-label="Загрузка сезона" />
+            <div className="dl__row">
+              <GroupButtons list={mine} />
+            </div>
+          </div>
+        )}
+        {error && <p role="alert">{error}</p>}
+        {!options ? (
+          !error && <div className="skeleton dialog__wait" />
+        ) : mine.length < episodes.length ? (
+          <>
+            <p className="dialog__range">
+              Серии с {ends(from, setFrom, 'С какой серии', (i) => i > to)} по {ends(to, setTo, 'По какую серию', (i) => i < from)}
+            </p>
+            <fieldset className="dialog__list">
+              <legend>Качество и размер за {left.length} сер.</legend>
+              {options.map((x) => {
+                const id = optionId(x);
+                const b = sizes[id];
+                return (
+                  <label key={id}>
+                    <input type="radio" name="sq" checked={id === chosen} onChange={() => setChosen(id)} />
+                    <b>{x.height ? optionName(x) : 'Как на сервере'}</b>
+                    <span>{b ? `≈ ${megabytes(b * left.length)}` : b === null ? 'размер неизвестен' : 'считаем…'}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+            <p className={tight ? 'dialog__warn' : 'muted'}>
+              {tight ? 'Не хватает места, возьмите меньше серий или качество ниже: ' : ''}
+              {space ? `свободно ${megabytes(space.free)}` : 'Браузер не сообщает, сколько места свободно.'}
+            </p>
+            <button className="btn btn--accent" disabled={!o || tight || adding || !left.length} onClick={() => void start()}>
+              <Icon name="download" size={18} /> {adding ? 'Добавляем…' : left.length ? `Скачать ${left.length} сер.` : 'Эти серии уже добавлены'}
+            </button>
+            <p className="muted">Серии качаются по одной и появляются в «Профиль → Скачанные». Сайт должен быть открыт, экран не блокируйте.</p>
+          </>
+        ) : null}
       </div>
     </dialog>
   );

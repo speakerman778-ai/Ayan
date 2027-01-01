@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { titleOf } from '../lib/api';
 import { freeSpace, megabytes, removeDownload, useDownloads, type Download } from '../lib/downloads';
-import { DownloadRow } from './DownloadButton';
+import { DownloadRow, GroupButtons } from './DownloadButton';
 import { Icon } from './Icon';
 import { releaseUrl } from './ReleaseCard';
 import { EmptyState } from './States';
@@ -50,6 +50,11 @@ export function OfflineList() {
                 Удалить всё
               </button>
             </p>
+            {list.length > 1 && (
+              <div className="dl__row">
+                <GroupButtons list={list} />
+              </div>
+            )}
             <ul>
               {list.map((d) => (
                 <li key={d.id}>
