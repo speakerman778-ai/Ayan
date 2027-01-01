@@ -43,7 +43,7 @@ const WATCH = {
   crunchyroll: 'Crunchyroll', netflix: 'Netflix', amazon: 'Prime Video', hidive: 'HIDIVE', hulu: 'Hulu',
 };
 
-const CARD = 'id russian name kind score status episodes episodesAired airedOn{year} rating poster{mainUrl main2xUrl}';
+const CARD = 'id russian name english kind score status episodes episodesAired airedOn{year} rating poster{mainUrl main2xUrl}';
 
 /** Релизы AniLiberty: по номеру Shikimori и по названию (у части релизов номера нет). */
 const libertyIndex = () =>
@@ -77,7 +77,7 @@ const toCard = (a, index) => ({
   id: -Number(a.id), // минус, чтобы не пересекаться с id релизов AniLiberty
   shiki: Number(a.id),
   alias: '',
-  name: { main: a.russian || a.name, english: a.name },
+  name: { main: a.russian || a.name, english: a.name, alternative: a.english },
   type: { value: a.kind, description: KINDS[a.kind] ?? null },
   year: a.airedOn?.year ?? null,
   poster: a.poster ? { preview: a.poster.mainUrl, src: a.poster.main2xUrl } : null,

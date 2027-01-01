@@ -185,6 +185,7 @@ export function warmVost() {
   return building;
 }
 export const inVost = (card) => {
-  const target = { names: [card.name.english], year: card.year, episodes: card.episodes_total, movie: card.type?.value === 'movie' };
-  return !!bestMatch(target, index.get(key(card.name.english)) ?? []);
+  const names = [card.name.english, card.name.alternative].filter(Boolean);
+  const target = { names, year: card.year, episodes: card.episodes_total, movie: card.type?.value === 'movie' };
+  return !!bestMatch(target, names.flatMap((n) => index.get(key(n)) ?? []));
 };
