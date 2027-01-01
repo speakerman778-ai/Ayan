@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Печка на колёсах: рендер</title>
+<meta name="claude:search" content="Страница рисует мультфильм «Печка на колёсах» прямо в браузере телефона и собирает из кадров видео MP4 со звуком. Готовые куски хранятся в браузере: можно выйти и потом продолжить с того же места. Кнопки: весь ролик или продолжить, проба на 5 секунд, окошко для фона, остановка, сохранение. Тёмный сливовый фон, оранжевые кнопки, большой кадр мультфильма сверху.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;font-weight:900;src:url(Black.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(Bold.woff2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#10202b;color:#fff;color-scheme:dark;font:16px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px;display:grid;gap:14px}
+h1{font:900 32px/1.05 Inter,sans-serif;margin:0}p{margin:0}
+#ekran{width:min(100%,46vh);aspect-ratio:9/16;margin:auto;background:#1b3442;border-radius:14px;overflow:hidden;display:grid;place-items:center;text-align:center}
+#ekran>*{width:100%;height:100%;object-fit:contain;display:block}#ekran>span{height:auto;padding:20px}
+progress{width:100%;height:12px;accent-color:#ff7a2f}
+button{font:700 17px Inter,sans-serif;min-height:52px;border:0;border-radius:12px;background:#ff7a2f;color:#10202b;padding:10px 16px;width:100%}
+button.b{background:#2b4c5e;color:#fff}button:disabled{opacity:.45}button:focus-visible{outline:3px solid #ffd257}
+#itog{white-space:pre-line;background:#1b3442;border-radius:12px;padding:12px;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Печка на колёсах</h1>
+<div id="ekran"><span>Здесь появится мультик</span></div>
+<p id="sost" role="status">Нажми «Весь ролик», потом «Свернуть в окошко» и занимайся своим. Вкладку не закрывай.</p>
+<progress id="hod" max="1" value="0" hidden></progress>
+<button id="save" hidden>Сохранить видео</button>
+<button id="ves">Весь ролик, 2:01</button>
+<button id="proba" class="b">Проба: 5 секунд</button>
+<button id="okno" class="b" hidden>Свернуть в окошко</button>
+<button id="stop" class="b" hidden>Остановить</button>
+<button id="zanovo" class="b" hidden>Начать заново</button>
+<div id="itog" hidden></div>
+</main>
+<script src="mp4-muxer.js"></script>
+<script>{
+const $=i=>document.getElementById(i),FPS=30,SP=1.06,VSEGO=3634,AF=1024/44100,SEG=60,VER='@VER@';
+let stop=false,fail=null,busy=false,url=null,file=null,sound=null,gotovo=null;
+const say=s=>$('sost').textContent=s,mmss=s=>{s=Math.round(s);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+let budit=null;const oops=e=>{fail=fail||e;budit&&budit();$('itog').hidden=false;$('itog').textContent='Ошибка, пришли скриншот:\n'+(e&&(e.message||e))+'\n'+navigator.userAgent};
+addEventListener('error',e=>oops(e.error||e.message));addEventListener('unhandledrejection',e=>oops(e.reason));
+const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)throw Error('не загрузился '+u);return r[k]()};
+const zvuk=async()=>{if(sound)return;const b=Uint8Array.from(atob((await get('zvuk.txt','text')).trim()),c=>c.charCodeAt(0)),q=[];
+ for(let i=0;i+7<b.length;){const n=(b[i+3]&3)<<11|b[i+4]<<3|b[i+5]>>5,h=b[i+1]&1?7:9;if(n<h)break;q.push(b.subarray(i+h,i+n));i+=n}sound=q};
+// сцена: один раз за открытие страницы
+const load=()=>gotovo??=(async()=>{
+ say('Загружаю печку и деревню…');window.SCALE=1;window.fetch0=u=>get(u,'arrayBuffer');
+ await Promise.all(['900 40px Inter','700 40px Inter'].map(f=>document.fonts.load(f,'Ёж')));
+ await zvuk();
+ say('Строю сцену…');await new Promise(r=>setTimeout(r,60));await import('./scena.js');if(!window.ok)throw Error('сцена не собралась');
+ window.glc.addEventListener('webglcontextlost',()=>{if(!busy||hranim&&snova())return;oops('видеокарте телефона не хватило памяти')});
+})();
+const codec=async()=>{if(!window.VideoEncoder)throw Error('этот браузер не умеет собирать видео, обнови его или открой в Chrome');
+ for(const[c,m]of[['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.42e028','avc'],['avc1.640033','avc'],['vp09.00.40.08','vp9']]){
+  const o={codec:c,width:1080,height:1920,bitrate:6e6,framerate:FPS,...(m=='avc'?{avc:{format:'avc'}}:{})};
+  try{if((await VideoEncoder.isConfigSupported(o)).supported)return[o,m]}catch{}}
+ throw Error('телефон не умеет кодировать 1080×1920')};
+// готовые куски лежат в браузере: ключ [версия ролика, номер куска]
+const baza=()=>new Promise((ok,no)=>{const q=indexedDB.open('render-pech-na-kolesah',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const op=async(mode,f)=>{const d=await baza();try{return await new Promise((ok,no)=>{const t=d.transaction('k',mode),q=f(t.objectStore('k'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const pam=new Map,polozhi=async(i,v)=>{try{await op('readwrite',o=>o.put(v,[VER,i]))}catch{pam.set(i,v);nehran=true}},voz=async i=>pam.get(i)||await op('readonly',o=>o.get([VER,i])).catch(()=>null);
+const est=async()=>{const k=await op('readonly',o=>o.getAllKeys()).catch(()=>[]);return new Set([...k.filter(q=>q[0]==VER).map(q=>q[1]),...pam.keys()])};
+const chisti=async vse=>{pam.clear();const k=await op('readonly',o=>o.getAllKeys()).catch(()=>[]);for(const q of k)if(vse||q[0]!=VER)await op('readwrite',o=>o.delete(q)).catch(()=>{})};
+let hranim=false,nehran=false,vFone=0;
+const NS=Math.ceil(VSEGO/SEG),knopka=async()=>{const n=(await est()).size;$('zanovo').hidden=!n||busy;$('ves').textContent=!n?'Весь ролик, 2:01':n<NS?`Продолжить: готово ${Math.floor(n/NS*100)}%`:'Собрать готовое видео';return n};
+// тихий шорох: пока вкладка «играет звук», браузер реже её усыпляет
+const shum=(()=>{let a;return on=>{if(!on){a&&a.pause();return}if(!a){const n=8e4,b=new DataView(new ArrayBuffer(44+n*2)),w=(p,t)=>[...t].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,16000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++)b.setInt16(44+i*2,(Math.random()-.5)*130,true);a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true}
+ a.play().catch(()=>{});try{navigator.mediaSession.metadata=new MediaMetadata({title:'Рендер идёт'})}catch{}}})();
+// уступить браузеру без таймера: таймеры в свёрнутой вкладке замедляются до 1 с
+const mc=new MessageChannel;let dal=null;mc.port1.onmessage=()=>{const f=dal;dal=null;f&&f()};const vzdoh=()=>new Promise(r=>{dal=r;mc.port2.postMessage(0)});
+// ждать кодировщик по его событию: таймеры в фоне спят. Если события нет, уступаем через vzdoh
+const mesto=async e=>{const net=()=>e.state=='configured'&&e.encodeQueueSize>3&&!fail;while(net()){if('ondequeue'in e)await new Promise(r=>{budit=r;e.addEventListener('dequeue',r,{once:true});if(!net())r()});else await vzdoh()}};
+// окошко поверх других приложений: пока оно открыто, браузер считает страницу видимой и не усыпляет
+const mini=(()=>{let v,c,x;const mozhno=()=>document.pictureInPictureEnabled||v?.webkitSupportsPresentationMode?.('picture-in-picture');
+ return{async start(){if(!HTMLCanvasElement.prototype.captureStream)return;if(!v){c=document.createElement('canvas');c.width=270;c.height=480;x=c.getContext('2d');v=document.createElement('video');v.muted=v.playsInline=v.autoplay=true;v.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:3px;opacity:.01;pointer-events:none';document.body.append(v);v.srcObject=c.captureStream();try{v.autoPictureInPicture=true}catch{}
+   try{navigator.mediaSession.setActionHandler('enterpictureinpicture',()=>mini.otkr())}catch{}}
+   x.fillStyle='#10202b';x.fillRect(0,0,270,480);await v.play().catch(()=>{});$('okno').hidden=!mozhno()},
+  kadr(d){if(!x)return;x.drawImage(window.out,0,0,270,480);x.fillStyle='rgba(10,22,30,.8)';x.fillRect(0,0,270,44);x.fillStyle='#ff7a2f';x.fillRect(0,40,270*d,4);x.fillStyle='#fff';x.font='900 24px Inter';x.textAlign='center';x.fillText(Math.floor(d*100)+'%',135,30)},
+  async otkr(){try{if(v.requestPictureInPicture)await v.requestPictureInPicture();else v.webkitSetPresentationMode('picture-in-picture');say('Окошко открыто, можно выходить на главный экран.')}catch(e){say('Окошко не открылось: '+(e.message||e)+'. Не закрывай вкладку.')}},
+  async stop(){$('okno').hidden=true;if(v&&document.pictureInPictureElement==v)await document.exitPictureInPicture().catch(()=>{})}}})();
+$('okno').onclick=()=>mini.otkr();
+// отключилась видеокарта (телефон забрал память в фоне): страница сама перезапускается и продолжает
+const AVTO='avto-'+VER,snova=()=>{try{const n=+(sessionStorage.getItem(AVTO+'n')||0);if(n>=8)return false;sessionStorage.setItem(AVTO+'n',n+1);sessionStorage.setItem(AVTO,'1');location.reload();return true}catch{return false}};
+let lock=null;const nespat=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&busy)nespat()});
+const go=async(vsego,name,hranit)=>{
+ if(busy)return;busy=true;hranim=hranit;stop=false;fail=null;vFone=0;let enc=null;shum(true);
+ for(const i of['proba','ves'])$(i).disabled=true;for(const i of['save','itog','zanovo'])$(i).hidden=true;
+ try{
+  const[cfg,m]=await codec(),n=Math.ceil(vsego/SEG),moi=new Map,gotov=hranit?await est():new Set;let kadr=0,vremya=0,sdelano=0;
+  if(hranit)await chisti(false);
+  if(gotov.size<n){
+   await load();if(window.glc.getContext('webgl2').isContextLost()){if(hranit&&snova())return;throw Error('видеокарта отключилась, обнови страницу: готовое сохранено')}
+   nespat();$('ekran').replaceChildren(window.out);$('stop').hidden=$('hod').hidden=false;$('hod').value=gotov.size/n;await mini.start();
+   let kus=[],dc=null;enc=new VideoEncoder({output:(c,x)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);if(x?.decoderConfig){const q=x.decoderConfig;dc={codec:q.codec,codedWidth:q.codedWidth,codedHeight:q.codedHeight,colorSpace:q.colorSpace&&{primaries:q.colorSpace.primaries,transfer:q.colorSpace.transfer,matrix:q.colorSpace.matrix,fullRange:q.colorSpace.fullRange},description:q.description&&new Uint8Array(ArrayBuffer.isView(q.description)?q.description.buffer.slice(q.description.byteOffset,q.description.byteOffset+q.description.byteLength):q.description.slice(0))}}kus.push({d,t:c.timestamp,k:c.type})},error:oops});enc.configure(cfg);
+   const ostalos=vsego-[...gotov].reduce((a,i)=>a+Math.min(SEG,vsego-i*SEG),0);
+   for(let g=0;g<n&&!stop&&!fail;g++){if(gotov.has(g))continue;kus=[];const b=Math.min(vsego,(g+1)*SEG);
+    for(let k=g*SEG;k<b&&!stop&&!fail;k++){const t0=performance.now();
+     window.frame(k/FPS*SP,true);
+     const f=new VideoFrame(window.out,{timestamp:Math.round(k*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:(k-g*SEG)%60==0});f.close();
+     if(enc.encodeQueueSize>3&&!fail)await mesto(enc);
+     await vzdoh();const dt=(performance.now()-t0)/1e3;kadr++;if(document.hidden)vFone++;if(kadr>10&&dt<3){vremya+=dt;sdelano++}
+     if(kadr%5==0){mini.kadr((vsego-ostalos+kadr)/vsego);$('hod').value=(vsego-ostalos+kadr)/vsego;say(`Кадр ${vsego-ostalos+kadr} из ${vsego}`+(sdelano?`, осталось примерно ${mmss(vremya/sdelano*(ostalos-kadr))}`:''))}
+    }
+    if(stop||fail)break;await enc.flush();await vzdoh();
+    if(window.glc.getContext('webgl2').isContextLost())throw Error('видеокарта отключилась, обнови страницу: готовое сохранено');
+    if(fail)break;const v={kus,dc,m};if(hranit)await polozhi(g,v);else moi.set(g,v);gotov.add(g);if(hranit)try{sessionStorage.removeItem(AVTO+'n')}catch{}
+   }
+   if(fail)throw fail;
+   if(stop){say(hranit?'Остановлено. Готовое сохранено, можно продолжить.':'Остановлено.');return}
+  }
+  say('Собираю видео…');
+  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),fastStart:'in-memory',video:{codec:m,width:1080,height:1920,frameRate:FPS},audio:{codec:'aac',numberOfChannels:2,sampleRate:44100}});
+  let dc0=null;for(let g=0;g<n;g++){const v=moi.get(g)||await voz(g);if(!v)throw Error('пропал кусок '+(g+1)+', нажми «Продолжить»');
+   if(v.dc&&dc0&&String(v.dc.description)!=String(dc0.description))throw Error('куски сняты разными настройками, нажми «Начать заново»');dc0??=v.dc;
+   for(const q of v.kus)mux.addVideoChunkRaw(q.d,q.k,q.t,Math.round(1e6/FPS),q.t==0?{decoderConfig:dc0}:undefined)}
+  await zvuk();for(let i=0;i*AF<vsego/FPS&&i<sound.length;i++)mux.addAudioChunkRaw(sound[i],'key',Math.round(i*AF*1e6),Math.round(AF*1e6),i?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:44100,description:new Uint8Array([0x12,0x10])}});
+  mux.finalize();file={filename:name,data:new Blob([mux.target.buffer],{type:'video/mp4'})};
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file.data);const v=document.createElement('video');v.src=url;v.controls=v.playsInline=true;$('ekran').replaceChildren(v);
+  say('Готово! Посмотри и сохрани.');$('save').hidden=false;const na=sdelano?vremya/sdelano:0;
+  $('itog').hidden=false;$('itog').textContent=(kadr?`Сделано сейчас: ${kadr} кадров\nИз них со свёрнутой страницей: ${vFone}\n`+(na?`Скорость: ${na.toFixed(2)} с на кадр, весь ролик около ${mmss(na*VSEGO)}\n`:''):'')+`Размер: ${(file.data.size/1e6).toFixed(1)} МБ`+(nehran?'\nБраузер не дал сохранять куски, выходить нельзя':'')+(m=='avc'?'':'\nФормат VP9: TikTok может его не принять');
+ }catch(e){oops(e);say('Не получилось. Готовое сохранено, обнови страницу и продолжи.')}
+ finally{try{enc&&enc.state!='closed'&&enc.close()}catch{}try{lock&&await lock.release()}catch{}shum(false);mini.stop();busy=false;$('stop').hidden=true;$('hod').hidden=true;for(const i of['proba','ves'])$(i).disabled=false;knopka()}
+};
+$('proba').onclick=()=>go(150,'pechka-proba.mp4',false);$('ves').onclick=()=>go(VSEGO,'pechka-na-kolesah.mp4',true);$('stop').onclick=()=>{stop=true;budit&&budit()};
+$('zanovo').onclick=async()=>{if($('zanovo').textContent!='Точно стереть готовое?'){$('zanovo').textContent='Точно стереть готовое?';return}await chisti(true);$('zanovo').textContent='Начать заново';say('Стёрто, можно начинать сначала.');knopka()};
+knopka().then(n=>{if(n)say(n<NS?'Готовое на месте. Нажми «Продолжить».':'Все кадры готовы. Нажми «Собрать готовое видео».');let a=0;try{a=sessionStorage.getItem(AVTO);sessionStorage.removeItem(AVTO)}catch{}if(a)$('ves').click()});
+$('save').onclick=async()=>{const d=await window.claude?.use?.('downloads');if(!d){say('Сохранение тут недоступно. Попробуй удержать палец на видео.');return}
+ try{await d.save(file);say('Отправил на сохранение, смотри загрузки.')}catch(e){say('Не сохранилось: '+(e&&(e.message||e.code)||e))}};
+}</script></body></html>
