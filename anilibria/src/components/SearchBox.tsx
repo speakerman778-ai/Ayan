@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { quickSearch, titleOf } from '../lib/api';
+import { allAnime, quickSearch, titleOf } from '../lib/api';
 import { useDebounced, useLoad } from '../lib/hooks';
+import type { Card } from '../lib/store';
 import { Icon } from './Icon';
 import { Poster } from './Poster';
 import { releaseUrl } from './ReleaseCard';
@@ -17,6 +18,8 @@ export function SearchBox() {
   const q = useDebounced(typed, 350);
   const active = open && typed.length > 1;
   const { data, error, retry } = useLoad(active && q.length > 1 ? `s:${q}` : null, (s) => quickSearch(q, s));
+  // Общая база — дополнение: если она молчит, поиск по AniLiberty всё равно работает.
+  const more = useLoad(active && q.length > 1 ? `sa:${q}` : null, (s) => allAnime(new URLSearchParams({ q }).toString(), 1, s));
 
   useEffect(() => setOpen(false), [location]);
   useEffect(() => {
@@ -26,7 +29,12 @@ export function SearchBox() {
   }, []);
 
   const all = `/?q=${encodeURIComponent(typed)}`;
-  const fresh = q === typed ? data : undefined;
+  const settled = more.data || more.error;
+  const found = q === typed && data && (data.length || settled) ? data : undefined;
+  const fresh = found && [
+    ...found.slice(0, 6).map((r) => ({ card: r as Card, has: true })),
+    ...(more.data?.data ?? []).filter((a) => !a.release).slice(0, 5).map((a) => ({ card: a as Card, has: false })),
+  ];
   return (
     <form
       className="search"
@@ -69,13 +77,13 @@ export function SearchBox() {
           ) : (
             <>
               <ul>
-                {fresh.slice(0, 7).map((r) => (
+                {fresh.map(({ card: r, has }) => (
                   <li key={r.id}>
                     <Link to={releaseUrl(r)}>
                       <Poster release={r} />
                       <span>
                         <b>{titleOf(r)}</b>
-                        <small>{[r.name.english, r.year].filter(Boolean).join(' · ')}</small>
+                        <small>{[r.name.english, r.year, !has && 'нет в AniLiberty'].filter(Boolean).join(' · ')}</small>
                       </span>
                     </Link>
                   </li>

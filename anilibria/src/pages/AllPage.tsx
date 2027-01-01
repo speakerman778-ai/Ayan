@@ -1,0 +1,177 @@
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { AnimeCard } from '../components/AnimeCard';
+import { Chips } from '../components/Chips';
+import { Feed } from '../components/Feed';
+import { Icon } from '../components/Icon';
+import { EmptyState } from '../components/States';
+import { allAnime, allFilters, allTotal } from '../lib/api';
+import { useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
+
+const KEYS = ['q', 'sort', 'status', 'types', 'genres', 'from', 'to'] as const;
+type Key = (typeof KEYS)[number];
+const SORTS = [
+  ['', 'Популярное'],
+  ['ranked', 'По рейтингу'],
+  ['aired_on', 'По дате выхода'],
+  ['id_desc', 'Недавно добавленные'],
+];
+const YEARS = Array.from({ length: new Date().getFullYear() - 1959 }, (_, i) => String(new Date().getFullYear() + 1 - i));
+
+const clean = (p: URLSearchParams) => {
+  const out = new URLSearchParams();
+  for (const k of KEYS) if (p.get(k)) out.set(k, p.get(k)!);
+  return out;
+};
+
+export function AllPage() {
+  const [params, setParams] = useSearchParams();
+  const get = (k: Key) => params.get(k) ?? '';
+  const many = (k: Key) => get(k).split(',').filter(Boolean);
+  const [opened, setOpened] = useState(false);
+  const [text, setText] = useState(get('q'));
+  const debounced = useDebounced(text.trim(), 400);
+  const sent = useRef(get('q'));
+  const filters = useLoad(opened ? 'all-filters' : null, allFilters);
+  const total = useLoad('all-total', allTotal);
+  useTitle('Все аниме');
+
+  const apply = (k: Key, change: (now: string) => string) => {
+    const p = clean(new URLSearchParams(window.location.search));
+    p.set(k, change(p.get(k) ?? ''));
+    setParams(clean(p), { replace: true, preventScrollReset: true });
+  };
+  const toggle = (k: Key, v: string) =>
+    apply(k, (now) => {
+      const a = now.split(',').filter(Boolean);
+      return (a.includes(v) ? a.filter((x) => x !== v) : [...a, v]).join();
+    });
+
+  useEffect(() => {
+    if (debounced === sent.current) return;
+    sent.current = debounced;
+    apply('q', () => debounced);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced]);
+  const q = get('q');
+  useEffect(() => {
+    if (q === sent.current) return;
+    sent.current = q;
+    setText(q);
+  }, [q]);
+
+  const query = clean(params).toString();
+  const feed = useFeed(`all?${query}`, (page, signal) => allAnime(query, page, signal));
+  const extra = ['status', 'from', 'to'].filter((k) => get(k as Key)).length + many('types').length + many('genres').length;
+  const num = (n: number) => n.toLocaleString('ru');
+  const reset = () => {
+    setText('');
+    sent.current = '';
+    setParams({}, { replace: true });
+  };
+  const year = (k: 'from' | 'to', label: string) => (
+    <label>
+      {label}
+      <select className="field" value={get(k)} onChange={(e) => apply(k, () => e.target.value)}>
+        <option value="">Любой</option>
+        {YEARS.map((y) => (
+          <option key={y}>{y}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  return (
+    <>
+      <div className="head">
+        <h1>Все аниме</h1>
+        <p aria-live="polite">
+          {!q && !extra && total.data ? (
+            <>
+              В базе: <b>{num(total.data.total)}</b>, загружено {num(feed.items.length)}
+            </>
+          ) : feed.page > 0 ? (
+            `${feed.done ? 'Найдено' : 'Загружено'}: ${num(feed.items.length)}`
+          ) : (
+            'Загружаем…'
+          )}
+        </p>
+      </div>
+      <p className="lead">
+        С пометкой «Смотреть» — есть в озвучке AniLiberty. У остальных здесь описание, трейлер, список озвучек и ссылки на
+        официальные площадки.
+      </p>
+      <div className="tools">
+        <label className="field tools__q">
+          <Icon name="search" size={18} />
+          <input
+            type="search"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Русское или оригинальное название"
+            aria-label="Поиск по всей базе"
+          />
+        </label>
+        <select className="field" aria-label="Сортировка" value={get('sort')} onChange={(e) => apply('sort', () => e.target.value)}>
+          {SORTS.map(([v, l]) => (
+            <option key={v} value={v}>
+              {!v && q ? 'По совпадению' : l}
+            </option>
+          ))}
+        </select>
+        <button className="btn" aria-expanded={opened} onClick={() => setOpened(!opened)}>
+          <Icon name="filter" size={18} /> Фильтры{extra > 0 && ` · ${extra}`}
+        </button>
+        {(q || extra > 0) && (
+          <button className="btn btn--ghost" onClick={reset}>
+            Сбросить
+          </button>
+        )}
+      </div>
+      {opened && (
+        <div className="filters">
+          <div className="filters__row">
+            <label>
+              Статус
+              <select className="field" value={get('status')} onChange={(e) => apply('status', () => e.target.value)}>
+                <option value="">Любой</option>
+                <option value="ongoing">Выходит</option>
+                <option value="released">Завершён</option>
+                <option value="anons">Анонс</option>
+              </select>
+            </label>
+            {year('from', 'Год с')}
+            {year('to', 'по')}
+          </div>
+          {filters.error ? (
+            <p>
+              {filters.error.message}{' '}
+              <button className="link" onClick={filters.retry}>
+                Повторить
+              </button>
+            </p>
+          ) : !filters.data ? (
+            <div className="skeleton filters__wait" />
+          ) : (
+            <>
+              <Chips label="Тип" options={filters.data.types} value={many('types')} onToggle={(v) => toggle('types', v)} />
+              <Chips label="Жанры и темы" options={filters.data.genres} value={many('genres')} onToggle={(v) => toggle('genres', v)} />
+            </>
+          )}
+        </div>
+      )}
+      <Feed
+        feed={feed}
+        render={(a) => <AnimeCard key={a.id} anime={a} />}
+        empty={
+          <EmptyState title="Ничего не нашлось">
+            <p>Попробуйте другое написание или уберите часть фильтров.</p>
+            <button className="btn btn--accent" onClick={reset}>
+              Показать все аниме
+            </button>
+          </EmptyState>
+        }
+      />
+    </>
+  );
+}

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AnimeCard } from '../components/AnimeCard';
+import { Chips } from '../components/Chips';
 import { Feed } from '../components/Feed';
 import { Icon } from '../components/Icon';
 import { ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState } from '../components/States';
-import { DEFAULT_SORT, SORTS, catalog, references, type Filters } from '../lib/api';
+import { DEFAULT_SORT, SORTS, allAnime, catalog, references, type Filters } from '../lib/api';
 import { useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
 import { useHistory } from '../lib/store';
 
@@ -32,31 +34,6 @@ function writeFilters(f: Filters): URLSearchParams {
     if (s && !(k === 'sort' && s === DEFAULT_SORT)) p.set(k, s);
   }
   return p;
-}
-
-function Chips({
-  label,
-  options,
-  value,
-  onToggle,
-}: {
-  label: string;
-  options: { id: string; name: string }[];
-  value: string[];
-  onToggle: (id: string) => void;
-}) {
-  return (
-    <fieldset className="chips">
-      <legend>{label}</legend>
-      <div>
-        {options.map((o) => (
-          <button type="button" key={o.id} aria-pressed={value.includes(o.id)} onClick={() => onToggle(o.id)}>
-            {o.name}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
 }
 
 export function CatalogPage() {
@@ -252,13 +229,34 @@ export function CatalogPage() {
         )}
         empty={
           <EmptyState title="Ничего не нашлось">
-            <p>Попробуйте другое написание или уберите часть фильтров.</p>
+            <p>В AniLiberty такого нет. Попробуйте другое написание или уберите часть фильтров.</p>
             <button className="btn btn--accent" onClick={reset}>
               Показать весь каталог
             </button>
           </EmptyState>
         }
       />
+      {f.q.length > 1 && (feed.done || feed.error) && <MoreFromAll q={f.q} />}
     </>
+  );
+}
+
+/** Под результатами поиска: то же название в общей базе, чего нет в AniLiberty. */
+function MoreFromAll({ q }: { q: string }) {
+  const { data } = useLoad(`more:${q}`, (s) => allAnime(new URLSearchParams({ q }).toString(), 1, s));
+  const items = data?.data.filter((a) => !a.release).slice(0, 12) ?? [];
+  if (!items.length) return null;
+  return (
+    <section className="more">
+      <div className="strip__head">
+        <h2>Ещё в разделе «Все аниме»</h2>
+        <Link to={`/all?q=${encodeURIComponent(q)}`}>Показать все</Link>
+      </div>
+      <div className="grid">
+        {items.map((a) => (
+          <AnimeCard key={a.id} anime={a} />
+        ))}
+      </div>
+    </section>
   );
 }

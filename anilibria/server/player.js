@@ -1,0 +1,47 @@
+// Второй источник видео. Сайт не знает ни об одном конкретном плеере:
+// адрес задаёт владелец через переменные окружения (см. README).
+//   PLAYER_ENDPOINT — ваш бэкенд, который возвращает { "sources": [...] }
+//   PLAYER_URL      — шаблон адреса с {id}, {shikimori} и {episode}
+
+const isHttps = (v) => {
+  try {
+    return new URL(v).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+/** Пропускаем только то, что можно безопасно поставить в iframe. */
+export function cleanSources(json) {
+  const list = Array.isArray(json?.sources) ? json.sources : [];
+  return list
+    .filter((s) => s && s.kind === 'iframe' && isHttps(s.url))
+    .slice(0, 50)
+    .map((s, i) => ({
+      kind: 'iframe',
+      id: String(s.id ?? i).slice(0, 100),
+      title: String(s.title || `Источник ${i + 1}`).slice(0, 100),
+      url: s.url,
+    }));
+}
+
+export async function playerSources({ id, shikimori, episode }, env = process.env) {
+  if (env.PLAYER_ENDPOINT) {
+    const url = new URL(env.PLAYER_ENDPOINT);
+    url.searchParams.set('id', id);
+    if (shikimori) url.searchParams.set('shikimori', shikimori);
+    if (episode) url.searchParams.set('episode', episode);
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    if (res.status === 404) return { configured: true, sources: [] };
+    if (!res.ok) throw new Error(`Источник плеера ответил ${res.status}`);
+    return { configured: true, sources: cleanSources(await res.json()) };
+  }
+  if (env.PLAYER_URL) {
+    const values = { id, shikimori, episode };
+    // Если шаблону нужен id, которого у тайтла нет, источника для него нет.
+    if (/\{shikimori\}/.test(env.PLAYER_URL) && !shikimori) return { configured: true, sources: [] };
+    const url = env.PLAYER_URL.replace(/\{(id|shikimori|episode)\}/g, (_, k) => encodeURIComponent(values[k] || ''));
+    return { configured: true, sources: cleanSources({ sources: [{ kind: 'iframe', id: 'default', title: env.PLAYER_TITLE || 'Внешний плеер', url }] }) };
+  }
+  return { configured: false, sources: [] };
+}

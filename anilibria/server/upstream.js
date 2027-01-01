@@ -87,7 +87,7 @@ class UpstreamError extends Error {
 }
 
 /** Все релизы, подходящие под фильтры: проходит каждую страницу каталога. */
-function collectAll(query) {
+export function collectAll(query) {
   const key = new URLSearchParams(query);
   key.sort();
   return cached('all:' + key, 15 * 60_000, async () => {

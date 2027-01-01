@@ -46,8 +46,9 @@ function createStore<T extends object>(key: string, empty: T) {
 export type Card = Pick<
   Release,
   'id' | 'alias' | 'name' | 'type' | 'year' | 'poster' | 'is_ongoing' | 'age_rating' | 'episodes_total'
->;
-const toCard = (r: Release): Card => ({
+> & { /** Номер в общей базе, если релиза нет в AniLiberty. */ shiki?: number };
+const toCard = (r: Card): Card => ({
+  ...(r.shiki ? { shiki: r.shiki } : {}),
   id: r.id,
   alias: r.alias,
   name: r.name,
@@ -100,15 +101,15 @@ export const getSettings = settings.get;
 export const saveSettings = (patch: Settings) => settings.set({ ...settings.get(), ...patch });
 export const getProgress = (episodeId: string): Progress | undefined => progress.get()[episodeId];
 
-function updateLibrary(r: Release, patch: Partial<LibraryEntry>) {
+function updateLibrary(r: Card, patch: Partial<LibraryEntry>) {
   const all = { ...library.get() };
   const next = { favorite: false, status: null, ...all[r.id], ...patch, card: toCard(r), at: Date.now() };
   if (next.favorite || next.status) all[r.id] = next;
   else delete all[r.id];
   library.set(all);
 }
-export const toggleFavorite = (r: Release) => updateLibrary(r, { favorite: !library.get()[r.id]?.favorite });
-export const toggleStatus = (r: Release, s: 'watching' | 'planned') =>
+export const toggleFavorite = (r: Card) => updateLibrary(r, { favorite: !library.get()[r.id]?.favorite });
+export const toggleStatus = (r: Card, s: 'watching' | 'planned') =>
   updateLibrary(r, { status: library.get()[r.id]?.status === s ? null : s });
 
 const HISTORY_LIMIT = 300;

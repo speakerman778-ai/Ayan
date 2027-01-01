@@ -7,11 +7,13 @@ import { Icon } from './components/Icon';
 import { SearchBox } from './components/SearchBox';
 import { EmptyState } from './components/States';
 import { useScrollMemory } from './lib/hooks';
+import { AllPage } from './pages/AllPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { UpdatesPage } from './pages/UpdatesPage';
 
 const ReleasePage = lazy(() => import('./pages/ReleasePage'));
+const AnimePage = lazy(() => import('./pages/AnimePage'));
 
 function App() {
   useScrollMemory();
@@ -27,6 +29,9 @@ function App() {
             <NavLink to="/" end>
               <Icon name="grid" /> Каталог
             </NavLink>
+            <NavLink to="/all">
+              <Icon name="search" /> Все аниме
+            </NavLink>
             <NavLink to="/updates">
               <Icon name="calendar" /> Обновления
             </NavLink>
@@ -41,6 +46,8 @@ function App() {
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<CatalogPage />} />
+            <Route path="/all" element={<AllPage />} />
+            <Route path="/anime/:id" element={<AnimePage />} />
             <Route path="/updates" element={<UpdatesPage />} />
             <Route path="/my" element={<LibraryPage />} />
             <Route path="/release/:id" element={<ReleasePage />} />

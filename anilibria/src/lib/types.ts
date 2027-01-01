@@ -27,7 +27,7 @@ export interface Release {
   season?: Ref | null;
   poster?: Picture | null;
   rating?: { average: number | null; votes: number } | null;
-  shikimori?: { url: string; rating: number | null } | null;
+  shikimori?: { id?: number | null; url: string; rating: number | null } | null;
   mal?: { url: string; rating: number | null } | null;
   is_ongoing?: boolean;
   is_in_production?: boolean;
@@ -91,5 +91,26 @@ export interface ScheduleItem {
 
 export interface Page<T> {
   data: T[];
-  meta: { pagination: { total: number; current_page: number; total_pages: number } };
+  meta: { pagination: { total: number | null; current_page: number; total_pages: number } };
+}
+
+/** Аниме из общей базы (`/api/all`). У таких id отрицательный, настоящий номер лежит в shiki. */
+export interface Anime extends Pick<Release, 'id' | 'alias' | 'name' | 'type' | 'year' | 'poster' | 'is_ongoing' | 'age_rating' | 'episodes_total'> {
+  shiki: number;
+  status: 'anons' | 'ongoing' | 'released';
+  score: number | null;
+  /** Тот же тайтл в AniLiberty, если он там есть. */
+  release: { id: number; alias: string } | null;
+}
+
+export interface AnimeFull extends Anime {
+  url: string;
+  duration: number | null;
+  description: string;
+  genres: { id: string; name: string }[];
+  dubs: string[];
+  subs: string[];
+  watch: { name: string; url: string }[];
+  trailer: string | null;
+  related: { relation: string | null; anime: Anime }[];
 }

@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { ReleaseDubs } from '../components/Dubs';
+import { LibraryButtons } from '../components/LibraryButtons';
 import { Player, clock } from '../components/Player';
 import { Poster } from '../components/Poster';
 import { ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState, ErrorState } from '../components/States';
+import { LIBERTY, VideoPlayer } from '../components/VideoPlayer';
 import { ApiError, franchises, picture, release as loadRelease, titleOf } from '../lib/api';
 import { useLoad, useTitle } from '../lib/hooks';
-import { setWatched, toggleFavorite, toggleStatus, useHistory, useLibrary, useProgress } from '../lib/store';
+import { setWatched, useHistory, useProgress } from '../lib/store';
 import type { Episode, Release, ReleaseFull } from '../lib/types';
 
 export default function ReleasePage() {
@@ -25,11 +28,11 @@ export default function ReleasePage() {
     );
   }
   if (error) return <ErrorState error={error} onRetry={retry} />;
-  if (!data) return <Skeleton />;
+  if (!data) return <ReleaseSkeleton />;
   return <Loaded key={data.id} release={data} />;
 }
 
-function Skeleton() {
+export function ReleaseSkeleton() {
   return (
     <div className="release" aria-busy="true">
       <div className="release__poster">
@@ -54,7 +57,6 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
     () => (r.episodes ?? []).toSorted((a, b) => (a.sort_order ?? a.ordinal) - (b.sort_order ?? b.ordinal)),
     [r],
   );
-  const saved = useLibrary()[r.id];
   const names = [...new Set([r.name.english, r.name.alternative])].filter((n) => n && n !== titleOf(r));
   const scores = [
     { name: 'AniLiberty', value: r.rating?.average },
@@ -91,15 +93,7 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
             ))}
         </p>
         <div className="release__actions">
-          <button className="btn" aria-pressed={!!saved?.favorite} onClick={() => toggleFavorite(r)}>
-            <Icon name="heart" size={18} fill={saved?.favorite} /> {saved?.favorite ? 'В избранном' : 'В избранное'}
-          </button>
-          <button className="btn" aria-pressed={saved?.status === 'watching'} onClick={() => toggleStatus(r, 'watching')}>
-            Смотрю
-          </button>
-          <button className="btn" aria-pressed={saved?.status === 'planned'} onClick={() => toggleStatus(r, 'planned')}>
-            {saved?.status === 'planned' ? 'В планах' : 'В планы'}
-          </button>
+          <LibraryButtons release={r} />
         </div>
         {r.notification && <p className="notice">{r.notification}</p>}
         <p className="release__text">{r.description?.trim() || 'Описания пока нет.'}</p>
@@ -126,16 +120,23 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
       {episodes.length ? (
         <Watch release={r} episodes={episodes} />
       ) : (
-        <div className="watch">
-          <div className="player player--none">
-            <p>
-              {r.is_blocked_by_geo || r.is_blocked_by_copyrights
-                ? 'AniLiberty закрыла просмотр этого релиза в вашем регионе или по требованию правообладателя.'
-                : 'Серий пока нет. Они появятся здесь сразу после выхода озвучки.'}
-            </p>
-          </div>
+        <div className="watch watch--one">
+          <VideoPlayer
+            query={{ id: String(r.id), shikimori: r.shikimori?.id ?? undefined, episode: 1 }}
+            own={[LIBERTY]}
+            hls={
+              <div className="player player--none">
+                <p>
+                  {r.is_blocked_by_geo || r.is_blocked_by_copyrights
+                    ? 'AniLiberty закрыла просмотр этого релиза в вашем регионе или по требованию правообладателя.'
+                    : 'Серий пока нет. Они появятся здесь сразу после выхода озвучки.'}
+                </p>
+              </div>
+            }
+          />
         </div>
       )}
+      {r.shikimori?.id && <ReleaseDubs shiki={r.shikimori.id} />}
       <Related release={r} />
     </div>
   );
@@ -171,7 +172,13 @@ function Watch({ release: r, episodes }: { release: ReleaseFull; episodes: Episo
   return (
     <div className="watch">
       <div>
-        <Player release={r} episode={episode} prev={episodes[index - 1]} next={episodes[index + 1]} onSelect={select} />
+        <VideoPlayer
+          query={{ id: String(r.id), shikimori: r.shikimori?.id ?? undefined, episode: episode.ordinal }}
+          own={[LIBERTY]}
+          hls={
+            <Player release={r} episode={episode} prev={episodes[index - 1]} next={episodes[index + 1]} onSelect={select} />
+          }
+        />
         <p className="watch__now">
           <b>{episode.ordinal} серия</b>
           {episode.name && ` · ${episode.name}`}

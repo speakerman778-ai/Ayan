@@ -1,5 +1,7 @@
 import express from 'express';
 import compression from 'compression';
+import { playerSources } from './player.js';
+import { allAnime, allFilters, oneAnime, totalAnime } from './shikimori.js';
 import { LOCAL_SORTS, fetchMirrored, getJson, sortedCatalog } from './upstream.js';
 
 // Наружу открыты только публичные чтения, нужные сайту: это не открытый прокси.
@@ -33,6 +35,28 @@ export function createApp() {
     } catch (e) {
       fail(res, e);
     }
+  });
+
+  const json = (load) => async (req, res) => {
+    try {
+      const data = await load(req);
+      if (data) res.json(data);
+      else res.status(404).json({ message: 'Не найдено' });
+    } catch (e) {
+      console.error(e.message);
+      res.status(502).json({ message: 'Источник данных сейчас не отвечает' });
+    }
+  };
+  app.get('/api/all', json((req) => allAnime(req.query)));
+  app.get('/api/all/total', json(totalAnime));
+  app.get('/api/all/filters', json(allFilters));
+  app.get('/api/all/:id', json((req) => (/^\d{1,9}$/.test(req.params.id) ? oneAnime(req.params.id) : null)));
+
+  app.get('/api/player', (req, res) => {
+    const q = (k, re) => (re.test(String(req.query[k] ?? '')) ? String(req.query[k]) : '');
+    const id = q('id', /^s?\d{1,9}$/);
+    if (!id) return res.status(400).json({ message: 'Нужен id' });
+    return json(() => playerSources({ id, shikimori: q('shikimori', /^\d{1,9}$/), episode: q('episode', /^\d{1,5}(\.\d+)?$/) }))(req, res);
   });
 
   app.get('/api/v1/{*path}', async (req, res) => {

@@ -1,4 +1,5 @@
-import type { Franchise, Genre, LatestRelease, Page, Picture, Ref, Release, ReleaseFull, ScheduleItem } from './types';
+import type { PlayerQuery, PlayerResponse } from './videoSource';
+import type { Anime, AnimeFull, Franchise, Genre, LatestRelease, Page, Picture, Ref, Release, ReleaseFull, ScheduleItem } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -20,10 +21,10 @@ async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
   if (!res.ok) {
     throw new ApiError(
       res.status === 404
-        ? 'Такой страницы в базе AniLiberty нет.'
+        ? 'Такой страницы в базе нет.'
         : res.status === 429
           ? 'Слишком много запросов подряд. Подождите минуту.'
-          : `Серверы AniLiberty сейчас не отвечают (код ${res.status}).`,
+          : `Сервер с данными сейчас не отвечает (код ${res.status}).`,
       res.status,
     );
   }
@@ -98,6 +99,20 @@ export const franchises = (id: number, signal?: AbortSignal) =>
 export const latest = (page: number, signal?: AbortSignal) =>
   get<Page<LatestRelease>>(`${V1}/anime/releases/latest?page=${page}&limit=${PAGE_SIZE}`, signal);
 export const scheduleWeek = (signal?: AbortSignal) => get<ScheduleItem[]>(`${V1}/anime/schedule/week`, signal);
+
+export const allAnime = (query: string, page: number, signal?: AbortSignal) =>
+  get<Page<Anime>>(`/api/all?${query}${query && '&'}page=${page}`, signal);
+export const allOne = (id: string | number, signal?: AbortSignal) =>
+  get<AnimeFull>(`/api/all/${encodeURIComponent(id)}`, signal);
+export const allTotal = (signal?: AbortSignal) => get<{ total: number }>('/api/all/total', signal);
+export const allFilters = (signal?: AbortSignal) =>
+  get<Record<'genres' | 'types', { id: string; name: string }[]>>('/api/all/filters', signal);
+export function playerSources(q: PlayerQuery, signal?: AbortSignal) {
+  const p = new URLSearchParams({ id: q.id });
+  if (q.shikimori) p.set('shikimori', String(q.shikimori));
+  if (q.episode !== undefined) p.set('episode', String(q.episode));
+  return get<PlayerResponse>(`/api/player?${p}`, signal);
+}
 
 export function picture(p: Picture | null | undefined, size: 'preview' | 'thumbnail'): string | null {
   return p?.optimized?.[size] || p?.[size] || p?.optimized?.src || p?.src || null;
