@@ -1,0 +1,6 @@
+// Страница кадра: сцена, сверху субтитры. frame(t) рисует кадр, shot(t) отдаёт JPEG
+import {createFilm} from './film.js'; import {drawHud} from './hud.js'; import {DUR} from './vremya.js';
+let film, out, ctx, gl; const SC = window.SCALE || 1; window.DUR = DUR;
+window.init = async () => { await document.fonts.load('900 40px Inter', 'Ёж'); gl = document.getElementById('c') || document.createElement('canvas'); window.glc = gl; out = window.out = document.createElement('canvas'); out.width = 1080 * SC; out.height = 1920 * SC; ctx = out.getContext('2d', {alpha: false}); film = await createFilm(gl, SC); window.film = film; window.ok = 1; };
+window.frame = (t) => { film.update(t); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(gl, 0, 0); ctx.scale(SC, SC); drawHud(ctx, t); };
+window.shot = async (t, k = .92) => { const T0 = performance.now(); window.frame(t); const C = film.C; if (window.DBGK) console.warn(t, 'хват', JSON.stringify(C.miss), 'тр', film.r.info.render.triangles, 'выз', film.r.info.render.calls, Math.round(performance.now() - T0), 'мс', 'gl', film.r.getContext().getError()); const b = await new Promise((ok) => out.toBlob(ok, 'image/jpeg', k)), u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
