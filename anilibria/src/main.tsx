@@ -31,10 +31,10 @@ function App() {
           </Link>
           <nav className="nav" aria-label="Разделы">
             <NavLink to="/" end>
-              <Icon name="grid" /> Каталог
+              <Icon name="grid" /> Все аниме
             </NavLink>
-            <NavLink to="/all">
-              <Icon name="search" /> Все аниме
+            <NavLink to="/catalog">
+              <Icon name="search" /> AniLiberty
             </NavLink>
             <NavLink to="/updates">
               <Icon name="calendar" /> Обновления
@@ -49,8 +49,9 @@ function App() {
       <main>
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<CatalogPage />} />
+            <Route path="/" element={<AllPage />} />
             <Route path="/all" element={<AllPage />} />
+            <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/anime/:id" element={<AnimePage />} />
             <Route path="/vost/:id" element={<VostPage />} />
             <Route path="/updates" element={<UpdatesPage />} />

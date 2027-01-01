@@ -73,6 +73,11 @@ AniLiberty отдаёт до 1080p, AnimeVost до 720p. Пункты «апск
 Видео хранится кусками в IndexedDB (`src/lib/downloads.ts`), сам сайт открывает Service Worker (`src/sw.js`).
 Service Worker и установка на экран «Домой» работают только по `https` или на `localhost`.
 
+## Совпадения с AnimeVost
+
+`server/match.js` узнаёт тайтл по названию, году, сезону и длине. Склеенные сезоны и другие переводы, которые правилом
+не поймать, записаны в `server/vostParts.js`: номер Shikimori → номер AnimeVost и серии.
+
 ## Сайт без сервера
 
 `npm run build:static` собирает в папку `/anime` версию, где вся логика работает в браузере: её можно положить

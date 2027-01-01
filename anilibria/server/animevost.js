@@ -1,8 +1,9 @@
 // AnimeVost: второй источник видео. Серии лежат обычными MP4 (720p и 480p).
 import { UA, env, inBrowser, snapshot } from './env.js';
-import { bestMatch, key } from './match.js';
-import { findShiki, shikiFacts } from './shikimori.js';
+import { bestMatch, key, shelf } from './match.js';
+import { EXTRA, findShiki, libertyHas, shikiFacts } from './shikimori.js';
 import { cached } from './upstream.js';
+import { PARTS } from './vostParts.js';
 
 const BASE = (env.ANIMEVOST_URL || 'https://api.animevost.org/v1').replace(/\/+$/, '');
 export const PAGE = 40; // больше API не отдаёт
@@ -50,6 +51,7 @@ function toCandidate(r) {
   return {
     id: r.id,
     names: [t.romaji || t.russian],
+    russian: t.russian,
     year: Number.parseInt(r.year, 10) || null,
     episodes: t.episodes,
     movie: /фильм/i.test(r.type || '') && !/коротк/i.test(r.type || ''),
@@ -73,13 +75,14 @@ const toCard = (r) => {
 
 const lastPage = (page) => cached(`vost-last:${page}`, 5 * 60_000, () => call(`last?page=${page}&quantity=${PAGE}`));
 
-/** Лента свежих релизов; дальше по страницам — весь каталог AnimeVost. */
+/** Лента свежих релизов, дальше по страницам весь каталог AnimeVost. Тайтлы, которые уже есть в AniLiberty, пропускаем. */
 export async function vostLast(query) {
   const page = Math.min(1000, Math.max(1, Number.parseInt(query.page, 10) || 1));
-  const json = await lastPage(page);
+  // Без указателя AniLiberty лента важнее, чем отсутствие повторов.
+  const [json, has] = await Promise.all([lastPage(page), libertyHas().catch(() => () => false)]);
   const total = json?.state?.count ?? 0;
   return {
-    data: (json?.data ?? []).map(toCard),
+    data: (json?.data ?? []).filter((r) => !has(toCandidate(r))).map(toCard),
     meta: { pagination: { total, current_page: page, total_pages: Math.max(1, Math.ceil(total / PAGE)) } },
   };
 }
@@ -117,9 +120,14 @@ const search = (name) =>
 
 /** Релиз AnimeVost по номеру Shikimori: ищем по названию и сверяем год, сезон и серии. */
 async function lookup(shiki) {
+  const part = PARTS[shiki];
+  if (part) {
+    const r = (await call('info', { id: part[0] }))?.data?.[0];
+    if (r) return { id: part[0], title: r.title, from: part[1], to: part[2] };
+  }
   const a = await shikiFacts(shiki);
   if (!a) return null;
-  const known = () => bestMatch(a, a.names.flatMap((n) => index.get(key(n)) ?? []));
+  const known = () => bestMatch(a, candidates(a));
   // В браузере указатель уже готов, а на «ничего не найдено» AnimeVost отвечает ошибкой CORS.
   if (inBrowser) {
     await warmVost();
@@ -141,7 +149,9 @@ async function lookup(shiki) {
 export async function vostFor(shiki) {
   const hit = await cached(`vost-for:${shiki}`, HOUR, () => lookup(shiki));
   if (!hit) return { found: false, episodes: [] };
-  const episodes = await playlist(hit.id);
+  let episodes = await playlist(hit.id);
+  // Часть склеенного сезона показываем с первой серии, как отдельный тайтл.
+  if (hit.from) episodes = episodes.filter((e) => e.ordinal >= hit.from && e.ordinal <= hit.to).map((e) => ({ ...e, ordinal: e.ordinal - hit.from + 1 }));
   return { found: episodes.length > 0, title: hit.title, episodes };
 }
 
@@ -159,6 +169,7 @@ export const vostOne = (id) =>
 // Указатель «что есть в AnimeVost» для пометок в списках. Собирается в фоне,
 // списки его не ждут: пока он не готов, пометок просто нет.
 let index = new Map();
+const candidates = (a) => [...a.names.map(key), key(a.russian), shelf(a)].flatMap((k) => (k && index.get(k)) || []);
 let indexAt = 0;
 let building = null;
 async function build() {
@@ -167,9 +178,9 @@ async function build() {
   const next = new Map();
   const seen = new Set();
   const put = (c) => {
-    const k = key(c.names[0]);
-    if (k && !seen.has(c.id)) next.set(k, [...(next.get(k) ?? []), c]);
+    if (seen.has(c.id)) return;
     seen.add(c.id);
+    for (const k of new Set([key(c.names[0]), key(c.russian), shelf(c)])) if (k) next.set(k, [...(next.get(k) ?? []), c]);
   };
   const add = (json) => (json?.data ?? []).forEach((r) => put({ ...toCandidate(r), title: r.title }));
   add(first);
@@ -200,9 +211,10 @@ export function warmVost() {
   return building;
 }
 /** Всё содержимое указателя: для сборки без сервера. */
-export const vostIndex = () => [...index.values()].flat();
+export const vostIndex = () => [...new Set([...index.values()].flat())];
 export const inVost = (card) => {
+  if (PARTS[card.shiki]) return true;
   const names = [card.name.english, card.name.alternative].filter(Boolean);
-  const target = { names, year: card.year, episodes: card.episodes_total, movie: card.type?.value === 'movie' };
-  return !!bestMatch(target, names.flatMap((n) => index.get(key(n)) ?? []));
+  const target = { names, russian: card.name.main, year: card.year, episodes: card.episodes_total, movie: card.type?.value === 'movie', extra: EXTRA.has(card.type?.value) };
+  return !!bestMatch(target, candidates(target));
 };

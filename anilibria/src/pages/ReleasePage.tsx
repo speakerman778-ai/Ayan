@@ -98,7 +98,7 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
         {!!r.genres?.length && (
           <p className="release__genres">
             {r.genres.map((g) => (
-              <Link key={g.id} to={`/?genres=${g.id}`}>
+              <Link key={g.id} to={`/catalog?genres=${g.id}`}>
                 {g.name}
               </Link>
             ))}

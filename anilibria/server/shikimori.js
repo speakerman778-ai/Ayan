@@ -1,7 +1,7 @@
 // Общая база аниме (Shikimori): русские названия, озвучки, трейлеры, легальные площадки.
 import { UA, env, snapshot } from './env.js';
 import { spareList, spareOne } from './fallback.js';
-import { bestMatch, key } from './match.js';
+import { bestMatch, key, shelf } from './match.js';
 import { cached, collectAll, getJson } from './upstream.js';
 
 const BASE = (env.SHIKIMORI_URL || 'https://shikimori.io').replace(/\/+$/, '');
@@ -63,6 +63,8 @@ const WATCH = {
   crunchyroll: 'Crunchyroll', netflix: 'Netflix', amazon: 'Prime Video', hidive: 'HIDIVE', hulu: 'Hulu',
 };
 
+export const EXTRA = new Set(['ova', 'special', 'tv_special']);
+
 const CARD = 'id russian name english kind score status episodes episodesAired airedOn{year} rating poster{mainUrl main2xUrl}';
 
 /** Из релиза AniLiberty — только приметы для поиска. */
@@ -70,6 +72,7 @@ export const toItem = (r) => ({
   id: r.id,
   alias: r.alias,
   names: [r.name?.english, r.name?.alternative].filter(Boolean),
+  russian: r.name?.main,
   year: r.year,
   episodes: r.episodes_total,
   movie: r.type?.value === 'MOVIE',
@@ -94,10 +97,16 @@ const libertyIndex = () =>
     const push = (map, k, v) => map.set(k, [...(map.get(k) ?? []), v]);
     for (const item of list) {
       if (item.shiki) push(byId, String(item.shiki), item);
-      for (const k of new Set(item.names.map(key))) if (k) push(byName, k, item);
+      for (const k of new Set([...item.names.map(key), key(item.russian), shelf(item)])) if (k) push(byName, k, item);
     }
     return { byId, byName };
   });
+
+/** Проверка «этот релиз другой базы уже есть в AniLiberty». */
+export async function libertyHas() {
+  const { byName } = await libertyIndex();
+  return (c) => !!bestMatch(c, [...c.names.map(key), key(c.russian), shelf(c)].flatMap((k) => (k && byName.get(k)) || []));
+}
 
 /** Номеру верим, только если сходится год: в AniLiberty есть ссылки на другую версию тайтла. */
 function inLiberty(a, { byId, byName }) {
@@ -105,8 +114,8 @@ function inLiberty(a, { byId, byName }) {
   const hit =
     (byId.get(String(a.id)) ?? []).find((r) => !year || !r.year || Math.abs(r.year - year) <= 1) ??
     bestMatch(
-      { names: [a.name], year, episodes: a.episodes || a.episodesAired, movie: a.kind === 'movie' },
-      byName.get(key(a.name)) ?? [],
+      { names: [a.name], russian: a.russian, year, episodes: a.episodes || a.episodesAired, movie: a.kind === 'movie', extra: EXTRA.has(a.kind) },
+      [a.name, a.russian].flatMap((n) => (key(n) && byName.get(key(n))) || []),
     );
   return hit ? { id: hit.id, alias: hit.alias } : null;
 }
@@ -249,20 +258,23 @@ export async function shikiFacts(id) {
     year: a.year,
     episodes: a.episodes_total,
     movie: a.type.value === 'movie',
+    extra: EXTRA.has(a.type.value),
   };
 }
 
 /** Обратный поиск: номер Shikimori по приметам релиза из другой базы. */
 export async function findShiki(c) {
-  const { animes } = await gql(`{animes(limit:20,censored:true,search:${str(c.names[0].slice(0, 100))}){id name english synonyms kind episodes episodesAired airedOn{year}}}`);
+  const { animes } = await gql(`{animes(limit:20,censored:true,search:${str(c.names[0].slice(0, 100))}){id russian name english synonyms kind episodes episodesAired airedOn{year}}}`);
   const hit = bestMatch(
     c,
     animes.map((a) => ({
       id: Number(a.id),
       names: [a.name, a.english, ...a.synonyms].filter(Boolean),
+      russian: a.russian,
       year: a.airedOn?.year,
       episodes: a.episodes || a.episodesAired,
       movie: a.kind === 'movie',
+      extra: EXTRA.has(a.kind),
     })),
   );
   return hit?.id ?? null;

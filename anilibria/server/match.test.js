@@ -43,3 +43,17 @@ test('разбор названия и серий AnimeVost', () => {
   assert.equal(e[0].hls_480, 'https://v.example/2.mp4');
   assert.deepEqual(e[0].opening, { start: 1, stop: 90 });
 });
+
+test('разные написания и переводы одного сезона', () => {
+  const r = (russian, name, year, episodes) => ({ ...c(name, name, year, episodes), russian });
+  const ok = (a, b) => bestMatch(a, [b])?.id === b.id;
+  assert.ok(ok(r('Баскетбол Куроко 2', 'Kuroko no Basket 2nd Season', 2013, 25), r('Баскетбол Куроко (второй сезон)', 'Kuroko no Basuke 2', 2013, 25)));
+  assert.ok(ok(r('Азбука цветов', 'Hanasaku Iroha', 2011, 26), r('Другой перевод', 'Hana-Saku Iroha', 2011, 26)));
+  // «Кагуя»: названия сезонов отличаются одним знаком вопроса.
+  const kaguya = 'Kaguya-sama wa Kokurasetai? Tensai-tachi no Renai Zunousen';
+  assert.ok(!ok(r('Госпожа Кагуя', kaguya.replace('?', ':'), 2019, 12), r('Госпожа Кагуя (второй сезон)', kaguya, 2020, 12)));
+  assert.ok(!ok({ ...r('Норагами OAD', 'Noragami OVA', 2014, 2), extra: true }, r('Норагами', 'Noragami', 2014, 12)));
+  assert.ok(!ok(r('Мы не можем учиться! 2', 'Bokutachi wa Benkyou ga Dekinai!', 2019, 13), r('Мы не можем учиться!', 'Bokutachi wa Benkyou ga Dekinai', 2019, 13)));
+  assert.ok(ok(r('Семья шпиона', 'Spy x Family', 2022, 12), r('Семья шпиона', 'Spy x Family', 2022, 25)));
+  assert.ok(!ok(r('Корзинка фруктов', 'Fruits Basket', 2001, 26), r('Корзинка фруктов', 'Fruits Basket', 2019, 25)));
+});
