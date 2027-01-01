@@ -76,8 +76,13 @@ export default function AnimePage() {
             </span>
           )}
           <a className="link" href={a.url} target="_blank" rel="noreferrer">
-            Страница на {a.source}
+            Страница на {a.source === 'Shikimori' ? 'Шикимори' : a.source}
           </a>
+          {a.source !== 'Shikimori' && (
+            <a className="link" href={`https://shikimori.io/animes/${a.shiki}`} target="_blank" rel="noreferrer">
+              Страница на Шикимори
+            </a>
+          )}
         </p>
       </div>
       <WatchSection

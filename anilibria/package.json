@@ -10,6 +10,7 @@
     "dev": "node server/index.js --dev",
     "build": "tsc --noEmit && vite build",
     "build:static": "tsc --noEmit && vite build --mode static --outDir ../anime --emptyOutDir && node server/snapshot.js ../anime/data.json",
+    "links": "node server/links.build.js",
     "start": "node server/index.js",
     "test": "node --test"
   },

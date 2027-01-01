@@ -5,6 +5,7 @@ import compression from 'compression';
 import { inVost, vostFor, vostLast, vostOne, warmVost } from './animevost.js';
 import { playerSources } from './player.js';
 import { allAnime, allFilters, oneAnime, totalAnime } from './shikimori.js';
+import { vostForRelease, watchFilters, watchList } from './watch.js';
 import { LOCAL_SORTS, fetchMirrored, getJson, sortedCatalog } from './upstream.js';
 
 // Наружу открыты только публичные чтения, нужные сайту: это не открытый прокси.
@@ -55,13 +56,15 @@ export function createApp() {
     const page = await allAnime(req.query);
     return { ...page, data: page.data.map((a) => ({ ...a, on_vost: inVost(a) })) };
   }));
+  app.get('/api/watch', json((req) => watchList(req.query)));
+  app.get('/api/watch/filters', json(watchFilters));
   app.get('/api/all/total', json(totalAnime));
   app.get('/api/all/filters', json(allFilters));
   app.get('/api/all/:id', json((req) => (/^\d{1,9}$/.test(req.params.id) ? oneAnime(req.params.id) : null)));
 
   const number = (v) => /^\d{1,9}$/.test(v ?? '');
   app.get('/api/vost/last', json((req) => vostLast(req.query)));
-  app.get('/api/vost/find', json((req) => (number(req.query.shikimori) ? vostFor(req.query.shikimori) : null)));
+  app.get('/api/vost/find', json((req) => number(req.query.release) ? vostForRelease(req.query.release) : number(req.query.shikimori) ? vostFor(req.query.shikimori) : null));
   app.get('/api/vost/:id', json((req) => (number(req.params.id) ? vostOne(req.params.id) : null)));
 
   app.get('/api/player', (req, res) => {

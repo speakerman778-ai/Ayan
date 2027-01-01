@@ -113,6 +113,13 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
             ))}
           </p>
         )}
+        {shiki && (
+          <p>
+            <a className="link" href={`https://shikimori.io/animes/${shiki}`} target="_blank" rel="noreferrer">
+              Страница на Шикимори
+            </a>
+          </p>
+        )}
         {voices.length > 0 && <p className="muted">Озвучка: {voices.join(', ')}</p>}
       </div>
       <WatchSection

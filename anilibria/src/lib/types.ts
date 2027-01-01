@@ -99,7 +99,18 @@ export interface Page<T> {
   data: T[];
   /** Откуда взяты данные, если основной источник не ответил. */
   source?: string;
+  /** Видеоисточники, которые не ответили. */
+  missing?: string[];
   meta: { pagination: { total: number | null; current_page: number; total_pages: number } };
+}
+
+/** Тайтл, у которого есть видео (`/api/watch`). */
+export interface Watchable extends Pick<Release, 'id' | 'alias' | 'name' | 'type' | 'year' | 'poster' | 'is_ongoing' | 'age_rating' | 'episodes_total'> {
+  shiki?: number;
+  vost?: number;
+  score: number | null;
+  /** Озвучки и сколько серий в каждой можно включить сейчас; null — точное число неизвестно. */
+  voices: { name: string; episodes: number | null }[];
 }
 
 /** Аниме из общей базы (`/api/all`). У таких id отрицательный, настоящий номер лежит в shiki. */

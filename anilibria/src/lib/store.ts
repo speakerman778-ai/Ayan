@@ -63,10 +63,11 @@ const toCard = (r: Card): Card => ({
   episodes_total: r.episodes_total,
 });
 
+export type LibraryStatus = 'watching' | 'planned' | 'done';
 export interface LibraryEntry {
   card: Card;
   favorite: boolean;
-  status: 'watching' | 'planned' | null;
+  status: LibraryStatus | null;
   at: number;
 }
 export interface HistoryEntry {
@@ -103,6 +104,8 @@ export interface Settings {
   volume?: number;
   muted?: boolean;
   rate?: number;
+  /** Экономия трафика: 480p и без превью серий. */
+  saver?: boolean;
   autoSkip?: boolean;
   autoNext?: boolean;
 }
@@ -138,7 +141,7 @@ function updateLibrary(r: Card, patch: Partial<LibraryEntry>) {
   library.set(all);
 }
 export const toggleFavorite = (r: Card) => updateLibrary(r, { favorite: !library.get()[r.id]?.favorite });
-export const toggleStatus = (r: Card, s: 'watching' | 'planned') =>
+export const toggleStatus = (r: Card, s: LibraryStatus) =>
   updateLibrary(r, { status: library.get()[r.id]?.status === s ? null : s });
 
 const HISTORY_LIMIT = 300;

@@ -28,6 +28,10 @@ export function words(title) {
     .map((w, i) => (i > 0 && ROMAN[w]) || w);
 }
 
+/** Текст для поиска: без знаков, регистра и «ё». */
+export const normal = (s) =>
+  String(s || '').normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/\\?['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
 export const key = (title) => words(title).join(' ');
 
 /** Полка указателя «тот же год и столько же серий»: на ней ищем похожие названия. */

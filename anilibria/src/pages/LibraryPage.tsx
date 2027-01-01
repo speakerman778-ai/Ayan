@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { OfflineList } from '../components/OfflineList';
 import { ReleaseCard } from '../components/ReleaseCard';
+import { SettingsTab } from '../components/SettingsTab';
 import { EmptyState } from '../components/States';
 import { titleOf } from '../lib/api';
 import { useDownloads } from '../lib/downloads';
@@ -14,6 +15,8 @@ const TABS: { id: string; name: string; test?: (e: LibraryEntry) => boolean; hin
   { id: 'favorite', name: 'Избранное', test: (e) => e.favorite, hint: 'Нажмите «В избранное» на странице аниме.' },
   { id: 'watching', name: 'Смотрю', test: (e) => e.status === 'watching', hint: 'Нажмите «Смотрю» на странице аниме.' },
   { id: 'planned', name: 'В планах', test: (e) => e.status === 'planned', hint: 'Нажмите «В планы» на странице аниме.' },
+  { id: 'done', name: 'Просмотрено', test: (e) => e.status === 'done', hint: 'Нажмите «Просмотрено» на странице аниме.' },
+  { id: 'settings', name: 'Настройки', hint: '' },
 ];
 
 export function LibraryPage() {
@@ -38,12 +41,14 @@ export function LibraryPage() {
             aria-pressed={t === tab}
             onClick={() => setParams(t.id === 'history' ? {} : { tab: t.id }, { replace: true })}
           >
-            {t.name} <small>{count(t)}</small>
+            {t.name} {t.id !== 'settings' && <small>{count(t)}</small>}
           </button>
         ))}
       </div>
 
-      {tab.id === 'offline' ? (
+      {tab.id === 'settings' ? (
+        <SettingsTab />
+      ) : tab.id === 'offline' ? (
         <OfflineList />
       ) : count(tab) === 0 ? (
         <EmptyState title="Здесь пока пусто">

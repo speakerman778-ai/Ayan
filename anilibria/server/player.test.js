@@ -60,3 +60,16 @@ test('запрос к общей базе нельзя испортить вво
   assert.equal(args, 'limit:50,censored:true,page:1,search:"а\\") {x} #",kind:"tv",genre:"1",season:"2020_2100"');
   assert.equal(cleanText('У [character=1]Дэндзи[/character] [デンジ] мечта [[жить]]'), 'У Дэндзи мечта жить');
 });
+
+test('озвучка с готовым списком серий: name, type, episodes', () => {
+  const [v, empty] = cleanSources({
+    sources: [
+      { name: 'Моя озвучка', type: 'mp4', episodes: [{ number: 1, url: 'https://ok.example/1.mp4' }, { number: 2, url: 'http://bad.example/2.mp4' }] },
+      { name: 'Пусто', type: 'hls', episodes: [] },
+    ],
+  });
+  assert.equal(v.title, 'Моя озвучка');
+  assert.equal(v.kind, 'mp4');
+  assert.deepEqual(v.episodes.map((e) => [e.ordinal, e.url]), [[1, 'https://ok.example/1.mp4']]);
+  assert.equal(empty, undefined);
+});

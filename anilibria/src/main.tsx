@@ -6,7 +6,7 @@ import { BrowserRouter, HashRouter, Link, NavLink, Route, Routes } from 'react-r
 import { Icon } from './components/Icon';
 import { Lock } from './components/Lock';
 import { SearchBox } from './components/SearchBox';
-import { EmptyState } from './components/States';
+import { EmptyState, OfflineBanner } from './components/States';
 import { STATIC } from './lib/api';
 import { useScrollMemory } from './lib/hooks';
 import { AllPage } from './pages/AllPage';
@@ -31,7 +31,7 @@ function App() {
           </Link>
           <nav className="nav" aria-label="Разделы">
             <NavLink to="/" end>
-              <Icon name="grid" /> Все аниме
+              <Icon name="grid" /> Смотреть
             </NavLink>
             <NavLink to="/catalog">
               <Icon name="search" /> AniLiberty
@@ -46,11 +46,12 @@ function App() {
           <SearchBox />
         </div>
       </header>
+      <OfflineBanner />
       <main>
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<AllPage />} />
-            <Route path="/all" element={<AllPage />} />
+            <Route path="/" element={<AllPage key="watch" watch />} />
+            <Route path="/all" element={<AllPage key="all" />} />
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/anime/:id" element={<AnimePage />} />
             <Route path="/vost/:id" element={<VostPage />} />

@@ -1,17 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from './Icon';
 
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MS = 8000;
 
 interface Props {
   url: string;
   title: string;
   /** Кнопки под сообщением, например возврат к AniLiberty. */
   fallback?: ReactNode;
+  /** Плеер не ответил: включить следующий источник. */
+  onFail?: () => void;
 }
 
 /** Любой внешний плеер. Открывать окна и уводить с сайта ему запрещено, грузится он только по нажатию. */
-export function IframePlayer({ url, title, fallback }: Props) {
+export function IframePlayer({ url, title, fallback, onFail }: Props) {
   const [state, setState] = useState<'loading' | 'ready' | 'slow'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [started, setStarted] = useState(false);
@@ -24,6 +26,10 @@ export function IframePlayer({ url, title, fallback }: Props) {
     const t = setTimeout(() => setState((s) => (s === 'loading' ? 'slow' : s)), TIMEOUT_MS);
     return () => clearTimeout(t);
   }, [url, attempt, started]);
+  useEffect(() => {
+    if (state === 'slow' && navigator.onLine) onFail?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   if (own) return <div className="player player--none">Этот источник настроен неверно.</div>;
   if (!started) {
@@ -33,7 +39,9 @@ export function IframePlayer({ url, title, fallback }: Props) {
           <span className="player__big">
             <Icon name="play" size={34} />
           </span>
-          <span className="player__cap">{title}</span>
+          <span className="player__cap">
+            {title} <span className="tag">Внешний плеер</span>
+          </span>
         </button>
       </div>
     );

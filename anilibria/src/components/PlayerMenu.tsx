@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { Sharpness } from '../lib/sharpen';
 import { saveSettings, setNotes, useNotes, useSettings } from '../lib/store';
 import { optionId, optionName, type Option } from '../lib/stream';
+import type { Episode } from '../lib/types';
 import { Icon } from './Icon';
 import { RATES, Switch, clock, type Sleep } from './Player';
 
@@ -37,6 +38,12 @@ interface Props {
   local?: boolean;
   onLocal: () => void;
   onClose: () => void;
+  list?: Episode[];
+  episode: Episode;
+  onEpisode: (e: Episode) => void;
+  voices?: { id: string; title: string }[];
+  voice?: string;
+  onVoice?: (id: string) => void;
 }
 
 const SHARP: [Sharpness, string][] = [
@@ -46,8 +53,7 @@ const SHARP: [Sharpness, string][] = [
 ];
 const KEYS: [string, string][] = [
   ['Пробел, K', 'пауза'],
-  ['← →', '5 секунд'],
-  ['J L', '10 секунд'],
+  ['← →, J L', '10 секунд'],
   ['0–9', 'перейти к части серии'],
   ['↑ ↓', 'громкость'],
   ['M', 'без звука'],
@@ -96,6 +102,34 @@ export function PlayerMenu(p: Props) {
           {p.onPip && <Tool icon="pip" label="Картинка в картинке" onClick={p.onPip} />}
         </div>
 
+        {p.voices && p.voices.length > 1 && (
+          <Row title="Озвучка">
+            {p.voices.map((v) => (
+              <Chip key={v.id} on={v.id === p.voice} onClick={() => v.id !== p.voice && p.onVoice?.(v.id)}>
+                {v.title}
+              </Chip>
+            ))}
+          </Row>
+        )}
+        {p.list && p.list.length > 1 && (
+          <Row title="Серия">
+            <select
+              className="field"
+              aria-label="Серия"
+              value={p.episode.id}
+              onChange={(e) => {
+                const to = p.list!.find((x) => x.id === e.target.value);
+                if (to) p.onEpisode(to);
+              }}
+            >
+              {p.list.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.ordinal} серия{e.name ? ` · ${e.name}` : ''}
+                </option>
+              ))}
+            </select>
+          </Row>
+        )}
         {p.local !== undefined && (
           <Row title="Откуда смотреть">
             <Chip on={p.local} onClick={() => !p.local && p.onLocal()}>Скачанная</Chip>

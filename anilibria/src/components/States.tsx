@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 export function ErrorState({ error, onRetry }: { error: Error; onRetry: () => void }) {
@@ -24,5 +24,23 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
       <h2>{title}</h2>
       {children}
     </div>
+  );
+}
+
+const watchNet = (f: () => void) => {
+  window.addEventListener('online', f);
+  window.addEventListener('offline', f);
+  return () => {
+    window.removeEventListener('online', f);
+    window.removeEventListener('offline', f);
+  };
+};
+export function OfflineBanner() {
+  const online = useSyncExternalStore(watchNet, () => navigator.onLine);
+  if (online) return null;
+  return (
+    <p className="netoff" role="status">
+      Нет интернета — доступны <Link to="/my?tab=offline">скачанные аниме</Link>
+    </p>
   );
 }

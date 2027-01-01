@@ -54,9 +54,28 @@ interface Props {
   prev?: Episode;
   next?: Episode;
   onSelect: (e: Episode) => void;
+  /** Для меню: серии и озвучки, чтобы переключать их на весь экран. */
+  list?: Episode[];
+  voices?: { id: string; title: string }[];
+  voice?: string;
+  onVoice?: (id: string) => void;
+  /** Видео не началось за 8 секунд или сломалось, и есть чем заменить. */
+  onFail?: () => void;
 }
 
-export function Player({ release, episode, prev, next, onSelect }: Props) {
+// Место просмотра для передачи другой озвучке той же серии.
+const START_MS = 8000;
+let spot = { release: 0, ordinal: 0, id: '', t: 0, on: false };
+let handed = 0;
+/** Вызвать перед сменой озвучки: новый плеер продолжит с той же секунды. */
+export function handOver(play = false) {
+  handed = Date.now();
+  if (play) spot = { ...spot, on: true };
+}
+const handedTo = (r: Card, e: Episode) =>
+  Date.now() - handed < 15_000 && spot.release === r.id && spot.ordinal === e.ordinal && spot.id !== e.id ? spot : null;
+
+export function Player({ release, episode, prev, next, onSelect, list, voices, voice, onVoice, onFail }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const last = useRef({ episode, t: 0, d: 0, dirty: false });
@@ -64,7 +83,10 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
   const releaseRef = useRef(release);
   releaseRef.current = release;
 
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(() => handedTo(release, episode)?.on ?? false);
+  const alive = useRef(false);
+  const failRef = useRef(onFail);
+  failRef.current = onFail;
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
@@ -144,7 +166,10 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
     } else {
       flush();
       const p = getProgress(episode.id);
-      at = p && p.t > 10 && p.t < p.d * 0.92 ? p.t : 0;
+      const from = handedTo(releaseRef.current, episode);
+      at = from && from.t > 5 ? from.t : p && p.t > 10 && p.t < p.d * 0.92 ? p.t : 0;
+      alive.current = false;
+      spot = { release: releaseRef.current.id, ordinal: episode.ordinal, id: episode.id, t: at, on: true };
       last.current = { episode, t: at, d: p?.d ?? 0, dirty: false };
       setTime(at);
       setDuration(p?.d || episode.duration || 0);
@@ -161,6 +186,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
     const play = () => v.play().catch(() => !cancelled && setWaiting(false));
     const fail = (text: string) => {
       if (cancelled) return;
+      if (!local && !alive.current && navigator.onLine && failRef.current) return failRef.current();
       setError(text);
       setWaiting(false);
     };
@@ -301,6 +327,14 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [episode.id, src, fileUrl, started, attempt]);
 
+  // Сервер озвучки молчит: через 8 секунд переходим на следующую. Если видео уже шло, не вмешиваемся.
+  const canSwitch = !!onFail;
+  useEffect(() => {
+    if (!started || local || !canSwitch) return;
+    const t = setTimeout(() => !alive.current && navigator.onLine && failRef.current?.(), START_MS);
+    return () => clearTimeout(t);
+  }, [started, local, canSwitch, episode.id, attempt]);
+
   // Выбранное качество держим жёстко: менять его может только зритель.
   const level = auto ? -1 : current?.level;
   useEffect(() => {
@@ -412,7 +446,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
     return () => clearTimeout(t);
   }, [started, waiting, src]);
   const lower = !local && !auto && current ? options.find((o) => o.height < current.height) : undefined;
-  const choose = (o: Option | 'auto') => saveSettings(o === 'auto' ? { quality: 'auto', upscale: 0 } : { quality: o.height, hfr: o.hfr, upscale: 0 });
+  const choose = (o: Option | 'auto') => saveSettings(o === 'auto' ? { quality: 'auto', upscale: 0, saver: false } : { ...(o.height > 480 && { saver: false }), quality: o.height, hfr: o.hfr, upscale: 0 });
   /** Увеличение берёт за основу лучшее, что есть у источника. */
   const enlarge = (h: number) => saveSettings({ upscale: h, ...(options[0] ? { quality: options[0].height, hfr: options[0].hfr } : {}) });
   const fps = useFps(video, started && !error);
@@ -550,8 +584,8 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
     const act: Record<string, () => void> = {
       Space: toggle,
       KeyK: toggle,
-      ArrowLeft: () => shift(-5),
-      ArrowRight: () => shift(5),
+      ArrowLeft: () => shift(-10),
+      ArrowRight: () => shift(10),
       KeyJ: () => shift(-10),
       KeyL: () => shift(10),
       KeyF: () => void fullscreen(),
@@ -702,6 +736,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
         ref={video}
         playsInline
         preload="none"
+        onLoadedData={() => (alive.current = true)}
         onClick={surface}
         onPlay={() => {
           setPaused(false);
@@ -709,8 +744,10 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
           wakeAudio(video.current!);
           poke();
         }}
-        onPause={() => {
+        onPause={(e) => {
           setPaused(true);
+          // При закрытии плеера браузер тоже шлёт «паузу»: это не решение зрителя.
+          if (e.currentTarget.isConnected && e.currentTarget.src) spot = { ...spot, on: false };
           flush();
         }}
         onWaiting={() => setWaiting(true)}
@@ -733,6 +770,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
           if (t < 2 || !Number.isFinite(d) || last.current.episode.id !== episode.id) return setTime(t);
           setTime(t);
           last.current = { episode, t, d, dirty: true };
+          spot = { release: release.id, ordinal: episode.ordinal, id: episode.id, t, on: !e.currentTarget.paused };
           if (Date.now() - savedAt.current > 5000) flush();
         }}
         onEnded={() => {
@@ -944,6 +982,12 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
           local={hasLocal ? local : undefined}
           onLocal={() => setOnline(!online)}
           onClose={() => setMenu(false)}
+          list={list}
+          episode={episode}
+          onEpisode={go}
+          voices={voices}
+          voice={voice}
+          onVoice={onVoice}
         />
       )}
     </div>

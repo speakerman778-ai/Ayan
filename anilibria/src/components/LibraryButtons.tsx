@@ -14,6 +14,9 @@ export function LibraryButtons({ release: r }: { release: Card }) {
       <button className="btn" aria-pressed={saved?.status === 'planned'} onClick={() => toggleStatus(r, 'planned')}>
         {saved?.status === 'planned' ? 'В планах' : 'В планы'}
       </button>
+      <button className="btn" aria-pressed={saved?.status === 'done'} onClick={() => toggleStatus(r, 'done')}>
+        Просмотрено
+      </button>
     </>
   );
 }

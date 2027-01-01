@@ -1,7 +1,7 @@
 // AnimeVost: второй источник видео. Серии лежат обычными MP4 (720p и 480p).
 import { UA, env, inBrowser, snapshot } from './env.js';
 import { bestMatch, key, shelf } from './match.js';
-import { EXTRA, findShiki, libertyHas, shikiFacts } from './shikimori.js';
+import { EXTRA, findShiki, libertyHit, shikiFacts } from './shikimori.js';
 import { cached } from './upstream.js';
 import { PARTS } from './vostParts.js';
 
@@ -52,6 +52,9 @@ function toCandidate(r) {
     id: r.id,
     names: [t.romaji || t.russian],
     russian: t.russian,
+    type: r.type || null,
+    genres: String(r.genre || '').split(',').map((g) => g.trim()).filter(Boolean),
+    poster: https(r.urlImagePreview),
     year: Number.parseInt(r.year, 10) || null,
     episodes: t.episodes,
     movie: /фильм/i.test(r.type || '') && !/коротк/i.test(r.type || ''),
@@ -79,7 +82,7 @@ const lastPage = (page) => cached(`vost-last:${page}`, 5 * 60_000, () => call(`l
 export async function vostLast(query) {
   const page = Math.min(1000, Math.max(1, Number.parseInt(query.page, 10) || 1));
   // Без указателя AniLiberty лента важнее, чем отсутствие повторов.
-  const [json, has] = await Promise.all([lastPage(page), libertyHas().catch(() => () => false)]);
+  const [json, has] = await Promise.all([lastPage(page), libertyHit().catch(() => () => null)]);
   const total = json?.state?.count ?? 0;
   return {
     data: (json?.data ?? []).filter((r) => !has(toCandidate(r))).map(toCard),
@@ -155,6 +158,11 @@ export async function vostFor(shiki) {
   return { found: episodes.length > 0, title: hit.title, episodes };
 }
 
+export async function vostRelease(id) {
+  const episodes = await playlist(id);
+  return { found: episodes.length > 0, episodes };
+}
+
 /** Страница релиза из ленты: находит тот же тайтл в общей базе. */
 export const vostOne = (id) =>
   cached(`vost-one:${id}`, 5 * 60_000, async () => {
@@ -212,9 +220,10 @@ export function warmVost() {
 }
 /** Всё содержимое указателя: для сборки без сервера. */
 export const vostIndex = () => [...new Set([...index.values()].flat())];
-export const inVost = (card) => {
-  if (PARTS[card.shiki]) return true;
+/** Кандидат, который откроется у этого тайтла. */
+export const vostHit = (card) => {
   const names = [card.name.english, card.name.alternative].filter(Boolean);
   const target = { names, russian: card.name.main, year: card.year, episodes: card.episodes_total, movie: card.type?.value === 'movie', extra: EXTRA.has(card.type?.value) };
-  return !!bestMatch(target, candidates(target));
+  return bestMatch(target, candidates(target));
 };
+export const inVost = (card) => !!PARTS[card.shiki] || !!vostHit(card);

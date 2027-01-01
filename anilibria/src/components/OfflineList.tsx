@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { titleOf } from '../lib/api';
-import { freeSpace, megabytes, useDownloads, type Download } from '../lib/downloads';
+import { freeSpace, megabytes, removeDownload, useDownloads, type Download } from '../lib/downloads';
 import { DownloadRow } from './DownloadButton';
 import { Icon } from './Icon';
 import { releaseUrl } from './ReleaseCard';
@@ -41,6 +41,15 @@ export function OfflineList() {
             <h2>
               <Link to={releaseUrl(list[0]!.card)}>{titleOf(list[0]!.card)}</Link>
             </h2>
+            <p className="muted">
+              {megabytes(list.reduce((a, d) => a + d.bytes, 0))}{' '}
+              <button
+                className="link"
+                onClick={() => confirm(`Удалить все скачанные серии «${titleOf(list[0]!.card)}»?`) && list.forEach((d) => void removeDownload(d.id))}
+              >
+                Удалить всё
+              </button>
+            </p>
             <ul>
               {list.map((d) => (
                 <li key={d.id}>

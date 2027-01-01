@@ -389,3 +389,15 @@ a.off__play { color: var(--accent); }
 @media (pointer: coarse) and (max-height: 500px) { .player .sheet { left: auto; width: 380px; max-height: 100%; border-radius: 18px 0 0 0; } }
 .player--turn .sheet { left: auto !important; width: 380px !important; max-height: 100% !important; border-radius: 18px 0 0 0 !important; }
 @media (pointer: coarse) { .player__row button { width: 44px; height: 44px; } .btn { min-height: 44px; } .tabs button { min-height: 44px; } }
+
+.card__voices { position: absolute; left: 6px; bottom: 9px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.card__voices .tag { font-size: 11.5px; padding: 1px 6px; }
+.sources .tag { margin-left: 8px; font-size: 11.5px; background: var(--bg); }
+.watch__notice { margin-bottom: 12px; }
+.netoff { padding: 10px 16px; text-align: center; background: var(--raise); }
+.netoff a { color: var(--accent); text-decoration: underline; }
+.prefs { display: grid; gap: 24px; max-width: 460px; }
+.prefs > label, .prefs > div { display: grid; gap: 8px; justify-items: start; }
+.prefs small { color: var(--dim); }
+.sheet__chips select { width: 100%; min-height: 44px; font-size: 16px; background: var(--raise); }
+@media (max-width: 760px) { .modes { flex-wrap: nowrap; } .modes button { flex: 1; padding: 6px 10px; font-size: 14.5px; line-height: 1.2; } }

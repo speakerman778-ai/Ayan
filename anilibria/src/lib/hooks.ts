@@ -55,6 +55,7 @@ interface Feed<T> {
   pages: number;
   total: number | null;
   source?: string;
+  missing?: string[];
   at: number;
 }
 
@@ -100,6 +101,7 @@ export function useFeed<T extends { id: number }>(
           pages: p.total_pages,
           total: p.total,
           source: res.source,
+          missing: res.missing,
           at: now.at || Date.now(),
         };
         feeds.delete(key);

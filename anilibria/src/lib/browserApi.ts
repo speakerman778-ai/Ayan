@@ -8,6 +8,10 @@ import { setSnapshot } from '../../server/env.js';
 import { allAnime, allFilters, oneAnime, totalAnime } from '../../server/shikimori.js';
 // @ts-expect-error
 import { getJson, sortedCatalog } from '../../server/upstream.js';
+// @ts-expect-error
+import { playerSources } from '../../server/player.js';
+// @ts-expect-error
+import { vostForRelease, watchFilters, watchList } from '../../server/watch.js';
 
 let saved: Promise<unknown> | undefined;
 setSnapshot(
@@ -38,8 +42,14 @@ export async function browserApi(url: string): Promise<{ status: number; data?: 
     if (path === '/api/all/total') return ok(await totalAnime());
     if (path === '/api/all/filters') return ok(await allFilters());
     if (path === '/api/vost/last') return ok(await vostLast(q));
-    if (path === '/api/vost/find') return ok(await vostFor(q.shikimori));
-    if (path === '/api/player') return ok({ configured: false, sources: [] });
+    if (path === '/api/vost/find') return ok(await (q.release ? vostForRelease(q.release) : vostFor(q.shikimori)));
+    // Без сервера к бэкенду плееров обращается сам браузер, поэтому бэкенд должен разрешать CORS.
+    if (path === '/api/player') {
+      const env = { PLAYER_BACKEND_URL: import.meta.env.VITE_PLAYER_BACKEND_URL };
+      return ok(await playerSources({ id: q.id, shikimori: q.shikimori, episode: q.episode }, env));
+    }
+    if (path === '/api/watch') return ok(await watchList(q));
+    if (path === '/api/watch/filters') return ok(await watchFilters());
     const one = /^\/api\/(all|vost)\/(\d{1,9})$/.exec(path);
     if (one) return ok(await (one[1] === 'all' ? oneAnime : vostOne)(one[2]));
     return { status: 404 };

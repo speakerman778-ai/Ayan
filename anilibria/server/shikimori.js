@@ -77,7 +77,16 @@ export const toItem = (r) => ({
   episodes: r.episodes_total,
   movie: r.type?.value === 'MOVIE',
   shiki: r.shikimori?.id ?? r.mal?.id ?? null,
+  type: r.type?.value,
+  genres: (r.genres ?? []).map((g) => g.name),
+  poster: r.poster?.optimized?.preview ?? r.poster?.preview ?? null,
+  ongoing: !!r.is_ongoing,
+  adult: !!r.age_rating?.is_adult,
+  score: r.shikimori?.rating ?? null,
+  added: Date.parse(r.created_at) || 0,
 });
+/** Все релизы AniLiberty в кратком виде. */
+export const libertyItems = async () => (await ready()) ?? (await collectAll('')).map(toItem);
 /** Готовый указатель плюс свежая страница каталога: новинки могли выйти уже после сборки. */
 async function ready() {
   const saved = await snapshot();
@@ -91,7 +100,7 @@ async function ready() {
 /** Релизы AniLiberty: по номеру Shikimori и по названию (у части релизов номера нет). */
 const libertyIndex = () =>
   cached('liberty-index', 15 * 60_000, async () => {
-    const list = (await ready()) ?? (await collectAll('')).map(toItem);
+    const list = await libertyItems();
     const byId = new Map();
     const byName = new Map();
     const push = (map, k, v) => map.set(k, [...(map.get(k) ?? []), v]);
@@ -102,10 +111,10 @@ const libertyIndex = () =>
     return { byId, byName };
   });
 
-/** Проверка «этот релиз другой базы уже есть в AniLiberty». */
-export async function libertyHas() {
+/** Поиск релиза AniLiberty, который соответствует релизу другой базы. */
+export async function libertyHit() {
   const { byName } = await libertyIndex();
-  return (c) => !!bestMatch(c, [...c.names.map(key), key(c.russian), shelf(c)].flatMap((k) => (k && byName.get(k)) || []));
+  return (c) => bestMatch(c, [...c.names.map(key), key(c.russian), shelf(c)].flatMap((k) => (k && byName.get(k)) || []));
 }
 
 /** Номеру верим, только если сходится год: в AniLiberty есть ссылки на другую версию тайтла. */

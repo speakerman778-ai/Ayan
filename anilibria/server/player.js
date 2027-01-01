@@ -14,17 +14,29 @@ const isHttps = (v) => {
 const KINDS = ['iframe', 'hls', 'mp4'];
 const mark = (s) => (Number.isFinite(s?.start) && Number.isFinite(s?.stop) && s.stop > s.start ? { start: s.start, stop: s.stop } : undefined);
 
+/** Серии озвучки: [{ number, url, name? }]. Номер можно назвать и ordinal, и episode. */
+function cleanEpisodes(list) {
+  if (!Array.isArray(list)) return undefined;
+  const ok = list
+    .map((e) => ({ ordinal: Number(e?.number ?? e?.ordinal ?? e?.episode), url: e?.url, name: e?.name ? String(e.name).slice(0, 200) : null, opening: mark(e?.opening), ending: mark(e?.ending) }))
+    .filter((e) => Number.isFinite(e.ordinal) && isHttps(e.url))
+    .slice(0, 3000);
+  return ok.length ? ok : undefined;
+}
+
 /** Пропускаем только известные виды источников с адресом https. */
 export function cleanSources(json) {
   const list = Array.isArray(json?.sources) ? json.sources : [];
   return list
-    .filter((s) => s && KINDS.includes(s.kind) && isHttps(s.url))
+    .map((s) => s && { ...s, kind: s.kind ?? s.type, title: s.title ?? s.name, episodes: cleanEpisodes(s.episodes) })
+    .filter((s) => s && KINDS.includes(s.kind) && (isHttps(s.url) || s.episodes))
     .slice(0, 50)
     .map((s, i) => ({
       kind: s.kind,
       id: String(s.id ?? i).slice(0, 100),
       title: String(s.title || `Источник ${i + 1}`).slice(0, 100),
-      url: s.url,
+      url: isHttps(s.url) ? s.url : s.episodes[0].url,
+      ...(s.episodes && { episodes: s.episodes }),
       ...(s.kind !== 'iframe' && { opening: mark(s.opening), ending: mark(s.ending) }),
     }));
 }

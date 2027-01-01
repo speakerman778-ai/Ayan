@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ApiError, picture, playerSources, vostFind } from '../lib/api';
+import { picture, playerSources, vostFind } from '../lib/api';
 import { useLoad } from '../lib/hooks';
 import { setWatched, useHistory, useProgress, useSettings, type Card } from '../lib/store';
 import type { Episode } from '../lib/types';
-import type { VideoSource } from '../lib/videoSource';
+import type { PlayerResponse } from '../lib/videoSource';
 import { DownloadButton } from './DownloadButton';
 import { Icon } from './Icon';
 import { IframePlayer } from './IframePlayer';
-import { Player, clock } from './Player';
+import { Player, clock, handOver } from './Player';
 
 interface Props {
   release: Card;
@@ -22,6 +22,16 @@ interface Props {
   empty: string;
 }
 
+interface Voice {
+  id: string;
+  title: string;
+  episodes: Episode[];
+  /** Чужой плеер вместо файлов. */
+  iframe?: string;
+  /** У бэкенда есть адрес только для текущей серии. */
+  single?: boolean;
+}
+
 const bySort = (a: Episode, b: Episode) => (a.sort_order ?? a.ordinal) - (b.sort_order ?? b.ordinal);
 
 /** Плеер, переключатель источников и список серий. Показываются только найденные источники. */
@@ -30,7 +40,9 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
   const history = useHistory();
   const progress = useProgress();
   const { theater } = useSettings();
-  const find = useLoad(shiki && !vost ? `vost:${shiki}` : null, (s) => vostFind(shiki!, s));
+  // У релиза AniLiberty пара из AnimeVost известна по его номеру, остальные ищутся по номеру Shikimori.
+  const pair = vost ? null : release.id > 0 ? { release: release.id } : shiki ? { shikimori: shiki } : null;
+  const find = useLoad(pair && `vost:${JSON.stringify(pair)}`, (s) => vostFind(pair!, s));
 
   const libertyList = useMemo(() => (liberty ?? []).toSorted(bySort), [liberty]);
   const vostList = vost ?? find.data?.episodes ?? [];
@@ -62,96 +74,115 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
   };
   const known = release.id > 0 || !!shiki;
   const extra = useLoad(known ? `player:${query.id}:${query.shikimori ?? ''}:${query.episode ?? ''}` : null, (s) => playerSources(query, s));
-  // Ответ 502 значит «источник настроен, но молчит»: вкладку оставляем и говорим об этом.
-  const extraBroken = extra.error instanceof ApiError && extra.error.status === 502;
-  const [extraOn, setExtraOn] = useState(false);
-  useEffect(() => {
-    if (extra.data) setExtraOn(extra.data.configured);
-    else if (extraBroken) setExtraOn(true);
-  }, [extra.data, extraBroken]);
-  const [voice, setVoice] = useState<string>();
+  const extraWait = known && !extra.data && !extra.error;
+  // Пока грузится ответ для следующей серии, кнопки озвучек остаются на месте.
+  const lastExtra = useRef<PlayerResponse['sources']>([]);
+  if (extra.data) lastExtra.current = extra.data.sources;
+  const fromBackend: Voice[] = lastExtra.current.map((v) => {
+    const direct = v.kind === 'mp4';
+    const make = (ordinal: number, url: string, more: Partial<Episode>): Episode => ({ id: `extra:${query.id}:${v.id}:${ordinal}`, ordinal, stream: url, direct, ...more });
+    const id = `extra:${v.id}`;
+    if (v.episodes) {
+      const own = v.episodes.map((e) => make(e.ordinal, e.url, { name: e.name, opening: e.opening, ending: e.ending })).sort(bySort);
+      return { id, title: v.title, episodes: own, iframe: v.kind === 'iframe' ? (wanted(own)?.stream ?? v.url) : undefined };
+    }
+    const marks = v.kind === 'iframe' ? {} : { opening: v.opening, ending: v.ending };
+    return {
+      id,
+      title: v.title,
+      episodes: extraList.map((e) => (e === extraEpisode ? make(e.ordinal, v.url, { name: e.name, preview: e.preview, ...marks }) : e)),
+      iframe: v.kind === 'iframe' ? v.url : undefined,
+      single: true,
+    };
+  });
 
-  const sources: VideoSource[] = [];
-  if (libertyList.length) sources.push({ kind: 'files', id: 'aniliberty', title: 'AniLiberty', episodes: libertyList });
-  if (vostList.length) sources.push({ kind: 'files', id: 'animevost', title: 'AnimeVost', episodes: vostList });
-  if (extraOn) sources.push({ kind: 'iframe', id: 'extra', title: 'Дополнительный источник', url: '' });
-  if (trailer) sources.push({ kind: 'iframe', id: 'trailer', title: 'Трейлер', url: trailer });
+  const voices: Voice[] = [];
+  if (libertyList.length) voices.push({ id: 'aniliberty', title: 'AniLiberty', episodes: libertyList });
+  if (vostList.length) voices.push({ id: 'animevost', title: 'AnimeVost', episodes: vostList });
+  voices.push(...fromBackend);
+  const playable = voices.length;
+  if (trailer) voices.push({ id: 'trailer', title: 'Трейлер', episodes: [], iframe: trailer });
 
-  const searching = !!shiki && !vost && !find.data && !find.error;
-  // Пока AnimeVost ищется, не подсовываем трейлер вместо серий.
-  const hold = searching && !libertyList.length && (picked === null || picked === 'animevost');
-  const source = hold ? undefined : (sources.find((s) => s.id === picked) ?? sources[0]);
-  const list = source?.kind === 'files' ? source.episodes : source?.id === 'extra' ? extraList : [];
+  const searching = (!!pair && !find.data && !find.error) || (!libertyList.length && extraWait);
+  // Пока озвучки ищутся, не подсовываем трейлер вместо серий.
+  const hold = searching && (picked ? !voices.some((v) => v.id === picked) && !libertyList.length : !playable);
+  const source = hold ? undefined : (voices.find((s) => s.id === picked) ?? voices[0]);
+  const list = source?.episodes ?? [];
   const episode = wanted(list);
   const index = episode ? list.indexOf(episode) : -1;
   const select = (e: Episode) => setParams({ ep: String(e.ordinal) }, { replace: true, preventScrollReset: true });
 
-  const voices = extra.data?.sources ?? [];
-  const current = voices.find((v) => v.id === voice) ?? voices[0];
-  // Прямой поток от своего бэкенда играет во встроенном плеере, как обычная серия.
-  const stream: Episode | null =
-    current && current.kind !== 'iframe' && extraEpisode
-      ? {
-          id: `extra:${query.id}:${current.id}:${extraEpisode.ordinal}`,
-          ordinal: extraEpisode.ordinal,
-          name: extraEpisode.name,
-          preview: extraEpisode.preview,
-          stream: current.url,
-          direct: current.kind === 'mp4',
-          opening: current.opening,
-          ending: current.ending,
-        }
-      : null;
-  const shownEpisode = source?.kind === 'files' ? episode : source?.id === 'extra' ? stream : null;
-  const back = sources[0] && sources[0].id !== 'extra' && (
-    <button className="btn" onClick={() => setPicked(sources[0]!.id)}>
-      Вернуться: {sources[0].title}
-    </button>
-  );
+  // Озвучка не ответила — включаем следующую, где есть эта серия. Вернувшемуся вручную не мешаем.
+  const [failed, setFailed] = useState<string[]>([]);
+  const mark = (id: string) => `${id}:${episode?.ordinal}`;
+  const spare =
+    source && source.id !== 'trailer' && !failed.includes(mark(source.id))
+      ? voices.find((v) => v !== source && v.id !== 'trailer' && !failed.includes(mark(v.id)) && v.episodes.some((e) => e.ordinal === episode?.ordinal))
+      : undefined;
+  const [notice, setNotice] = useState<string>();
+  const change = (id: string) => {
+    setNotice(undefined);
+    handOver();
+    setPicked(id);
+  };
+  const onFail =
+    spare &&
+    (() => {
+      setFailed([...failed, mark(source!.id)]);
+      setNotice(`${source!.title} не отвечает, включили ${spare.title}.`);
+      handOver(true);
+      setPicked(spare.id);
+    });
+  const loadingUrl = !!source?.single && !extra.data;
+  const isFile = !!source && !source.iframe;
 
   let view;
-  if (hold) view = <div className="player skeleton" role="status" aria-label="Ищем серии" />;
+  if (hold || (loadingUrl && extraWait)) view = <div className="player skeleton" role="status" aria-label="Ищем серии" />;
   else if (!source) view = <Stub text={empty} />;
-  else if (source.kind === 'files') {
-    view = episode && (
-      <Player key={source.id} release={release} episode={episode} prev={list[index - 1]} next={list[index + 1]} onSelect={select} />
-    );
-  } else if (source.id === 'trailer') view = <IframePlayer key={source.url} url={source.url} title="Трейлер" />;
-  else if (extra.error) {
+  else if (source.iframe) {
     view = (
-      <Stub text="Дополнительный источник сейчас недоступен.">
-        <button className="btn btn--accent" onClick={extra.retry}>
-          Повторить
-        </button>
-        {back}
-      </Stub>
+      <IframePlayer
+        key={source.iframe}
+        url={source.iframe}
+        title={source.id === 'trailer' ? 'Трейлер' : `${source.title}, ${episode?.ordinal ?? 1} серия`}
+        onFail={onFail}
+      />
     );
-  } else if (!extra.data) view = <div className="player skeleton" />;
-  else if (!current) view = <Stub text="В дополнительном источнике этой серии нет.">{back}</Stub>;
-  else if (stream) {
-    view = <Player key={`extra${current.id}`} release={release} episode={stream} prev={list[index - 1]} next={list[index + 1]} onSelect={select} />;
-  } else view = <IframePlayer key={current.url} url={current.url} title={current.title} fallback={back} />;
+  } else if (episode) {
+    view = (
+      <Player
+        key={source.id}
+        release={release}
+        episode={episode}
+        prev={list[index - 1]}
+        next={list[index + 1]}
+        list={list}
+        voices={voices.filter((v) => v.id !== 'trailer')}
+        voice={source.id}
+        onVoice={change}
+        onSelect={select}
+        onFail={onFail}
+      />
+    );
+  }
 
   return (
-    <div className={`watch${list.length ? '' : ' watch--one'}${theater && shownEpisode ? ' watch--theater' : ''}`}>
+    <div className={`watch${list.length ? '' : ' watch--one'}${theater && isFile ? ' watch--theater' : ''}`}>
       <div>
-        {sources.length > 0 && (
-          <div className="sources" role="group" aria-label="Источник видео">
-            {sources.map((s) => (
-              <button key={s.id} aria-pressed={source?.id === s.id} onClick={() => setPicked(s.id)}>
+        {voices.length > 0 && (
+          <div className="sources" role="group" aria-label="Озвучка">
+            {voices.map((s) => (
+              <button key={s.id} aria-pressed={source?.id === s.id} onClick={() => source?.id !== s.id && change(s.id)}>
                 {s.title}
+                {s.iframe && s.id !== 'trailer' && <span className="tag">Внешний плеер</span>}
               </button>
             ))}
-            {source?.id === 'extra' && voices.length > 1 && (
-              <select className="field" aria-label="Озвучка" value={current?.id} onChange={(e) => setVoice(e.target.value)}>
-                {voices.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.title}
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
+        )}
+        {notice && (
+          <p className="notice watch__notice" role="status">
+            {notice}
+          </p>
         )}
         {view}
         {find.error && (
@@ -162,32 +193,39 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
             </button>
           </p>
         )}
+        {extra.error && (
+          <p className="watch__now">
+            Дополнительные озвучки сейчас не отвечают.{' '}
+            <button className="link" onClick={extra.retry}>
+              Повторить
+            </button>
+          </p>
+        )}
         {episode && (
           <p className="watch__now">
             <b>{episode.ordinal} серия</b>
             {episode.name && ` · ${episode.name}`}
           </p>
         )}
-        {shownEpisode && <DownloadButton key={shownEpisode.id} release={release} episode={shownEpisode} />}
-        {source?.kind === 'iframe' && source.id === 'extra' && current && !stream && (
+        {isFile && episode && !loadingUrl && <DownloadButton key={episode.id} release={release} episode={episode} />}
+        {source?.iframe && source.id !== 'trailer' && (
           <p className="muted">
             <button className="btn" disabled title="Видео идёт через чужой плеер, сайт не видит сам файл">
               <Icon name="download" size={18} /> Скачать
             </button>{' '}
-            Из внешнего плеера скачать нельзя. Выберите AniLiberty или AnimeVost, если они есть.
+            Из внешнего плеера скачать нельзя. Выберите другую озвучку, если она есть.
           </p>
         )}
       </div>
-      {episode && <EpisodeList key={source!.id} episodes={list} release={release} current={episode} onSelect={select} marks={source!.kind === 'files'} />}
+      {episode && <EpisodeList key={source!.id} episodes={list} release={release} current={episode} onSelect={select} marks={isFile && !source!.single} />}
     </div>
   );
 }
 
-function Stub({ text, children }: { text: string; children?: React.ReactNode }) {
+function Stub({ text }: { text: string }) {
   return (
     <div className="player player--none">
       <p>{text}</p>
-      {children && <div className="player__choices">{children}</div>}
     </div>
   );
 }
@@ -206,6 +244,7 @@ function EpisodeList({
   marks: boolean;
 }) {
   const progress = useProgress();
+  const { saver } = useSettings();
   const [find, setFind] = useState('');
   const q = find.trim().toLowerCase();
   const shown = q ? episodes.filter((e) => String(e.ordinal) === q || e.name?.toLowerCase().includes(q)) : episodes;
@@ -233,7 +272,7 @@ function EpisodeList({
       <ul>
         {shown.map((e) => {
           const p = progress[e.id];
-          const thumb = picture(e.preview, 'thumbnail');
+          const thumb = saver ? null : picture(e.preview, 'thumbnail');
           return (
             <li key={e.id} aria-current={e === current || undefined} className={p?.done ? 'is-done' : ''}>
               <button className="ep" onClick={() => onSelect(e)}>

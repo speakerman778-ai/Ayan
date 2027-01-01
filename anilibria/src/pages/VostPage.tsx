@@ -35,6 +35,11 @@ export default function VostPage() {
           <LibraryButtons release={card} />
         </div>
         <p className="release__text">{r.description || 'Описания пока нет.'}</p>
+        <p>
+          <a className="link" href={`https://shikimori.io/animes?search=${encodeURIComponent(r.name.english || titleOf(r))}`} target="_blank" rel="noreferrer">
+            Найти на Шикимори
+          </a>
+        </p>
       </div>
       <WatchSection release={card} vost={r.episodes} empty="Серий пока нет." />
     </div>

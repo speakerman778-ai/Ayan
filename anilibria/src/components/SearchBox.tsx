@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { allAnime, quickSearch, titleOf } from '../lib/api';
+import { allAnime, titleOf, watchList } from '../lib/api';
 import { useDebounced, useLoad } from '../lib/hooks';
 import type { Card } from '../lib/store';
 import { Icon } from './Icon';
@@ -17,8 +17,8 @@ export function SearchBox() {
   const typed = text.trim();
   const q = useDebounced(typed, 350);
   const active = open && typed.length > 1;
-  const { data, error, retry } = useLoad(active && q.length > 1 ? `s:${q}` : null, (s) => quickSearch(q, s));
-  // Общая база — дополнение: если она молчит, поиск по AniLiberty всё равно работает.
+  const { data, error, retry } = useLoad(active && q.length > 1 ? `s:${q}` : null, (s) => watchList(new URLSearchParams({ q }).toString(), 1, s));
+  // Общая база — дополнение: показываем из неё то, чего нет в озвучках.
   const more = useLoad(active && q.length > 1 ? `sa:${q}` : null, (s) => allAnime(new URLSearchParams({ q }).toString(), 1, s));
 
   useEffect(() => setOpen(false), [location]);
@@ -28,12 +28,12 @@ export function SearchBox() {
     return () => document.removeEventListener('pointerdown', away);
   }, []);
 
-  const all = `/all?q=${encodeURIComponent(typed)}`;
+  const all = `/?q=${encodeURIComponent(typed)}`;
   const settled = more.data || more.error;
-  const found = q === typed && data && (data.length || settled) ? data : undefined;
+  const found = q === typed && data && (data.data.length || settled) ? data : undefined;
   const fresh = found && [
-    ...found.slice(0, 6).map((r) => ({ card: r as Card, has: true })),
-    ...(more.data?.data ?? []).filter((a) => !a.release).slice(0, 5).map((a) => ({ card: a as Card, has: !!a.on_vost })),
+    ...found.data.slice(0, 7).map((r) => ({ card: r as Card, has: true })),
+    ...(more.data?.data ?? []).filter((a) => !a.release && !a.on_vost).slice(0, 3).map((a) => ({ card: a as Card, has: false })),
   ];
   return (
     <form
@@ -90,7 +90,7 @@ export function SearchBox() {
                 ))}
               </ul>
               <Link to={all} className="search__all">
-                Все результаты в каталоге
+                {found.meta.pagination.total ? `Все с видео: ${found.meta.pagination.total}` : 'Открыть в каталоге'}
               </Link>
             </>
           )}

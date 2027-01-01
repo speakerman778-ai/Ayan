@@ -25,12 +25,23 @@ export interface IframeSource extends SourceBase {
   kind: 'iframe';
   /** Только https. */
   url: string;
+  episodes?: BackendEpisode[];
 }
 
 /** Прямой поток от вашего бэкенда: играет во встроенном плеере, его можно скачать. */
 export interface DirectSource extends SourceBase {
   kind: 'hls' | 'mp4';
   url: string;
+  opening?: Span;
+  ending?: Span;
+  episodes?: BackendEpisode[];
+}
+
+/** Серия озвучки от бэкенда. */
+export interface BackendEpisode {
+  ordinal: number;
+  url: string;
+  name?: string | null;
   opening?: Span;
   ending?: Span;
 }
@@ -48,6 +59,9 @@ export interface DirectSource extends SourceBase {
  *         "opening": { "start": 62, "stop": 152 } }
  *     ]
  *   }
+ *
+ * Можно короче и сразу всем сезоном: `name` вместо `title`, `type` вместо `kind`, `episodes: [{ number, url }]` вместо `url`.
+ * Каждая запись становится отдельной кнопкой озвучки.
  */
 export interface PlayerResponse {
   configured: boolean;

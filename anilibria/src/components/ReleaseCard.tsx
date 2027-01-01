@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { titleOf } from '../lib/api';
 import type { Card } from '../lib/store';
+import type { Watchable } from '../lib/types';
 import { Poster } from './Poster';
 
 export const releaseUrl = (r: Pick<Card, 'alias' | 'id' | 'shiki' | 'vost'>, ep?: number) =>
@@ -15,9 +16,10 @@ interface Props {
   /** Доля просмотренного, 0–1. */
   watched?: number;
   action?: ReactNode;
+  voices?: Watchable['voices'];
 }
 
-export function ReleaseCard({ release: r, badge, note, ep, watched, action }: Props) {
+export function ReleaseCard({ release: r, badge, note, ep, watched, action, voices }: Props) {
   const facts = [r.year, r.type?.description, r.episodes_total ? `${r.episodes_total} эп.` : null].filter(Boolean);
   return (
     <article className="card">
@@ -26,6 +28,16 @@ export function ReleaseCard({ release: r, badge, note, ep, watched, action }: Pr
           <Poster release={r} />
           {badge && <span className="tag tag--accent card__badge">{badge}</span>}
           {r.age_rating?.is_adult && <span className="tag card__age">18+</span>}
+          {voices && (
+            <span className="card__voices">
+              {voices.map((v) => (
+                <span className="tag" key={v.name}>
+                  {v.name}
+                  {v.episodes !== null && ` · ${v.episodes}`}
+                </span>
+              ))}
+            </span>
+          )}
           {watched !== undefined && (
             <span className="card__bar">
               <i style={{ width: `${Math.min(100, Math.max(3, watched * 100))}%` }} />
