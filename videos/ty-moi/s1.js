@@ -15,7 +15,7 @@ const poSt=(st,t)=>{let x=0,z=0,w=0;for(let i=-3;i<=3;i++){const k=4-Math.abs(i)
 const par=(x,z,w,s=.55)=>({r:[x-s*Math.cos(w),z+s*Math.sin(w),w-.08],l:[x+s*Math.cos(w),z-s*Math.sin(w),w+.08]});
 // шаги от места к месту: время, длительность, число, откуда, куда, поворот в конце, какой ногой
 const hod=(t0,d,n,A,B,w1,f='l',hv=.2)=>{const o=[],y=Math.atan2(B[0]-A[0],B[1]-A[1]),h=d/n,E=par(B[0],B[1],w1);for(let i=1;i<=n;i++){const u=Math.min(1,(i-.0)/(n-1)),k=f,e=u>=1;let p;if(e)p=E[k];else{const q=par(mix(A[0],B[0],u),mix(A[1],B[1],u),y,.5);p=[q[k][0],q[k][1],y]}o.push([k,t0+(i-1)*h,t0+(i-1)*h+h*1.02,p[0],p[1],p[2],hv]);f=f=='l'?'r':'l'}return o};
-const G=(f,st,x={})=>{const z=[];const F=t=>{const q=Object.assign(f(t),x);if(x.po){const[a,b]=poSt(st,t);q.x=a+(q.ox||0);q.z=b+(q.oz||0)}q.nogi=st;q.dirt??='gryaz';q.zh=z[0];return q};z[0]=ZV(F);return F};
+const G=(f,st,x={})=>{const z=[];const F=t=>{const q=Object.assign(f(t),x);if(x.po){const[a,b]=poSt(st,t);q.x=a+(q.ox||0);q.z=b+(q.oz||0)}q.nogi=st;q.dirt??=typeof REF!='undefined'?'':'gryaz';q.zh=z[0];return q};z[0]=ZV(F);return F};
 // прямая рука точно в точку мира, w: 0 свободна, 1 навелась
 const nS=new T.Vector3(),nE=new T.Vector3(),nD=new T.Vector3(),nQ=new T.Quaternion(),nW=new T.Quaternion();
 const nav=(R,k,P,w=1)=>{if(w<=0)return 0;const a=R.A[k];if(w>.5)a.zamok=true;R.root.updateMatrixWorld(true);a.sh.getWorldPosition(nS);ladon(R,k,nE);nD.set(...P).sub(nS);const l=nD.length();nE.sub(nS);const r=nE.length();nQ.setFromUnitVectors(nE.normalize(),nD.normalize()).multiply(a.sh.getWorldQuaternion(nW));a.sh.parent.getWorldQuaternion(nW).invert();a.sh.quaternion.slerp(nW.multiply(nQ),w);a.sh.updateMatrixWorld(true);return l-r};
