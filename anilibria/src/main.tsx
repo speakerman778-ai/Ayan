@@ -4,6 +4,7 @@ import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
 import { Icon } from './components/Icon';
+import { Lock } from './components/Lock';
 import { SearchBox } from './components/SearchBox';
 import { EmptyState } from './components/States';
 import { STATIC } from './lib/api';
@@ -83,8 +84,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Router>
-      <App />
-    </Router>
+    <Lock>
+      <Router>
+        <App />
+      </Router>
+    </Lock>
   </StrictMode>,
 );
