@@ -46,9 +46,10 @@ function createStore<T extends object>(key: string, empty: T) {
 export type Card = Pick<
   Release,
   'id' | 'alias' | 'name' | 'type' | 'year' | 'poster' | 'is_ongoing' | 'age_rating' | 'episodes_total'
-> & { /** Номер в общей базе, если релиза нет в AniLiberty. */ shiki?: number };
+> & { /** Номер в общей базе, если релиза нет в AniLiberty. */ shiki?: number; /** Номер в AnimeVost, если тайтл есть только там. */ vost?: number };
 const toCard = (r: Card): Card => ({
   ...(r.shiki ? { shiki: r.shiki } : {}),
+  ...(r.vost ? { vost: r.vost } : {}),
   id: r.id,
   alias: r.alias,
   name: r.name,
@@ -114,7 +115,7 @@ export const toggleStatus = (r: Card, s: 'watching' | 'planned') =>
 
 const HISTORY_LIMIT = 300;
 
-export function saveProgress(r: Release, e: Episode, t: number, d: number, done: boolean) {
+export function saveProgress(r: Card, e: Episode, t: number, d: number, done: boolean) {
   progress.set({ ...progress.get(), [e.id]: { t: Math.floor(t), d: Math.floor(d), done } });
   const entry = { card: toCard(r), episodeId: e.id, ordinal: e.ordinal, time: t, duration: d, at: Date.now() };
   history.set([entry, ...history.get().filter((h) => h.card.id !== r.id)].slice(0, HISTORY_LIMIT));

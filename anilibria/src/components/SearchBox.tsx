@@ -33,7 +33,7 @@ export function SearchBox() {
   const found = q === typed && data && (data.length || settled) ? data : undefined;
   const fresh = found && [
     ...found.slice(0, 6).map((r) => ({ card: r as Card, has: true })),
-    ...(more.data?.data ?? []).filter((a) => !a.release).slice(0, 5).map((a) => ({ card: a as Card, has: false })),
+    ...(more.data?.data ?? []).filter((a) => !a.release).slice(0, 5).map((a) => ({ card: a as Card, has: !!a.on_vost })),
   ];
   return (
     <form
@@ -83,7 +83,7 @@ export function SearchBox() {
                       <Poster release={r} />
                       <span>
                         <b>{titleOf(r)}</b>
-                        <small>{[r.name.english, r.year, !has && 'нет в AniLiberty'].filter(Boolean).join(' · ')}</small>
+                        <small>{[r.name.english, r.year, !has && 'без видео'].filter(Boolean).join(' · ')}</small>
                       </span>
                     </Link>
                   </li>

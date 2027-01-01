@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Feed } from '../components/Feed';
 import { CardSkeletons, ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState, ErrorState } from '../components/States';
-import { latest, scheduleWeek } from '../lib/api';
+import { latest, scheduleWeek, vostLast } from '../lib/api';
 import { useFeed, useLoad, useTitle } from '../lib/hooks';
 import type { ScheduleItem } from '../lib/types';
 
@@ -36,6 +36,17 @@ function Fresh() {
           />
         );
       }}
+      empty={<EmptyState title="Обновлений пока нет" />}
+    />
+  );
+}
+
+function FreshVost() {
+  const feed = useFeed('vost-last', vostLast);
+  return (
+    <Feed
+      feed={feed}
+      render={(r) => <ReleaseCard key={r.id} release={r} note={r.progress ? `Серии: ${r.progress}` : undefined} />}
       empty={<EmptyState title="Обновлений пока нет" />}
     />
   );
@@ -92,24 +103,29 @@ function Schedule() {
     ));
 }
 
+const TABS = [
+  { id: '', name: 'AniLiberty', title: 'Свежие серии AniLiberty', View: Fresh },
+  { id: 'animevost', name: 'AnimeVost', title: 'Свежие серии AnimeVost', View: FreshVost },
+  { id: 'schedule', name: 'Расписание', title: 'Расписание', View: Schedule },
+];
+
 export function UpdatesPage() {
   const [params, setParams] = useSearchParams();
-  const schedule = params.get('tab') === 'schedule';
-  useTitle(schedule ? 'Расписание' : 'Свежие серии');
+  const tab = TABS.find((t) => t.id === params.get('tab')) ?? TABS[0]!;
+  useTitle(tab.title);
   return (
     <>
       <div className="head">
         <h1>Обновления</h1>
       </div>
       <div className="tabs">
-        <button aria-pressed={!schedule} onClick={() => setParams({}, { replace: true })}>
-          Свежие серии
-        </button>
-        <button aria-pressed={schedule} onClick={() => setParams({ tab: 'schedule' }, { replace: true })}>
-          Расписание
-        </button>
+        {TABS.map((t) => (
+          <button key={t.id} aria-pressed={t === tab} onClick={() => setParams(t.id ? { tab: t.id } : {}, { replace: true })}>
+            {t.name}
+          </button>
+        ))}
       </div>
-      {schedule ? <Schedule /> : <Fresh />}
+      <tab.View />
     </>
   );
 }

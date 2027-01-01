@@ -4,8 +4,8 @@ import { titleOf } from '../lib/api';
 import type { Card } from '../lib/store';
 import { Poster } from './Poster';
 
-export const releaseUrl = (r: Pick<Card, 'alias' | 'id' | 'shiki'>, ep?: number) =>
-  r.shiki ? `/anime/${r.shiki}` : `/release/${encodeURIComponent(r.alias || r.id)}${ep === undefined ? '' : `?ep=${ep}`}`;
+export const releaseUrl = (r: Pick<Card, 'alias' | 'id' | 'shiki' | 'vost'>, ep?: number) =>
+  `/${r.shiki ? `anime/${r.shiki}` : r.vost ? `vost/${r.vost}` : `release/${encodeURIComponent(r.alias || r.id)}`}${ep === undefined ? '' : `?ep=${ep}`}`;
 
 interface Props {
   release: Card;

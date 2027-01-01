@@ -1,6 +1,3 @@
-import { allOne } from '../lib/api';
-import { useLoad } from '../lib/hooks';
-
 const SHORT = 24;
 
 /** Кто озвучивал и переводил: справочный список из общей базы. */
@@ -33,10 +30,4 @@ function Names({ title, names }: { title: string; names: string[] }) {
       )}
     </div>
   );
-}
-
-/** То же для релиза AniLiberty. Если база недоступна, блок просто не показываем. */
-export function ReleaseDubs({ shiki }: { shiki: number }) {
-  const { data } = useLoad(`all:${shiki}`, (s) => allOne(shiki, s));
-  return data ? <DubList dubs={data.dubs} subs={data.subs} /> : null;
 }

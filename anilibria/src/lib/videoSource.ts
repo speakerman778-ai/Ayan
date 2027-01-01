@@ -1,22 +1,24 @@
+import type { Episode } from './types';
+
 /**
  * Источник видео на странице аниме.
  *
- * - `hls`    — встроенный плеер на ссылках официального API AniLiberty v1;
- * - `iframe` — любой внешний плеер, адрес которого отдал `/api/player`.
+ * - `files`  — серии играют во встроенном плеере: HLS от AniLiberty, MP4 от AnimeVost;
+ * - `iframe` — чужой плеер целиком: трейлер YouTube или то, что вернул `/api/player`.
  *
- * Чтобы добавить новый вид источника, допишите его сюда и в <VideoPlayer/>.
+ * Чтобы добавить источник, допишите его в список `sources` в <WatchSection/>.
  */
-export type VideoSource = HlsSource | IframeSource;
+export type VideoSource = FilesSource | IframeSource;
 
 interface SourceBase {
-  /** Уникален в пределах одной серии. */
   id: string;
-  /** Название на кнопке: «AniLiberty», «Дубляж студии…». */
+  /** Подпись на кнопке. */
   title: string;
 }
 
-export interface HlsSource extends SourceBase {
-  kind: 'hls';
+export interface FilesSource extends SourceBase {
+  kind: 'files';
+  episodes: Episode[];
 }
 
 export interface IframeSource extends SourceBase {
@@ -29,7 +31,7 @@ export interface IframeSource extends SourceBase {
  * Ответ `GET /api/player?id=10354&shikimori=64505&episode=3`.
  * `id` — номер релиза AniLiberty или `s<номер Shikimori>`, если релиза там нет.
  *
- * Ваш бэкенд (PLAYER_ENDPOINT) получает те же параметры и возвращает только sources:
+ * Ваш бэкенд (PLAYER_BACKEND_URL) получает те же параметры и возвращает только sources:
  *
  *   {
  *     "sources": [

@@ -1,7 +1,7 @@
 // Второй источник видео. Сайт не знает ни об одном конкретном плеере:
 // адрес задаёт владелец через переменные окружения (см. README).
-//   PLAYER_ENDPOINT — ваш бэкенд, который возвращает { "sources": [...] }
-//   PLAYER_URL      — шаблон адреса с {id}, {shikimori} и {episode}
+//   PLAYER_BACKEND_URL — ваш бэкенд, который возвращает { "sources": [...] }
+//   PLAYER_URL         — шаблон адреса с {id}, {shikimori} и {episode}
 
 const isHttps = (v) => {
   try {
@@ -26,8 +26,8 @@ export function cleanSources(json) {
 }
 
 export async function playerSources({ id, shikimori, episode }, env = process.env) {
-  if (env.PLAYER_ENDPOINT) {
-    const url = new URL(env.PLAYER_ENDPOINT);
+  if (env.PLAYER_BACKEND_URL) {
+    const url = new URL(env.PLAYER_BACKEND_URL);
     url.searchParams.set('id', id);
     if (shikimori) url.searchParams.set('shikimori', shikimori);
     if (episode) url.searchParams.set('episode', episode);
@@ -41,7 +41,7 @@ export async function playerSources({ id, shikimori, episode }, env = process.en
     // Если шаблону нужен id, которого у тайтла нет, источника для него нет.
     if (/\{shikimori\}/.test(env.PLAYER_URL) && !shikimori) return { configured: true, sources: [] };
     const url = env.PLAYER_URL.replace(/\{(id|shikimori|episode)\}/g, (_, k) => encodeURIComponent(values[k] || ''));
-    return { configured: true, sources: cleanSources({ sources: [{ kind: 'iframe', id: 'default', title: env.PLAYER_TITLE || 'Внешний плеер', url }] }) };
+    return { configured: true, sources: cleanSources({ sources: [{ kind: 'iframe', id: 'default', title: env.PLAYER_TITLE || 'Дополнительный источник', url }] }) };
   }
   return { configured: false, sources: [] };
 }

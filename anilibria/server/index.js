@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { warmVost } from './animevost.js';
 import { createApp } from './app.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,4 +27,5 @@ if (dev) {
   app.get('/{*path}', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
+void warmVost();
 server.listen(port, () => console.log(`АниПолка: http://localhost:${port}`));

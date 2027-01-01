@@ -1,4 +1,5 @@
 // Общая база аниме (Shikimori): русские названия, озвучки, трейлеры, легальные площадки.
+import { bestMatch, key } from './match.js';
 import { cached, collectAll } from './upstream.js';
 
 const BASE = (process.env.SHIKIMORI_URL || 'https://shikimori.io').replace(/\/+$/, '');
@@ -44,16 +45,33 @@ const WATCH = {
 
 const CARD = 'id russian name kind score status episodes episodesAired airedOn{year} rating poster{mainUrl main2xUrl}';
 
-/** Какие аниме из общей базы есть в AniLiberty: id Shikimori → релиз. */
+/** Релизы AniLiberty: по номеру Shikimori и по названию (у части релизов номера нет). */
 const libertyIndex = () =>
   cached('liberty-index', 15 * 60_000, async () => {
-    const map = new Map();
+    const byId = new Map();
+    const byName = new Map();
+    const push = (map, k, v) => map.set(k, [...(map.get(k) ?? []), v]);
     for (const r of await collectAll('')) {
+      const names = [r.name?.english, r.name?.alternative].filter(Boolean);
+      const item = { id: r.id, alias: r.alias, names, year: r.year, episodes: r.episodes_total, movie: r.type?.value === 'MOVIE' };
       const id = r.shikimori?.id ?? r.mal?.id;
-      if (id && !map.has(String(id))) map.set(String(id), { id: r.id, alias: r.alias });
+      if (id) push(byId, String(id), item);
+      for (const k of new Set(names.map(key))) if (k) push(byName, k, item);
     }
-    return map;
+    return { byId, byName };
   });
+
+/** Номеру верим, только если сходится год: в AniLiberty есть ссылки на другую версию тайтла. */
+function inLiberty(a, { byId, byName }) {
+  const year = a.airedOn?.year;
+  const hit =
+    (byId.get(String(a.id)) ?? []).find((r) => !year || !r.year || Math.abs(r.year - year) <= 1) ??
+    bestMatch(
+      { names: [a.name], year, episodes: a.episodes || a.episodesAired, movie: a.kind === 'movie' },
+      byName.get(key(a.name)) ?? [],
+    );
+  return hit ? { id: hit.id, alias: hit.alias } : null;
+}
 
 const toCard = (a, index) => ({
   id: -Number(a.id), // минус, чтобы не пересекаться с id релизов AniLiberty
@@ -68,7 +86,7 @@ const toCard = (a, index) => ({
   score: a.score || null,
   episodes_total: a.episodes || a.episodesAired || null,
   age_rating: a.rating === 'rx' ? { label: '18+', is_adult: true } : null,
-  release: index.get(String(a.id)) ?? null,
+  release: inLiberty(a, index),
 });
 
 const str = (v) => JSON.stringify(String(v));
@@ -145,13 +163,14 @@ export function oneAnime(id) {
   return cached(`shiki-one:${id}`, 30 * 60_000, async () => {
     const [index, { animes }] = await Promise.all([
       libertyIndex(),
-      gql(`{animes(ids:${str(id)},limit:1){${CARD} english url duration description fandubbers fansubbers genres{id russian} externalLinks{kind url} videos{id kind name playerUrl} related{relationText anime{${CARD}}}}}`),
+      gql(`{animes(ids:${str(id)},limit:1){${CARD} english synonyms url duration description fandubbers fansubbers genres{id russian} externalLinks{kind url} videos{id kind name playerUrl} related{relationText anime{${CARD}}}}}`),
     ]);
     const a = animes[0];
     if (!a) return null;
     const trailer = a.videos.find((v) => v.kind === 'pv' && /^(https?:)?\/\/(www\.)?youtube\.com\/embed\//.test(v.playerUrl || ''));
     return {
       ...toCard(a, index),
+      synonyms: a.synonyms,
       name: { main: a.russian || a.name, english: a.name, alternative: a.english },
       url: a.url,
       duration: a.duration || null,
@@ -164,4 +183,33 @@ export function oneAnime(id) {
       related: a.related.filter((r) => r.anime).map((r) => ({ relation: r.relationText, anime: toCard(r.anime, index) })),
     };
   });
+}
+
+/** Приметы тайтла для поиска в других базах. Первое имя — ромадзи. */
+export async function shikiFacts(id) {
+  const a = await oneAnime(id);
+  if (!a) return null;
+  return {
+    names: [...new Set([a.name.english, a.name.alternative, ...a.synonyms].filter(Boolean))],
+    russian: a.name.main,
+    year: a.year,
+    episodes: a.episodes_total,
+    movie: a.type.value === 'movie',
+  };
+}
+
+/** Обратный поиск: номер Shikimori по приметам релиза из другой базы. */
+export async function findShiki(c) {
+  const { animes } = await gql(`{animes(limit:20,censored:true,search:${str(c.names[0].slice(0, 100))}){id name english synonyms kind episodes episodesAired airedOn{year}}}`);
+  const hit = bestMatch(
+    c,
+    animes.map((a) => ({
+      id: Number(a.id),
+      names: [a.name, a.english, ...a.synonyms].filter(Boolean),
+      year: a.airedOn?.year,
+      episodes: a.episodes || a.episodesAired,
+      movie: a.kind === 'movie',
+    })),
+  );
+  return hit?.id ?? null;
 }

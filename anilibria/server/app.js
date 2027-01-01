@@ -1,5 +1,6 @@
 import express from 'express';
 import compression from 'compression';
+import { inVost, vostFor, vostLast, vostOne, warmVost } from './animevost.js';
 import { playerSources } from './player.js';
 import { allAnime, allFilters, oneAnime, totalAnime } from './shikimori.js';
 import { LOCAL_SORTS, fetchMirrored, getJson, sortedCatalog } from './upstream.js';
@@ -47,10 +48,19 @@ export function createApp() {
       res.status(502).json({ message: 'Источник данных сейчас не отвечает' });
     }
   };
-  app.get('/api/all', json((req) => allAnime(req.query)));
+  app.get('/api/all', json(async (req) => {
+    warmVost();
+    const page = await allAnime(req.query);
+    return { ...page, data: page.data.map((a) => ({ ...a, on_vost: inVost(a) })) };
+  }));
   app.get('/api/all/total', json(totalAnime));
   app.get('/api/all/filters', json(allFilters));
   app.get('/api/all/:id', json((req) => (/^\d{1,9}$/.test(req.params.id) ? oneAnime(req.params.id) : null)));
+
+  const number = (v) => /^\d{1,9}$/.test(v ?? '');
+  app.get('/api/vost/last', json((req) => vostLast(req.query)));
+  app.get('/api/vost/find', json((req) => (number(req.query.shikimori) ? vostFor(req.query.shikimori) : null)));
+  app.get('/api/vost/:id', json((req) => (number(req.params.id) ? vostOne(req.params.id) : null)));
 
   app.get('/api/player', (req, res) => {
     const q = (k, re) => (re.test(String(req.query[k] ?? '')) ? String(req.query[k]) : '');

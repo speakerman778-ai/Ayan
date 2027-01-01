@@ -27,7 +27,7 @@ test('свой бэкенд: параметры, ответ и ошибка', as
     seen = String(u);
     return new Response(JSON.stringify({ sources: [{ kind: 'iframe', id: 'a', title: 'Дубляж', url: 'https://ok.example/1' }] }), { status });
   });
-  const env = { PLAYER_ENDPOINT: 'https://my.example/player?key=1' };
+  const env = { PLAYER_BACKEND_URL: 'https://my.example/player?key=1' };
   const r = await playerSources(ask, env);
   assert.equal(seen, 'https://my.example/player?key=1&id=s44511&shikimori=44511&episode=3');
   assert.equal(r.sources[0].title, 'Дубляж');

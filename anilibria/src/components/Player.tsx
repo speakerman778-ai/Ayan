@@ -1,8 +1,8 @@
 import type Hls from 'hls.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { picture } from '../lib/api';
-import { getProgress, getSettings, saveProgress, saveSettings } from '../lib/store';
-import type { Episode, Release, Span } from '../lib/types';
+import { getProgress, getSettings, saveProgress, saveSettings, type Card } from '../lib/store';
+import type { Episode, Span } from '../lib/types';
 import { Icon } from './Icon';
 
 const QUALITIES = [1080, 720, 480] as const;
@@ -31,7 +31,7 @@ const span = (s?: Span | null) =>
 type FullscreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
 interface Props {
-  release: Release;
+  release: Card;
   episode: Episode;
   prev?: Episode;
   next?: Episode;
@@ -115,6 +115,17 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
       void play();
     };
     const off = new AbortController();
+    const stop = () => {
+      cancelled = true;
+      off.abort();
+      hls?.destroy();
+      v.removeAttribute('src');
+      v.load();
+    };
+    if (episode.direct) {
+      native(); // обычный MP4 браузер играет сам
+      return stop;
+    }
 
     import('hls.js').then(
       ({ default: HlsLib }) => {
@@ -142,13 +153,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
       () => fail('Плеер не загрузился. Проверьте интернет.'),
     );
 
-    return () => {
-      cancelled = true;
-      off.abort();
-      hls?.destroy();
-      v.removeAttribute('src');
-      v.load();
-    };
+    return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [episode.id, src, started, attempt]);
 
@@ -183,6 +188,20 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
     }, 3000);
   }, []);
   useEffect(() => () => clearTimeout(hideTimer.current), []);
+
+  // Серверы иногда отдают 1080p очень медленно: через 7 секунд ожидания предлагаем качество ниже.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!started || !waiting) return;
+    const t = setTimeout(() => setSlow(true), 7000);
+    return () => clearTimeout(t);
+  }, [started, waiting, src]);
+  const lower = qualities.find((q) => current && q < current);
+  const changeQuality = (q: Quality) => {
+    saveSettings({ quality: q });
+    setQuality(q);
+  };
 
   const say = (t: string) => {
     setFlash(t);
@@ -330,9 +349,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
   if (!src) {
     return (
       <div className="player player--none">
-        <p>{release.is_blocked_by_geo || release.is_blocked_by_copyrights
-          ? 'AniLiberty закрыла просмотр этого релиза в вашем регионе или по требованию правообладателя.'
-          : 'Для этой серии ещё нет видео.'}</p>
+        <p>Для этой серии ещё нет видео.</p>
       </div>
     );
   }
@@ -392,6 +409,14 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
         </button>
       )}
       {started && waiting && !error && <div className="player__spin" role="status" aria-label="Загрузка видео" />}
+      {slow && lower && !error && (
+        <div className="player__slow">
+          <p>Сервер отвечает медленно.</p>
+          <button className="btn" onClick={() => changeQuality(lower)}>
+            Включить {lower}p
+          </button>
+        </div>
+      )}
       {flash && <div className="player__flash">{flash}</div>}
       {error && (
         <div className="player__error" role="alert">
@@ -480,11 +505,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
             <select
               aria-label="Качество"
               value={current}
-              onChange={(e) => {
-                const q = +e.target.value as Quality;
-                saveSettings({ quality: q });
-                setQuality(q);
-              }}
+              onChange={(e) => changeQuality(+e.target.value as Quality)}
             >
               {qualities.map((q) => (
                 <option key={q} value={q}>

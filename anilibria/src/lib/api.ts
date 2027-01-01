@@ -1,5 +1,5 @@
 import type { PlayerQuery, PlayerResponse } from './videoSource';
-import type { Anime, AnimeFull, Franchise, Genre, LatestRelease, Page, Picture, Ref, Release, ReleaseFull, ScheduleItem } from './types';
+import type { Anime, AnimeFull, Franchise, Genre, LatestRelease, Page, Picture, Ref, Release, ReleaseFull, ScheduleItem, VostFull, VostRelease, Episode } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -107,6 +107,10 @@ export const allOne = (id: string | number, signal?: AbortSignal) =>
 export const allTotal = (signal?: AbortSignal) => get<{ total: number }>('/api/all/total', signal);
 export const allFilters = (signal?: AbortSignal) =>
   get<Record<'genres' | 'types', { id: string; name: string }[]>>('/api/all/filters', signal);
+export const vostLast = (page: number, signal?: AbortSignal) => get<Page<VostRelease>>(`/api/vost/last?page=${page}`, signal);
+export const vostOne = (id: string, signal?: AbortSignal) => get<VostFull>(`/api/vost/${encodeURIComponent(id)}`, signal);
+export const vostFind = (shiki: number, signal?: AbortSignal) =>
+  get<{ found: boolean; title?: string; episodes: Episode[] }>(`/api/vost/find?shikimori=${shiki}`, signal);
 export function playerSources(q: PlayerQuery, signal?: AbortSignal) {
   const p = new URLSearchParams({ id: q.id });
   if (q.shikimori) p.set('shikimori', String(q.shikimori));

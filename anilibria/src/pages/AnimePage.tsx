@@ -1,14 +1,12 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { AnimeCard } from '../components/AnimeCard';
 import { DubList } from '../components/Dubs';
 import { LibraryButtons } from '../components/LibraryButtons';
 import { Poster } from '../components/Poster';
-import { releaseUrl } from '../components/ReleaseCard';
 import { EmptyState, ErrorState } from '../components/States';
-import { VideoPlayer } from '../components/VideoPlayer';
+import { WatchSection } from '../components/WatchSection';
 import { ApiError, allOne, titleOf } from '../lib/api';
 import { useLoad, useTitle } from '../lib/hooks';
-import type { VideoSource } from '../lib/videoSource';
 import { ReleaseSkeleton } from './ReleasePage';
 
 const STATUS = { anons: 'Анонс', ongoing: 'Выходит', released: 'Завершён' };
@@ -16,14 +14,16 @@ const STATUS = { anons: 'Анонс', ongoing: 'Выходит', released: 'За
 /** Аниме из общей базы, которого может не быть в AniLiberty. */
 export default function AnimePage() {
   const { id = '' } = useParams();
+  const { search } = useLocation();
   const { data: a, error, retry } = useLoad(`all:${id}`, (s) => allOne(id, s));
   useTitle(a && titleOf(a));
   if (error instanceof ApiError && error.status === 404) return <EmptyState title="Такого аниме нет в базе" />;
   if (error) return <ErrorState error={error} onRetry={retry} />;
   if (!a) return <ReleaseSkeleton />;
+  // Есть в AniLiberty — там же и страница: на ней доступны все источники.
+  if (a.release) return <Navigate replace to={`/release/${encodeURIComponent(a.release.alias || a.release.id)}${search}`} />;
 
   const names = [...new Set([a.name.english, a.name.alternative])].filter((n) => n && n !== titleOf(a));
-  const own: VideoSource[] = a.trailer ? [{ kind: 'iframe', id: 'trailer', title: 'Трейлер', url: a.trailer }] : [];
   return (
     <div className="release" key={a.id}>
       <aside className="release__poster">
@@ -45,31 +45,18 @@ export default function AnimePage() {
             ))}
         </p>
         <div className="release__actions">
-          {a.release && (
-            <Link className="btn btn--accent" to={releaseUrl(a.release)}>
-              Смотреть в озвучке AniLiberty
-            </Link>
-          )}
           <LibraryButtons release={a} />
         </div>
-        {!a.release && (
+        {a.watch.length > 0 && (
           <div className="notice">
-            <p>
-              {a.status === 'anons'
-                ? 'Аниме ещё не вышло.'
-                : a.watch.length
-                  ? 'В озвучке AniLiberty этого аниме нет. Официально серии можно посмотреть здесь:'
-                  : 'В озвучке AniLiberty этого аниме нет, официальные площадки в базе не указаны.'}
+            <p>Официально, с лицензией:</p>
+            <p className="release__actions">
+              {a.watch.map((w) => (
+                <a key={w.url} className="btn" href={w.url} target="_blank" rel="noreferrer">
+                  {w.name}
+                </a>
+              ))}
             </p>
-            {a.watch.length > 0 && (
-              <p className="release__actions">
-                {a.watch.map((w) => (
-                  <a key={w.url} className="btn" href={w.url} target="_blank" rel="noreferrer">
-                    {w.name}
-                  </a>
-                ))}
-              </p>
-            )}
           </div>
         )}
         <p className="release__text">{a.description || 'Описания пока нет.'}</p>
@@ -93,9 +80,12 @@ export default function AnimePage() {
           </a>
         </p>
       </div>
-      <div className="watch watch--one">
-        <VideoPlayer query={{ id: a.release ? String(a.release.id) : `s${a.shiki}`, shikimori: a.shiki, episode: 1 }} own={own} />
-      </div>
+      <WatchSection
+        release={a}
+        shiki={a.shiki}
+        trailer={a.trailer}
+        empty={a.status === 'anons' ? 'Аниме ещё не вышло.' : 'Серий этого аниме нет ни в AniLiberty, ни в AnimeVost.'}
+      />
       <DubList dubs={a.dubs} subs={a.subs} />
       {a.related.length > 0 && (
         <section className="related">

@@ -28,7 +28,7 @@ export interface Release {
   poster?: Picture | null;
   rating?: { average: number | null; votes: number } | null;
   shikimori?: { id?: number | null; url: string; rating: number | null } | null;
-  mal?: { url: string; rating: number | null } | null;
+  mal?: { id?: number | null; url: string; rating: number | null } | null;
   is_ongoing?: boolean;
   is_in_production?: boolean;
   is_blocked_by_geo?: boolean;
@@ -57,6 +57,8 @@ export interface Episode {
   hls_480?: string | null;
   hls_720?: string | null;
   hls_1080?: string | null;
+  /** Ссылки ведут на готовые MP4, а не на HLS-плейлисты. */
+  direct?: boolean;
   duration?: number | null;
   sort_order?: number;
 }
@@ -101,6 +103,8 @@ export interface Anime extends Pick<Release, 'id' | 'alias' | 'name' | 'type' | 
   score: number | null;
   /** Тот же тайтл в AniLiberty, если он там есть. */
   release: { id: number; alias: string } | null;
+  /** Есть в AnimeVost (по указателю сервера). */
+  on_vost?: boolean;
 }
 
 export interface AnimeFull extends Anime {
@@ -113,4 +117,18 @@ export interface AnimeFull extends Anime {
   watch: { name: string; url: string }[];
   trailer: string | null;
   related: { relation: string | null; anime: Anime }[];
+}
+
+/** Релиз из ленты AnimeVost. */
+export interface VostRelease extends Pick<Release, 'id' | 'alias' | 'name' | 'type' | 'year' | 'poster' | 'episodes_total'> {
+  vost: number;
+  /** Например «1-10 из 12+». */
+  progress: string | null;
+}
+
+export interface VostFull extends VostRelease {
+  description: string;
+  /** Номер Shikimori, если тайтл узнан. */
+  shiki: number | null;
+  episodes: Episode[];
 }

@@ -279,3 +279,6 @@ main { max-width: 1480px; margin: 0 auto; padding: 24px var(--pad) 64px; min-hei
 .dubs summary { cursor: pointer; }
 .dubs details[open] summary { margin-bottom: 4px; }
 @media (min-width: 761px) and (max-width: 1060px) { .nav a { padding: 8px; } .nav svg { display: none; } .top__in { gap: 14px; } }
+.player__slow { position: absolute; left: 50%; top: calc(50% + 44px); transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; text-align: center; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+.player__slow .btn { min-height: 38px; text-shadow: none; }
+@media (max-width: 760px) { .player__slow { top: 12px; } }

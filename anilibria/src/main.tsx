@@ -14,6 +14,7 @@ import { UpdatesPage } from './pages/UpdatesPage';
 
 const ReleasePage = lazy(() => import('./pages/ReleasePage'));
 const AnimePage = lazy(() => import('./pages/AnimePage'));
+const VostPage = lazy(() => import('./pages/VostPage'));
 
 function App() {
   useScrollMemory();
@@ -48,6 +49,7 @@ function App() {
             <Route path="/" element={<CatalogPage />} />
             <Route path="/all" element={<AllPage />} />
             <Route path="/anime/:id" element={<AnimePage />} />
+            <Route path="/vost/:id" element={<VostPage />} />
             <Route path="/updates" element={<UpdatesPage />} />
             <Route path="/my" element={<LibraryPage />} />
             <Route path="/release/:id" element={<ReleasePage />} />
