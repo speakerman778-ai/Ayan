@@ -58,6 +58,9 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
   const [volume, setVolume] = useState(() => getSettings().volume ?? 1);
   const [muted, setMuted] = useState(() => getSettings().muted ?? false);
   const [rate, setRate] = useState(() => getSettings().rate ?? 1);
+  const [autoSkip, setAutoSkip] = useState(() => getSettings().autoSkip ?? false);
+  const [autoNext, setAutoNext] = useState(() => getSettings().autoNext ?? true);
+  const skipped = useRef(new Set<string>()); // отмотали назад после автопропуска — второй раз не пропускаем
   const [active, setActive] = useState(true);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -299,6 +302,27 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
   const ending = span(episode.ending);
   const inside = (s: typeof opening) => !!s && time >= s.start && time < s.stop - 1;
   const endsShow = !!ending && !!duration && ending.stop > duration - 15; // после эндинга ничего нет
+  const skipEnding = () => {
+    if (!endsShow) return seek(ending!.stop);
+    flush(true);
+    go(next);
+  };
+  const maybeSkip = () => {
+    if (!autoSkip) return;
+    const part = inside(opening) ? 'опенинг' : inside(ending) && (!endsShow || (next && autoNext)) ? 'эндинг' : null;
+    const key = `${episode.id}:${part}`;
+    if (!part || skipped.current.has(key)) return;
+    skipped.current.add(key);
+    if (part === 'опенинг') seek(opening!.stop);
+    else skipEnding();
+    say(`Пропущен ${part}`);
+  };
+  // После каждого обновления времени, но не во время загрузки новой серии.
+  useEffect(() => {
+    const v = video.current;
+    if (started && !waiting && !error && v && !v.paused && Math.abs(v.currentTime - time) < 2) maybeSkip();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [time, autoSkip, waiting]);
   const show = active || paused || !started || !!error;
   const pct = (t: number) => `${duration ? Math.min(100, (t / duration) * 100) : 0}%`;
   const poster = picture(episode.preview, 'preview');
@@ -314,6 +338,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
   }
 
   return (
+    <>
     <div
       ref={box}
       className={`player${show ? ' player--show' : ''}`}
@@ -350,7 +375,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
         }}
         onEnded={() => {
           flush(true);
-          go(next);
+          if (autoNext) go(next);
         }}
       />
 
@@ -385,11 +410,7 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
       {started && !error && inside(ending) && (!endsShow || next) && (
         <button
           className="player__skip"
-          onClick={() => {
-            if (!endsShow) return seek(ending!.stop);
-            flush(true);
-            go(next);
-          }}
+          onClick={skipEnding}
         >
           {endsShow ? 'Следующая серия' : 'Пропустить эндинг'}
         </button>
@@ -483,5 +504,32 @@ export function Player({ release, episode, prev, next, onSelect }: Props) {
         </div>
       )}
     </div>
+    <div className="player__opts">
+      <label>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={autoSkip}
+          onChange={(e) => {
+            setAutoSkip(e.target.checked);
+            saveSettings({ autoSkip: e.target.checked });
+          }}
+        />
+        Автопропуск опенинга и эндинга
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={autoNext}
+          onChange={(e) => {
+            setAutoNext(e.target.checked);
+            saveSettings({ autoNext: e.target.checked });
+          }}
+        />
+        Автоследующая серия
+      </label>
+    </div>
+    </>
   );
 }

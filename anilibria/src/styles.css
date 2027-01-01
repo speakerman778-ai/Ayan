@@ -252,3 +252,10 @@ main { max-width: 1480px; margin: 0 auto; padding: 24px var(--pad) 64px; min-hei
   *, ::before, ::after { transition: none !important; }
   .skeleton { animation: none; }
 }
+
+.player__opts { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 10px; }
+.player__opts label { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.player__opts input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border-radius: 12px; background: var(--line); cursor: pointer; transition: background 0.15s; }
+.player__opts input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.player__opts input:checked { background: var(--accent); }
+.player__opts input:checked::after { transform: translateX(18px); }

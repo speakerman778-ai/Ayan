@@ -89,6 +89,8 @@ export interface Settings {
   volume?: number;
   muted?: boolean;
   rate?: number;
+  autoSkip?: boolean;
+  autoNext?: boolean;
 }
 
 export const useLibrary = () => useSyncExternalStore(library.subscribe, library.get);
