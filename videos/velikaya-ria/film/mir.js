@@ -133,3 +133,4 @@ export const props={cup(){const g=G();C(g,.34,.26,.95,0,0,0,'#fff6ee');C(g,.36,.
  hat(){const g=G(),c=new T.Mesh(new T.ConeGeometry(.42,1,24),std('#ffc94f'));c.position.y=.5;c.castShadow=true;g.add(c);for(let i=0;i<8;i++)Sp(g,.06,Math.cos(i*2.1)*(.36-i*.035),.12+i*.09,Math.sin(i*2.1)*(.36-i*.035),i%2?'#e23a55':'#5fb8a8');Sp(g,.14,0,1.03,0,'#ff6a78');return g},
  balloons(){const g=G();['#ff6a78','#ffd257','#8f7be0','#6fd8c0'].forEach((c,i)=>{const q=Sp(g,.6,(i-1.5)*.95,6.2+(i%2)*.8,-.2*i,std(c,{roughness:.25}));q.scale.y=1.2;C(g,.012,.012,4.6,(i-1.5)*.95*.6,3.4+(i%2)*.6,-.2*i,'#fff',5).rotation.z=-(i-1.5)*.13});return g},
  heli(){return G()}};
+export{tuft,cone,txt};

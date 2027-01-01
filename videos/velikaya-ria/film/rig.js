@@ -28,6 +28,7 @@ function face(x,f,who){const g=who=='ria';x.clearRect(0,0,1024,1024);x.lineCap='
  mouth(x,f,who);if(g){x.fillStyle='#4a1a2a';E(x,410,640,6,6)}
  if(!g){x.save();x.translate(752,676);x.rotate(-.3);x.fillStyle='#f0cfa0';x.strokeStyle='#8a5a48';x.lineWidth=5;x.beginPath();x.roundRect(-62,-22,124,44,22);x.fill();x.stroke();x.fillStyle='#d9a878';x.fillRect(-20,-19,40,38);x.restore()}
  const d=f.dirt;if(d=='coffee'){x.fillStyle='rgba(96,52,26,.88)';for(const[a,b,r,l]of[[250,430,46,150],[400,380,60,90],[610,370,70,130],[790,430,44,220],[330,620,18,60],[690,650,22,80]]){E(x,a,b,r,r*.8);x.beginPath();x.roundRect(a-r*.35,b,r*.7,l,r*.35);x.fill()}x.fillStyle='rgba(255,230,200,.5)';E(x,385,365,14,8);E(x,590,352,16,8)}
+ if(d=='gryaz'){x.lineCap='round';x.strokeStyle='rgba(58,38,52,.5)';for(const[a,b,c,e,w]of(g?[[690,612,770,590,26],[700,640,752,628,16],[300,300,360,282,22]]:[[262,640,338,612,28],[270,668,322,652,15],[640,330,720,350,24],[600,800,646,790,16]])){x.lineWidth=w;x.stroke(P(`M ${a} ${b} Q ${(a+c)/2} ${(b+e)/2-10} ${c} ${e}`))}}
  if(d=='crumbs'||d=='cream'){for(const[a,b,r]of[[430,690,9],[610,700,11],[640,760,8],[400,770,10],[590,810,8],[660,720,7],[450,800,7]]){x.fillStyle=d=='cream'?'#fff6ec':'#c98a48';E(x,a,b,r*(d=='cream'?1.9:1),r*(d=='cream'?1.5:1))}}
  if(d=='cream'){x.fillStyle='#fff6ec';E(x,765,690,64,40);E(x,800,660,38,28);E(x,520,640,30,22);x.fillStyle='#ffd9d9';E(x,765,706,40,16);x.fillStyle='#e23a55';E(x,800,650,13,13)}
  if(d=='ketchup'){x.fillStyle='#d3202a';E(x,512,636,44,30);E(x,548,652,20,15);x.fillStyle='rgba(255,255,255,.7)';E(x,498,626,11,7)}}
@@ -65,3 +66,4 @@ export function apply(R,s,t,talk){// talk: 0 или форма рта
  for(const[k,a]of Object.entries(R.L)){const q=(k=='r'?-1:1)*Math.sin(p)*w;a.hp.rotation.set(-s[k+'h']-q*.75,0,0,'XYZ');a.an.rotation.set(0,0,0);a.kn.rotation.x=s[k+'k']+Math.max(0,-Math.cos(p)*(k=='r'?-1:1))*w*.9}
  const seed=g?0:1.37,bt=(t+seed)%3.1,bk=s.noblink?1:bt<.05?.4:bt<.11?0:bt<.16?.5:1;
  const f={o:+(s.o*bk).toFixed(2),e:s.e||'',gx:+s.gx.toFixed(2),gy:+s.gy.toFixed(2),br:+s.br.toFixed(2),bu:+s.bu.toFixed(2),bl:+s.bl.toFixed(1),m:talk||s.m||(g?'smirk':'flat'),wet:s.wet?1:0,zr:s.zr||1,tear:s.tear?+(((t*.6)%1).toFixed(2))||.01:0,dirt:s.dirt||'',wink:s.wink?1:0};R.face(f);R.horn(Math.max(0,s.horn),t)}
+export{mouth,kist,HAIR};
