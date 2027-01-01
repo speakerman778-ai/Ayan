@@ -81,7 +81,7 @@ for k in range(2):
 put(click(1,False),K['zvon']+1.15,-18); put(ding(196,.7),K['dyr']-.05,-18); whoosh(K['dyr']+.6,1.0,-25); put(ding(147,1.0),DUR-1.5,-21)
 v=np.frombuffer(subprocess.run(f"ffmpeg -v error -i tts/voice_fit.wav -f f32le -ac 1 -ar {SR} -",shell=True,capture_output=True,check=True).stdout,np.float32).astype(float)[:N]; vo=np.zeros(N); vo[:len(v)]=v
 e=np.convolve(np.abs(vo[::48]),np.ones(160)/160,'same'); e=np.repeat(np.clip(e/.03,0,1),48); e=np.pad(e,(0,max(0,N-len(e))))[:N]; act=e>.5
-rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); S=.5*(L+R); k=1-.66*e
+rms=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); L*=1.7; R*=1.7; S=.5*(L+R); k=1-.60*e
 o=np.stack([vo+L*k,vo+R*k],1)[:int(DUR*SR)]; o[-int(.3*SR):]*=np.linspace(1,0,int(.3*SR))[:,None]
 o=np.where(np.abs(o)>.8,np.sign(o)*(.8+.19*np.tanh((np.abs(o)-.8)/.19)),o); wavfile.write('mix.wav',SR,(o*32767).astype(np.int16))
 print('голос',round(rms(vo[act]),1),'звуки под голосом',round(rms((S*k)[act]),1),'звуки в паузах',round(rms(S[~act]),1),'пик',round(20*np.log10(np.abs(o).max()),1))

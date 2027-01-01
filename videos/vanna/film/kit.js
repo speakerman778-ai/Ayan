@@ -8,6 +8,7 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const ss = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const back = (k) => { k = clamp(k); const c = 1.9; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
 export const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+export const KACH = {k: 1};   // подробность геометрии: 1 — ближний план, .5 — дальние дома
 export const fr = (x) => x - Math.floor(x);
 export const G = {env: {value: null}, envK: {value: 1}, t: {value: 0}, sun: {value: V(1, 1, 1)}, cam: {value: V(0, 0, 0)}};   // общие uniform'ы
 
