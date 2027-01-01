@@ -403,3 +403,5 @@ a.off__play { color: var(--accent); }
 @media (max-width: 760px) { .modes { flex-wrap: nowrap; } .modes button { flex: 1; padding: 6px 10px; font-size: 14.5px; line-height: 1.2; } }
 .dialog__range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dialog__range select { min-height: 44px; font-size: 16px; }
+.dl__row .btn { max-width: 100%; white-space: normal; text-align: left; }
+.off > div { min-width: 0; }
