@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fromKitsu } from './fallback.js';
 import { cleanSources, playerSources } from './player.js';
 import { cleanText, listArgs } from './shikimori.js';
 
@@ -29,10 +30,29 @@ test('свой бэкенд: параметры, ответ и ошибка', as
   });
   const env = { PLAYER_BACKEND_URL: 'https://my.example/player?key=1' };
   const r = await playerSources(ask, env);
-  assert.equal(seen, 'https://my.example/player?key=1&id=s44511&shikimori=44511&episode=3');
+  assert.equal(seen, 'https://my.example/player?key=1&id=s44511&shikimori_id=44511&shikimori=44511&episode=3');
   assert.equal(r.sources[0].title, 'Дубляж');
   status = 500;
   await assert.rejects(playerSources(ask, env));
+});
+
+test('бэкенд может отдать и прямой поток', () => {
+  const [hls, bad] = cleanSources({
+    sources: [
+      { kind: 'hls', id: 'a', title: '4K', url: 'https://ok.example/master.m3u8', opening: { start: 1, stop: 90 }, ending: { start: 9, stop: 2 } },
+      { kind: 'flash', url: 'https://ok.example/x.swf' },
+    ],
+  });
+  assert.deepEqual(hls.opening, { start: 1, stop: 90 });
+  assert.equal(hls.ending, undefined);
+  assert.equal(bad, undefined);
+});
+
+test('ответ Kitsu приводится к общему виду, тайтлы без номера MAL отбрасываются', () => {
+  const item = (id, maps) => ({ id, attributes: { titles: { en: 'A', en_jp: 'B' }, subtype: 'TV', status: 'current', startDate: '2022-10-12', slug: 'b' }, relationships: { mappings: { data: maps } } });
+  const r = fromKitsu({ data: [item('1', [{ id: 'm1' }]), item('2', [])], included: [{ id: 'm1', type: 'mappings', attributes: { externalSite: 'myanimelist/anime', externalId: '77' } }] });
+  assert.equal(r.length, 1);
+  assert.deepEqual([r[0].id, r[0].name, r[0].kind, r[0].status, r[0].airedOn.year], ['77', 'B', 'tv', 'ongoing', 2022]);
 });
 
 test('запрос к общей базе нельзя испортить вводом', () => {

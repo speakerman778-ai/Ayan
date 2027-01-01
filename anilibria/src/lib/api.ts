@@ -113,7 +113,7 @@ export const vostFind = (shiki: number, signal?: AbortSignal) =>
   get<{ found: boolean; title?: string; episodes: Episode[] }>(`/api/vost/find?shikimori=${shiki}`, signal);
 export function playerSources(q: PlayerQuery, signal?: AbortSignal) {
   const p = new URLSearchParams({ id: q.id });
-  if (q.shikimori) p.set('shikimori', String(q.shikimori));
+  if (q.shikimori) p.set('shikimori_id', String(q.shikimori));
   if (q.episode !== undefined) p.set('episode', String(q.episode));
   return get<PlayerResponse>(`/api/player?${p}`, signal);
 }

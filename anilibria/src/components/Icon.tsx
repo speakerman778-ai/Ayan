@@ -14,6 +14,13 @@ const PATHS = {
   full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   pip: 'M3 5h18v14H3zM12 12h6.500v4.500H12z',
   filter: 'M4 7h16M7 12h10M10 17h4',
+  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5',
+  camera: 'M4 7.500h3.500L9 5h6l1.500 2.500H20V19H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z',
+  stats: 'M5 19v-7M12 19V5M19 19v-10',
+  reload: 'M19 12a7 7 0 1 1-2.300-5.200M19.500 4v4.500H15',
+  theater: 'M3 7h18v10H3zM8 20.500h8',
+  download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  trash: 'M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13',
   check: 'M5 12.500l4.5 4.500L19 7.5',
 } as const;
 

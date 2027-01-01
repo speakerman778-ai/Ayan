@@ -72,11 +72,11 @@ export default function AnimePage() {
         <p className="release__scores">
           {a.score && (
             <span>
-              <b>{a.score}</b> Shikimori
+              <b>{a.score}</b> {a.source}
             </span>
           )}
           <a className="link" href={a.url} target="_blank" rel="noreferrer">
-            Страница на Shikimori
+            Страница на {a.source}
           </a>
         </p>
       </div>

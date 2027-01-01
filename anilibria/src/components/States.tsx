@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 export function ErrorState({ error, onRetry }: { error: Error; onRetry: () => void }) {
   return (
@@ -8,6 +9,11 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry: () => vo
       <button className="btn btn--accent" onClick={onRetry}>
         Повторить
       </button>
+      {!navigator.onLine && (
+        <Link className="btn" to="/my?tab=offline">
+          Скачанные серии
+        </Link>
+      )}
     </div>
   );
 }

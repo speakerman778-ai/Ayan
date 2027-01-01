@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import express from 'express';
 import compression from 'compression';
 import { inVost, vostFor, vostLast, vostOne, warmVost } from './animevost.js';
@@ -64,9 +66,10 @@ export function createApp() {
 
   app.get('/api/player', (req, res) => {
     const q = (k, re) => (re.test(String(req.query[k] ?? '')) ? String(req.query[k]) : '');
-    const id = q('id', /^s?\d{1,9}$/);
-    if (!id) return res.status(400).json({ message: 'Нужен id' });
-    return json(() => playerSources({ id, shikimori: q('shikimori', /^\d{1,9}$/), episode: q('episode', /^\d{1,5}(\.\d+)?$/) }))(req, res);
+    const shikimori = q('shikimori_id', /^\d{1,9}$/) || q('shikimori', /^\d{1,9}$/);
+    const id = q('id', /^s?\d{1,9}$/) || (shikimori && `s${shikimori}`);
+    if (!id) return res.status(400).json({ message: 'Нужен shikimori_id' });
+    return json(() => playerSources({ id, shikimori, episode: q('episode', /^\d{1,5}(\.\d+)?$/) }))(req, res);
   });
 
   app.get('/api/v1/{*path}', async (req, res) => {
@@ -93,6 +96,27 @@ export function createApp() {
       res.type(r.type).send(r.body);
     } catch {
       res.sendStatus(502);
+    }
+  });
+
+  // Докачка MP4 с середины: видеосервер AnimeVost не отвечает на проверочный запрос CORS,
+  // поэтому старым браузерам отдаём остаток файла отсюда. Других адресов маршрут не знает.
+  app.get('/api/media/vost/{*path}', async (req, res) => {
+    const file = /^\/api\/media\/vost(\/(?:\d+\/)?\d+\.mp4)$/.exec(req.path)?.[1];
+    const range = /^bytes=\d+-\d*$/.exec(req.headers.range ?? '')?.[0];
+    if (!file || !range) return res.status(404).json({ message: 'Не найдено' });
+    const ctrl = new AbortController();
+    res.on('close', () => ctrl.abort());
+    try {
+      const r = await fetch(`https://video.animetop.info${file}`, { headers: { range }, signal: ctrl.signal });
+      res.status(r.status);
+      for (const h of ['content-type', 'content-length', 'content-range']) if (r.headers.has(h)) res.set(h, r.headers.get(h));
+      await pipeline(Readable.fromWeb(r.body), res);
+    } catch (e) {
+      if (ctrl.signal.aborted) return;
+      console.error(e.message);
+      if (!res.headersSent) res.sendStatus(502);
+      else res.destroy();
     }
   });
 

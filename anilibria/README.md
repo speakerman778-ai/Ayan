@@ -44,12 +44,14 @@ PLAYER_BACKEND_URL=https://my-backend.example/player npm start
 PLAYER_URL='https://video.example.com/embed/{shikimori}?ep={episode}' PLAYER_TITLE='Мой плеер' npm start
 ```
 
-Бэкенд получает `?id=10354&shikimori=64505&episode=3` (`id` — релиз AniLiberty или `s<номер Shikimori>`) и возвращает:
+Бэкенд получает `?shikimori_id=64505&id=10354&episode=3` (`id` — релиз AniLiberty или `s<номер Shikimori>`) и возвращает:
 
 ```json
 {
   "sources": [
-    { "kind": "iframe", "id": "main", "title": "Моя озвучка", "url": "https://video.example.com/embed/10354?ep=3" }
+    { "kind": "iframe", "id": "main", "title": "Моя озвучка", "url": "https://video.example.com/embed/10354?ep=3" },
+    { "kind": "hls", "id": "4k", "title": "Поток 4K", "url": "https://video.example.com/10354/3/master.m3u8",
+      "opening": { "start": 62, "stop": 152 } }
   ]
 }
 ```
@@ -57,10 +59,31 @@ PLAYER_URL='https://video.example.com/embed/{shikimori}?ep={episode}' PLAYER_TIT
 Адреса — только `https`. Несколько `sources` превращаются в выбор озвучки. Серии нет — пустой список или 404.
 Если страница плеера запрещает встраивание, браузер покажет пустое окно: узнать об этом сайт не может.
 
+`hls` и `mp4` играют во встроенном плеере: качества (в том числе 1440p, 2160p и 60 FPS) берутся из манифеста,
+серию можно скачать. Серверу видео нужен заголовок `Access-Control-Allow-Origin`. `iframe` запускается
+в `sandbox` без всплывающих окон и переходов; рекламу внутри чужого плеера сайт убрать не может.
+
+## Качество и чёткость
+
+AniLiberty отдаёт до 1080p, AnimeVost до 720p. Пункты «апскейл» (1080p, 2K, 4K) увеличивают картинку на
+устройстве зрителя шейдером (`src/lib/sharpen.ts`), новых деталей в ней не появляется.
+
+## Скачанные серии и работа без интернета
+
+Видео хранится кусками в IndexedDB (`src/lib/downloads.ts`), сам сайт открывает Service Worker (`src/sw.js`).
+Service Worker и установка на экран «Домой» работают только по `https` или на `localhost`.
+
+## Запуск в интернете
+
+`render.yaml` в корне репозитория описывает бесплатный сервис на render.com:
+<https://render.com/deploy?repo=https://github.com/speakerman778-ai/Ayan/tree/claude/anilibria-anime-website-sfocho>
+
+Если Shikimori не отвечает, каталог временно берёт данные из AniList, затем из Kitsu (`server/fallback.js`).
+
 ## Клавиши плеера
 
-Пробел или K — пауза, ←/→ — 5 с, J/L — 10 с, F — весь экран, M — звук, N/P — следующая и предыдущая серия.
-На телефоне двойное касание по краям — 10 с.
+Полный список — в меню плеера. Пробел — пауза, ←/→ — 5 с, J/L — 10 с, F — весь экран, T — кинотеатр, S — снимок, B — повтор отрезка, I — статистика.
+На телефоне двойное касание по краям — 10 с, свайп на весь экран: слева яркость, справа громкость.
 
 Ссылки на видео API выдаёт с учётом страны сервера. Если сайт стоит на зарубежном хостинге, доступность
 релизов может отличаться от домашней.

@@ -1,4 +1,4 @@
-import type { Episode } from './types';
+import type { Episode, Span } from './types';
 
 /**
  * Источник видео на странице аниме.
@@ -27,21 +27,31 @@ export interface IframeSource extends SourceBase {
   url: string;
 }
 
+/** Прямой поток от вашего бэкенда: играет во встроенном плеере, его можно скачать. */
+export interface DirectSource extends SourceBase {
+  kind: 'hls' | 'mp4';
+  url: string;
+  opening?: Span;
+  ending?: Span;
+}
+
 /**
- * Ответ `GET /api/player?id=10354&shikimori=64505&episode=3`.
- * `id` — номер релиза AniLiberty или `s<номер Shikimori>`, если релиза там нет.
+ * Ответ `GET /api/player?shikimori_id=64505&id=10354&episode=3`.
+ * `id` необязателен: номер релиза AniLiberty или `s<номер Shikimori>`, если релиза там нет.
  *
  * Ваш бэкенд (PLAYER_BACKEND_URL) получает те же параметры и возвращает только sources:
  *
  *   {
  *     "sources": [
- *       { "kind": "iframe", "id": "main", "title": "Моя озвучка", "url": "https://video.example.com/embed/10354?ep=3" }
+ *       { "kind": "iframe", "id": "main", "title": "Моя озвучка", "url": "https://video.example.com/embed/10354?ep=3" },
+ *       { "kind": "hls", "id": "4k", "title": "Поток 4K", "url": "https://video.example.com/10354/3/master.m3u8",
+ *         "opening": { "start": 62, "stop": 152 } }
  *     ]
  *   }
  */
 export interface PlayerResponse {
   configured: boolean;
-  sources: IframeSource[];
+  sources: (IframeSource | DirectSource)[];
 }
 
 export interface PlayerQuery {

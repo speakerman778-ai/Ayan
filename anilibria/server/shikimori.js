@@ -1,8 +1,10 @@
 // Общая база аниме (Shikimori): русские названия, озвучки, трейлеры, легальные площадки.
+import { spareList, spareOne } from './fallback.js';
 import { bestMatch, key } from './match.js';
 import { cached, collectAll } from './upstream.js';
 
 const BASE = (process.env.SHIKIMORI_URL || 'https://shikimori.io').replace(/\/+$/, '');
+const PATHS = ['/api/v3/titles/graphql', '/api/graphql']; // второй адрес — прежний, на случай переезда
 const LIMIT = 50;
 const GAP_MS = 230; // у Shikimori лимит 5 запросов в секунду
 
@@ -14,9 +16,22 @@ function slot() {
   return turn;
 }
 
-async function gql(query, retry = true) {
+let path = 0;
+let downUntil = 0; // после сбоя минуту не ждём Shikimori, а сразу идём в запасной источник
+
+async function gql(query) {
+  if (Date.now() < downUntil) throw new Error('Shikimori недавно не отвечал');
+  try {
+    return await ask(query);
+  } catch (e) {
+    if (!e.query) downUntil = Date.now() + 60_000;
+    throw e;
+  }
+}
+
+async function ask(query, retry = true) {
   await slot();
-  const res = await fetch(`${BASE}/api/graphql`, {
+  const res = await fetch(BASE + PATHS[path], {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': 'AniPolka' },
     body: JSON.stringify({ query }),
@@ -24,11 +39,15 @@ async function gql(query, retry = true) {
   });
   if (res.status === 429 && retry) {
     await pause(1500);
-    return gql(query, false);
+    return ask(query, false);
+  }
+  if ([404, 410].includes(res.status) && path + 1 < PATHS.length) {
+    path++;
+    return ask(query, retry);
   }
   if (!res.ok) throw new Error(`Shikimori ответил ${res.status}`);
   const json = await res.json();
-  if (json.errors) throw new Error(`Shikimori: ${json.errors[0].message}`);
+  if (json.errors) throw Object.assign(new Error(`Shikimori: ${json.errors[0].message}`), { query: true });
   return json.data;
 }
 
@@ -111,14 +130,26 @@ export function listArgs(q) {
   return { args: args.join(), page };
 }
 
+async function orSpare(main, spare) {
+  try {
+    return await main();
+  } catch (e) {
+    if (e.query) throw e;
+    console.error(e.message);
+    return spare();
+  }
+}
+
 export function allAnime(q) {
   const { args, page } = listArgs(q);
   return cached(`shiki:${args}`, 10 * 60_000, async () => {
-    const [index, { animes }] = await Promise.all([libertyIndex(), gql(`{animes(${args}){${CARD}}}`)]);
+    const main = () => gql(`{animes(${args}){${CARD}}}`);
+    const [index, { animes, source = 'Shikimori', more }] = await Promise.all([libertyIndex(), orSpare(main, () => spareList(q, page))]);
     return {
+      source,
       data: animes.map((a) => toCard(a, index)),
       // Общего числа API не отдаёт: полная страница значит «может быть ещё».
-      meta: { pagination: { total: null, current_page: page, total_pages: animes.length === LIMIT ? page + 1 : page } },
+      meta: { pagination: { total: null, current_page: page, total_pages: (more ?? animes.length === LIMIT) ? page + 1 : page } },
     };
   });
 }
@@ -161,15 +192,17 @@ const https = (u) => (/^https?:\/\//.test(u || '') ? u.replace(/^http:/, 'https:
 
 export function oneAnime(id) {
   return cached(`shiki-one:${id}`, 30 * 60_000, async () => {
-    const [index, { animes }] = await Promise.all([
+    const [index, found] = await Promise.all([
       libertyIndex(),
-      gql(`{animes(ids:${str(id)},limit:1){${CARD} english synonyms url duration description fandubbers fansubbers genres{id russian} externalLinks{kind url} videos{id kind name playerUrl} related{relationText anime{${CARD}}}}}`),
+      orSpare(async () => ({ source: 'Shikimori', anime: (await gql(`{animes(ids:${str(id)},limit:1){${CARD} english synonyms url duration description fandubbers fansubbers genres{id russian} externalLinks{kind url} videos{id kind name playerUrl} related{relationText anime{${CARD}}}}}`)).animes[0] }), () => spareOne(id)),
     ]);
-    const a = animes[0];
-    if (!a) return null;
+    if (!found?.anime) return null;
+    // В запасных источниках нет озвучек, площадок и связей.
+    const a = { fandubbers: [], fansubbers: [], externalLinks: [], related: [], ...found.anime };
     const trailer = a.videos.find((v) => v.kind === 'pv' && /^(https?:)?\/\/(www\.)?youtube\.com\/embed\//.test(v.playerUrl || ''));
     return {
       ...toCard(a, index),
+      source: found.source,
       synonyms: a.synonyms,
       name: { main: a.russian || a.name, english: a.name, alternative: a.english },
       url: a.url,
@@ -179,7 +212,7 @@ export function oneAnime(id) {
       dubs: [...new Set(a.fandubbers)],
       subs: [...new Set(a.fansubbers)],
       watch: a.externalLinks.filter((l) => WATCH[l.kind] && https(l.url)).map((l) => ({ name: WATCH[l.kind], url: https(l.url) })),
-      trailer: trailer ? `https://www.youtube.com/embed/${trailer.playerUrl.split('/embed/')[1]}` : null,
+      trailer: trailer ? `https://www.youtube-nocookie.com/embed/${trailer.playerUrl.split('/embed/')[1]}` : null,
       related: a.related.filter((r) => r.anime).map((r) => ({ relation: r.relationText, anime: toCard(r.anime, index) })),
     };
   });

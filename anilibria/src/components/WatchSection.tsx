@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ApiError, picture, playerSources, vostFind } from '../lib/api';
 import { useLoad } from '../lib/hooks';
-import { setWatched, useHistory, useProgress, type Card } from '../lib/store';
+import { setWatched, useHistory, useProgress, useSettings, type Card } from '../lib/store';
 import type { Episode } from '../lib/types';
 import type { VideoSource } from '../lib/videoSource';
+import { DownloadButton } from './DownloadButton';
 import { Icon } from './Icon';
 import { IframePlayer } from './IframePlayer';
 import { Player, clock } from './Player';
@@ -28,6 +29,7 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
   const [params, setParams] = useSearchParams();
   const history = useHistory();
   const progress = useProgress();
+  const { theater } = useSettings();
   const find = useLoad(shiki && !vost ? `vost:${shiki}` : null, (s) => vostFind(shiki!, s));
 
   const libertyList = useMemo(() => (liberty ?? []).toSorted(bySort), [liberty]);
@@ -86,6 +88,21 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
 
   const voices = extra.data?.sources ?? [];
   const current = voices.find((v) => v.id === voice) ?? voices[0];
+  // Прямой поток от своего бэкенда играет во встроенном плеере, как обычная серия.
+  const stream: Episode | null =
+    current && current.kind !== 'iframe' && extraEpisode
+      ? {
+          id: `extra:${query.id}:${current.id}:${extraEpisode.ordinal}`,
+          ordinal: extraEpisode.ordinal,
+          name: extraEpisode.name,
+          preview: extraEpisode.preview,
+          stream: current.url,
+          direct: current.kind === 'mp4',
+          opening: current.opening,
+          ending: current.ending,
+        }
+      : null;
+  const shownEpisode = source?.kind === 'files' ? episode : source?.id === 'extra' ? stream : null;
   const back = sources[0] && sources[0].id !== 'extra' && (
     <button className="btn" onClick={() => setPicked(sources[0]!.id)}>
       Вернуться: {sources[0].title}
@@ -99,7 +116,7 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
     view = episode && (
       <Player key={source.id} release={release} episode={episode} prev={list[index - 1]} next={list[index + 1]} onSelect={select} />
     );
-  } else if (source.id === 'trailer') view = <IframePlayer url={source.url} title="Трейлер" />;
+  } else if (source.id === 'trailer') view = <IframePlayer key={source.url} url={source.url} title="Трейлер" />;
   else if (extra.error) {
     view = (
       <Stub text="Дополнительный источник сейчас недоступен.">
@@ -111,10 +128,12 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
     );
   } else if (!extra.data) view = <div className="player skeleton" />;
   else if (!current) view = <Stub text="В дополнительном источнике этой серии нет.">{back}</Stub>;
-  else view = <IframePlayer key={current.url} url={current.url} title={current.title} fallback={back} />;
+  else if (stream) {
+    view = <Player key={`extra${current.id}`} release={release} episode={stream} prev={list[index - 1]} next={list[index + 1]} onSelect={select} />;
+  } else view = <IframePlayer key={current.url} url={current.url} title={current.title} fallback={back} />;
 
   return (
-    <div className={`watch${list.length ? '' : ' watch--one'}`}>
+    <div className={`watch${list.length ? '' : ' watch--one'}${theater && shownEpisode ? ' watch--theater' : ''}`}>
       <div>
         {sources.length > 0 && (
           <div className="sources" role="group" aria-label="Источник видео">
@@ -149,8 +168,17 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
             {episode.name && ` · ${episode.name}`}
           </p>
         )}
+        {shownEpisode && <DownloadButton key={shownEpisode.id} release={release} episode={shownEpisode} />}
+        {source?.kind === 'iframe' && source.id === 'extra' && current && !stream && (
+          <p className="muted">
+            <button className="btn" disabled title="Видео идёт через чужой плеер, сайт не видит сам файл">
+              <Icon name="download" size={18} /> Скачать
+            </button>{' '}
+            Из внешнего плеера скачать нельзя. Выберите AniLiberty или AnimeVost, если они есть.
+          </p>
+        )}
       </div>
-      {episode && <EpisodeList key={source!.id} episodes={list} current={episode} onSelect={select} marks={source!.kind === 'files'} />}
+      {episode && <EpisodeList key={source!.id} episodes={list} release={release} current={episode} onSelect={select} marks={source!.kind === 'files'} />}
     </div>
   );
 }
@@ -166,11 +194,13 @@ function Stub({ text, children }: { text: string; children?: React.ReactNode }) 
 
 function EpisodeList({
   episodes,
+  release,
   current,
   onSelect,
   marks,
 }: {
   episodes: Episode[];
+  release: Card;
   current: Episode;
   onSelect: (e: Episode) => void;
   marks: boolean;
@@ -216,6 +246,7 @@ function EpisodeList({
                   <small>{[e.name, e.duration ? clock(e.duration) : null].filter(Boolean).join(' · ')}</small>
                 </span>
               </button>
+              {marks && <DownloadButton compact release={release} episode={e} />}
               {marks && (
                 <button
                   className="ep__done"

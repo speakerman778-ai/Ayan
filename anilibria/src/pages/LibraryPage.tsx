@@ -1,13 +1,16 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { OfflineList } from '../components/OfflineList';
 import { ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState } from '../components/States';
 import { titleOf } from '../lib/api';
+import { useDownloads } from '../lib/downloads';
 import { useTitle } from '../lib/hooks';
 import { clearHistory, removeFromHistory, useHistory, useLibrary, type LibraryEntry } from '../lib/store';
 
 const TABS: { id: string; name: string; test?: (e: LibraryEntry) => boolean; hint: string }[] = [
   { id: 'history', name: 'История', hint: 'Включите любую серию, и она появится здесь.' },
+  { id: 'offline', name: 'Скачанные', hint: '' },
   { id: 'favorite', name: 'Избранное', test: (e) => e.favorite, hint: 'Нажмите «В избранное» на странице аниме.' },
   { id: 'watching', name: 'Смотрю', test: (e) => e.status === 'watching', hint: 'Нажмите «Смотрю» на странице аниме.' },
   { id: 'planned', name: 'В планах', test: (e) => e.status === 'planned', hint: 'Нажмите «В планы» на странице аниме.' },
@@ -18,13 +21,14 @@ export function LibraryPage() {
   const tab = TABS.find((t) => t.id === params.get('tab')) ?? TABS[0]!;
   const library = Object.values(useLibrary()).sort((a, b) => b.at - a.at);
   const history = useHistory();
+  const downloads = useDownloads();
   useTitle(tab.name);
-  const count = (t: (typeof TABS)[number]) => (t.test ? library.filter(t.test).length : history.length);
+  const count = (t: (typeof TABS)[number]) => (t.test ? library.filter(t.test).length : t.id === 'offline' ? downloads.length : history.length);
 
   return (
     <>
       <div className="head">
-        <h1>Моё</h1>
+        <h1>Профиль</h1>
         <p>Списки хранятся только в этом браузере.</p>
       </div>
       <div className="tabs">
@@ -32,14 +36,16 @@ export function LibraryPage() {
           <button
             key={t.id}
             aria-pressed={t === tab}
-            onClick={() => setParams(t.test ? { tab: t.id } : {}, { replace: true })}
+            onClick={() => setParams(t.id === 'history' ? {} : { tab: t.id }, { replace: true })}
           >
             {t.name} <small>{count(t)}</small>
           </button>
         ))}
       </div>
 
-      {count(tab) === 0 ? (
+      {tab.id === 'offline' ? (
+        <OfflineList />
+      ) : count(tab) === 0 ? (
         <EmptyState title="Здесь пока пусто">
           <p>{tab.hint}</p>
           <Link className="btn btn--accent" to="/">

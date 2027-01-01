@@ -1,0 +1,14 @@
+# Запуск сайта «АниПолка» на render.com (бесплатный тариф).
+services:
+  - type: web
+    name: anipolka
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: claude/anilibria-anime-website-sfocho
+    rootDir: anilibria
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

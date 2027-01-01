@@ -57,6 +57,10 @@ export interface Episode {
   hls_480?: string | null;
   hls_720?: string | null;
   hls_1080?: string | null;
+  hls_1440?: string | null;
+  hls_2160?: string | null;
+  /** Один адрес без разбивки по качеству: HLS-манифест, уровни внутри него, или MP4 при `direct`. */
+  stream?: string | null;
   /** Ссылки ведут на готовые MP4, а не на HLS-плейлисты. */
   direct?: boolean;
   duration?: number | null;
@@ -93,6 +97,8 @@ export interface ScheduleItem {
 
 export interface Page<T> {
   data: T[];
+  /** Откуда взяты данные, если основной источник не ответил. */
+  source?: string;
   meta: { pagination: { total: number | null; current_page: number; total_pages: number } };
 }
 
@@ -108,6 +114,7 @@ export interface Anime extends Pick<Release, 'id' | 'alias' | 'name' | 'type' | 
 }
 
 export interface AnimeFull extends Anime {
+  source: string;
   url: string;
   duration: number | null;
   description: string;

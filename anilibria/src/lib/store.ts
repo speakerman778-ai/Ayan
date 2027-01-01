@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import type { Sharpness } from './sharpen';
+import type { Quality } from './stream';
 import type { Episode, Release } from './types';
 
 /** Значение в localStorage с подпиской; переживает битые данные и запрет на запись. */
@@ -87,7 +89,17 @@ const progress = createStore<Record<string, Progress>>('anipolka:progress', {});
 const settings = createStore<Settings>('anipolka:player', {});
 
 export interface Settings {
-  quality?: number;
+  /** Высота кадра или «Авто». Меняется только рукой зрителя. */
+  quality?: Quality;
+  /** Предпочитать 60 кадров в секунду, если такой поток есть. */
+  hfr?: boolean;
+  sharp?: Sharpness;
+  /** До какой высоты увеличивать картинку на устройстве; 0 — как в источнике. */
+  upscale?: number;
+  fill?: boolean;
+  theater?: boolean;
+  glow?: boolean;
+  stats?: boolean;
   volume?: number;
   muted?: boolean;
   rate?: number;
@@ -95,9 +107,25 @@ export interface Settings {
   autoNext?: boolean;
 }
 
+/** Заметка к моменту серии. */
+export interface Note {
+  t: number;
+  text: string;
+}
+const notes = createStore<Record<string, Note[]>>('anipolka:notes', {});
+const NO_NOTES: Note[] = [];
+export const useNotes = (episodeId: string) => useSyncExternalStore(notes.subscribe, () => notes.get()[episodeId] ?? NO_NOTES);
+export function setNotes(episodeId: string, next: Note[]) {
+  const all = { ...notes.get() };
+  if (next.length) all[episodeId] = next.toSorted((a, b) => a.t - b.t);
+  else delete all[episodeId];
+  notes.set(all);
+}
+
 export const useLibrary = () => useSyncExternalStore(library.subscribe, library.get);
 export const useHistory = () => useSyncExternalStore(history.subscribe, history.get);
 export const useProgress = () => useSyncExternalStore(progress.subscribe, progress.get);
+export const useSettings = () => useSyncExternalStore(settings.subscribe, settings.get);
 export const getSettings = settings.get;
 export const saveSettings = (patch: Settings) => settings.set({ ...settings.get(), ...patch });
 export const getProgress = (episodeId: string): Progress | undefined => progress.get()[episodeId];

@@ -11,17 +11,21 @@ const isHttps = (v) => {
   }
 };
 
-/** Пропускаем только то, что можно безопасно поставить в iframe. */
+const KINDS = ['iframe', 'hls', 'mp4'];
+const mark = (s) => (Number.isFinite(s?.start) && Number.isFinite(s?.stop) && s.stop > s.start ? { start: s.start, stop: s.stop } : undefined);
+
+/** Пропускаем только известные виды источников с адресом https. */
 export function cleanSources(json) {
   const list = Array.isArray(json?.sources) ? json.sources : [];
   return list
-    .filter((s) => s && s.kind === 'iframe' && isHttps(s.url))
+    .filter((s) => s && KINDS.includes(s.kind) && isHttps(s.url))
     .slice(0, 50)
     .map((s, i) => ({
-      kind: 'iframe',
+      kind: s.kind,
       id: String(s.id ?? i).slice(0, 100),
       title: String(s.title || `Источник ${i + 1}`).slice(0, 100),
       url: s.url,
+      ...(s.kind !== 'iframe' && { opening: mark(s.opening), ending: mark(s.ending) }),
     }));
 }
 
@@ -29,7 +33,10 @@ export async function playerSources({ id, shikimori, episode }, env = process.en
   if (env.PLAYER_BACKEND_URL) {
     const url = new URL(env.PLAYER_BACKEND_URL);
     url.searchParams.set('id', id);
-    if (shikimori) url.searchParams.set('shikimori', shikimori);
+    if (shikimori) {
+      url.searchParams.set('shikimori_id', shikimori);
+      url.searchParams.set('shikimori', shikimori); // прежнее имя, чтобы не сломать готовые бэкенды
+    }
     if (episode) url.searchParams.set('episode', episode);
     const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
     if (res.status === 404) return { configured: true, sources: [] };

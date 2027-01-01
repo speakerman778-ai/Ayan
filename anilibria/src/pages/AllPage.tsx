@@ -101,6 +101,9 @@ export function AllPage() {
         С пометкой «Смотреть» — серии есть в озвучке AniLiberty или AnimeVost. У остальных здесь описание, трейлер, список
         озвучек и ссылки на официальные площадки.
       </p>
+      {feed.source && feed.source !== 'Shikimori' && (
+        <p className="notice">Shikimori сейчас не отвечает. Данные взяты из {feed.source}: русских названий меньше, часть фильтров может не сработать.</p>
+      )}
       <div className="tools">
         <label className="field tools__q">
           <Icon name="search" size={18} />

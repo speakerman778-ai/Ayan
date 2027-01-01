@@ -14,6 +14,7 @@ import { UpdatesPage } from './pages/UpdatesPage';
 
 const ReleasePage = lazy(() => import('./pages/ReleasePage'));
 const AnimePage = lazy(() => import('./pages/AnimePage'));
+const OfflinePage = lazy(() => import('./pages/OfflinePage'));
 const VostPage = lazy(() => import('./pages/VostPage'));
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
               <Icon name="calendar" /> Обновления
             </NavLink>
             <NavLink to="/my">
-              <Icon name="shelf" /> Моё
+              <Icon name="shelf" /> Профиль
             </NavLink>
           </nav>
           <SearchBox />
@@ -51,6 +52,7 @@ function App() {
             <Route path="/anime/:id" element={<AnimePage />} />
             <Route path="/vost/:id" element={<VostPage />} />
             <Route path="/updates" element={<UpdatesPage />} />
+            <Route path="/offline/:id" element={<OfflinePage />} />
             <Route path="/my" element={<LibraryPage />} />
             <Route path="/release/:id" element={<ReleasePage />} />
             <Route
@@ -68,6 +70,11 @@ function App() {
       </main>
     </>
   );
+}
+
+// Сайт открывается без интернета. Работает только по https или на localhost.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
 createRoot(document.getElementById('root')!).render(

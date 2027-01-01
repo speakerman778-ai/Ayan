@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Icon } from './Icon';
 
 const TIMEOUT_MS = 15_000;
 
@@ -9,16 +10,34 @@ interface Props {
   fallback?: ReactNode;
 }
 
-/** Любой внешний плеер. Открывать окна и уводить с сайта ему запрещено. */
+/** Любой внешний плеер. Открывать окна и уводить с сайта ему запрещено, грузится он только по нажатию. */
 export function IframePlayer({ url, title, fallback }: Props) {
   const [state, setState] = useState<'loading' | 'ready' | 'slow'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [started, setStarted] = useState(false);
+  // Страница с нашего же адреса смогла бы снять с себя sandbox.
+  const own = new URL(url, location.href).origin === location.origin;
 
   useEffect(() => {
+    if (!started) return;
     setState('loading');
     const t = setTimeout(() => setState((s) => (s === 'loading' ? 'slow' : s)), TIMEOUT_MS);
     return () => clearTimeout(t);
-  }, [url, attempt]);
+  }, [url, attempt, started]);
+
+  if (own) return <div className="player player--none">Этот источник настроен неверно.</div>;
+  if (!started) {
+    return (
+      <div className="player player--show">
+        <button className="player__start" onClick={() => setStarted(true)}>
+          <span className="player__big">
+            <Icon name="play" size={34} />
+          </span>
+          <span className="player__cap">{title}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="player player--show">
@@ -40,7 +59,7 @@ export function IframePlayer({ url, title, fallback }: Props) {
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+          sandbox="allow-scripts allow-same-origin allow-presentation"
           onLoad={() => setState('ready')}
         />
       )}
