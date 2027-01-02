@@ -405,3 +405,11 @@ a.off__play { color: var(--accent); }
 .dialog__range select { min-height: 44px; font-size: 16px; }
 .dl__row .btn { max-width: 100%; white-space: normal; text-align: left; }
 .off > div { min-width: 0; }
+.player__mid { display: none; }
+@media (pointer: coarse) {
+  .player__mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 30px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .player--show .player__mid { opacity: 1; }
+  .player--show .player__mid button { pointer-events: auto; }
+  .player__mid button { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: #0009; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .player__mid .player__toggle { width: 66px; height: 66px; }
+}

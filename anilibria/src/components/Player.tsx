@@ -72,6 +72,11 @@ export function handOver(play = false) {
   handed = Date.now();
   if (play) spot = { ...spot, on: true };
 }
+/** Айфон: поток играет сама система, а весь экран открывается в её плеере. */
+const IPHONE = /iPhone|iPod/.test(navigator.userAgent);
+const SYSTEM_HLS = IPHONE && !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+type IosVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
 const handedTo = (r: Card, e: Episode) =>
   Date.now() - handed < 15_000 && spot.release === r.id && spot.ordinal === e.ordinal && spot.id !== e.id ? spot : null;
 
@@ -133,7 +138,7 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
   // Качество: у MP4 это отдельные файлы, у HLS — уровни одного манифеста.
   const files = fileOptions(episode);
   const [levels, setLevels] = useState<{ key: string; list: Option[]; auto: boolean }>({ key: '', list: [], auto: false });
-  const [nativeHls, setNativeHls] = useState(false);
+  const [nativeHls, setNativeHls] = useState(SYSTEM_HLS);
   const sourceKey = local ? `local:${episode.id}` : (episode.stream ?? files.map((o) => o.url).join());
   const known = levels.key === sourceKey;
   const options = local ? [] : known ? levels.list : files;
@@ -183,7 +188,16 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
     let cancelled = false;
     let hls: Hls | undefined;
     let closeLocal: (() => void) | undefined;
-    const play = () => v.play().catch(() => !cancelled && setWaiting(false));
+    const play = () =>
+      v.play().catch((e: Error) => {
+        if (cancelled) return;
+        // Телефон не дал включить видео без нажатия: это не поломка, ждём кнопку.
+        if (e.name === 'NotAllowedError') {
+          alive.current = true;
+          setPaused(true);
+        }
+        setWaiting(false);
+      });
     const fail = (text: string) => {
       if (cancelled) return;
       if (!local && !alive.current && navigator.onLine && failRef.current) return failRef.current();
@@ -461,9 +475,14 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
     return () => clearTimeout(t);
   }, [flash]);
 
+  const begin = () => {
+    // Само нажатие разрешает айфону звук и запуск: поток подключится позже, уже без нажатия.
+    if (!started) video.current?.load();
+    setStarted(true);
+  };
   const toggle = () => {
     const v = video.current;
-    if (!started) return setStarted(true);
+    if (!started) return begin();
     if (!v || error) return;
     if (v.paused) void v.play().catch(() => {});
     else v.pause();
@@ -520,6 +539,14 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
   }, [pseudo]);
   const fullscreen = async () => {
     if (document.fullscreenElement) return document.exitFullscreen();
+    const v = video.current as IosVideo | null;
+    if (IPHONE && v?.webkitEnterFullscreen && v.readyState > 0) {
+      try {
+        return v.webkitEnterFullscreen();
+      } catch {
+        /* система не пустила: разворачиваем сами */
+      }
+    }
     if (pseudo || !box.current?.requestFullscreen) return setPseudo(!pseudo);
     try {
       await box.current.requestFullscreen();
@@ -621,6 +648,8 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
 
   // Мышь: клик — пауза, двойной — весь экран. Палец: тап — панель, двойной по краям — ±10 с.
   const tap = useRef({ at: 0, x: 0 });
+  // Запоминаем при касании: у клика в Safari вид указателя не указан, и тап принимался за мышь.
+  const finger = useRef(false);
   // В повёрнутом плеере (iPhone) координаты экрана и плеера не совпадают.
   const place = (e: { clientX: number; clientY: number }) => {
     if (rotated) return { x: e.clientY / innerHeight, y: 1 - e.clientX / innerWidth };
@@ -659,8 +688,8 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
   const surface = (e: React.MouseEvent) => {
     if (swiped.current) return void (swiped.current = false);
     if (menu) return setMenu(false);
-    if (!started) return setStarted(true);
-    const touch = (e.nativeEvent as PointerEvent).pointerType === 'touch';
+    if (!started) return begin();
+    const touch = finger.current;
     const now = Date.now();
     const double = now - tap.current.at < 300 && Math.abs(e.clientX - tap.current.x) < 60;
     tap.current = { at: double ? 0 : now, x: e.clientX };
@@ -727,7 +756,10 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
         ref={pic}
         className={`player__pic${settings.fill ? ' player__pic--fill' : ''}`}
         style={brightness === 1 ? undefined : { filter: `brightness(${brightness})` }}
-        onPointerDown={swipeStart}
+        onPointerDown={(e) => {
+          finger.current = e.pointerType === 'touch';
+          swipeStart(e);
+        }}
         onPointerMove={swipeMove}
         onPointerUp={swipeEnd}
         onPointerCancel={swipeEnd}
@@ -736,7 +768,7 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
         ref={video}
         playsInline
         preload="none"
-        onLoadedData={() => (alive.current = true)}
+        onLoadedMetadata={() => (alive.current = true)}
         onClick={surface}
         onPlay={() => {
           setPaused(false);
@@ -784,7 +816,7 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
       </div>
 
       {!started && (
-        <button className="player__start" onClick={() => setStarted(true)} style={poster ? { backgroundImage: `url("${poster}")` } : undefined}>
+        <button className="player__start" onClick={begin} style={poster ? { backgroundImage: `url("${poster}")` } : undefined}>
           <span className="player__big">
             <Icon name="play" size={34} />
           </span>
@@ -794,6 +826,19 @@ export function Player({ release, episode, prev, next, onSelect, list, voices, v
               : `Смотреть ${episode.ordinal} серию`}
           </span>
         </button>
+      )}
+      {started && !error && !menu && (
+        <div className="player__mid">
+          <button aria-label="Назад на 10 секунд" onClick={() => shift(-10)}>
+            −10
+          </button>
+          <button className="player__toggle" aria-label={paused ? 'Смотреть' : 'Пауза'} style={waiting ? { visibility: 'hidden' } : undefined} onClick={toggle}>
+            <Icon name={paused ? 'play' : 'pause'} size={34} />
+          </button>
+          <button aria-label="Вперёд на 10 секунд" onClick={() => shift(10)}>
+            +10
+          </button>
+        </div>
       )}
       {started && waiting && !error && <div className="player__spin" role="status" aria-label="Загрузка видео" />}
       {slow && lower && !error && (
