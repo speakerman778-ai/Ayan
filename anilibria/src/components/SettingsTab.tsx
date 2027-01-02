@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { freeSpace, megabytes, useDownloads } from '../lib/downloads';
 import { saveSettings, useSettings, type Settings } from '../lib/store';
-import { applyLook, THEMES } from '../lib/look';
+import { applyLook, THEMES, TINTS } from '../lib/look';
 import { Switch } from './Player';
 
 const QUALITY: [number | 'auto', string][] = [
@@ -51,6 +51,19 @@ export function SettingsTab() {
             </button>
           ))}
         </div>
+        {s.theme === 'sakura' && (
+          <>
+            <p>Цвет «Сакуры»</p>
+            <div className="tints">
+              {TINTS.map((t) => (
+                <button key={t.id} aria-pressed={(s.tint ?? TINTS[0].id) === t.id} onClick={() => look({ tint: t.id })}>
+                  <i aria-hidden="true" style={{ background: `linear-gradient(90deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)` }} />
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div>
         <p>Аниме в ряд на телефоне</p>

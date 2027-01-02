@@ -106,6 +106,8 @@ export interface Settings {
   rate?: number;
   /** Дизайн сайта, см. look.ts. */
   theme?: string;
+  /** Цвет «Сакуры». */
+  tint?: string;
   /** Сколько аниме в ряд на телефоне. */
   cols?: number;
   /** Экономия трафика: 480p и без превью серий. */
