@@ -5,7 +5,7 @@ import compression from 'compression';
 import { inVost, vostFor, vostLast, vostOne, warmVost } from './animevost.js';
 import { playerSources } from './player.js';
 import { allAnime, allFilters, oneAnime, totalAnime } from './shikimori.js';
-import { vostForRelease, watchFilters, watchList, watchRandom, watchSimilar } from './watch.js';
+import { vostForRelease, watchFilters, watchList, watchOne, watchRandom, watchSimilar } from './watch.js';
 import { LOCAL_SORTS, fetchMirrored, getJson, sortedCatalog } from './upstream.js';
 
 // Наружу открыты только публичные чтения, нужные сайту: это не открытый прокси.
@@ -59,6 +59,7 @@ export function createApp() {
   app.get('/api/watch', json((req) => watchList(req.query)));
   app.get('/api/watch/filters', json(watchFilters));
   app.get('/api/watch/random', json((req) => watchRandom(req.query)));
+  app.get('/api/watch/one', json((req) => watchOne(String(req.query.id ?? ''))));
   app.get('/api/watch/similar', json((req) => watchSimilar(req.query)));
   app.get('/api/all/total', json(totalAnime));
   app.get('/api/all/filters', json(allFilters));

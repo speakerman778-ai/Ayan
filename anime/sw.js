@@ -1,7 +1,7 @@
 // Открывает сайт без интернета. Список файлов и версию подставляет сборка (vite.config.js).
 // Видео, картинки и API сюда не попадают: скачанные серии лежат в IndexedDB, а не в этом кэше.
-const VERSION = '1b27db845683';
-const FILES = ["./","icon.svg","icon-192.png","icon-512.png","manifest.json","assets/AnimePage-DUEuMZ0M.js","assets/OfflinePage-Br1JfZT2.js","assets/ReleasePage-BG5Ll8nQ.js","assets/VostPage-84NWaHV1.js","assets/browserApi-6lsiPRpd.js","assets/hls-ZUpwRYS-.js","assets/index-BMTfv6kA.js","assets/index-CSStSz9R.css","assets/onest-cyrillic-ext-wght-normal-CkEkC8KF.woff2","assets/onest-cyrillic-wght-normal-B1unPqxC.woff2","assets/onest-latin-ext-wght-normal-DWBnN958.woff2","assets/onest-latin-wght-normal-PE9TtXDF.woff2","assets/onest-math-wght-normal-DO0yjht7.woff2","assets/onest-symbols-wght-normal-Da8XXiU7.woff2","assets/onest-vietnamese-wght-normal-BHgUdNt_.woff2"];
+const VERSION = 'af043ae21c5e';
+const FILES = ["./","icon.svg","icon-192.png","icon-512.png","manifest.json","assets/AnimePage-MJzkxwl-.js","assets/OfflinePage-CJVRPoc2.js","assets/ReleasePage-BoL9vNkR.js","assets/VostPage-zXc8_qm_.js","assets/browserApi-BKs7hwgQ.js","assets/hls-ZUpwRYS-.js","assets/index-C8Fs7IAi.js","assets/index-CSStSz9R.css","assets/onest-cyrillic-ext-wght-normal-CkEkC8KF.woff2","assets/onest-cyrillic-wght-normal-B1unPqxC.woff2","assets/onest-latin-ext-wght-normal-DWBnN958.woff2","assets/onest-latin-wght-normal-PE9TtXDF.woff2","assets/onest-math-wght-normal-DO0yjht7.woff2","assets/onest-symbols-wght-normal-Da8XXiU7.woff2","assets/onest-vietnamese-wght-normal-BHgUdNt_.woff2"];
 const HOME = new URL('./', location).href;
 const URLS = new Set(FILES.map((f) => new URL(f, HOME).href));
 const CACHE = `anipolka-${VERSION}`;

@@ -23,6 +23,7 @@ let preferred = 0; // последнее ответившее зеркало, с
  * 4xx (кроме 403/408/429) считаются настоящим ответом API и не повторяются.
  */
 export async function fetchMirrored(path, accept) {
+  if (!globalThis.Buffer) return hedged(path, accept);
   let lastError;
   const start = preferred;
   for (let i = 0; i < MIRRORS.length; i++) {
@@ -49,6 +50,40 @@ export async function fetchMirrored(path, accept) {
     }
   }
   throw new Error(`Ни одно зеркало AniLiberty не ответило: ${lastError?.message}`);
+}
+
+/** В браузере зрителя адрес может молчать из-за провайдера: через 2 с подключаем следующее зеркало, берём первый ответ. */
+let deadUntil = 0;
+async function hedged(path, accept) {
+  const dead = () => new Error('Серверы AniLiberty не отвечают.');
+  if (Date.now() < deadUntil) throw dead();
+  const all = new AbortController();
+  const order = MIRRORS.map((_, i) => (preferred + i) % MIRRORS.length);
+  const ask = async (index, n) => {
+    await new Promise((r) => setTimeout(r, n * 2000));
+    if (all.signal.aborted) throw dead();
+    const ctrl = new AbortController();
+    const stop = () => ctrl.abort();
+    all.signal.addEventListener('abort', stop);
+    const timer = setTimeout(stop, 7000);
+    try {
+      const res = await fetch(MIRRORS[index] + path, { headers: { Accept: 'application/json, image/*;q=0.9' }, signal: ctrl.signal });
+      if (res.status >= 500 || [403, 408, 429].includes(res.status) || (res.ok && !accept(res))) throw new Error(`${MIRRORS[index]} ответил ${res.status}`);
+      const body = toBody(await res.arrayBuffer());
+      preferred = index;
+      return { status: res.status, type: res.headers.get('content-type') || '', body };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  try {
+    return await Promise.any(order.map(ask));
+  } catch {
+    deadUntil = Date.now() + 20_000; // остальные запросы страницы не ждут того же самого
+    throw dead();
+  } finally {
+    all.abort();
+  }
 }
 
 const cache = new Map(); // ключ → { expires, promise }

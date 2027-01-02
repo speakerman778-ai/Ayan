@@ -11,7 +11,7 @@ import { getJson, sortedCatalog } from '../../server/upstream.js';
 // @ts-expect-error
 import { playerSources } from '../../server/player.js';
 // @ts-expect-error
-import { vostForRelease, watchFilters, watchList, watchRandom, watchSimilar } from '../../server/watch.js';
+import { vostForRelease, watchFilters, watchList, watchOne, watchRandom, watchSimilar } from '../../server/watch.js';
 
 let saved: Promise<unknown> | undefined;
 setSnapshot(
@@ -51,6 +51,7 @@ export async function browserApi(url: string): Promise<{ status: number; data?: 
     if (path === '/api/watch') return ok(await watchList(q));
     if (path === '/api/watch/filters') return ok(await watchFilters());
     if (path === '/api/watch/random') return ok(await watchRandom(q));
+    if (path === '/api/watch/one') return ok(await watchOne(q.id ?? ''));
     if (path === '/api/watch/similar') return ok(await watchSimilar(q));
     const one = /^\/api\/(all|vost)\/(\d{1,9})$/.exec(path);
     if (one) return ok(await (one[1] === 'all' ? oneAnime : vostOne)(one[2]));

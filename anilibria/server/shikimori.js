@@ -91,9 +91,11 @@ export const libertyItems = async () => (await ready()) ?? (await collectAll('')
 async function ready() {
   const saved = await snapshot();
   if (!saved) return null;
-  const fresh = await getJson('/api/v1/anime/catalog/releases?limit=50&page=1&f%5Bsorting%5D=FRESH_AT_DESC')
+  const late = new Promise((r) => setTimeout(r, 4000, []));
+  const load = getJson('/api/v1/anime/catalog/releases?limit=50&page=1&f%5Bsorting%5D=FRESH_AT_DESC')
     .then((r) => JSON.parse(r.body).data.map(toItem))
     .catch(() => []);
+  const fresh = await Promise.race([load, late]);
   return [...new Map([...saved.liberty, ...fresh].map((x) => [x.id, x])).values()];
 }
 

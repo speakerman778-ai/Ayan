@@ -32,6 +32,9 @@ interface Voice {
   single?: boolean;
 }
 
+/** AniLiberty не ответила: до перезапуска сайта начинаем с другой озвучки. */
+let libertyDown = false;
+
 const bySort = (a: Episode, b: Episode) => (a.sort_order ?? a.ordinal) - (b.sort_order ?? b.ordinal);
 
 /** Плеер, переключатель источников и список серий. Показываются только найденные источники. */
@@ -49,7 +52,7 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
 
   // Серия, на которой остановились, и её источник.
   const [last] = useState(() => history.find((h) => h.card.id === release.id));
-  const [picked, setPicked] = useState<string | null>(last?.episodeId.startsWith('vost:') ? 'animevost' : null);
+  const [picked, setPicked] = useState<string | null>(libertyDown || last?.episodeId.startsWith('vost:') ? 'animevost' : null);
 
   // Номер серии общий для всех источников, поэтому при переключении он сохраняется.
   const wanted = (list: Episode[]): Episode | undefined => {
@@ -128,6 +131,7 @@ export function WatchSection({ release, shiki, liberty, vost, trailer, empty }: 
   const onFail =
     spare &&
     (() => {
+      if (source!.id === 'aniliberty') libertyDown = true;
       setFailed([...failed, mark(source!.id)]);
       setNotice(`${source!.title} не отвечает, включили ${spare.title}.`);
       handOver(true);

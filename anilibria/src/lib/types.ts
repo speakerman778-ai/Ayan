@@ -10,6 +10,8 @@ export interface Picture {
   src?: string | null;
   preview?: string | null;
   thumbnail?: string | null;
+  /** Такой же постер из другой базы: на случай, если AniLiberty не открывается. */
+  spare?: string | null;
   optimized?: { src?: string | null; preview?: string | null; thumbnail?: string | null } | null;
 }
 

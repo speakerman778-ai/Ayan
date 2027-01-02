@@ -6,7 +6,7 @@ import { ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState, ErrorState } from '../components/States';
 import { Similar } from '../components/Shelf';
 import { WatchSection } from '../components/WatchSection';
-import { ApiError, allOne, franchises, release as loadRelease, titleOf } from '../lib/api';
+import { ApiError, allOne, franchises, release as loadRelease, titleOf, watchOne } from '../lib/api';
 import { useLoad, useTitle } from '../lib/hooks';
 import type { Release, ReleaseFull } from '../lib/types';
 
@@ -24,9 +24,43 @@ export default function ReleasePage() {
       </EmptyState>
     );
   }
-  if (error) return <ErrorState error={error} onRetry={retry} />;
+  if (error) return <Spare id={id} error={error} onRetry={retry} />;
   if (!data) return <ReleaseSkeleton />;
   return <Loaded key={data.id} release={data} />;
+}
+
+/** AniLiberty у зрителя не открывается: показываем карточку из своего указателя и серии AnimeVost. */
+function Spare({ id, error, onRetry }: { id: string; error: Error; onRetry: () => void }) {
+  const { data: r, error: none } = useLoad(`spare:${id}`, (s) => watchOne(id, s));
+  if (none) return <ErrorState error={error} onRetry={onRetry} />;
+  if (!r) return <ReleaseSkeleton />;
+  return (
+    <div className="release">
+      <aside className="release__poster">
+        <Poster release={r} eager />
+      </aside>
+      <div className="release__info">
+        <h1>{titleOf(r)}</h1>
+        <p className="release__facts">
+          {[r.year, r.type?.description, r.episodes_total && `Серий: ${r.episodes_total}`].filter(Boolean).map((t) => (
+            <span key={String(t)}>{t}</span>
+          ))}
+        </p>
+        <div className="release__actions">
+          <LibraryButtons release={r} />
+        </div>
+        <p className="notice">
+          AniLiberty сейчас не открывается в вашей сети.{' '}
+          {r.voices.some((v) => v.name === 'AnimeVost') ? 'Ниже серии в озвучке AnimeVost, их можно смотреть и скачать.' : 'Другой озвучки у этого аниме нет.'}{' '}
+          <button className="link" onClick={onRetry}>
+            Повторить
+          </button>
+        </p>
+      </div>
+      <WatchSection release={r} empty="Серии этого аниме есть только в AniLiberty. Попробуйте другую сеть." />
+      <Similar query={`release=${r.id}`} />
+    </div>
+  );
 }
 
 export function ReleaseSkeleton() {

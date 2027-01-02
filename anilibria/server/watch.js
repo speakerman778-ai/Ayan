@@ -105,7 +105,7 @@ const collect = () =>
   cached('watch', 10 * 60_000, async () => {
     const [liberty, aired, hit] = await Promise.all([
       libertyItems().catch(() => null),
-      airedNow().catch(() => new Map()),
+      Promise.race([airedNow(), new Promise((r) => setTimeout(r, 4000, new Map()))]).catch(() => new Map()),
       libertyHit().catch(() => () => null),
       warmVost(),
     ]);
@@ -130,6 +130,7 @@ const collect = () =>
         same.card.voices.push(...item.card.voices);
         same.find += item.find;
         same.vost = c.id;
+        if (same.card.poster && item.card.poster) same.card.poster = { ...same.card.poster, spare: item.card.poster.preview };
         same.genres = [...new Set([...same.genres, ...item.genres])];
         if (item.rank < same.rank) same.rank = item.rank;
       } else if (!same) items.push(item);
@@ -231,6 +232,12 @@ export async function watchSimilar(q) {
     if (data.push(i.card) === 12) break;
   }
   return { data };
+}
+
+/** Карточка релиза AniLiberty из указателя: нужна, когда сама AniLiberty не отвечает. */
+export async function watchOne(key) {
+  const { items, byId } = await collect();
+  return (byId.get(Number(key)) ?? items.find((i) => i.card.alias && i.card.alias === key))?.card ?? null;
 }
 
 export async function watchFilters() {

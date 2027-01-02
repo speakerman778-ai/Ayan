@@ -113,6 +113,7 @@ export const watchList = (query: string, page: number, signal?: AbortSignal) =>
 export const watchRandom = (genre: string, skip: number[]) =>
   get<{ data: Watchable | null }>(`/api/watch/random?${new URLSearchParams({ genres: genre, skip: skip.join() })}`).then((r) => r.data);
 export const watchSimilar = (query: string, signal?: AbortSignal) => get<{ data: Watchable[] }>(`/api/watch/similar?${query}`, signal).then((r) => r.data);
+export const watchOne = (id: string, signal?: AbortSignal) => get<Watchable>(`/api/watch/one?id=${encodeURIComponent(id)}`, signal);
 export const watchFilters = (signal?: AbortSignal) =>
   get<Record<'genres' | 'types' | 'voices', { id: string; name: string }[]>>('/api/watch/filters', signal);
 export const allAnime = (query: string, page: number, signal?: AbortSignal) =>
@@ -135,7 +136,34 @@ export function playerSources(q: PlayerQuery, signal?: AbortSignal) {
 
 export function picture(p: Picture | null | undefined, size: 'preview' | 'thumbnail'): string | null {
   const url = p?.optimized?.[size] || p?.[size] || p?.optimized?.src || p?.src || null;
-  return STATIC && url?.startsWith('/') ? `https://anilibria.top${url}` : url;
+  if (!STATIC || !url?.startsWith('/')) return url;
+  probe(url);
+  return host ? host + url : (p?.spare ?? null);
+}
+
+/** Картинки AniLiberty: если основной адрес у зрителя молчит, берём зеркало, а без них запасной постер из другой базы. */
+const HOSTS = ['https://anilibria.top', 'https://aniliberty.top', 'https://api.anilibria.app'];
+let host: string | null = HOSTS[0]!;
+let probed = false;
+const hostSubs = new Set<() => void>();
+export const onHost = (f: () => void) => (hostSubs.add(f), () => void hostSubs.delete(f));
+export const imageHost = () => host;
+function probe(path: string) {
+  if (probed) return;
+  probed = true;
+  const open = (h: string) =>
+    new Promise<string>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(h);
+      img.onerror = reject;
+      setTimeout(reject, 6000);
+      img.src = h + path;
+    });
+  const set = (h: string | null) => {
+    host = h;
+    hostSubs.forEach((f) => f());
+  };
+  open(HOSTS[0]!).catch(() => Promise.any(HOSTS.slice(1).map(open)).then(set, () => set(null)));
 }
 
 export const titleOf = (r: Pick<Release, 'name' | 'id'>) =>

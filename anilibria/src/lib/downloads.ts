@@ -105,8 +105,26 @@ export async function freeSpace(): Promise<{ free: number; used: number } | null
 export const megabytes = (b: number) =>
   b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} ГБ` : `${Math.max(1, Math.round(b / 1e6))} МБ`;
 
+const SILENT = 'Серверы AniLiberty не отвечают. Выберите над плеером озвучку AnimeVost и скачайте серию там.';
+/** fetch, который не висит вечно: сервер обязан начать отвечать за 15 секунд. */
+async function request(url: string, signal?: AbortSignal) {
+  const ctrl = new AbortController();
+  const stop = () => ctrl.abort(signal?.reason);
+  if (signal?.aborted) stop();
+  signal?.addEventListener('abort', stop);
+  const timer = setTimeout(() => ctrl.abort(), 15_000);
+  try {
+    return await fetch(url, { signal: ctrl.signal });
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    throw new TypeError(SILENT);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function text(url: string, signal?: AbortSignal) {
-  const r = await fetch(url, { signal });
+  const r = await request(url, signal);
   if (!r.ok) throw new Error(`Сервер видео ответил ${r.status}.`);
   return { body: await r.text(), url: r.url };
 }
@@ -156,14 +174,14 @@ const wait = (ms: number, signal: AbortSignal) =>
   });
 class Final extends Error {}
 /** Повторы с растущей паузой: 1, 2, 4, 8, 16, 30 с. Удачный кусок сбрасывает счётчик. */
-async function retrying<T>(signal: AbortSignal, job: (ok: () => void) => Promise<T>): Promise<T> {
+async function retrying<T>(signal: AbortSignal, job: (ok: () => void) => Promise<T>, limit = () => TRIES): Promise<T> {
   let tries = 0;
   for (;;) {
     try {
       return await job(() => (tries = 0));
     } catch (e) {
       const full = e instanceof DOMException && e.name === 'QuotaExceededError';
-      if (signal.aborted || full || e instanceof Final || ++tries >= TRIES) throw e;
+      if (signal.aborted || full || e instanceof Final || ++tries >= limit()) throw e;
       await wait(Math.min(30_000, 1000 * 2 ** (tries - 1)), signal);
     }
   }
@@ -239,6 +257,7 @@ async function runMp4(id: string, signal: AbortSignal) {
 }
 
 async function runHls(id: string, signal: AbortSignal) {
+  const first = () => (find(id)?.have ? TRIES : 2); // ещё ничего не пришло: не держим зрителя минуту на нуле
   let d = find(id)!;
   if (!d.segments) {
     const { init, segments } = await retrying(signal, async () => {
@@ -248,7 +267,7 @@ async function runHls(id: string, signal: AbortSignal) {
       } catch (e) {
         throw new Final((e as Error).message);
       }
-    });
+    }, first);
     d = patch(id, { init, segments })!;
   }
   const keys = await ask((await db()).transaction('parts').objectStore('parts').getAllKeys(partsOf(id)));
@@ -263,10 +282,10 @@ async function runHls(id: string, signal: AbortSignal) {
     for (let job = todo.shift(); job; job = todo.shift()) {
       const { n, url } = job;
       const blob = await retrying(signal, async () => {
-        const r = await fetch(url, { signal });
+        const r = await request(url, signal);
         check(r);
         return r.blob();
-      });
+      }, first);
       const put = chain.then(async () => {
         const now = find(id);
         if (!now || signal.aborted) return;
@@ -299,7 +318,7 @@ async function run(id: string) {
     ctrl.abort(); // остальные потоки этой же серии
     if (!aborted) {
       const err = e as Error;
-      const error = err.name === 'QuotaExceededError' ? 'На устройстве не хватает места.' : err instanceof TypeError ? 'Нет связи с сервером видео.' : err.message;
+      const error = err.name === 'QuotaExceededError' ? 'На устройстве не хватает места.' : err instanceof TypeError ? (d.kind === 'hls' && navigator.onLine ? SILENT : 'Нет связи с сервером видео.') : err.message;
       await settle({ status: 'error', error });
       // Места нет — остальные серии тоже не влезут.
       if (err.name === 'QuotaExceededError') pauseAll(list.map((x) => x.id));
