@@ -8,7 +8,8 @@ import { Lock } from './components/Lock';
 import { SearchBox } from './components/SearchBox';
 import { EmptyState, OfflineBanner } from './components/States';
 import { STATIC } from './lib/api';
-import { useScrollMemory } from './lib/hooks';
+import { useHideOnScroll, useScrollMemory } from './lib/hooks';
+import { applyLook } from './lib/look';
 import { AllPage } from './pages/AllPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { LibraryPage } from './pages/LibraryPage';
@@ -21,6 +22,7 @@ const VostPage = lazy(() => import('./pages/VostPage'));
 
 function App() {
   useScrollMemory();
+  useHideOnScroll();
   return (
     <>
       <header className="top">
@@ -84,6 +86,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
 }
 
+applyLook();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Lock>

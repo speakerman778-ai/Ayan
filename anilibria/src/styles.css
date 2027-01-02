@@ -413,3 +413,117 @@ a.off__play { color: var(--accent); }
   .player__mid button { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: #0009; font-weight: 650; font-variant-numeric: tabular-nums; }
   .player__mid .player__toggle { width: 66px; height: 66px; }
 }
+
+/* Дизайны. Плеер всегда тёмный, какой бы ни была страница. */
+:root { --chip: #12141ae0; --chip-text: #f1f0ed; --hover: #ff8068; --off: #5d6478; --warn: #ffb4a3; }
+.tag, .card__remove { background: var(--chip); color: var(--chip-text); }
+.tag--accent { background: var(--accent); color: var(--ink); }
+.release__facts .tag:not(.tag--accent), .sources .tag { color: var(--text); }
+.btn--accent:hover { background: var(--hover); }
+.ep__done { color: var(--off); }
+.dialog__warn { color: var(--warn); }
+
+[data-theme='cinema'] {
+  --bg: #000; --panel: #121212; --raise: #222; --line: #333; --text: #fff; --dim: #a6a6a6;
+  --accent: #ffbe2e; --ink: #1c1300; --hover: #ffd063; --chip: #000c; --chip-text: #fff; --off: #777; --r: 4px;
+}
+[data-theme='cinema'] .grid { gap: 4px; }
+[data-theme='cinema'] .grid .card__art { margin: 0; }
+/* Название лежит на постере: между рядами не остаётся пустого места. */
+[data-theme='cinema'] .grid .card__link { position: relative; overflow: hidden; }
+[data-theme='cinema'] .grid .card__art::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #000d 72%); pointer-events: none; }
+[data-theme='cinema'] .grid .card h3 { position: absolute; left: 8px; right: 8px; bottom: 28px; z-index: 1; text-shadow: 0 1px 3px #000; }
+[data-theme='cinema'] .grid .card p { position: absolute; left: 8px; right: 8px; bottom: 7px; z-index: 1; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d0d0d0; }
+[data-theme='cinema'] .grid .card__voices { top: 6px; bottom: auto; }
+[data-theme='cinema'] .grid .card__badge + .card__voices, [data-theme='cinema'] .grid .card__art:has(.card__badge) .card__voices, [data-theme='cinema'] .grid .card__art:has(.card__age) .card__voices { top: 32px; }
+
+[data-theme='manga'] {
+  color-scheme: light;
+  --bg: #fff; --panel: #fff; --raise: #ececec; --line: #111; --text: #111; --dim: #555;
+  --accent: #d90429; --ink: #fff; --hover: #b00020; --chip: #111; --chip-text: #fff; --off: #888; --warn: #b00020; --r: 0px;
+}
+[data-theme='manga'] .top { border-bottom-width: 2px; background: radial-gradient(#0002 1.2px, transparent 1.4px) 0 0 / 7px 7px #fff; }
+[data-theme='manga'] h1 { font-weight: 850; text-transform: uppercase; }
+[data-theme='manga'] .card__art { border: 2px solid #111; }
+[data-theme='manga'] .tag { border-radius: 0; }
+[data-theme='manga'] .btn, [data-theme='manga'] .field, [data-theme='manga'] .search input { border-width: 2px; }
+[data-theme='manga'] .sources button { border: 2px solid #111; color: #111; }
+[data-theme='manga'] .sources button[aria-pressed='true'] { background: #111; color: #fff; box-shadow: none; }
+[data-theme='manga'] .sources button[aria-pressed='true'] .tag { background: #444; color: #fff; }
+[data-theme='manga'] .episodes, [data-theme='manga'] .filters, [data-theme='manga'] .dialog { border: 2px solid #111; border-radius: 0; }
+[data-theme='manga'] .chips button { border-radius: 0; }
+[data-theme='manga'] .skeleton, [data-theme='manga'] .poster { background: #ddd; }
+[data-theme='manga'] .poster--empty { background: hsl(var(--h) 45% 88%); color: #111; }
+[data-theme='manga'] .ep__art { background: #ddd; }
+[data-theme='manga'] .player__opts input { background: #999; }
+[data-theme='manga'] .player__opts input:checked { background: var(--accent); }
+
+[data-theme='sakura'] {
+  --bg: #21111b; --panel: #311b29; --raise: #442538; --line: #59344b; --text: #fff0f6; --dim: #d0a9bd;
+  --accent: #ff9ec6; --ink: #3a0d22; --hover: #ffb9d6; --chip: #21111be0; --chip-text: #fff0f6; --off: #94687f; --r: 18px;
+}
+[data-theme='sakura'] .btn, [data-theme='sakura'] .field, [data-theme='sakura'] .search input, [data-theme='sakura'] .sources button { border-radius: 24px; }
+[data-theme='sakura'] .tag { border-radius: 10px; }
+[data-theme='sakura'] .ep__art { border-radius: 12px; }
+
+/* Внутри плеера свои цвета: там видео и тёмное меню. */
+[data-theme='manga'] .player { color-scheme: dark; color: #f1f0ed; --bg: #12141a; --panel: #1b1e27; --raise: #2b2f3b; --line: #3a3f4f; --text: #f1f0ed; --dim: #b0b4c0; --accent: #ff4d63; --ink: #fff; --r: 8px; }
+
+/* Выбор дизайна */
+.looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.looks button { display: grid; gap: 8px; padding: 10px; text-align: left; border: 2px solid var(--line); border-radius: var(--r); background: var(--panel); font-weight: 650; }
+.looks button[aria-pressed='true'] { border-color: var(--accent); }
+.looks i { display: flex; height: 44px; border: 1px solid #8886; border-radius: min(var(--r), 10px); overflow: hidden; }
+.looks i span { flex: 1; }
+.looks i span:first-child { flex: 2; }
+.looks small { display: block; font-weight: 400; line-height: 1.3; }
+.prefs .sheet__chips button[aria-pressed='false'] { background: var(--raise); }
+
+/* Телефон: больше аниме на экране, плеер сразу под названием. */
+@media (max-width: 760px) {
+  :root { --pad: 12px; }
+  main { padding-top: 12px; }
+  .top { transition: transform 0.25s; }
+  [data-down] .top:not(:focus-within) { transform: translateY(-100%); }
+  .top__in { padding-top: 7px; padding-bottom: 7px; }
+  h1 { font-size: 22px; }
+  .head { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .head h1 { white-space: nowrap; }
+  .head p { font-size: 13px; text-align: right; line-height: 1.3; }
+  .modes, .tools { margin-bottom: 8px; gap: 8px; }
+  .tools__q--idle:not(:focus-within) { display: none; }
+  .grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px 8px; }
+  .grid .card__art { margin-bottom: 6px; }
+  .grid .card h3 { font-size: 13px; line-height: 1.25; }
+  .grid .card p { font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid .card__voices { left: 4px; right: 4px; bottom: 5px; gap: 3px; }
+  .grid .card__voices .tag { font-size: 10px; padding: 0 5px; }
+  .grid .card__badge, .grid .card__age { top: 4px; font-size: 10px; padding: 0 5px; }
+  .grid .card__badge { left: 4px; }
+  .grid .card__age { right: 4px; }
+  [style*='--cols: 4'] .grid .card p { display: none; }
+  [style*='--cols: 4'] .grid .card h3 { font-size: 11.5px; }
+  [data-theme='cinema'] main:has(.modes) .grid { margin-inline: calc(var(--pad) * -1); gap: 2px; }
+  [data-theme='cinema'] .grid .card h3 { left: 6px; right: 6px; bottom: 22px; }
+  [data-theme='cinema'] .grid .card p { left: 6px; right: 6px; bottom: 5px; }
+  [data-theme='cinema'][style*='--cols: 4'] .grid .card h3 { bottom: 5px; }
+  [data-theme='cinema'] .grid .card__art:has(.card__badge) .card__voices, [data-theme='cinema'] .grid .card__art:has(.card__age) .card__voices { top: 22px; }
+  [data-theme='sakura'] .nav { inset: auto 12px calc(10px + env(safe-area-inset-bottom)); border: 1px solid var(--line); border-radius: 30px; padding-bottom: 0; box-shadow: 0 8px 24px #0008; }
+  [data-theme='sakura'] body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  [data-theme='manga'] .nav { border-top-width: 2px; }
+
+  .release { gap: 12px; grid-template-rows: none; }
+  .release__info > h1 { grid-column: 1 / -1; order: -3; font-size: 19px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .release .watch { order: -2; }
+  .release__actions { order: -1; gap: 8px; }
+  .release__actions .btn { font-size: 14px; }
+  .release__poster { grid-row: span 3; }
+  .release__info > .release__alt, .release__info > .release__facts { grid-column: 2; margin: 0; align-self: start; }
+  .watch { gap: 12px; }
+  .sources { margin-bottom: 8px; gap: 6px; }
+  .sources button { padding: 0 11px; font-size: 14.5px; }
+  .player__opts { padding-top: 4px; gap: 0 18px; font-size: 14px; }
+  .player__opts label { min-height: 40px; }
+  .watch__now { padding: 4px 0 8px; }
+  .ep { padding: 5px; gap: 10px; }
+}

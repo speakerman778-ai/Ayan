@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { freeSpace, megabytes, useDownloads } from '../lib/downloads';
-import { saveSettings, useSettings } from '../lib/store';
+import { saveSettings, useSettings, type Settings } from '../lib/store';
+import { applyLook, THEMES } from '../lib/look';
 import { Switch } from './Player';
 
 const QUALITY: [number | 'auto', string][] = [
@@ -18,6 +19,10 @@ export function SettingsTab() {
   const downloads = useDownloads();
   const [space, setSpace] = useState<{ free: number; used: number } | null>(null);
   useEffect(() => void freeSpace().then(setSpace), []);
+  const look = (p: Settings) => {
+    saveSettings(p);
+    applyLook();
+  };
   const quality = s.quality ?? (window.innerWidth < 700 ? 720 : 1080);
   const videos = downloads.reduce((a, d) => a + d.bytes, 0);
 
@@ -29,6 +34,34 @@ export function SettingsTab() {
   };
   return (
     <div className="prefs">
+      <div>
+        <h2>Дизайн</h2>
+        <div className="looks">
+          {THEMES.map((t) => (
+            <button key={t.id} aria-pressed={(s.theme ?? 'ember') === t.id} onClick={() => look({ theme: t.id })}>
+              <i aria-hidden="true">
+                {t.colors.map((c) => (
+                  <span key={c} style={{ background: c }} />
+                ))}
+              </i>
+              <span>
+                {t.name}
+                <small>{t.hint}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p>Аниме в ряд на телефоне</p>
+        <div className="sheet__chips">
+          {[2, 3, 4].map((n) => (
+            <button key={n} aria-pressed={(s.cols ?? 3) === n} onClick={() => look({ cols: n })}>
+              {n}
+            </button>
+          ))}
+        </div>
+      </div>
       <label>
         Качество по умолчанию
         <select

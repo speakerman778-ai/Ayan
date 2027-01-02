@@ -12,11 +12,11 @@ import { clearHistory, removeFromHistory, useHistory, useLibrary, type LibraryEn
 const TABS: { id: string; name: string; test?: (e: LibraryEntry) => boolean; hint: string }[] = [
   { id: 'history', name: 'История', hint: 'Включите любую серию, и она появится здесь.' },
   { id: 'offline', name: 'Скачанные', hint: '' },
+  { id: 'settings', name: 'Настройки', hint: '' },
   { id: 'favorite', name: 'Избранное', test: (e) => e.favorite, hint: 'Нажмите «В избранное» на странице аниме.' },
   { id: 'watching', name: 'Смотрю', test: (e) => e.status === 'watching', hint: 'Нажмите «Смотрю» на странице аниме.' },
   { id: 'planned', name: 'В планах', test: (e) => e.status === 'planned', hint: 'Нажмите «В планы» на странице аниме.' },
   { id: 'done', name: 'Просмотрено', test: (e) => e.status === 'done', hint: 'Нажмите «Просмотрено» на странице аниме.' },
-  { id: 'settings', name: 'Настройки', hint: '' },
 ];
 
 export function LibraryPage() {

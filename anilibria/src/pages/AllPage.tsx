@@ -143,7 +143,7 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
         <p className="notice">Shikimori сейчас не отвечает. Данные взяты из {feed.source}: русских названий меньше, часть фильтров может не сработать.</p>
       )}
       <div className="tools">
-        <label className="field tools__q">
+        <label className={`field tools__q${q ? '' : ' tools__q--idle'}`}>
           <Icon name="search" size={18} />
           <input
             type="search"
