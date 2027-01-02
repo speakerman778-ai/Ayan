@@ -1,4 +1,5 @@
 const PATHS = {
+  home: 'M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z',
   search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20.5 20.5',
   close: 'M6 6l12 12M18 6L6 18',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',

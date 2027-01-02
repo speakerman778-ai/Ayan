@@ -4,6 +4,7 @@ import { DubList } from '../components/Dubs';
 import { LibraryButtons } from '../components/LibraryButtons';
 import { Poster } from '../components/Poster';
 import { EmptyState, ErrorState } from '../components/States';
+import { Similar } from '../components/Shelf';
 import { WatchSection } from '../components/WatchSection';
 import { ApiError, allOne, titleOf } from '../lib/api';
 import { useLoad, useTitle } from '../lib/hooks';
@@ -102,6 +103,7 @@ export default function AnimePage() {
           </div>
         </section>
       )}
+      <Similar query={`shiki=${a.shiki}`} />
     </div>
   );
 }

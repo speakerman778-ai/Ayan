@@ -130,6 +130,7 @@ const collect = () =>
         same.card.voices.push(...item.card.voices);
         same.find += item.find;
         same.vost = c.id;
+        same.genres = [...new Set([...same.genres, ...item.genres])];
         if (item.rank < same.rank) same.rank = item.rank;
       } else if (!same) items.push(item);
     }
@@ -151,12 +152,14 @@ export async function watchList(q) {
   const { items, missing } = await collect();
   const query = normal(String(q.q ?? '').slice(0, 100));
   const [types, genres, voices] = [list(q.types), list(q.genres), list(q.voices)];
+  const max = Number(q.max) || 0;
   const [from, to] = [Number(q.from) || 0, Number(q.to) || 9999];
   let found = items.filter(
     ({ card: c, genres: g }) =>
       (!types.length || types.includes(c.type.value)) &&
       genres.every((x) => g.includes(x)) &&
       (!voices.length || voices.every((v) => c.voices.some((x) => x.name === v))) &&
+      (!max || (c.episodes_total > 0 && c.episodes_total <= max)) &&
       (!q.status || (q.status === 'ongoing') === !!c.is_ongoing) &&
       ((!q.from && !q.to) || (c.year >= from && c.year <= to)),
   );
@@ -184,6 +187,50 @@ export async function watchList(q) {
     missing,
     meta: { pagination: { total: found.length, current_page: page, total_pages: Math.max(1, Math.ceil(found.length / LIMIT)) } },
   };
+}
+
+/** Случайное хорошее аниме: оценка от 7. skip — то, что зритель уже смотрел или только что видел. */
+export async function watchRandom(q) {
+  const { items } = await collect();
+  const [genres, skip] = [list(q.genres), new Set(list(q.skip).map(Number))];
+  const fit = items.filter(({ card: c, genres: g }) => c.score >= 7 && c.type.value !== 'short' && genres.every((x) => g.includes(x)));
+  const fresh = fit.filter((i) => !skip.has(i.card.id));
+  const from = fresh.length ? fresh : fit;
+  return { data: from[Math.floor(Math.random() * from.length)]?.card ?? null };
+}
+
+/** Первые слова названия: по ним узнаём сезоны и фильмы одной истории. */
+const story = (c) => [c.name.main, c.name.english].filter(Boolean).map((n) => normal(String(n).split(/[:.(]/)[0]).replace(/ (?:\d+|[ivx]+|тв|tv|ова|ova|фильм|movie)\b.*$/, '')).filter((n) => n.length > 2);
+const sameStory = (a, b) => a.some((x) => b.some((y) => x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `)));
+
+/** Похожее: общие жанры, причём редкий жанр значит больше частого; затем оценка, формат и год. Своя франшиза не считается. */
+export async function watchSimilar(q) {
+  const { items, byId } = await collect();
+  const me = byId.get(Number(q.release)) ?? items.find((i) => (q.shiki && Number(i.shiki) === Number(q.shiki)) || (q.vost && i.vost === Number(q.vost)));
+  if (!me?.genres.length) return { data: [] };
+  const count = new Map();
+  for (const i of items) for (const g of i.genres) count.set(g, (count.get(g) ?? 0) + 1);
+  const weight = (g) => Math.sqrt(Math.log(items.length / count.get(g)));
+  const sum = (l) => l.reduce((a, g) => a + weight(g), 0);
+  const near = items
+    .filter((i) => i !== me && i.genres.length && i.card.type.value !== 'short')
+    .map((i) => {
+      const both = sum(i.genres.filter((g) => me.genres.includes(g)));
+      const all = sum([...new Set([...i.genres, ...me.genres])]);
+      const c = i.card;
+      const years = Math.abs((c.year ?? 2000) - (me.card.year ?? 2000));
+      return { i, s: both / all + ((c.score ?? 5.5) - 6) * 0.13 + (c.type.value === me.card.type.value ? 0.1 : 0) - Math.min(years, 20) * 0.006 - Math.min(i.rank, 3000) / 9000 };
+    })
+    .sort((a, b) => b.s - a.s);
+  const seen = [story(me.card)];
+  const data = [];
+  for (const { i } of near) {
+    const s = story(i.card);
+    if (seen.some((x) => sameStory(x, s))) continue;
+    seen.push(s);
+    if (data.push(i.card) === 12) break;
+  }
+  return { data };
 }
 
 export async function watchFilters() {

@@ -147,18 +147,3 @@ export function useScrollMemory() {
     return () => window.removeEventListener('scroll', save);
   }, [key, pathname, type]);
 }
-
-/** Листаем вниз — шапка на телефоне уезжает и не занимает место, вверх — возвращается. */
-export function useHideOnScroll() {
-  useEffect(() => {
-    let last = window.scrollY;
-    const move = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      document.documentElement.toggleAttribute('data-down', y > last && y > 80);
-      last = y;
-    };
-    window.addEventListener('scroll', move, { passive: true });
-    return () => window.removeEventListener('scroll', move);
-  }, []);
-}

@@ -10,7 +10,7 @@ import { allAnime, allFilters, allTotal, watchFilters, watchList } from '../lib/
 import type { Anime, Watchable } from '../lib/types';
 import { liveQuery, useDebounced, useFeed, useLoad, useTitle } from '../lib/hooks';
 
-const KEYS = ['q', 'sort', 'status', 'types', 'genres', 'voices', 'from', 'to'] as const;
+const KEYS = ['q', 'sort', 'status', 'types', 'genres', 'voices', 'from', 'to', 'max'] as const;
 type Key = (typeof KEYS)[number];
 const SORTS = [
   ['', 'Популярное'],
@@ -36,7 +36,7 @@ const clean = (p: URLSearchParams) => {
   return out;
 };
 
-/** Главная: «Можно смотреть» — только тайтлы с видео, «Вся база» — всё, что знает Shikimori. */
+/** Поиск и весь каталог. «Можно смотреть» — только тайтлы с видео, «Вся база» — всё, что знает Shikimori. */
 export function AllPage({ watch = false }: { watch?: boolean }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -48,7 +48,7 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
   const sent = useRef(get('q'));
   const filters = useLoad(opened ? (watch ? 'watch-filters' : 'all-filters') : null, async (s): Promise<Filters> => (watch ? watchFilters(s) : allFilters(s)));
   const total = useLoad(watch ? null : 'all-total', allTotal);
-  useTitle(watch ? undefined : 'Вся база аниме');
+  useTitle(watch ? 'Поиск' : 'Вся база аниме');
 
   const apply = (k: Key, change: (now: string) => string) => {
     const p = clean(liveQuery());
@@ -78,7 +78,7 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
   const feed = useFeed<Watchable | Anime>(`${watch ? 'watch' : 'all'}?${query}`, (page, signal) =>
     watch ? watchList(query, page, signal) : allAnime(query, page, signal),
   );
-  const extra = ['status', 'from', 'to'].filter((k) => get(k as Key)).length + many('types').length + many('genres').length + many('voices').length;
+  const extra = ['status', 'from', 'to', 'max'].filter((k) => get(k as Key)).length + many('types').length + many('genres').length + many('voices').length;
   const num = (n: number) => n.toLocaleString('ru');
   const reset = () => {
     setText('');
@@ -114,7 +114,7 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
   return (
     <>
       <div className="head">
-        <h1>{watch ? 'Аниме с видео' : 'Вся база'}</h1>
+        <h1>{watch ? 'Поиск' : 'Вся база'}</h1>
         <p aria-live="polite">
           {watch && feed.total !== null && feed.page > 0 ? (
             <>
@@ -132,7 +132,7 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
         </p>
       </div>
       <div className="sources modes" role="group" aria-label="Что показывать">
-        {([['/', 'Можно смотреть', true], ['/all', 'Вся база (включая без видео)', false]] as const).map(([path, name, on]) => (
+        {([['/search', 'Можно смотреть', true], ['/all', 'Вся база (включая без видео)', false]] as const).map(([path, name, on]) => (
           <button key={path} aria-pressed={watch === on} onClick={() => watch !== on && navigate(q ? `${path}?q=${encodeURIComponent(q)}` : path)}>
             {name}
           </button>
@@ -143,7 +143,7 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
         <p className="notice">Shikimori сейчас не отвечает. Данные взяты из {feed.source}: русских названий меньше, часть фильтров может не сработать.</p>
       )}
       <div className="tools">
-        <label className={`field tools__q${q ? '' : ' tools__q--idle'}`}>
+        <label className="field tools__q">
           <Icon name="search" size={18} />
           <input
             type="search"
@@ -183,6 +183,16 @@ export function AllPage({ watch = false }: { watch?: boolean }) {
             </label>
             {year('from', 'Год с')}
             {year('to', 'по')}
+            {watch && (
+              <label>
+                Серий
+                <select className="field" value={get('max')} onChange={(e) => apply('max', () => e.target.value)}>
+                  <option value="">Сколько угодно</option>
+                  <option value="13">До 13</option>
+                  <option value="26">До 26</option>
+                </select>
+              </label>
+            )}
           </div>
           {filters.error ? (
             <p>

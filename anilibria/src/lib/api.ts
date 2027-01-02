@@ -110,6 +110,9 @@ export const scheduleWeek = (signal?: AbortSignal) => get<ScheduleItem[]>(`${V1}
 
 export const watchList = (query: string, page: number, signal?: AbortSignal) =>
   get<Page<Watchable>>(`/api/watch?${query}${query && '&'}page=${page}`, signal);
+export const watchRandom = (genre: string, skip: number[]) =>
+  get<{ data: Watchable | null }>(`/api/watch/random?${new URLSearchParams({ genres: genre, skip: skip.join() })}`).then((r) => r.data);
+export const watchSimilar = (query: string, signal?: AbortSignal) => get<{ data: Watchable[] }>(`/api/watch/similar?${query}`, signal).then((r) => r.data);
 export const watchFilters = (signal?: AbortSignal) =>
   get<Record<'genres' | 'types' | 'voices', { id: string; name: string }[]>>('/api/watch/filters', signal);
 export const allAnime = (query: string, page: number, signal?: AbortSignal) =>

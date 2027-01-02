@@ -2,6 +2,7 @@ import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { LibraryButtons } from '../components/LibraryButtons';
 import { Poster } from '../components/Poster';
 import { EmptyState, ErrorState } from '../components/States';
+import { Similar } from '../components/Shelf';
 import { WatchSection } from '../components/WatchSection';
 import { ApiError, titleOf, vostOne } from '../lib/api';
 import { useLoad, useTitle } from '../lib/hooks';
@@ -42,6 +43,7 @@ export default function VostPage() {
         </p>
       </div>
       <WatchSection release={card} vost={r.episodes} empty="Серий пока нет." />
+      <Similar query={`vost=${id}`} />
     </div>
   );
 }

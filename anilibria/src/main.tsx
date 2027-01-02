@@ -2,16 +2,17 @@ import '@fontsource-variable/onest';
 import './styles.css';
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Icon } from './components/Icon';
 import { Lock } from './components/Lock';
 import { SearchBox } from './components/SearchBox';
 import { EmptyState, OfflineBanner } from './components/States';
 import { STATIC } from './lib/api';
-import { useHideOnScroll, useScrollMemory } from './lib/hooks';
+import { useScrollMemory } from './lib/hooks';
 import { applyLook } from './lib/look';
 import { AllPage } from './pages/AllPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { HomePage } from './pages/HomePage';
 import { LibraryPage } from './pages/LibraryPage';
 import { UpdatesPage } from './pages/UpdatesPage';
 
@@ -22,7 +23,7 @@ const VostPage = lazy(() => import('./pages/VostPage'));
 
 function App() {
   useScrollMemory();
-  useHideOnScroll();
+  const { pathname } = useLocation();
   return (
     <>
       <header className="top">
@@ -33,10 +34,10 @@ function App() {
           </Link>
           <nav className="nav" aria-label="Разделы">
             <NavLink to="/" end>
-              <Icon name="grid" /> Смотреть
+              <Icon name="home" /> Главная
             </NavLink>
-            <NavLink to="/catalog">
-              <Icon name="search" /> AniLiberty
+            <NavLink to="/search" className={({ isActive }) => (isActive || pathname === '/all' || pathname === '/catalog' ? 'active' : '')}>
+              <Icon name="search" /> Поиск
             </NavLink>
             <NavLink to="/updates">
               <Icon name="calendar" /> Обновления
@@ -52,7 +53,8 @@ function App() {
       <main>
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<AllPage key="watch" watch />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/search" element={<AllPage key="watch" watch />} />
             <Route path="/all" element={<AllPage key="all" />} />
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/anime/:id" element={<AnimePage />} />
@@ -66,7 +68,7 @@ function App() {
               element={
                 <EmptyState title="Такой страницы нет">
                   <Link className="btn btn--accent" to="/">
-                    Открыть каталог
+                    На главную
                   </Link>
                 </EmptyState>
               }

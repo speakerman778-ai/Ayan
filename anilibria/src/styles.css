@@ -497,15 +497,11 @@ a.off__play { color: var(--accent); }
 @media (max-width: 760px) {
   :root { --pad: 12px; }
   main { padding-top: 12px; }
-  .top { transition: transform 0.25s; }
-  [data-down] .top:not(:focus-within) { transform: translateY(-100%); }
-  .top__in { padding-top: 7px; padding-bottom: 7px; }
   h1 { font-size: 22px; }
   .head { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .head h1 { white-space: nowrap; }
   .head p { font-size: 13px; text-align: right; line-height: 1.3; }
   .modes, .tools { margin-bottom: 8px; gap: 8px; }
-  .tools__q--idle:not(:focus-within) { display: none; }
   .grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px 8px; }
   .grid .card__art { margin-bottom: 6px; }
   .grid .card h3 { font-size: 13px; line-height: 1.25; }
@@ -540,4 +536,31 @@ a.off__play { color: var(--accent); }
   .player__opts label { min-height: 40px; }
   .watch__now { padding: 4px 0 8px; }
   .ep { padding: 5px; gap: 10px; }
+}
+
+/* Главная */
+.home { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.strip__row .card__voices .tag { font-size: 10.5px; padding: 0 5px; }
+.strip__row .card h3 { font-size: 14px; }
+.strip__row .card p { font-size: 12.5px; }
+.related .strip { margin-bottom: 0; }
+.pick { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; }
+.pick h3 { font-size: 18px; line-height: 1.25; margin-bottom: 6px; }
+.pick__row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.dialog select.field { font-size: 16px; }
+@media (max-width: 760px) {
+  /* Поиск живёт на своей странице, разделы — внизу: шапка телефону не нужна. */
+  .top__in > .logo, .top__in > .search { display: none; }
+  .top { position: static; border: 0 !important; background: none !important; }
+  .top__in { padding: env(safe-area-inset-top) 0 0; }
+  .home { margin-bottom: 14px; }
+  .home h1 { font-size: 24px; }
+  .strip { margin-bottom: 20px; }
+  .strip__head { margin-bottom: 8px; }
+  .strip__head a { padding: 8px 0 8px 16px; }
+  .strip__row { grid-auto-columns: 112px; gap: 10px; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; }
+  .strip__row::-webkit-scrollbar { display: none; }
+  .strip__row .card h3 { font-size: 13px; line-height: 1.25; }
+  .strip__row .card p { font-size: 11.5px; }
+  .strip__row .card__art { margin-bottom: 6px; }
 }

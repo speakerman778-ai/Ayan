@@ -28,7 +28,7 @@ export function SearchBox() {
     return () => document.removeEventListener('pointerdown', away);
   }, []);
 
-  const all = `/?q=${encodeURIComponent(typed)}`;
+  const all = `/search?q=${encodeURIComponent(typed)}`;
   const settled = more.data || more.error;
   const found = q === typed && data && (data.data.length || settled) ? data : undefined;
   const fresh = found && [

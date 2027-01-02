@@ -4,6 +4,7 @@ import { LibraryButtons } from '../components/LibraryButtons';
 import { Poster } from '../components/Poster';
 import { ReleaseCard } from '../components/ReleaseCard';
 import { EmptyState, ErrorState } from '../components/States';
+import { Similar } from '../components/Shelf';
 import { WatchSection } from '../components/WatchSection';
 import { ApiError, allOne, franchises, release as loadRelease, titleOf } from '../lib/api';
 import { useLoad, useTitle } from '../lib/hooks';
@@ -98,7 +99,7 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
         {!!r.genres?.length && (
           <p className="release__genres">
             {r.genres.map((g) => (
-              <Link key={g.id} to={`/catalog?genres=${g.id}`}>
+              <Link key={g.id} to={`/search?genres=${encodeURIComponent(g.name)}`}>
                 {g.name}
               </Link>
             ))}
@@ -135,6 +136,7 @@ function Loaded({ release: r }: { release: ReleaseFull }) {
       />
       {info && <DubList dubs={info.dubs} subs={info.subs} />}
       <Related release={r} />
+      <Similar query={`release=${r.id}`} />
     </div>
   );
 }
